@@ -101,7 +101,7 @@
 .pb-tkl{border-bottom:1px solid var(--line)}.pb-tk{padding:20px 2px;border-top:1px solid var(--line)}.pb-tk[hidden]{display:none}
 .pb-tk h3{margin:0 0 6px;font-size:16.5px;line-height:1.35}.pb-tk p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
 .pb-tk .bn{margin:0;padding:10px 14px;border-radius:12px;background:var(--accent-soft);color:var(--ink);font-size:13.5px}.pb-tk .bn b{color:var(--accent)}
-/* ---- beranda pribadi Pakar1501 (tanpa ?s=): porselen, tinta, indigo; beda dari tema sekolah ---- */
+/* ---- beranda pribadi Ruang Vokasi (tanpa ?s=): porselen, tinta, indigo; beda dari tema sekolah ---- */
 .pb-pribadi{--bg:#F6F7F8;--surface:#fff;--ink:#14171C;--muted:#5F6772;--line:#E2E5E9;--accent:#2C3E8F;--accent-soft:#E9ECF7;--sh:none;--pf:'Newsreader',Georgia,'Times New Roman',serif;font-family:'Manrope',var(--f);color:var(--ink)}
 body:has(.pb-pribadi){background:#F6F7F8}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb-pribadi{--bg:#0F1216;--surface:#171B21;--ink:#ECEEF1;--muted:#9AA2AE;--line:#262B33;--accent:#8EA0F0;--accent-soft:#1D2234}:root:not([data-theme=light]) body:has(.pb-pribadi){background:#0F1216}}
@@ -178,12 +178,12 @@ body:has(.pb-pribadi){background:#F6F7F8}
 .pb-pribadi .pb-tk h3{font:400 19px/1.3 var(--pf);letter-spacing:-.01em}
 @media(prefers-reduced-motion:reduce){.pb-pl,.pb-pl::before,.pb-pl::after,.pb-faq details{transition:none}}
 
-/* ---- beranda pribadi Pakar1501: tanpa animasi masuk/gulir demi performa; hanya umpan balik sentuh yang murah ---- */
+/* ---- beranda pribadi Ruang Vokasi: tanpa animasi masuk/gulir demi performa; hanya umpan balik sentuh yang murah ---- */
 @keyframes pbrv{from{opacity:0;transform:translateY(18px)}}/* dipakai popup login */
 .pb-pribadi .pb-w:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px var(--ink)}
 .pb-pribadi .pb-w:active,.pb-pribadi .pb-more:active{transform:scale(.97)}
 
-/* ---- poles Pakar1501 (v2): bilah atas tidak terpotong di HP kecil, jarak hero rapat, aksen lebih hidup ---- */
+/* ---- poles Ruang Vokasi (v2): bilah atas tidak terpotong di HP kecil, jarak hero rapat, aksen lebih hidup ---- */
 .pb-pribadi .pb-topin{gap:8px}
 .pb-pribadi .pb-topb{flex:0 1 auto;min-width:0}
 .pb-pribadi .pb-tn{flex:none;margin-left:auto;gap:0}

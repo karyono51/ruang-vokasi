@@ -5,7 +5,7 @@ const T = (n, c, i) => { console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' 
 const src = fs.readFileSync('js/cbt.js', 'utf8'), sch = fs.readFileSync('js/sekolah.js', 'utf8');
 const m = src.match(/function sebKeluarUrl\(\)\{[\s\S]*?\n \}\n/);
 T('fungsi sebKeluarUrl ada di cbt.js', !!m);
-const base = 'https://karyono51.github.io', pathn = '/praktik-tbsm/';
+const base = 'https://karyono51.github.io', pathn = '/ruang-vokasi/';
 const mk = (search, simpan, cfg) => {
   const store = simpan ? { 'tbsm-sch': simpan } : {};
   const ctx = { LOGO_DF: '', LOGO_MEDINA: '', LOGO: '', location: { origin: base, pathname: pathn, search }, URLSearchParams, localStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } }, APP_CONFIG: cfg || {} };

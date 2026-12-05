@@ -10,8 +10,14 @@ Satu aplikasi, satu database Appwrite. Logo, nama, alamat, kop PDF/cetak, dan ik
    Akun admin Anda: pilih **Semua sekolah (lintas)** atau biarkan kosong (admin otomatis lintas sekolah).
 
 ## Tautan per sekolah (bagikan ke siswa)
-- Darul Fatwa: `https://karyono51.github.io/praktik-tbsm/?s=df`
-- Medina: `https://karyono51.github.io/praktik-tbsm/?s=medina`
+- Darul Fatwa: `https://karyono51.github.io/ruang-vokasi/?s=df`
+- Medina: `https://karyono51.github.io/ruang-vokasi/?s=medina`
+
+Untuk dibagikan lewat WhatsApp, pakai alamat pendek berikut. Pratinjaunya hanya menampilkan satu sekolah dengan logonya, lalu halaman langsung membuka tautan `?s=` di atas (halaman ini `noindex` dan tidak masuk sitemap):
+- Darul Fatwa: `https://karyono51.github.io/ruang-vokasi/smk-darul-fatwa/`
+- Medina: `https://karyono51.github.io/ruang-vokasi/smk-medina/`
+
+Nama, logo, dan parameter pintu masuk diambil dari `SCH_LIST` di `js/sekolah.js`; halamannya dibuat oleh `node tools/bangun-seo.mjs`. Sekolah baru: tambahkan di `SCH_LIST` dan di daftar `PINTU` pada `tools/bangun-seo.mjs`.
 
 Tautan menentukan logo di halaman login dan ikon PWA saat dipasang. Setelah login, sekolah akun yang menentukan.
 Tanpa `?s=`, login menampilkan kedua logo. PWA lama perlu dihapus lalu dipasang ulang dari tautan sekolahnya.

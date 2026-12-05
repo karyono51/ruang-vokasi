@@ -50,15 +50,15 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kun
 - Halaman baru wajib didaftarkan di tiga tempat: `PAGES` di `js/publik.js`, daftar `LOCAL` di `service-worker.js`, dan tautan di `index.html` (splash, noscript, ItemList JSON-LD). `uji-publik` memeriksa ketiganya.
 - Pengajuan: kirim ulang `sitemap.xml` di Search Console, lalu Inspeksi URL empat alamat baru dan Minta pengindeksan. Tiga tanya jawab baru (tegangan aki, rasio gir, torsi ke tenaga) ada di bagian Pertanyaan umum beranda.
 
-## Beranda pribadi Pakar1501 (tanpa ?s=)
+## Beranda pribadi Ruang Vokasi (tanpa ?s=)
 - Alamat tanpa `?s=` memakai tema pribadi (`.pb-pribadi` di `css/publik.css`: porselen, tinta, indigo, huruf Newsreader dan Manrope), berbeda dari tema hijau sekolah. Alamat `?s=df` dan `?s=medina` tetap tampil seperti sebelumnya (nama KBM Praktik TBSM, kartu utama hijau, tombol Masuk aplikasi sekolah).
 - Judul utama: "Injeksi, listrik, dan fitur pintar: otaknya motor zaman now." Tombol utama menggulir ke bagian **Bedah teknologinya**, tombol kedua ke alat bantu. Bilah atas selalu tampak dengan tombol Masuk.
 - Urutan: judul, Bedah teknologinya (16 topik, filter Semua/Injeksi/Listrik/Keselamatan/Pintar), alat bantu, gejala, tips, panduan, tanya jawab, profil Kang Nono (Karyono, S.T.). Bagian "Anak sekolah? Masuk lewat sini" dan kartu sekolah dihapus dari beranda pribadi; warga sekolah masuk lewat tombol Masuk di bilah atas atau tautan `?s=df` / `?s=medina` (kartu sekolah tetap tampil di tautan itu).
 - Profil Kang Nono: foto figur (`assets/kang-nono.jpg`, 1000 px, sekitar 65 KB) di bagian atas, nama dan jabatan, kutipan, dua paragraf, lalu daftar fakta (Panggilan, Bidang, Mengajar di per baris, Fokus berupa chip). Gaya di `.pb-prof` dan turunannya.
 - Lipatan Pertanyaan umum (`.pb-faq`): satu butir terbuka sekaligus (`name="pb-faq"`), tanda plus berputar jadi minus, isi turun halus (`::details-content`; tanpa animasi di peramban lama). Kelas `pb-fq` wajib ada agar tidak terkena gaya `details` polos di `komponen.css`. Huruf miring Newsreader dimuat di `index.html`.
 - Isi teknologi ada di `TEK` (`js/publik.js`): kategori, judul, isi, dan kotak Buat bengkel. Kategori ganda dipisah spasi. Isinya ringkasan umum, bukan rilis terbaru; tinjau sebelum dipakai mengajar.
-- Judul tab, deskripsi, og, JSON-LD, manifest, dan halaman panduan statis (`tools/bangun-seo.mjs`) memakai nama Pakar1501.
+- Judul tab, deskripsi, og, JSON-LD, manifest, dan halaman panduan statis (`tools/bangun-seo.mjs`) memakai nama Ruang Vokasi.
 
 ## Layar muat (splash) dan offline
-- Layar muat di `index.html` memakai nama dan logo sekolah **hanya** bila alamat memuat `?s=df` atau `?s=medina` (termasuk aplikasi sekolah yang dipasang, karena `start_url` manifestnya memuat `?s=`). Alamat polos selalu menampilkan Pakar1501, sama dengan berandanya. Sekolah yang diingat di perangkat (`tbsm-sch`) tidak lagi memengaruhi layar muat; ia tetap dipakai untuk ikon dan manifest pemasangan.
+- Layar muat di `index.html` memakai nama dan logo sekolah **hanya** bila alamat memuat `?s=df` atau `?s=medina` (termasuk aplikasi sekolah yang dipasang, karena `start_url` manifestnya memuat `?s=`). Alamat polos selalu menampilkan Ruang Vokasi, sama dengan berandanya. Sekolah yang diingat di perangkat (`tbsm-sch`) tidak lagi memengaruhi layar muat; ia tetap dipakai untuk ikon dan manifest pemasangan.
 - Foto profil `assets/kang-nono.jpg` dicatat di daftar `LOCAL` `service-worker.js`, jadi tersimpan saat pemasangan service worker dan tampil saat offline.

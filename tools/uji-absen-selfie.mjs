@@ -127,7 +127,7 @@ const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8
  S,PK:{D:{},loaded:false},PKC:{},pkPut:noop,pkList:k=>k==='selfiekelas'?sets:k==='absenkelas'?((ctx.PK.D||{}).absenkelas||[]):[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
  Cloud:{on:false},actRole:()=>peran,esc:s=>String(s),secHead:(i,t)=>'<h2>'+t+'</h2>',svg:()=>'',ICO:{},toast:noop,uid:()=>'x1',render:noop,
  viewBeranda:()=>'<section class="strip">NILAI</section><section class="tiles">PINTASAN</section>',viewAbsensi:()=>'<div>ABSEN</div>',
- location:{href:'https://k.github.io/praktik-tbsm/index.html?s=medina#masuk'},window:{crypto:globalThis.crypto},crypto:globalThis.crypto,
+ location:{href:'https://k.github.io/ruang-vokasi/index.html?s=medina#masuk'},window:{crypto:globalThis.crypto},crypto:globalThis.crypto,
  navigator:{onLine:true},
  document:{addEventListener:(t,f)=>{(listeners[t]=listeners[t]||[]).push(f)},body:{contains:()=>false,appendChild:noop},createElement:()=>({}),querySelector:()=>null}};
 ctx.window.AKSX=undefined;vm.createContext(ctx);
@@ -145,7 +145,7 @@ T('rekap: masuk dan izin di hari yang sama dihitung hadir saja',X.rekap(['a'],[{
 const t1=X.token(),t2=X.token();
 T('token acak 32 karakter huruf kecil/angka, unik',/^[a-z0-9]{32}$/.test(t1)&&t1!==t2,[t1,t2]);
 T('token memenuhi pola yang diterima fungsi',/^[a-z0-9]{20,48}$/.test(t1),t1);
-T('url laporan: folder aplikasi + laporan.html?t=',X.url(t1)==='https://k.github.io/praktik-tbsm/laporan.html?t='+t1,X.url(t1));
+T('url laporan: folder aplikasi + laporan.html?t=',X.url(t1)==='https://k.github.io/ruang-vokasi/laporan.html?t='+t1,X.url(t1));
 const bd=ctx.viewBeranda();
 T('siswa anggota rombel aktif: kartu tepat di bawah ringkasan nilai, di atas pintasan',bd.indexOf('NILAI')<bd.indexOf('Kehadiran saya')&&bd.indexOf('Kehadiran saya')<bd.indexOf('PINTASAN'),bd);
 T('kartu memuat Absen selfie dan Barcode saya dalam satu kartu',/aks-buka/.test(bd)&&/data-act="abme"/.test(bd)&&(bd.match(/class="card"/g)||[]).length===1,bd);

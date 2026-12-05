@@ -27,7 +27,8 @@ T('dist/: .nojekyll ada', isiDist.includes('.nojekyll'));
 T('dist/: semua berkas js/ dan css/ sumber ikut terbit', [...walk(path.join(root, 'js'), 'js'), ...walk(path.join(root, 'css'), 'css')].every((f) => isiDist.includes(f)));
 
 /* 2. CSP per halaman */
-const halaman = isiDist.filter((f) => /^[^/]+\.html$/.test(f) && !f.startsWith('google'));
+const halaman = isiDist.filter((f) => /^(?:[^/]+\.html|smk-[a-z-]+\/index\.html)$/.test(f) && !f.startsWith('google'));
+T('dist/: pintu masuk smk-medina/ dan smk-darul-fatwa/ ikut terbit', ['smk-medina/index.html', 'smk-darul-fatwa/index.html'].every((f) => isiDist.includes(f)));
 for (const h of halaman) {
   const t = baca(path.join(dist, h));
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(t);

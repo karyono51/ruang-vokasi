@@ -1,3 +1,11 @@
+## Ruang Vokasi: merek baru, alamat ruang-vokasi, pintu masuk sekolah
+- Merek publik Pakar1501 diganti **Ruang Vokasi** (nama produk), dengan Sistem Pembelajaran dan Asesmen Vokasi (SIPAV) sebagai nama sistem, sasaran SMK/MAK, identitas sekolah dapat dikonfigurasi per sekolah. Halaman Tentang memuat kartu merek (tagline Belajar. Berkarya. Berkompetensi., deskripsi, empat tag) dan struktur nama.
+- Aset baru: `assets/og-ruang-vokasi.jpg` (1200x630, bergaya kartu merek), `assets/favicon.png`, `assets/icon-192.png` dan `icon-512.png` (topi wisuda putih di tile, latar biru `#0F2B50`). `assets/logo.jpg` dan `assets/og-pakar1501.jpg` dibuang (`up.sh` ikut menghapusnya dari repo). Palet halaman panduan statis dan `theme-color` beralih ke biru tua.
+- Alamat `praktik-tbsm` menjadi `ruang-vokasi` di canonical, og:image, JSON-LD, sitemap, 404, dokumentasi, dan uji. Langkah dan repo pengalih alamat lama: `docs-PINDAH-REPO.md`. `up.sh` menolak jalan bila `origin` masih `praktik-tbsm`.
+- Judul tab, kepala layar login, topbar beranda sekolah, judul bagikan, dan nama manifest sekolah memakai Ruang Vokasi. Nama database `tbsm`, kunci `tbsm-*`, dan teks dokumen cetak/ekspor tidak diubah.
+- Pintu masuk sekolah `smk-medina/` dan `smk-darul-fatwa/` (dibuat `tools/bangun-seo.mjs` dari `SCH_LIST`): pratinjau tautan hanya satu sekolah dengan logo apa adanya, `noindex`, tidak masuk sitemap, lalu langsung membuka `../?s=`. Ikut terbit di `dist/` dan diperiksa uji CSP.
+- Uji: `tools/uji-publik.mjs` 202 menjadi 217 pemeriksaan (pintu sekolah, kartu merek, struktur nama, manifest, aset lama dibuang).
+
 ## Muat awal lebih ringan: modul malas (pemindai dokumen)
 - `js/pindai.js` (75 KB) tidak lagi dimuat saat aplikasi dibuka. `js/muat-malas.js` memasang stub `pkScan` yang memuat modul saat pemindai pertama kali dipakai (menu PKL: surat perjanjian dan Pindai dokumen), lalu meneruskan pemanggilan. Daftar modul malas ada di `index.html` (`id="muat-malas"`); `tools/rilis.mjs` mengisi hash isinya dan memasukkannya ke cache service worker, jadi tetap jalan offline setelah dimuat sekali.
 - Muat awal turun dari 135 ke 134 skrip berurutan. Modul lain sengaja tidak diubah: banyak yang saling memanggil atau menimpa `render` dan `viewKatalog`, sehingga urutan muatnya menentukan perilaku.

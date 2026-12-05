@@ -1,4 +1,6 @@
-# KBM Praktik TBSM
+# Ruang Vokasi (SIPAV)
+
+> Sistem Pembelajaran dan Asesmen Vokasi untuk SMK/MAK; identitas sekolah dapat dikonfigurasi per sekolah. Dahulu bernama KBM Praktik TBSM dan Pakar1501. Pindah alamat: `docs-PINDAH-REPO.md`.
 
 Aplikasi penilaian dan pembelajaran praktik Teknik Bisnis Sepeda Motor untuk **SMKS Medina Bandung** dan **SMKS Darul Fatwa** (dua sekolah dalam satu sistem; alamat `?s=medina` atau `?s=df`, lihat `docs-SEKOLAH.md`). Situs statis (HTML, CSS, JS biasa), tanpa bundler. Data disimpan lokal di peramban atau di Appwrite.
 

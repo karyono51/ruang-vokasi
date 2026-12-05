@@ -165,9 +165,9 @@ function loginModal(){
 }
 function profilHtml(){
  var fokus=['Praktik','Penilaian kompetensi','Alat bantu bengkel'].map(function(x){return '<li>'+x+'</li>'}).join('');
- return '<section class="pb-prof" aria-labelledby="pb-pj"><figure class="pb-foto"><img src="assets/kang-nono.jpg" width="1000" height="558" alt="Figur karikatur Kang Nono berseragam bengkel, memegang kunci T di depan mesin motor dan kotak perkakas" loading="lazy" decoding="async"></figure><header class="pb-pk"><div><h2 id="pb-pj">Kang Nono, orang di balik Pakar1501</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
+ return '<section class="pb-prof" aria-labelledby="pb-pj"><figure class="pb-foto"><img src="assets/kang-nono.jpg" width="1000" height="558" alt="Figur karikatur Kang Nono berseragam bengkel, memegang kunci T di depan mesin motor dan kotak perkakas" loading="lazy" decoding="async"></figure><header class="pb-pk"><div><h2 id="pb-pj">Kang Nono, orang di balik Ruang Vokasi</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
   '<blockquote class="pb-qt"><p>Belajar motor nggak harus bikin pusing.</p></blockquote>'+
-  '<div class="pb-bio"><p>Pakar1501 lahir dari niat itu. Aku bikin situs ini biar siapa pun, dari siswa sampai yang suka ngutak-atik motor di rumah, punya teman hitung dan periksa yang simpel.</p><p>Di kelas, sistem yang sama dipakai buat lembar kerja praktik, penilaian kompetensi, sampai ujian berbasis komputer.</p></div>'+
+  '<div class="pb-bio"><p>Ruang Vokasi lahir dari niat itu. Aku bikin situs ini biar siapa pun, dari siswa sampai yang suka ngutak-atik motor di rumah, punya teman hitung dan periksa yang simpel.</p><p>Di kelas, sistem yang sama dipakai buat lembar kerja praktik, penilaian kompetensi, sampai ujian berbasis komputer.</p></div>'+
   '<dl class="pb-fk"><div><dt>Panggilan</dt><dd>Kang Nono<small>@pakar1501</small></dd></div><div><dt>Bidang</dt><dd>Teknik Bisnis Sepeda Motor</dd></div><div><dt>Mengajar di</dt><dd>SMKS Darul Fatwa<br>SMKS Medina Bandung</dd></div><div><dt>Fokus</dt><dd><ul class="pb-fc">'+fokus+'</ul></dd></div></dl></section>';
 }
 
@@ -180,7 +180,7 @@ function pub(){
   return '<article class="pb-sk"><img class="logo" src="'+s.logo+'" alt="" loading="lazy"><div><b>'+s.nama+'</b><address>'+esc(s.alamat)+'</address><p class="note">NPSN '+s.npsn+' · '+s.program+'</p><div class="pb-act"><a class="btn small" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.nama+', '+s.alamat)+'" target="_blank" rel="noopener">'+svg(IC.pin,16)+'Buka peta</a></div></div></article>'}).join('');
  var stat=[[TOOLS.length,'alat bantu'],[G.length,'panduan gejala'],[KM.length,'istilah kamus']].map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('');
  var saran=['busi','aki','torsi','CVT','rem'].map(function(x){return '<button type="button" data-pb="saran" data-v="'+x+'">'+x+'</button>'}).join('');
- return '<div class="pb'+(k?'':' pb-pribadi')+'"><div class="pb-top" id="pb-top"><div class="pb-topin">'+(k?'<span class="pb-topb">KBM Praktik TBSM</span>':'<span class="pb-topb">Pakar<i>1501</i></span><span class="pb-tn"><button type="button" data-pb="tek">Teknologi</button><button type="button" data-pb="alat">Alat</button></span>')+'<button type="button" class="btn small primary" data-pb="masuk">Masuk</button></div></div><main>'+
+ return '<div class="pb'+(k?'':' pb-pribadi')+'"><div class="pb-top" id="pb-top"><div class="pb-topin">'+(k?'<span class="pb-topb">Ruang Vokasi</span>':'<span class="pb-topb">Ruang <i>Vokasi</i></span><span class="pb-tn"><button type="button" data-pb="tek">Teknologi</button><button type="button" data-pb="alat">Alat</button></span>')+'<button type="button" class="btn small primary" data-pb="masuk">Masuk</button></div></div><main>'+
   '<section class="pb-hero" aria-labelledby="pb-jd">'+(k?'<p class="pb-eyebrow">Teknik Sepeda Motor · '+k.nama+'</p><h1 id="pb-jd">Pahami dan rawat motor dengan lebih mudah</h1><p>Alat bantu otomotif gratis untuk siapa saja, dan aplikasi praktik belajar untuk warga '+k.nama+'.</p>':'<h1 id="pb-jd">Injeksi, listrik, dan fitur pintar: otaknya motor zaman now.</h1><p>Paham cara kerjanya dulu, baru bongkar. Bedah teknologi motor terbaru plus kalkulator dan modul praktik yang tinggal buka di HP. Gratis, tanpa daftar.</p>')+'<ul class="pb-pts" aria-label="Keunggulan">'+['Gratis','Tanpa login','Data di HP'].map(function(x){return '<li>'+svg(IC.cek,14)+x+'</li>'}).join('')+'</ul>'+moto+'<div class="pb-cta">'+(k?'<button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button><button type="button" class="pb-more" data-pb="alat">Coba alat bantu gratis'+svg(IC.turun,16)+'</button>':'<button type="button" class="btn pb-w" data-pb="tek">Bedah teknologinya</button><button type="button" class="pb-more" data-pb="alat">Coba alat bantu'+svg(IC.turun,16)+'</button>')+'</div></section>'+
   (k?'<ul class="pb-stat" aria-label="Isi aplikasi">'+stat+'</ul>':'')+tekHtml()+
   '<h2 class="pb-h" id="alat">Alat bantu otomotif<small>Gratis, tanpa login. Hasil dihitung di HP Anda.</small></h2><label class="pb-find">'+svg(IC.cari,18)+'<input id="pb-cari" type="search" placeholder="Cari alat atau istilah: busi, aki, torsi" autocomplete="off" aria-label="Cari alat atau istilah"></label><div class="pb-saran" aria-label="Contoh pencarian"><span>Coba:</span>'+saran+'</div><div id="pb-hasil" class="pb-hasil" aria-live="polite"></div><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'" data-cari="'+(t[1]+' '+t[2]+' '+t[3]).toLowerCase()+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pb-go" aria-hidden="true">'+svg(IC.panah,16)+'</span></button>'}).join('')+'</div>'+
@@ -189,7 +189,7 @@ function pub(){
   '<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>'+
   '<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'+
   (k?'<h2 class="pb-h">Sekolah</h2>'+sek:profilHtml())+'</main>'+
-  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Pakar1501 · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang aplikasi</a></div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */
@@ -239,13 +239,13 @@ function cari(q){
 function salin(){
  var o=document.getElementById('pb-out'),t=o?(o.innerText||o.textContent||'').trim():'';
  if(!t||/^Isi data/.test(t)){toast('Isi data dulu');return}
- t+='\n(KBM Praktik TBSM)';
+ t+='\n(Ruang Vokasi)';
  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Hasil disalin')},function(){toast('Salin gagal')});else toast('Salin tidak didukung');
 }
 function fab(){var e=document.getElementById('pb-top'),h=document.querySelector('.pb-hero');if(!e||!e.classList||!h||!h.getBoundingClientRect)return;e.classList.toggle('on',h.getBoundingClientRect().bottom<0&&!P.tool)}
 function segar(){var b=document.getElementById('pb-body');if(b)b.innerHTML=isi()}
 function bagi(){
- var d={title:'KBM Praktik TBSM',text:'Alat bantu otomotif gratis dan aplikasi praktik Teknik Sepeda Motor.',url:location.origin+location.pathname};
+ var d={title:'Ruang Vokasi',text:'Alat bantu otomotif gratis dan aplikasi praktik Teknik Sepeda Motor.',url:location.origin+location.pathname};
  if(navigator.share){navigator.share(d).catch(function(){})}
  else if(navigator.clipboard){navigator.clipboard.writeText(d.url).then(function(){toast('Tautan disalin')},function(){toast(d.url)})}
  else toast(d.url);

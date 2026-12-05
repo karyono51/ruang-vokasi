@@ -1,13 +1,13 @@
 {
-  "name": "Pakar1501",
-  "short_name": "Pakar1501",
-  "description": "Penilaian uji praktik TBSM SMKS Darul Fatwa dan SMKS Medina Bandung",
+  "name": "Ruang Vokasi",
+  "short_name": "Ruang Vokasi",
+  "description": "Ruang Vokasi: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F6F7F8",
-  "theme_color": "#2C3E8F",
+  "theme_color": "#0F2B50",
   "icons": [
     {
       "src": "assets/icon-192.png",

@@ -15,6 +15,7 @@ const dist = path.join(root, 'dist');
 /* daftar putih: apa pun yang tidak cocok di sini tidak diterbitkan */
 export const POLA_PUBLIK = [
   /^[^/]+\.html$/,                    // halaman (index, panduan, 404, verifikasi Google)
+  /^smk-[a-z-]+\/index\.html$/,       // pintu masuk sekolah (smk-medina/, smk-darul-fatwa/)
   /^manifest[^/]*\.json$/,
   /^(service-worker\.js|sitemap\.xml|robots\.txt|CNAME|\.nojekyll)$/,
   /^(js|css|assets)\/.+/,
@@ -36,7 +37,7 @@ export function bangun() {
     if (!POLA_PUBLIK.some((re) => re.test(rel))) continue;
     const tujuan = path.join(dist, rel);
     fs.mkdirSync(path.dirname(tujuan), { recursive: true });
-    if (/^[^/]+\.html$/.test(rel) && !rel.startsWith('google')) {
+    if (/^(?:[^/]+\.html|smk-[a-z-]+\/index\.html)$/.test(rel) && !rel.startsWith('google')) {
       fs.writeFileSync(tujuan, sisipCsp(fs.readFileSync(path.join(root, rel), 'utf8'), rel)); html++;
     } else fs.copyFileSync(path.join(root, rel), tujuan);
     n++;

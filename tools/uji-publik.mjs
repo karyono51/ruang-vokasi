@@ -50,13 +50,13 @@ ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips)
   ok(/class="pb-top"[^>]*id="pb-top"|id="pb-top"/.test(h) && css.includes('.pb-top.on') && js.includes("getBoundingClientRect().bottom<0"), 'bilah atas muncul setelah kartu utama tergulir');
   ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
   ok(h.includes('data-pb="alat"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
-  ok(h.includes('pb-pribadi') && h.includes('Injeksi, listrik, dan fitur pintar: otaknya motor zaman now.') && h.includes('Kang Nono, orang di balik Pakar1501') && !h.includes('class="pb-stat"'), 'tanpa ?s=: profil Kang Nono dan judul tema utama tampil, statistik sekolah tidak');
+  ok(h.includes('pb-pribadi') && h.includes('Injeksi, listrik, dan fitur pintar: otaknya motor zaman now.') && h.includes('Kang Nono, orang di balik Ruang Vokasi') && !h.includes('class="pb-stat"'), 'tanpa ?s=: profil Kang Nono dan judul tema utama tampil, statistik sekolah tidak');
   ok((h.match(/class="pb-tk"/g) || []).length === 16 && h.indexOf('id="teknologi"') < h.indexOf('id="alat"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => h.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil di atas alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
 { ctx._sp = 'MEDINA'; const hs = ctx.viewLogin(); ctx._sp = '';
-  ok(!hs.includes('pb-pribadi') && hs.includes('KBM Praktik TBSM') && hs.includes('Masuk aplikasi sekolah') && hs.includes('class="pb-stat"'), '?s=: tampilan sekolah tetap (nama KBM Praktik TBSM, kartu utama, statistik)');
-  ok(!hs.includes('Kang Nono, orang di balik Pakar1501') && (hs.match(/data-pb="masuk"/g) || []).length === 2, '?s=: tanpa profil pribadi, dua tombol Masuk seperti semula');
+  ok(!hs.includes('pb-pribadi') && hs.includes('pb-topb">Ruang Vokasi</span>') && !hs.includes('KBM Praktik TBSM') && hs.includes('Masuk aplikasi sekolah') && hs.includes('class="pb-stat"'), '?s=: tampilan sekolah tetap (nama Ruang Vokasi, kartu utama, statistik)');
+  ok(!hs.includes('Kang Nono, orang di balik Ruang Vokasi') && (hs.match(/data-pb="masuk"/g) || []).length === 2, '?s=: tanpa profil pribadi, dua tombol Masuk seperti semula');
   ok(hs.includes('id="teknologi"') && (hs.match(/class="pb-tk"/g) || []).length === 16, '?s=: bagian teknologi ikut tampil'); }
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
@@ -102,11 +102,11 @@ ok(idxJ['@graph'].some((x) => x['@type'] === 'WebSite') && idxJ['@graph'].some((
 const smap = r('sitemap.xml'), judulSemua = [];
 for (const f of ['teknologi-motor.html', 'kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'cek-aki-motor.html', 'rasio-gir-motor.html', 'torsi-tenaga-motor.html', 'konversi-satuan-motor.html', 'tips-rawat-motor.html']) {
   const p = r(f), t = /<title>(.*?)<\/title>/.exec(p)[1], d = /name="description" content="(.*?)"/.exec(p)[1];
-  ok(p.includes('<link rel="canonical" href="https://karyono51.github.io/praktik-tbsm/' + f + '">'), f + ': canonical');
+  ok(p.includes('<link rel="canonical" href="https://karyono51.github.io/ruang-vokasi/' + f + '">'), f + ': canonical');
   ok((p.match(/<h1>/g) || []).length === 1, f + ': satu h1');
   const tt = t.replace(/&amp;/g, '&');
   ok(tt.length <= 60 && d.length >= 110 && d.length <= 160, f + ': judul <= 60 dan deskripsi 110 sampai 160 huruf (' + tt.length + '/' + d.length + ')');
-  ok(/<meta property="og:image" content="https:\/\/karyono51\.github\.io\/praktik-tbsm\/assets\/og-pakar1501\.jpg">/.test(p) && p.includes('og:image:width" content="1200"') && p.includes('og:image:height" content="630"') && p.includes('og:image:alt'), f + ': og:image 1200x630 dengan teks alternatif');
+  ok(/<meta property="og:image" content="https:\/\/karyono51\.github\.io\/ruang-vokasi\/assets\/og-ruang-vokasi\.jpg">/.test(p) && p.includes('og:image:width" content="1200"') && p.includes('og:image:height" content="630"') && p.includes('og:image:alt'), f + ': og:image 1200x630 dengan teks alternatif');
   ok(p.includes('twitter:card" content="summary_large_image"') && p.includes('twitter:image"') && p.includes('twitter:title') && p.includes('twitter:description'), f + ': kartu Twitter besar lengkap');
   ok(p.includes('hreflang="id"') && p.includes('hreflang="x-default"') && /max-snippet:-1/.test(p), f + ': hreflang dan robots max-snippet');
   { const ids = [...p.matchAll(/<h2 id="([^"]+)"/g)].map((x) => x[1]), tocs = [...p.matchAll(/<nav class="toc"[\s\S]*?<\/nav>/g)];
@@ -116,7 +116,7 @@ for (const f of ['teknologi-motor.html', 'kalkulator-motor.html', 'cek-gejala-mo
     ok(j.some((x) => x['@type'] === 'Person') && j.some((x) => x['@type'] === 'BreadcrumbList') && j[0].image && j[0].author, f + ': JSON-LD memuat penulis, breadcrumb, dan gambar');
     ok(!fq || fq.mainEntity.every((q) => p.includes('<h3>' + q.name.replace(/&/g, '&amp;') + '</h3>')), f + ': tiap pertanyaan FAQPage tampil di halaman'); }
   try { JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(p)[1]); ok(true, ''); } catch (x) { ok(false, f + ': JSON-LD tidak valid'); }
-  ok(smap.includes('/praktik-tbsm/' + f) && sw.includes("'" + f + "'") && idx.includes(f), f + ': ada di sitemap, service worker, dan index');
+  ok(smap.includes('/ruang-vokasi/' + f) && sw.includes("'" + f + "'") && idx.includes(f), f + ': ada di sitemap, service worker, dan index');
   judulSemua.push(t);
 }
 ok(new Set(judulSemua).size === judulSemua.length, 'judul halaman unik');
@@ -134,15 +134,36 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const hd = (x) => x.split('</head>')[0];
   const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
   ok(tI.length <= 60 && dI.length >= 110 && dI.length <= 160, 'beranda: judul <= 60 dan deskripsi 110 sampai 160 huruf (' + tI.length + '/' + dI.length + ')');
-  ok(hd(idx).includes('og:image" content="https://karyono51.github.io/praktik-tbsm/assets/og-pakar1501.jpg"') && hd(idx).includes('summary_large_image') && hd(idx).includes('twitter:image"') && hd(idx).includes('og:image:alt') && hd(idx).includes('hreflang="x-default"'), 'beranda: gambar pratinjau besar, Twitter, hreflang');
+  ok(hd(idx).includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-ruang-vokasi.jpg"') && hd(idx).includes('summary_large_image') && hd(idx).includes('twitter:image"') && hd(idx).includes('og:image:alt') && hd(idx).includes('hreflang="x-default"'), 'beranda: gambar pratinjau besar, Twitter, hreflang');
   const gi = idxJ['@graph'], fqI = gi.find((x) => x['@type'] === 'FAQPage');
   ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === T.FAQ.length, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
-  ok(!fs.readFileSync(root + '/assets/og-pakar1501.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/assets/og-pakar1501.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
+  ok(!fs.readFileSync(root + '/assets/og-ruang-vokasi.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/assets/og-ruang-vokasi.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
   const ns = /<noscript><main[\s\S]*?<\/noscript>/.exec(idx)[0];
   ok(T.PAGES.every((x) => ns.includes('href="' + x[0] + '"')) && ns.includes('tentang.html'), 'noscript beranda menaut ke semua panduan dan tentang');
   const tg = r('tentang.html'), e404 = r('404.html');
   ok(T.PAGES.every((x) => tg.includes('href="' + x[0] + '"')) && tg.includes('NPSN 20253021') && tg.includes('NPSN 20219163') && hd(tg).includes('canonical') && /"AboutPage"/.test(tg) && tg.includes('summary_large_image'), 'tentang: semua panduan tertaut, NPSN, AboutPage, kartu pratinjau');
-  ok(e404.includes('noindex,follow') && !e404.includes('canonical') && !/href="(?!https?:|#)[^"]*"/.test(e404.replace(/<style>[\s\S]*?<\/style>/, '')) && T.PAGES.every((x) => e404.includes('https://karyono51.github.io/praktik-tbsm/' + x[0])), '404: noindex, semua tautan absolut, memuat daftar panduan'); }
+  ok(e404.includes('noindex,follow') && !e404.includes('canonical') && !/href="(?!https?:|#)[^"]*"/.test(e404.replace(/<style>[\s\S]*?<\/style>/, '')) && T.PAGES.every((x) => e404.includes('https://karyono51.github.io/ruang-vokasi/' + x[0])), '404: noindex, semua tautan absolut, memuat daftar panduan'); }
+/* merek Ruang Vokasi, pintu masuk sekolah, struktur nama */
+{
+  const PINTU = { 'smk-medina': ['medina', 'SMKS Medina Bandung', 'icon-medina-512.png'], 'smk-darul-fatwa': ['df', 'SMKS Darul Fatwa', 'icon-df-512.png'] };
+  for (const [d, [par, nama, ik]] of Object.entries(PINTU)) {
+    const p = r(d + '/index.html');
+    ok(/<meta name="robots" content="noindex,follow">/.test(p) && !p.includes('rel="canonical"') && !smap.includes('/' + d + '/'), d + ': noindex, tanpa canonical, tidak masuk sitemap');
+    ok(p.includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/' + ik + '"') && p.includes('og:title" content="' + nama + '"') && p.includes('og:url" content="https://karyono51.github.io/ruang-vokasi/' + d + '/"') && p.includes('og:image:width" content="512"'), d + ': pratinjau hanya satu sekolah, memakai logo apa adanya');
+    ok(p.includes('location.replace("../?s=' + par + '"') && p.includes('<a href="../?s=' + par + '">Ketuk di sini</a>'), d + ': langsung membuka ../?s=' + par + ', ada tautan cadangan');
+    ok(fs.existsSync(root + '/assets/' + ik) && !/(?:src|href)="(?!\.\.\/|https:)[^"#]/.test(p.replace(/<script>[\s\S]*?<\/script>/, '')), d + ': semua tautan lokal memakai ../ dan berkas logo ada');
+    const lain = par === 'medina' ? 'Darul Fatwa' : 'Medina';
+    ok(!p.includes('NPSN') && !p.includes('Jl.') && !p.includes(lain) && p.length < 3500, d + ': hanya pintu masuk (tanpa profil panjang), memuat satu sekolah');
+  }
+  const semuaHtml = fs.readdirSync(root).filter((f) => f.endsWith('.html') && !f.startsWith('google')).concat(Object.keys(PINTU).map((d) => d + '/index.html'));
+  ok(semuaHtml.every((f) => !/Pakar1501|praktik-tbsm|KBM Praktik TBSM/.test(r(f))), 'tidak ada nama Pakar1501, KBM Praktik TBSM, atau alamat praktik-tbsm di halaman publik (handle @pakar1501 tetap boleh)');
+  ok(semuaHtml.every((f) => !r(f).includes('assets/logo.jpg')) && fs.existsSync(root + '/assets/favicon.png') && !fs.existsSync(root + '/assets/logo.jpg') && !fs.existsSync(root + '/assets/og-pakar1501.jpg'), 'favicon baru dipakai, berkas lama (logo.jpg, og-pakar1501.jpg) sudah dibuang');
+  const tg2 = r('tentang.html');
+  ok(['RUANG VOKASI', 'INDONESIAN VOCATIONAL LEARNING PLATFORM', 'Belajar. Berkarya. Berkompetensi.', 'Digital Learning', 'Practical Learning', 'Assessment', 'Portfolio', 'PLATFORM PEMBELAJARAN VOKASI INDONESIA'].every((x) => tg2.includes(x)), 'tentang: kartu merek Ruang Vokasi lengkap (tagline, deskripsi, empat tag)');
+  ok(tg2.includes('<dt>Nama produk</dt><dd>RUANG VOKASI</dd>') && tg2.includes('<dt>Nama sistem</dt><dd>Sistem Pembelajaran dan Asesmen Vokasi</dd>') && tg2.includes('<dt>Singkatan</dt><dd>SIPAV</dd>') && tg2.includes('<dt>Sasaran</dt><dd>SMK/MAK</dd>') && tg2.includes('<dt>Identitas sekolah</dt><dd>dapat dikonfigurasi masing-masing sekolah.</dd>'), 'tentang: struktur nama (produk, sistem, SIPAV, sasaran, identitas sekolah)');
+  const mf = JSON.parse(r('manifest.json'));
+  ok(mf.name === 'Ruang Vokasi' && ['manifest-df.json', 'manifest-medina.json'].every((f) => JSON.parse(r(f)).name.startsWith('Ruang Vokasi - ')), 'manifest: nama Ruang Vokasi (sekolah: Ruang Vokasi - nama sekolah)');
+}
 /* alat baru: aki, gir, tenaga, konversi, pencarian */
 ctx.A.err = ''; ctx.location.hash = '';
 ok(T.TOOLS.length === 8 && T.TOOLS.every((x) => x.length === 4), 'delapan alat, tiap alat punya kata kunci pencarian');
