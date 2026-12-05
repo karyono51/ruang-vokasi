@@ -1,3 +1,9 @@
+## UI/UX: area ketuk header dan tombol Ke atas
+- Audit 29 layar menu (admin, mode lokal) di lebar 390, 360, dan 320 px: tidak ada layar yang melebar ke samping dan tidak ada galat JavaScript. Temuan: tombol header (Buka menu 36x36, pilih sekolah 68x34, Segarkan 30x34) di bawah 44 px, dan halaman panjang (Peta LKPD 7.900 px, Mata pelajaran 5.100 px) tanpa jalan cepat kembali ke atas.
+- `css/ux.css`: area ketuk ketiga tombol header diperluas ke 44 px lewat pseudo-elemen (tampilan tidak berubah).
+- `js/ux.js` langkah 7: tombol bulat Ke atas muncul setelah gulir 900 px, memperhatikan reduced-motion, disembunyikan saat ujian (`V.mode==='exam'`, `body.bs-run`) dan saat cetak.
+- Tidak diubah: tombol "Hapus semua" di Rekap nilai (hanya tampil di mode lokal, tidak di produksi).
+
 ## Ruang Vokasi: merek baru, alamat ruang-vokasi, pintu masuk sekolah
 - Merek publik Pakar1501 diganti **Ruang Vokasi** (nama produk), dengan Sistem Pembelajaran dan Asesmen Vokasi (SIPAV) sebagai nama sistem, sasaran SMK/MAK, identitas sekolah dapat dikonfigurasi per sekolah. Halaman Tentang memuat kartu merek (tagline Belajar. Berkarya. Berkompetensi., deskripsi, empat tag) dan struktur nama.
 - Aset baru: `assets/og-ruang-vokasi.jpg` (1200x630, bergaya kartu merek), `assets/favicon.png`, `assets/icon-192.png` dan `icon-512.png` (topi wisuda putih di tile, latar biru `#0F2B50`). `assets/logo.jpg` dan `assets/og-pakar1501.jpg` dibuang (`up.sh` ikut menghapusnya dari repo). Palet halaman panduan statis dan `theme-color` beralih ke biru tua.

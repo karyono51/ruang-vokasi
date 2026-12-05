@@ -7,7 +7,8 @@
    4. Beranda: catatan bila belum ada nilai; siswa: kartu kelas sendiri di atas; "Terakhir dibuka" dari daftar yang sudah
       disimpan menu-dasbor.js (hanya menu yang memang ada di laci peran aktif).
    5. Tautan "Lewati ke konten" dan penanda main untuk pembaca layar dan papan ketik.
-   6. toast(): satu pesan pada satu waktu, role=status, durasi menyesuaikan panjang pesan. */
+   6. toast(): satu pesan pada satu waktu, role=status, durasi menyesuaikan panjang pesan.
+   7. Tombol Ke atas untuk halaman panjang (muncul setelah gulir 900 px; tidak muncul saat ujian). */
 (function(){
  'use strict';
  function q(s,r){return (r||document).querySelector(s)}
@@ -141,9 +142,38 @@
   document.body.insertBefore(b,document.body.firstChild);
  }
 
+ /* 7. tombol Ke atas: muncul setelah halaman digulir jauh (daftar panjang di HP), tidak muncul saat ujian */
+ function keAtas(){
+  var b=q('.ux-top');
+  if(!b){
+   b=document.createElement('button');b.type='button';b.className='ux-top';b.hidden=true;
+   b.setAttribute('aria-label','Kembali ke atas halaman');
+   try{
+    var NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),ph=document.createElementNS(NS,'path');
+    sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('width','20');sv.setAttribute('height','20');sv.setAttribute('fill','none');
+    sv.setAttribute('stroke','currentColor');sv.setAttribute('stroke-width','2.4');sv.setAttribute('stroke-linecap','round');sv.setAttribute('stroke-linejoin','round');sv.setAttribute('aria-hidden','true');
+    ph.setAttribute('d','M6 15l6-6 6 6');sv.appendChild(ph);b.appendChild(sv);
+   }catch(e){b.textContent='↑'}
+   b.addEventListener('click',function(){
+    var kurang=false;try{kurang=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){}
+    try{window.scrollTo({top:0,behavior:kurang?'auto':'smooth'})}catch(e){window.scrollTo(0,0)}
+   });
+   if(document.body)document.body.appendChild(b);
+  }
+  return b;
+ }
+ function aturKeAtas(){
+  try{var b=keAtas();if(b)b.hidden=ujian()||(window.pageYOffset||0)<900}catch(e){}
+ }
+ var jadwalTop=0;
+ if(typeof window.addEventListener==='function')window.addEventListener('scroll',function(){
+  if(jadwalTop)return;
+  jadwalTop=window.requestAnimationFrame?window.requestAnimationFrame(function(){jadwalTop=0;aturKeAtas()}):setTimeout(function(){jadwalTop=0;aturKeAtas()},50);
+ },{passive:true});
+
  function aman(){
   if(ujian())return;
-  var langkah=[barisNavigasi,labelKolom,tombolSandi,beranda,aksiBank,petunjukGeser,konten];
+  var langkah=[barisNavigasi,labelKolom,tombolSandi,beranda,aksiBank,petunjukGeser,konten,aturKeAtas];
   for(var i=0;i<langkah.length;i++){try{langkah[i]()}catch(e){}}
  }
 

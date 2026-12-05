@@ -46,4 +46,8 @@ Tidak ada luapan horizontal di 29 layar (320 px), tidak ada galat JS, kontras te
 - Mode Appwrite dan font Google belum diuji di lingkungan ini.
 - Pemisahan lebih tegas untuk "Hapus semua" di Rekap nilai.
 
+## Area ketuk header dan tombol Ke atas
+- Tombol header (menu, sekolah, segarkan) kini punya area ketuk 44 px (pseudo-elemen `::after`, inset -6 px).
+- Tombol **Ke atas** (`.ux-top`, `ux.js` langkah 7): muncul setelah gulir 900 px, di atas bar bawah; tidak muncul di layar ujian dan saat cetak.
+
 Uji: `node tools/uji-ux.mjs` (21 pemeriksaan). Regresi penuh: `node tools/regresi.mjs --cepat` bersih.

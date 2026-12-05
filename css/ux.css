@@ -209,3 +209,13 @@ details[class]:not(.lip)>summary.note::-webkit-details-marker{display:none}
 details[class]:not(.lip)>summary.note::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
 details[class]:not(.lip)[open]>summary.note::after{transform:rotate(225deg);margin-top:3px}
 details[class]:not(.lip)>summary.note{justify-content:flex-start}
+
+/* 7. Area ketuk tombol header minimal 44 px (tampilan tetap) dan tombol Ke atas untuk halaman panjang */
+header.top [data-act="drawer"],header.top [data-act="schswitch"],header.top [data-act="refresh"]{position:relative}
+header.top [data-act="drawer"]::after,header.top [data-act="schswitch"]::after,header.top [data-act="refresh"]::after{content:"";position:absolute;inset:-6px -5px}
+.ux-top{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);padding:0;cursor:pointer}
+.ux-top[hidden]{display:none}
+.ux-top:active{background:var(--accent-soft)}
+.ux-top:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.bs-run .ux-top{display:none}
+@media print{.ux-top{display:none}}
