@@ -189,7 +189,7 @@ function pub(){
   (k?'':'<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>')+
   (k?'':'<h2 class="pb-h">Pertanyaan umum</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>')+
   (k?'<h2 class="pb-h">Profil sekolah</h2>'+sek:profilHtml())+'</main>'+
-  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+(k?'':'<a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a>')+'</div><p class="note">'+(k?'© 2026 '+k.nama:'© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+(k?'':'<a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a>')+'</div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */

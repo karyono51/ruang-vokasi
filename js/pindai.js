@@ -829,7 +829,7 @@ function pdSusun(ps,ukuran,judul){
   doc.addImage(p.d,'JPEG',x,y,w,h,undefined,'FAST');
   if(p.ow&&p.ow.length)pdLapisTeks(doc,p.ow,x,y,w,h);
  });
- try{doc.setProperties({title:judul||'Dokumen pindai',subject:'Dokumen hasil pindai',creator:schNama()})}catch(e){}
+ try{doc.setProperties({title:judul||'Dokumen pindai',subject:'Dokumen hasil pindai',creator:'Praktik TBSM'})}catch(e){}
  return doc.output('datauristring').replace(/^data:application\/pdf;[^,]*base64,/,'data:application/pdf;base64,');
 }
 function pdKecilHal(p,k){

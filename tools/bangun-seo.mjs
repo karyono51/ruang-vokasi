@@ -20,7 +20,7 @@ const TEK = D.TEK;
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /* tautan istilah ke kamus: kam('Kiprok') atau kam('Spul / ACG', 'spul') */
 const kam = (k, teks) => KM.some((x) => x[0] === k) ? `<a href="kamus-otomotif.html#${slug(k)}">${e(teks || k)}</a>` : e(teks || k);
-const BASE = 'https://karyono51.github.io/ruang-vokasi/', TGL = '2026-12-04';
+const BASE = 'https://karyono51.github.io/ruang-vokasi/', TGL = '2026-12-06';
 const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const f = (x, d = 2) => x.toLocaleString('id-ID', { maximumFractionDigits: d });
 const SEK = [['SMKS Darul Fatwa', 'Jl. Letda Lukito No. 90, Jatiroke, Kec. Jatinangor, Kab. Sumedang, Jawa Barat 45363'], ['SMKS Medina Bandung', 'Jl. K.H. Ahmad Dahlan No. 13–15, Kel. Burangrang, Kec. Lengkong, Kota Bandung, Jawa Barat 40262']];
@@ -87,7 +87,7 @@ const isi = {
 };
 const CSS = ':root{color-scheme:light dark;--bg:#F2F5FA;--sf:#fff;--ink:#121C2B;--mu:#56657C;--ln:#D9E1EC;--ac:#0F2B50;--rd:#D0101E}@media(prefers-color-scheme:dark){:root{--bg:#0A1220;--sf:#101B2E;--ink:#E6EDF7;--mu:#9FB1C9;--ln:#22314A;--ac:#8DB8F2;--rd:#FF6B76}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Plus Jakarta Sans",system-ui,sans-serif}a{color:var(--ac)}header{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--ac) 0 72%,var(--rd) 72% 100%) 1;background:var(--sf)}.w{max-width:680px;margin:0 auto;padding:0 18px}header .w{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}header b{flex:1;font-size:15px}.btn{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--ac);color:var(--bg);font-weight:700;text-decoration:none}nav.bc{font-size:13px;color:var(--mu);padding:14px 0 0}h1{font-size:clamp(25px,6vw,32px);line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}h2{font-size:20px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--ln)}li{margin:6px 0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln)}.cta{margin:30px 0;padding:18px;border-radius:18px;background:var(--sf);border:1px solid var(--ln)}.cta p{margin:0 0 12px}footer{margin-top:36px;padding:20px 0 40px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mu)}address{font-style:normal;margin:4px 0 10px}ul.l{list-style:none;padding:0}ul.l li{margin:8px 0}';
 /* ====================== SEO: judul, deskripsi, penulis, gambar pratinjau ====================== */
-const TGL_ID = '4 Desember 2026', TGL_TERBIT = '2026-12-02';
+const TGL_ID = '6 Desember 2026', TGL_TERBIT = '2026-12-02';
 const OG = BASE + 'assets/og-ruang-vokasi.jpg';
 const OG_ALT = 'Ruang Vokasi: Belajar. Berkarya. Berkompetensi. Platform pembelajaran vokasi Indonesia';
 const BRAND = ' | Ruang Vokasi';
@@ -248,9 +248,15 @@ const WARNA = { MEDINA: '#006030', DF: '#00743A' };
 const PINTU = [['smk-medina', 'MEDINA'], ['smk-darul-fatwa', 'DF']];
 const CSS_PINTU = ':root{color-scheme:light dark;--bg:#F2F5FA;--ink:#121C2B;--mu:#56657C;--ac:#0F2B50}@media(prefers-color-scheme:dark){:root{--bg:#0A1220;--ink:#E6EDF7;--mu:#9FB1C9;--ac:#8DB8F2}}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-align:center}main{padding:24px;max-width:420px}img{width:96px;height:96px;object-fit:contain}h1{font-size:22px;line-height:1.25;margin:14px 0 6px}p{margin:6px 0;color:var(--mu)}a{color:var(--ac);font-weight:700}';
 function pintu(dir, kode) {
-  const c = SC.L[kode], url = BASE + dir + '/', tujuan = '../?s=' + c.param;
-  const gambar = BASE + c.icon.replace('-192.', '-512.'), logo = '../' + c.file;
-  const ttl = c.nama, desk = 'Portal pembelajaran dan penilaian praktik ' + c.nama + '.', alt = 'Logo ' + c.nama;
+  const c = SC.L[kode], url = BASE + dir + '/', masuk = '../?s=' + c.param + '#masuk';
+  const gambar = BASE + 'assets/og-' + c.param + '.jpg', logo = '../' + c.file, alt = 'Logo ' + c.nama;
+  const ttl = c.nama + ': Portal Praktik Teknik Sepeda Motor', desk = 'Portal pembelajaran dan penilaian praktik ' + c.program.replace('Program Keahlian ', '') + ' ' + c.nama + ', ' + c.kota + '. LKPD, ujian, dan nilai.';
+  if (ttl.length > 70 || desk.length < 80 || desk.length > 170) throw new Error(dir + ': judul atau deskripsi di luar batas (' + ttl.length + ', ' + desk.length + ')');
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'HighSchool', '@id': url + '#sekolah', name: c.nama, url, logo: BASE + c.file, image: gambar, description: desk, address: { '@type': 'PostalAddress', streetAddress: c.a1.replace(/,$/, ''), addressLocality: c.kota, addressCountry: 'ID' }, identifier: { '@type': 'PropertyValue', propertyID: 'NPSN', value: c.npsn } },
+    { '@type': 'WebPage', '@id': url + '#halaman', url, name: ttl, description: desk, inLanguage: 'id', dateModified: TGL, about: { '@id': url + '#sekolah' }, primaryImageOfPage: gambar },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: c.nama, item: url }] }] };
+  const warna = WARNA[kode], peta = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.nama + ', ' + c.alamat);
   return `<!doctype html>
 <html lang="id">
 <head>
@@ -258,23 +264,30 @@ function pintu(dir, kode) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${e(ttl)}</title>
 <meta name="description" content="${e(desk)}">
-<meta name="robots" content="noindex,follow">
-<meta name="theme-color" content="${WARNA[kode]}">
-<meta property="og:type" content="website"><meta property="og:title" content="${e(c.nama)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${e(c.nama)}"><meta property="og:locale" content="id_ID">
-<meta property="og:image" content="${gambar}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="${e(alt)}">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="${e(c.nama)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${gambar}"><meta name="twitter:image:alt" content="${e(alt)}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="id" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">
+<meta name="author" content="${e(c.nama)}">
+<meta name="theme-color" content="${warna}">
+<meta property="og:type" content="website"><meta property="og:title" content="${e(ttl)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${e(c.nama)}"><meta property="og:locale" content="id_ID">
+<meta property="og:image" content="${gambar}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(alt)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(ttl)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${gambar}"><meta name="twitter:image:alt" content="${e(alt)}">
 <link rel="icon" href="${logo}">
 <link rel="apple-touch-icon" href="../${c.icon}">
-<style>${CSS_PINTU.replace('#0F2B50', WARNA[kode])}</style>
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<style>${CSS_PINTU.replace('#0F2B50', warna)}main{padding:28px 22px}.b{display:block;margin:18px auto 0;max-width:320px;padding:14px 18px;border-radius:12px;background:${warna};color:#fff;text-decoration:none;font-weight:700}address{font-style:normal}footer{margin-top:26px;font-size:13px;color:var(--mu)}</style>
 </head>
 <body>
 <main>
 <img src="${logo}" alt="${e(alt)}" width="96" height="96">
 <h1>${e(c.nama)}</h1>
-<p>Membuka portal ${e(c.nama)}…</p>
-<p><a href="${tujuan}">Ketuk di sini</a> bila halaman tidak berpindah sendiri.</p>
+<p>${e(c.program)}</p>
+<p>Portal pembelajaran dan penilaian praktik: LKPD, latihan dan ujian, serta rekap nilai untuk warga ${e(c.nama)}.</p>
+<a class="b" href="${masuk}">Masuk sebagai warga ${e(c.nama)}</a>
+<p><address>${e(c.alamat)}<br>NPSN ${c.npsn}</address></p>
+<p><a href="${peta}" rel="noopener">Buka peta</a></p>
+<footer>© 2026 ${e(c.nama)} | supported by @pakar1501</footer>
 </main>
-<script>location.replace(${JSON.stringify(tujuan)}+location.hash)</script>
 </body>
 </html>
 `;
@@ -294,7 +307,7 @@ function halaman404() {
 fs.writeFileSync(path.join(root, '404.html'), halaman404());
 
 /* sitemap.xml: beranda, tentang, semua panduan (404.html sengaja tidak ada) */
-const urls = [BASE, BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0])];
+const urls = [BASE, BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => ` <url><loc>${u}</loc><lastmod>${TGL}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
 /* index.html: kepala SEO, JSON-LD (penulis, FAQ, daftar panduan, halaman) dan isi <noscript> disamakan dengan data di atas. Aman dijalankan berulang */

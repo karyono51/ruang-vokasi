@@ -194,7 +194,7 @@ function kop(doc,judul){
 }
 function foot(doc){
  var n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
- for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8).setTextColor(120).text(schNama()+' - dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),14,H-8).text('Halaman '+i+'/'+n,W-14,H-8,{align:'right'})}
+ for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8).setTextColor(120).text((typeof schNama==='function'?schNama():'Praktik TBSM')+' - dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),14,H-8).text('Halaman '+i+'/'+n,W-14,H-8,{align:'right'})}
 }
 function ttd(doc,y,labels){
  var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();

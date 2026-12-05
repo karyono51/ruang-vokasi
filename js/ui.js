@@ -51,7 +51,7 @@ function render(){
   row('acuan','Acuan','Rubrik dan standar penilaian','acuan',cur==='acuan')+
   '<div class="chip">'+svg(ICO.keluar,16)+'Sesi</div>'+row('gantisandi','Ganti sandi','Ubah sandi akun ini','akun',false)+row('segarkan','Segarkan data','Ambil data terbaru dari server','refresh',false)+row('perbarui','Perbarui aplikasi','<span id="appver">Cek pembaruan aplikasi</span>','refresh',false)+row('keluar','Keluar','Akhiri sesi di perangkat ini','keluar',false,'danger')+
   '</div></aside>';
- var foot='<footer class="school"><span>© 2026 '+schNama()+'</span></footer>';
+ var foot='<footer class="school"><span>© 2026 '+schNama()+'</span><i aria-hidden="true">|</i><span>supported by @pakar1501</span></footer>';
  var open=document.body.classList.contains('dr-open');
  $('#app').innerHTML=head+'<main class="stack'+(home?' home':'')+'">'+body+foot+'</main>'+sh;
  document.body.classList.toggle('has-bar',V.mode==='exam');

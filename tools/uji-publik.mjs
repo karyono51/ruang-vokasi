@@ -111,7 +111,7 @@ for (const f of ['teknologi-motor.html', 'kalkulator-motor.html', 'cek-gejala-mo
   ok(p.includes('hreflang="id"') && p.includes('hreflang="x-default"') && /max-snippet:-1/.test(p), f + ': hreflang dan robots max-snippet');
   { const ids = [...p.matchAll(/<h2 id="([^"]+)"/g)].map((x) => x[1]), tocs = [...p.matchAll(/<nav class="toc"[\s\S]*?<\/nav>/g)];
     ok(new Set(ids).size === ids.length && (!tocs.length || [...tocs[0][0].matchAll(/href="#([^"]+)"/g)].every((x) => ids.includes(x[1]))), f + ': id h2 unik dan tiap tautan daftar isi punya tujuan'); }
-  ok(/<time datetime="2026-12-04">4 Desember 2026<\/time>/.test(p) && /Kang Nono/.test(p), f + ': penulis dan tanggal pembaruan tampil');
+  ok(/<time datetime="2026-12-06">6 Desember 2026<\/time>/.test(p) && /Kang Nono/.test(p), f + ': penulis dan tanggal pembaruan tampil');
   { const j = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(p)[1])['@graph'], fq = j.find((x) => x['@type'] === 'FAQPage');
     ok(j.some((x) => x['@type'] === 'Person') && j.some((x) => x['@type'] === 'BreadcrumbList') && j[0].image && j[0].author, f + ': JSON-LD memuat penulis, breadcrumb, dan gambar');
     ok(!fq || fq.mainEntity.every((q) => p.includes('<h3>' + q.name.replace(/&/g, '&amp;') + '</h3>')), f + ': tiap pertanyaan FAQPage tampil di halaman'); }
@@ -129,7 +129,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
   ok(idj.length === T.PAGES.length && idj.length === 10 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 10 panduan sama dengan PAGES, posisi berurutan');
   ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
-  ok((smap.match(/<loc>/g) || []).length === 12 && (smap.match(/<lastmod>2026-12-04<\/lastmod>/g) || []).length === 12 && !smap.includes('404.html'), 'sitemap: 12 alamat (beranda, tentang, 10 panduan), tanggal sama, tanpa 404'); }
+  ok((smap.match(/<loc>/g) || []).length === 14 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 14 && !smap.includes('404.html'), 'sitemap: 14 alamat (beranda, tentang, 10 panduan, 2 sekolah), tanggal sama, tanpa 404'); }
 { /* beranda, tentang, 404 */
   const hd = (x) => x.split('</head>')[0];
   const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
@@ -148,12 +148,11 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const PINTU = { 'smk-medina': ['medina', 'SMKS Medina Bandung', 'icon-medina-512.png'], 'smk-darul-fatwa': ['df', 'SMKS Darul Fatwa', 'icon-df-512.png'] };
   for (const [d, [par, nama, ik]] of Object.entries(PINTU)) {
     const p = r(d + '/index.html');
-    ok(/<meta name="robots" content="noindex,follow">/.test(p) && !p.includes('rel="canonical"') && !smap.includes('/' + d + '/'), d + ': noindex, tanpa canonical, tidak masuk sitemap');
-    ok(p.includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/' + ik + '"') && p.includes('og:title" content="' + nama + '"') && p.includes('og:url" content="https://karyono51.github.io/ruang-vokasi/' + d + '/"') && p.includes('og:image:width" content="512"'), d + ': pratinjau hanya satu sekolah, memakai logo apa adanya');
-    ok(p.includes('location.replace("../?s=' + par + '"') && p.includes('<a href="../?s=' + par + '">Ketuk di sini</a>'), d + ': langsung membuka ../?s=' + par + ', ada tautan cadangan');
-    ok(fs.existsSync(root + '/assets/' + ik) && !/(?:src|href)="(?!\.\.\/|https:)[^"#]/.test(p.replace(/<script>[\s\S]*?<\/script>/, '')), d + ': semua tautan lokal memakai ../ dan berkas logo ada');
+    ok(/<meta name="robots" content="index,follow/.test(p) && p.includes('rel="canonical" href="https://karyono51.github.io/ruang-vokasi/' + d + '/"') && smap.includes('/' + d + '/'), d + ': bisa diindeks, ada canonical, masuk sitemap');
+    ok(p.includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-' + par + '.jpg"') && p.includes('og:site_name" content="' + nama + '"') && p.includes('og:image:width" content="1200"') && fs.existsSync(root + '/assets/og-' + par + '.jpg'), d + ': pratinjau 1200x630 hanya satu sekolah');
+    ok(p.includes('"@type":"HighSchool"') && p.includes('"NPSN"') && p.includes('href="../?s=' + par + '#masuk"') && p.includes('supported by @pakar1501'), d + ': JSON-LD HighSchool, tombol masuk, kredit @pakar1501');
     const lain = par === 'medina' ? 'Darul Fatwa' : 'Medina';
-    ok(!p.includes('NPSN') && !p.includes('Jl.') && !p.includes(lain) && p.length < 3500, d + ': hanya pintu masuk (tanpa profil panjang), memuat satu sekolah');
+    ok(!p.includes(lain) && !p.includes('Ruang Vokasi') && fs.existsSync(root + '/assets/' + ik), d + ': hanya satu identitas (tanpa sekolah lain dan tanpa Ruang Vokasi)');
   }
   const semuaHtml = fs.readdirSync(root).filter((f) => f.endsWith('.html') && !f.startsWith('google')).concat(Object.keys(PINTU).map((d) => d + '/index.html'));
   ok(semuaHtml.every((f) => !/Pakar1501|praktik-tbsm|KBM Praktik TBSM/.test(r(f))), 'tidak ada nama Pakar1501, KBM Praktik TBSM, atau alamat praktik-tbsm di halaman publik (handle @pakar1501 tetap boleh)');
