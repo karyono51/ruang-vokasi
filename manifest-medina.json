@@ -1,13 +1,13 @@
 {
-  "name": "Ruang Vokasi - SMKS Medina Bandung",
-  "short_name": "TBSM Medina",
-  "description": "Penilaian uji praktik TBSM SMKS Medina Bandung",
+  "name": "SMKS Medina Bandung",
+  "short_name": "SMKS Medina",
+  "description": "Portal pembelajaran dan penilaian praktik Teknik Sepeda Motor SMKS Medina Bandung",
   "lang": "id",
   "start_url": "./?s=medina",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#0B6B3A",
+  "theme_color": "#006030",
   "icons": [
     {
       "src": "assets/icon-medina-192.png",

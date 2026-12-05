@@ -1,13 +1,13 @@
 {
-  "name": "Ruang Vokasi - SMKS Darul Fatwa",
-  "short_name": "TBSM DF",
-  "description": "Penilaian uji praktik TBSM SMKS Darul Fatwa",
+  "name": "SMKS Darul Fatwa",
+  "short_name": "SMKS Darul Fatwa",
+  "description": "Portal pembelajaran dan penilaian praktik Teknik Sepeda Motor SMKS Darul Fatwa",
   "lang": "id",
   "start_url": "./?s=df",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F7F4",
-  "theme_color": "#009A4E",
+  "background_color": "#FFFFFF",
+  "theme_color": "#00743A",
   "icons": [
     {
       "src": "assets/icon-df-192.png",

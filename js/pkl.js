@@ -801,7 +801,7 @@ function pkTtd(doc,y,kiri,kanan){
 }
 function pkPdfFoot(doc){
  var n=doc.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
- for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8).setTextColor(120).text('KBM Praktik TBSM - PKL - dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),14,H-8).text('Halaman '+i+'/'+n,W-14,H-8,{align:'right'})}
+ for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8).setTextColor(120).text(schNama()+' - PKL - dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),14,H-8).text('Halaman '+i+'/'+n,W-14,H-8,{align:'right'})}
  doc.setTextColor(0);
 }
 function pkPdfIdent(doc,rows,y){

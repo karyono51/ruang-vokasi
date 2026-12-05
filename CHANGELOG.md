@@ -1029,3 +1029,6 @@ Prodi `PKL` dengan empat elemen CP (SFT, HSP, HSG, WIR) ditambahkan ke matriks (
 - **Simpan di atas**: tombol Simpan (Kirim absen pada form absen) dan Batal kini tepat di bawah judul formulir, dengan pesan galat langsung di bawahnya. Tombol di bagian bawah dihapus.
 - **Basmalah**: bar atas aplikasi (semua halaman dan semua peran) memuat lafaz basmalah di atas sapaan "Halo" (`.bsm` di `css/app.css`, `js/ui.js`).
 - `tools/uji-pkl.mjs` kini 134 butir.
+
+## Rebranding tiga identitas
+- Ruang Vokasi, SMKS Medina Bandung, dan SMKS Darul Fatwa kini berdiri sendiri; tidak ada lagi identitas yang bercampur di beranda, layar muat, login, tentang, data terstruktur, manifest, dan judul tab. Lihat docs-IDENTITAS.md.

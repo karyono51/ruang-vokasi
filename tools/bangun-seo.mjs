@@ -95,8 +95,7 @@ const ORG_ID = BASE + '#ruang-vokasi', PERSON_ID = BASE + '#kang-nono', SITUS_ID
 const NPSN = { 'SMKS Darul Fatwa': '20253021', 'SMKS Medina Bandung': '20219163' };
 const PENULIS = {
   '@type': 'Person', '@id': PERSON_ID, name: 'Karyono, S.T.', alternateName: ['Kang Nono', '@pakar1501'],
-  jobTitle: 'Guru Teknik Bisnis Sepeda Motor', image: BASE + 'assets/kang-nono.jpg', url: BASE + 'tentang.html',
-  worksFor: [{ '@type': 'HighSchool', name: 'SMKS Darul Fatwa' }, { '@type': 'HighSchool', name: 'SMKS Medina Bandung' }]
+  jobTitle: 'Guru Teknik Bisnis Sepeda Motor', image: BASE + 'assets/kang-nono.jpg', url: BASE + 'tentang.html'
 };
 const ORG = { '@type': 'Organization', '@id': ORG_ID, name: 'Ruang Vokasi', alternateName: ['SIPAV', 'Sistem Pembelajaran dan Asesmen Vokasi'], url: BASE, logo: { '@type': 'ImageObject', url: BASE + 'assets/icon-512.png', width: 512, height: 512 }, founder: { '@id': PERSON_ID } };
 const GAMBAR = { '@type': 'ImageObject', url: OG, width: 1200, height: 630 };
@@ -143,7 +142,7 @@ const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-
   `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(ttl)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${OG}"><meta name="twitter:image:alt" content="${e(OG_ALT)}">`
 ].join('\n');
 
-const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran vokasi. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.${SEK.map((s) => `<address><b>${e(s[0])}</b><br>${e(s[1])}</address>`).join('')}<a href="./">Beranda</a> · <a href="tentang.html">Tentang aplikasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 SMKS Darul Fatwa · SMKS Medina Bandung | supported by @pakar1501</div></footer>`;
+const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.<a href="./">Beranda</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 Ruang Vokasi | supported by @pakar1501</div></footer>`;
 const kepalaHalaman = `<header><div class="w"><b>Ruang Vokasi</b><a class="btn" href="./">Beranda</a></div></header>`;
 const ikon = '<meta name="theme-color" content="#0F2B50">\n<link rel="icon" href="assets/favicon.png">\n<link rel="apple-touch-icon" href="assets/icon-192.png">';
 const bungkus = ({ meta, ld, isiBody, css = CSS2, ikonHtml = ikon }) => `<!doctype html>
@@ -206,13 +205,11 @@ const TOPI = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12 60 26 
 const TAG = ['Digital Learning', 'Practical Learning', 'Assessment', 'Portfolio'];
 const NAMA = [['Nama produk', 'RUANG VOKASI'], ['Nama sistem', 'Sistem Pembelajaran dan Asesmen Vokasi'], ['Singkatan', 'SIPAV'], ['Sasaran', 'SMK/MAK'], ['Identitas sekolah', 'dapat dikonfigurasi masing-masing sekolah.']];
 function tentang() {
-  const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi: Platform Pembelajaran SMK', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Dipakai di SMKS Darul Fatwa dan SMKS Medina Bandung.';
+  const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi: Platform Pembelajaran SMK', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Lengkap dengan alat bantu otomotif gratis.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('tentang.html: judul atau deskripsi terlalu panjang (' + ttl.length + ', ' + desk.length + ')');
-  const sekolah = SEK.map((s, i) => ({ '@type': 'HighSchool', '@id': BASE + (i ? '#medina' : '#df'), name: s[0], address: s[1], identifier: { '@type': 'PropertyValue', propertyID: 'NPSN', value: NPSN[s[0]] } }));
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, about: [{ '@id': ORG_ID }, { '@id': PERSON_ID }, { '@id': BASE + '#df' }, { '@id': BASE + '#medina' }], primaryImageOfPage: GAMBAR },
-    crumbs('Tentang', url), PENULIS, ORG, ...sekolah] };
-  const sek = SEK.map((s, i) => `<h3>${e(s[0])}</h3>\n<address>${e(s[1])}<br>NPSN ${NPSN[s[0]]}</address>\n<p><a class="btn blok" href="./?s=${i ? 'medina' : 'df'}#masuk">Masuk sebagai warga ${e(s[0])}</a></p>`).join('\n');
+    { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, about: [{ '@id': ORG_ID }, { '@id': PERSON_ID }], primaryImageOfPage: GAMBAR },
+    crumbs('Tentang', url), PENULIS, ORG] };
   const kartu = `<section class="merek" aria-label="Identitas Ruang Vokasi"><div class="mk-h"><span class="mk-ic">${TOPI}</span><div><b>RUANG VOKASI</b><small>INDONESIAN VOCATIONAL LEARNING PLATFORM</small></div></div><hr><p class="mk-t">Belajar. Berkarya. Berkompetensi.</p><p>Platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK.</p><ul>${TAG.map((t) => `<li>${t}</li>`).join('')}</ul><p class="mk-f">PLATFORM PEMBELAJARAN VOKASI INDONESIA</p></section>`;
   return bungkus({
     meta: metaSeo({ url, ttl, desk, tipe: 'website' }), ld,
@@ -220,9 +217,9 @@ function tentang() {
 <nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › Tentang</nav>
 <h1>Tentang Ruang Vokasi</h1>
 ${kartu}
-<p>Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Saat ini dipakai di SMKS Darul Fatwa dan SMKS Medina Bandung untuk Program Keahlian Teknik Sepeda Motor, lengkap dengan alat bantu dan panduan motor gratis buatan Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor. Aplikasi dapat dipasang di ponsel.</p>
+<p>Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Dirancang untuk SMK, lengkap dengan alat bantu dan panduan motor gratis buatan Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor. Aplikasi dapat dipasang di ponsel.</p>
 <p><a class="btn blok" href="./#masuk">Masuk ke aplikasi</a></p>
-<p>Akun diberikan oleh sekolah. Belum punya akun? <a href="./">Buka beranda dengan alat bantu otomotif gratis</a>.</p>
+<p>Akun diberikan oleh sekolah Anda. Belum punya akun? <a href="./">Buka beranda dengan alat bantu otomotif gratis</a>.</p>
 <h2 id="nama">Struktur nama</h2>
 <dl class="nama">${NAMA.map((n) => `<dt>${e(n[0])}</dt><dd>${e(n[1])}</dd>`).join('')}</dl>
 <h2 id="fitur">Fitur</h2>
@@ -236,8 +233,6 @@ ${kartu}
 </ul>
 <h2 id="panduan">Panduan dan alat bantu gratis</h2>
 <ul class="l">${PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('')}</ul>
-<h2 id="sekolah">Sekolah</h2>
-${sek}
 </main>`
   });
 }
@@ -249,12 +244,13 @@ fs.writeFileSync(path.join(root, 'tentang.html'), tentang());
 const sekSrc = fs.readFileSync(path.join(root, 'js/sekolah.js'), 'utf8');
 const SC = {}; vm.createContext(SC);
 vm.runInContext("var LOGO_DF='',LOGO_MEDINA='';" + sekSrc.slice(sekSrc.indexOf('var SCH_LIST='), sekSrc.indexOf('var SCH_URUT')) + ';this.L=SCH_LIST', SC);
+const WARNA = { MEDINA: '#006030', DF: '#00743A' };
 const PINTU = [['smk-medina', 'MEDINA'], ['smk-darul-fatwa', 'DF']];
 const CSS_PINTU = ':root{color-scheme:light dark;--bg:#F2F5FA;--ink:#121C2B;--mu:#56657C;--ac:#0F2B50}@media(prefers-color-scheme:dark){:root{--bg:#0A1220;--ink:#E6EDF7;--mu:#9FB1C9;--ac:#8DB8F2}}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;text-align:center}main{padding:24px;max-width:420px}img{width:96px;height:96px;object-fit:contain}h1{font-size:22px;line-height:1.25;margin:14px 0 6px}p{margin:6px 0;color:var(--mu)}a{color:var(--ac);font-weight:700}';
 function pintu(dir, kode) {
   const c = SC.L[kode], url = BASE + dir + '/', tujuan = '../?s=' + c.param;
   const gambar = BASE + c.icon.replace('-192.', '-512.'), logo = '../' + c.file;
-  const ttl = c.nama + ' | Ruang Vokasi', desk = 'Masuk ke Ruang Vokasi ' + c.nama + '.', alt = 'Logo ' + c.nama;
+  const ttl = c.nama, desk = 'Portal pembelajaran dan penilaian praktik ' + c.nama + '.', alt = 'Logo ' + c.nama;
   return `<!doctype html>
 <html lang="id">
 <head>
@@ -263,19 +259,19 @@ function pintu(dir, kode) {
 <title>${e(ttl)}</title>
 <meta name="description" content="${e(desk)}">
 <meta name="robots" content="noindex,follow">
-<meta name="theme-color" content="#0F2B50">
-<meta property="og:type" content="website"><meta property="og:title" content="${e(c.nama)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="Ruang Vokasi"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="${WARNA[kode]}">
+<meta property="og:type" content="website"><meta property="og:title" content="${e(c.nama)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${e(c.nama)}"><meta property="og:locale" content="id_ID">
 <meta property="og:image" content="${gambar}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="${e(alt)}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${e(c.nama)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${gambar}"><meta name="twitter:image:alt" content="${e(alt)}">
 <link rel="icon" href="${logo}">
 <link rel="apple-touch-icon" href="../${c.icon}">
-<style>${CSS_PINTU}</style>
+<style>${CSS_PINTU.replace('#0F2B50', WARNA[kode])}</style>
 </head>
 <body>
 <main>
 <img src="${logo}" alt="${e(alt)}" width="96" height="96">
 <h1>${e(c.nama)}</h1>
-<p>Membuka Ruang Vokasi…</p>
+<p>Membuka portal ${e(c.nama)}…</p>
 <p><a href="${tujuan}">Ketuk di sini</a> bila halaman tidak berpindah sendiri.</p>
 </main>
 <script>location.replace(${JSON.stringify(tujuan)}+location.hash)</script>
@@ -312,13 +308,16 @@ function patchIndex() {
   h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }) + '\n');
   const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h);
   const j = JSON.parse(m[1]);
-  const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage'].includes(x['@type']));
+  const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage', 'HighSchool'].includes(x['@type']));
   const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
   const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
   g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL, author: { '@id': PERSON_ID } },
     { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: FAQ.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
     PENULIS, ORG);
+  /* Ruang Vokasi berdiri sendiri: tidak ada rujukan ke sekolah di data terstruktur beranda */
+  { const bersih = JSON.stringify(g).replace(/,?\{\\?"@id\\?":\\?"[^"]*#(df|medina)\\?"\}/g, '').replace(/\s*untuk warga SMKS Darul Fatwa dan SMKS Medina Bandung dengan akun dari sekolah\./g, ' dengan akun dari sekolah masing-masing.');
+    g.length = 0; g.push(...JSON.parse(bersih)); }
   j['@graph'] = g;
   h = h.replace(m[0], () => `<script type="application/ld+json">${JSON.stringify(j)}</script>`);
   const ul = '<ul>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';

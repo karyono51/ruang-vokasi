@@ -35,7 +35,7 @@ ok(/class="pb( pb-pribadi)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 &
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
 ok(h.includes('assets/kang-nono.jpg') && fs.existsSync(root + '/assets/kang-nono.jpg'), 'profil Kang Nono: foto figur tampil dan berkasnya ada');
-ok(h.includes('class="pb-qt"') && h.includes('<dl class="pb-fk">') && h.includes('SMKS Darul Fatwa<br>SMKS Medina Bandung') && h.includes('class="pb-fc"'), 'profil Kang Nono: kutipan, daftar fakta rapi, sekolah per baris, chip fokus');
+ok(h.includes('class="pb-qt"') && h.includes('<dl class="pb-fk">') && !h.includes('Mengajar di') && h.includes('class="pb-fc"'), 'profil Kang Nono: kutipan, daftar fakta rapi, tanpa identitas sekolah, chip fokus');
 ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 8 && h.includes('class="pb-pl"'), 'lipatan FAQ: 8 butir, satu terbuka sekaligus, tanda plus berputar');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
@@ -55,7 +55,7 @@ ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips)
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
 { ctx._sp = 'MEDINA'; const hs = ctx.viewLogin(); ctx._sp = '';
-  ok(!hs.includes('pb-pribadi') && hs.includes('pb-topb">Ruang Vokasi</span>') && !hs.includes('KBM Praktik TBSM') && hs.includes('Masuk aplikasi sekolah') && hs.includes('class="pb-stat"'), '?s=: tampilan sekolah tetap (nama Ruang Vokasi, kartu utama, statistik)');
+  ok(!hs.includes('pb-pribadi') && !hs.includes('Ruang Vokasi') && hs.includes('pb-sekolah') && !hs.includes('KBM Praktik TBSM') && hs.includes('Masuk aplikasi sekolah') && hs.includes('class="pb-stat"'), '?s=: tampilan sekolah mandiri (tanpa merek Ruang Vokasi, kartu utama, statistik)');
   ok(!hs.includes('Kang Nono, orang di balik Ruang Vokasi') && (hs.match(/data-pb="masuk"/g) || []).length === 2, '?s=: tanpa profil pribadi, dua tombol Masuk seperti semula');
   ok(hs.includes('id="teknologi"') && (hs.match(/class="pb-tk"/g) || []).length === 16, '?s=: bagian teknologi ikut tampil'); }
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
@@ -141,7 +141,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const ns = /<noscript><main[\s\S]*?<\/noscript>/.exec(idx)[0];
   ok(T.PAGES.every((x) => ns.includes('href="' + x[0] + '"')) && ns.includes('tentang.html'), 'noscript beranda menaut ke semua panduan dan tentang');
   const tg = r('tentang.html'), e404 = r('404.html');
-  ok(T.PAGES.every((x) => tg.includes('href="' + x[0] + '"')) && tg.includes('NPSN 20253021') && tg.includes('NPSN 20219163') && hd(tg).includes('canonical') && /"AboutPage"/.test(tg) && tg.includes('summary_large_image'), 'tentang: semua panduan tertaut, NPSN, AboutPage, kartu pratinjau');
+  ok(T.PAGES.every((x) => tg.includes('href="' + x[0] + '"')) && !/Darul Fatwa|Medina|NPSN/.test(tg) && hd(tg).includes('canonical') && /"AboutPage"/.test(tg) && tg.includes('summary_large_image'), 'tentang: semua panduan tertaut, tanpa identitas sekolah, AboutPage, kartu pratinjau');
   ok(e404.includes('noindex,follow') && !e404.includes('canonical') && !/href="(?!https?:|#)[^"]*"/.test(e404.replace(/<style>[\s\S]*?<\/style>/, '')) && T.PAGES.every((x) => e404.includes('https://karyono51.github.io/ruang-vokasi/' + x[0])), '404: noindex, semua tautan absolut, memuat daftar panduan'); }
 /* merek Ruang Vokasi, pintu masuk sekolah, struktur nama */
 {
@@ -162,7 +162,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   ok(['RUANG VOKASI', 'INDONESIAN VOCATIONAL LEARNING PLATFORM', 'Belajar. Berkarya. Berkompetensi.', 'Digital Learning', 'Practical Learning', 'Assessment', 'Portfolio', 'PLATFORM PEMBELAJARAN VOKASI INDONESIA'].every((x) => tg2.includes(x)), 'tentang: kartu merek Ruang Vokasi lengkap (tagline, deskripsi, empat tag)');
   ok(tg2.includes('<dt>Nama produk</dt><dd>RUANG VOKASI</dd>') && tg2.includes('<dt>Nama sistem</dt><dd>Sistem Pembelajaran dan Asesmen Vokasi</dd>') && tg2.includes('<dt>Singkatan</dt><dd>SIPAV</dd>') && tg2.includes('<dt>Sasaran</dt><dd>SMK/MAK</dd>') && tg2.includes('<dt>Identitas sekolah</dt><dd>dapat dikonfigurasi masing-masing sekolah.</dd>'), 'tentang: struktur nama (produk, sistem, SIPAV, sasaran, identitas sekolah)');
   const mf = JSON.parse(r('manifest.json'));
-  ok(mf.name === 'Ruang Vokasi' && ['manifest-df.json', 'manifest-medina.json'].every((f) => JSON.parse(r(f)).name.startsWith('Ruang Vokasi - ')), 'manifest: nama Ruang Vokasi (sekolah: Ruang Vokasi - nama sekolah)');
+  ok(mf.name === 'Ruang Vokasi' && ['manifest-df.json', 'manifest-medina.json'].every((f) => !/Ruang Vokasi/.test(r(f))), 'manifest: Ruang Vokasi polos; manifest sekolah hanya memuat nama sekolah');
 }
 /* alat baru: aki, gir, tenaga, konversi, pencarian */
 ctx.A.err = ''; ctx.location.hash = '';

@@ -253,3 +253,17 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 @keyframes pbup{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
 @keyframes pbdn{to{opacity:0;transform:translateY(60px)}}
 @media(prefers-reduced-motion:reduce){.pb-lgs,.pb-mdl,.pb-lf label.f,.pb-lf .btn,.pb-lf .err,.pb-mdl.shake,.pb-lgw.out .pb-lgs,.pb-lgw.out .pb-mdl{animation-duration:.01ms!important;animation-delay:0s!important}.pb-lf .btn.load::after{animation-duration:1.4s!important}}
+
+/* ---- identitas mandiri: sekolah punya warna sendiri, Ruang Vokasi biru tua. Tidak saling meminjam. ---- */
+.pb-pribadi{--accent:#0F2B50;--accent-soft:#E6ECF5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb-pribadi{--accent:#8DB8F2;--accent-soft:#16233A}}
+:root[data-theme=dark] .pb-pribadi{--accent:#8DB8F2;--accent-soft:#16233A}
+.pb-medina{--accent:#006030;--accent-soft:#E3F2E9;--accent2:#D80000}
+.pb-df{--accent:#00743A;--accent-soft:#E2F4EA;--accent2:#009048}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb-medina,:root:not([data-theme=light]) .pb-df{--accent:#5CCB8B;--accent-soft:#12281D}}
+:root[data-theme=dark] .pb-medina,:root[data-theme=dark] .pb-df{--accent:#5CCB8B;--accent-soft:#12281D}
+.pb-sekolah .pb-hero h1{letter-spacing:-.01em}
+.pb-sekolah .pb-eyebrow{color:var(--accent);font-weight:700}
+.pb-medina .pb-hero{border-top:4px solid var(--accent2)}
+.pb-df .pb-hero{border-top:4px solid var(--accent2)}
+.pb-topb.pb-sch{display:inline-flex;align-items:center;gap:8px;font-weight:700}.pb-topb.pb-sch img{width:28px;height:28px;object-fit:contain}

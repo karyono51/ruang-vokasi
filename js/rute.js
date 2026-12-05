@@ -44,7 +44,7 @@
   if(!S.user)return;
   var id=idAktif(),nama=V.mode==='exam'?'Penilaian praktik':V.mode==='result'?'Hasil penilaian':namaHalaman(id);
   var sk=typeof schCfg==='function'&&schCfg();
-  document.title=(nama?nama+' | ':'')+'Ruang Vokasi'+(sk?' '+sk.nama:'');
+  document.title=(nama?nama+' | ':'')+(sk?sk.nama:'Ruang Vokasi');
   if(V.mode==='list'&&!kunci())tulis(slugDari(id));
  }
  /* buka menu dari alamat: lewat jalur klik menu yang sama (cek kelas, konfirmasi hasil belum disimpan) */

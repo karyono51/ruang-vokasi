@@ -59,7 +59,7 @@ function schTerap(){
  /* beranda Ruang Vokasi (tanpa ?s= dan belum masuk): jangan timpa judul, ikon, dan manifest dengan sekolah yang diingat */
  if(!schParam()&&!(typeof S!=='undefined'&&S&&S.user))return;
  try{
-  document.title=k?'Ruang Vokasi | '+k.nama:'Ruang Vokasi | Alat Bantu Otomotif Motor & Praktik SMK';
+  document.title=k?k.nama+' | Praktik Teknik Sepeda Motor':'Ruang Vokasi | Alat Bantu Otomotif Motor & Praktik SMK';
   var set=function(sel,attr,val){var el=document.querySelector(sel);if(el&&val)el.setAttribute(attr,val)};
   if(k){set('link[rel="icon"]','href',k.file);set('link[rel="apple-touch-icon"]','href',k.icon);set('link[rel="manifest"]','href',k.manifest)}
  }catch(e){}

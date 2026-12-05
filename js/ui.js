@@ -51,7 +51,7 @@ function render(){
   row('acuan','Acuan','Rubrik dan standar penilaian','acuan',cur==='acuan')+
   '<div class="chip">'+svg(ICO.keluar,16)+'Sesi</div>'+row('gantisandi','Ganti sandi','Ubah sandi akun ini','akun',false)+row('segarkan','Segarkan data','Ambil data terbaru dari server','refresh',false)+row('perbarui','Perbarui aplikasi','<span id="appver">Cek pembaruan aplikasi</span>','refresh',false)+row('keluar','Keluar','Akhiri sesi di perangkat ini','keluar',false,'danger')+
   '</div></aside>';
- var foot='<footer class="school"><span>© 2026 '+schNama()+'</span><i aria-hidden="true">|</i><span>supported by @pakar1501</span></footer>';
+ var foot='<footer class="school"><span>© 2026 '+schNama()+'</span></footer>';
  var open=document.body.classList.contains('dr-open');
  $('#app').innerHTML=head+'<main class="stack'+(home?' home':'')+'">'+body+foot+'</main>'+sh;
  document.body.classList.toggle('has-bar',V.mode==='exam');
@@ -62,9 +62,9 @@ function render(){
 
 function viewLogin(){
  var reg=Cloud.on&&A.reg,c=schCfg();
- var head=c?'<img class="logo big" src="'+c.logo+'" alt="Logo '+c.nama+'"><h1>Ruang Vokasi</h1><p class="muted">'+c.nama+'</p>'
-  :'<div class="duo"><img class="logo big" src="'+LOGO_DF+'" alt="Logo SMKS Darul Fatwa"><img class="logo big" src="'+LOGO_MEDINA+'" alt="Logo SMKS Medina Bandung"></div><h1>Ruang Vokasi</h1><p class="muted">SMKS Darul Fatwa · SMKS Medina Bandung</p>';
- var dev='<div class="devcard"><span class="av" aria-hidden="true">K</span><div><b>Karyono, S.T.</b><small>Guru Teknik Bisnis Sepeda Motor · pengembang sistem Ruang Vokasi</small></div></div>';
+ var head=c?'<img class="logo big" src="'+c.logo+'" alt="Logo '+c.nama+'"><h1>'+c.nama+'</h1><p class="muted">'+c.program+'</p>'
+  :'<img class="logo big" src="assets/icon-192.png" alt="Logo Ruang Vokasi"><h1>Ruang Vokasi</h1><p class="muted">Belajar. Berkarya. Berkompetensi.</p>';
+ var dev=c?'':'<div class="devcard"><span class="av" aria-hidden="true">K</span><div><b>Karyono, S.T.</b><small>Guru Teknik Bisnis Sepeda Motor · pengembang sistem Ruang Vokasi</small></div></div>';
  return '<div class="auth">'+head+
  '<form class="card" data-form="'+(reg?'register':'login')+'">'+
  (reg?'<label class="f">Nama lengkap<input name="nama" required autocomplete="name"></label>':'')+
@@ -73,7 +73,7 @@ function viewLogin(){
  (A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+
  '<button class="btn primary" type="submit">'+(reg?'Daftar':'Masuk')+'</button>'+
  (Cloud.on?'<button type="button" class="link" data-act="togglereg">'+(reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar')+'</button>':'')+
- '</form>'+(Cloud.on?'':'<p class="note center">Mode lokal, data tersimpan di peramban ini. Akun awal: <b>admin</b> / <b>admin123</b>. Ganti sandinya di menu Akun.</p>')+dev+'<p class="note center"><a href="tentang.html">Tentang aplikasi dan sekolah</a></p></div>';
+ '</form>'+(Cloud.on?'':'<p class="note center">Mode lokal, data tersimpan di peramban ini. Akun awal: <b>admin</b> / <b>admin123</b>. Ganti sandinya di menu Akun.</p>')+dev+(c?'':'<p class="note center"><a href="tentang.html">Tentang Ruang Vokasi</a></p>')+'</div>';
 }
 
 function viewRekap(){
