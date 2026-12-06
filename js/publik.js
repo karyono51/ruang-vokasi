@@ -166,11 +166,11 @@ function loginModal(){
   '<form class="pb-lf" id="pb-login" data-form="login"><label class="f">'+(c?'Email':'Username atau email')+'<input name="id" '+(c?'type="email" inputmode="email" ':'')+'value="'+esc(P.id||'')+'" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="f">Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label>'+(A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+'<button class="btn primary" type="submit"><span>Masuk</span></button></form></div></div>';
 }
 function profilHtml(){
- var fokus=['Praktik','Penilaian kompetensi','Alat bantu bengkel'].map(function(x){return '<li>'+x+'</li>'}).join('');
- return '<section class="pb-prof" aria-labelledby="pb-pj"><figure class="pb-foto"><img src="assets/kang-nono.jpg" width="1000" height="558" alt="Figur karikatur Kang Nono berseragam bengkel, memegang kunci T di depan mesin motor dan kotak perkakas" loading="lazy" decoding="async"></figure><header class="pb-pk"><div><h2 id="pb-pj">Kang Nono, orang di balik Ruang Vokasi</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
-  '<blockquote class="pb-qt"><p>Belajar motor nggak harus bikin pusing.</p></blockquote>'+
-  '<div class="pb-bio"><p>Ruang Vokasi lahir dari niat itu. Aku bikin situs ini biar siapa pun, dari siswa sampai yang suka ngutak-atik motor di rumah, punya teman hitung dan periksa yang simpel.</p><p>Di kelas, sistem yang sama dipakai buat lembar kerja praktik, penilaian kompetensi, sampai ujian berbasis komputer.</p></div>'+
-  '<dl class="pb-fk"><div><dt>Panggilan</dt><dd>Kang Nono<small>@pakar1501</small></dd></div><div><dt>Bidang</dt><dd>Teknik Bisnis Sepeda Motor</dd></div><div><dt>Fokus</dt><dd><ul class="pb-fc">'+fokus+'</ul></dd></div></dl></section>';
+ var fokus=['Pembelajaran digital','Praktik dan TeFa','Asesmen kompetensi','Portofolio'].map(function(x){return '<li>'+x+'</li>'}).join('');
+ return '<section class="pb-prof" aria-labelledby="pb-pj"><figure class="pb-foto"><img src="assets/kang-nono.jpg" width="1000" height="558" alt="Figur karikatur Kang Nono berseragam bengkel, memegang kunci T di depan mesin motor dan kotak perkakas" loading="lazy" decoding="async"></figure><header class="pb-pk"><div><h2 id="pb-pj">Kang Nono, pengembang Ruang Vokasi</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
+  '<blockquote class="pb-qt"><p>Vokasi itu belajar sambil mengerjakan. Alatnya harus ikut membantu, bukan menambah repot.</p></blockquote>'+
+  '<div class="pb-bio"><p>Aku membangun Ruang Vokasi supaya belajar, praktik, asesmen, dan portofolio peserta didik SMK ada dalam satu platform yang rapi dan mudah dipakai dari HP.</p><p>Dari lembar kerja digital, ujian, dan rekap nilai, sampai Ruang TeFa dan Business Center Otomotif untuk belajar lewat pekerjaan nyata. Semuanya dirancang agar guru lebih ringan dan peserta didik punya bukti kompetensi yang jelas.</p></div>'+
+  '<dl class="pb-fk"><div><dt>Panggilan</dt><dd>Kang Nono<small>@pakar1501</small></dd></div><div><dt>Peran</dt><dd>Pengembang platform</dd></div><div><dt>Bidang</dt><dd>Teknik Bisnis Sepeda Motor</dd></div><div><dt>Fokus</dt><dd><ul class="pb-fc">'+fokus+'</ul></dd></div></dl></section>';
 }
 
 /* ---------- beranda ---------- */
