@@ -18,3 +18,7 @@ Kredit "supported by @pakar1501" tetap tampil di footer semua identitas.
 - Ruang Vokasi: judul "Belajar. Berkarya. Berkompetensi.", 4 fokus (Digital Learning, Practical Learning, Assessment, Portfolio), 10 modul, infrastruktur bersama, lalu pustaka otomotif dan profil Kang Nono. Mengikuti kartu konsep awal.
 - Sekolah: hanya nama, tombol Masuk, layanan aplikasi, dan profil sekolah. Tanpa chip, tanpa baris program keahlian, tanpa alat bantu otomotif.
 - Kata "gratis" tidak dipakai di teks publik.
+
+## Konsep platform terbaru (beranda Ruang Vokasi)
+Urutan: hero, tiga langkah alur belajar, manfaat per peran (peserta didik, guru, sekolah), 10 modul berikon dalam 3 kelompok, infrastruktur bersama (Database, Storage, PWA, Offline, Sinkronisasi), FAQ platform (4 butir, ikut JSON-LD FAQPage), lalu pustaka otomotif dan profil Kang Nono. Nama teknologi backend tidak ditampilkan di teks publik.
+Beranda sekolah: layanan aplikasi (6 modul) dan cara masuk (3 langkah).

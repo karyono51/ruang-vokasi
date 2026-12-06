@@ -36,7 +36,7 @@ ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => h.includes('data-v="' + t + 
 ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
 ok(h.includes('assets/kang-nono.jpg') && fs.existsSync(root + '/assets/kang-nono.jpg'), 'profil Kang Nono: foto figur tampil dan berkasnya ada');
 ok(h.includes('class="pb-qt"') && h.includes('<dl class="pb-fk">') && !h.includes('Mengajar di') && h.includes('class="pb-fc"'), 'profil Kang Nono: kutipan, daftar fakta rapi, tanpa identitas sekolah, chip fokus');
-ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 8 && h.includes('class="pb-pl"'), 'lipatan FAQ: 8 butir, satu terbuka sekaligus, tanda plus berputar');
+ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 12 && h.includes('class="pb-pl"'), 'lipatan FAQ: 4 platform + 8 otomotif, satu terbuka sekaligus, tanda plus berputar');
 ok(h.includes('Darul Fatwa') && h.includes('Medina') && !h.includes('Tips rawat') === false, 'tanpa link sekolah: dua sekolah tampil, ada tips');
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (dua sekolah): tidak ada <img> logo');
@@ -49,7 +49,7 @@ ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips)
   ok((h.match(/class="pb-w"|pb-w"/g) || []).length === 1, 'hanya satu tombol Masuk besar');
   ok(/class="pb-top"[^>]*id="pb-top"|id="pb-top"/.test(h) && css.includes('.pb-top.on') && js.includes("getBoundingClientRect().bottom<0"), 'bilah atas muncul setelah kartu utama tergulir');
   ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
-  ok(h.includes('data-pb="alat"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
+  ok(h.includes('data-pb="pustaka"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
   ok(h.includes('pb-pribadi') && h.includes('Belajar. Berkarya. Berkompetensi.') && h.includes('Digital Learning') && h.includes('Satu platform, semua kebutuhan vokasi') && h.includes('Infrastruktur bersama') && h.includes('Kang Nono, orang di balik Ruang Vokasi') && !/gratis/i.test(h), 'tanpa ?s=: konsep platform (judul, 4 fokus, 10 modul, infrastruktur) dan profil Kang Nono tampil, tanpa kata gratis');
   ok((h.match(/class="pb-tk"/g) || []).length === 16 && h.indexOf('id="teknologi"') < h.indexOf('id="alat"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => h.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil di atas alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
@@ -136,7 +136,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   ok(tI.length <= 60 && dI.length >= 110 && dI.length <= 160, 'beranda: judul <= 60 dan deskripsi 110 sampai 160 huruf (' + tI.length + '/' + dI.length + ')');
   ok(hd(idx).includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-ruang-vokasi.jpg"') && hd(idx).includes('summary_large_image') && hd(idx).includes('twitter:image"') && hd(idx).includes('og:image:alt') && hd(idx).includes('hreflang="x-default"'), 'beranda: gambar pratinjau besar, Twitter, hreflang');
   const gi = idxJ['@graph'], fqI = gi.find((x) => x['@type'] === 'FAQPage');
-  ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === T.FAQ.length, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
+  ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === T.FAQ.length + 4, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
   ok(!fs.readFileSync(root + '/assets/og-ruang-vokasi.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/assets/og-ruang-vokasi.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
   const ns = /<noscript><main[\s\S]*?<\/noscript>/.exec(idx)[0];
   ok(T.PAGES.every((x) => ns.includes('href="' + x[0] + '"')) && ns.includes('tentang.html'), 'noscript beranda menaut ke semua panduan dan tentang');

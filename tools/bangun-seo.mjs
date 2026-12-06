@@ -10,8 +10,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(path.join(root, 'js/publik.js'), 'utf8');
 const bagian = src.slice(src.indexOf('var TOOLS='), src.indexOf('function f(x,d)'));
 const D = {}; vm.createContext(D);
-vm.runInContext(bagian + ';this.D={TOOLS:TOOLS,SV:SV,SP:SP,G:G,KM:KM,TIPS:TIPS,PAGES:PAGES,FAQ:FAQ}', D);
-const { SV, SP, G, KM, TIPS, PAGES, FAQ } = D.D;
+vm.runInContext(bagian + ';this.D={TOOLS:TOOLS,SV:SV,SP:SP,G:G,KM:KM,TIPS:TIPS,PAGES:PAGES,FAQ:FAQ,PFAQ:PFAQ,MOD:MOD}', D);
+const { SV, SP, G, KM, TIPS, PAGES, FAQ, PFAQ, MOD } = D.D;
 /* satuan konversi: satu sumber di js/publik.js (KV) */
 vm.runInContext(src.slice(src.indexOf('var KV='), src.indexOf('function angka')) + ';this.KV=KV', D);
 const KV = D.KV;
@@ -217,20 +217,17 @@ function tentang() {
 <nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › Tentang</nav>
 <h1>Tentang Ruang Vokasi</h1>
 ${kartu}
-<p>Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Dirancang untuk SMK, lengkap dengan alat bantu dan panduan motor buatan Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor. Aplikasi dapat dipasang di ponsel.</p>
+<p>Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Satu tempat untuk materi, lembar kerja, ujian, nilai, dan portofolio. Pustaka alat bantu dan panduan motor di dalamnya dibuat oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.</p>
 <p><a class="btn blok" href="./#masuk">Masuk ke aplikasi</a></p>
 <p>Akun diberikan oleh sekolah Anda. Belum punya akun? <a href="./">Buka beranda dengan alat bantu otomotif</a>.</p>
 <h2 id="nama">Struktur nama</h2>
 <dl class="nama">${NAMA.map((n) => `<dt>${e(n[0])}</dt><dd>${e(n[1])}</dd>`).join('')}</dl>
-<h2 id="fitur">Fitur</h2>
-<ul>
-<li>LKPD praktik kelas X, XI, dan XII dengan foto bukti.</li>
-<li>Latihan dan penilaian Uji Kompetensi Keahlian (UKK).</li>
-<li>Bank soal, latihan soal, dan CBT Online.</li>
-<li>Rekap nilai dan kompetensi siswa dengan ekspor Excel dan PDF.</li>
-<li>Praktik Kerja Lapangan: penempatan, absensi, jurnal, monitoring, dan nilai.</li>
-<li>Absensi barcode, observasi pembelajaran, administrasi akademik, serta tracer alumni.</li>
-</ul>
+<h2 id="fitur">Satu platform, sepuluh modul</h2>
+<ul>${MOD.map((m) => `<li><b>${m[0]}</b>: ${m[1]}</li>`).join('')}</ul>
+<h2 id="peran">Untuk siapa</h2>
+<p>Peserta didik belajar, mengerjakan tugas, dan menyusun portofolio dari HP. Guru menyusun LKPD dan ujian digital, menilai praktik, dan melihat rekap nilai otomatis. Sekolah mengelola pengguna, kelas, dan data sekolah, dengan data tiap sekolah tersimpan terpisah.</p>
+<h2 id="infra">Infrastruktur bersama</h2>
+<p>Database, penyimpanan, PWA, mode offline, dan sinkronisasi dipakai oleh semua modul. Aplikasi dapat dipasang di HP dan tetap bisa dipakai saat sinyal lemah.</p>
 <h2 id="panduan">Panduan dan alat bantu</h2>
 <ul class="l">${PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('')}</ul>
 </main>`
@@ -325,7 +322,7 @@ function patchIndex() {
   const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
   g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL, author: { '@id': PERSON_ID } },
-    { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: FAQ.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
+    { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: PFAQ.concat(FAQ).map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
     PENULIS, ORG);
   /* Ruang Vokasi berdiri sendiri: tidak ada rujukan ke sekolah di data terstruktur beranda */
   { const bersih = JSON.stringify(g).replace(/,?\{\\?"@id\\?":\\?"[^"]*#(df|medina)\\?"\}/g, '').replace(/\s*untuk warga SMKS Darul Fatwa dan SMKS Medina Bandung dengan akun dari sekolah\./g, ' dengan akun dari sekolah masing-masing.');
