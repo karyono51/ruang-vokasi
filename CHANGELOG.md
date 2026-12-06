@@ -1,3 +1,8 @@
+## Pemindai PDF dihapus
+- Dihapus: `js/pindai.js` (pemindai kamera/galeri ke PDF, filter Dokumen/Ajaib/Hitam putih, OCR), `tools/uji-pindai.mjs`, `docs-PINDAI.md`, CSS `.pk-sc*` di `css/app.css`, tile **Pindai PDF** di dasbor admin, tombol **Pindai dengan kamera** dan fungsi `pkScan`, `pkPindaiMandiri`, `pkUnduhPdf`, `pkSuratUnggah` di `js/pkl.js`.
+- Surat perjanjian PKL yang sudah terlampir tetap bisa dibuka (*Buka PDF*) dan dilepas; surat baru tidak bisa dibuat dari aplikasi. Fungsi `foto-drive` (`upload kind:'pks'`, `getpks`) tidak diubah.
+- `js/muat-malas.js` tetap ada tanpa stub; daftar `muat-malas` di `index.html` kosong. Uji `uji-malas` dan `uji-pkl` disesuaikan; 78 dari 78 uji lolos. `dist/` dibangun ulang.
+
 ## Pemindai: hasil lebih tajam, teks miring diluruskan sampai 20 derajat
 - `js/pindai.js`: anggaran ukuran per halaman mengikuti batas total PDF (`pdBatasHal`), mutu JPEG minimal 0,56 pada anggaran longgar, resolusi sumber 3600 px dan keluaran 3200 px; halaman penuh teks naik dari sekitar 143 ke 250 DPI pada unggahan server.
 - OCR memakai `user_defined_dpi=300` dan menjaga spasi antarkata.

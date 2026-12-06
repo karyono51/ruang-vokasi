@@ -17,4 +17,4 @@ Yang diunggah ke Pages hanya `dist/`. Berkas baru yang harus terbit (mis. folder
 Batas: `style-src` masih `'unsafe-inline'` karena aplikasi membuat atribut `style=""`. `frame-ancestors` tidak bisa lewat `<meta>`; hanya header HTTP (Firebase Hosting) yang bisa memasangnya.
 
 ## Modul malas
-Skrip berat yang hanya punya satu pintu masuk bisa dimuat saat dipakai: tambahkan jalurnya ke JSON `id="muat-malas"` di `index.html`, hapus tag `<script>` berurutannya, dan pasang stub di `js/muat-malas.js` (lihat `pkScan`). Syarat: tidak menimpa fungsi inti (`render`, `viewKatalog`), tidak dibaca berkas lain saat dimuat. `node tools/rilis.mjs` mengisi hash dan cache offline; `tools/uji-malas.mjs` memeriksanya.
+Skrip berat yang hanya punya satu pintu masuk bisa dimuat saat dipakai: tambahkan jalurnya ke JSON `id="muat-malas"` di `index.html`, hapus tag `<script>` berurutannya, dan pasang stub di `js/muat-malas.js` (contoh lama: stub `pkScan` untuk pemindai PDF, sudah dihapus). Syarat: tidak menimpa fungsi inti (`render`, `viewKatalog`), tidak dibaca berkas lain saat dimuat. `node tools/rilis.mjs` mengisi hash dan cache offline; `tools/uji-malas.mjs` memeriksanya.

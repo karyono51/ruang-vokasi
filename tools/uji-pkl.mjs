@@ -33,7 +33,7 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + baca('js/pkl.js') + '\n' + baca('js/pindai.js') + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + baca('js/pkl.js') + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   return { ctx, log, hs, store, dbDocs, klik };
 }
@@ -476,65 +476,24 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('nilai bawaan: tolak, daftar sebelum ditempatkan, foto wajib masuk/pulang/jurnal', (() => { const s0 = boot({ peran: 'siswa' }).ctx.pkSet(); return s0.tolak === 'tolak' && s0.daftar === 'belum' && s0.foto.masuk && s0.foto.pulang && s0.foto.jurnal && !s0.foto.izin && !s0.foto.sakit; })());
   }
 
-  console.log('Surat perjanjian (pindai ke PDF)');
+  console.log('Surat perjanjian (PDF yang sudah terlampir; pemindai sudah dihapus)');
   {
     const calls = [];
-    const ld = async (p) => { calls.push(p); if (p.action === 'upload') return { ok: true, fileId: 'PKSFILE12345' }; if (p.action === 'getpks') return { ok: true, data: 'data:application/pdf;base64,JVBERi0=' }; throw new Error('?'); };
-    let d = boot({ peran: 'guru', cloud: true, ctx: { ldCall: ld } }), y = d.ctx;
+    const ld = async (p) => { calls.push(p); if (p.action === 'getpks') return { ok: true, data: 'data:application/pdf;base64,JVBERi0=' }; throw new Error('?'); };
+    const d = boot({ peran: 'guru', cloud: true, ctx: { ldCall: ld } }), y = d.ctx;
     y.PK.fk = 'tempat'; y.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6.9', lng: '107.6', radius: '' };
-    T('formulir tempat memuat tombol pindai surat', /pkl-scan/.test(y.pkFormView()) && /Belum ada surat perjanjian/.test(y.pkFormView()));
-    y.PK.pksPdf = { data: 'data:application/pdf;base64,JVBERi0xLjQ=', hal: 3 };
-    T('formulir menampilkan PDF baru siap diunggah', /3 halaman/.test(y.pkFormView()) && /pkl-surat-buka/.test(y.pkFormView()));
-    y.pkSimpan(); for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
-    const up = calls.find((c) => c.action === 'upload');
-    T('PDF diunggah dengan kind pks dan nama PKS_<tempat>_<tanggal>', up && up.kind === 'pks' && /^PKS_CV-Bintang_20261126$/.test(up.nama) && up.data.startsWith('data:application/pdf'), up);
-    const cr = d.log.create.find((c) => c.doc.jenis === 'tempat');
-    T('data tempat hanya menyimpan penanda drive dan jumlah halaman', cr && JSON.parse(cr.doc.payload).pksFile === 'drive:PKSFILE12345' && JSON.parse(cr.doc.payload).pksHal === 3 && cr.doc.payload.length < 800, cr && cr.doc.payload);
-    T('PDF tertunda dibersihkan setelah tersimpan', y.PK.pksPdf === null);
-    const t = y.PK.D.tempat[0]; let dibuka = null; y.pkBukaPdf = (u) => { dibuka = u; };
+    T('formulir tempat tanpa surat: tidak ada tombol pindai dan tidak ada blok surat', !/pkl-scan/.test(y.pkFormView()) && !/Pindai/.test(y.pkFormView()) && !/Surat perjanjian \(PDF\)/.test(y.pkFormView()));
+    T('fungsi pemindai sudah tidak ada', typeof y.pkScan === 'undefined' && typeof y.pkPindaiMandiri === 'undefined' && typeof y.pkSuratUnggah === 'undefined' && typeof y.pdFilter === 'undefined');
+    y.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6.9', lng: '107.6', radius: '', pksFile: 'drive:PKSFILE12345', pksHal: 3 };
+    T('surat lama masih terlampir: tampil dengan Buka PDF dan Lepas', /3 halaman/.test(y.pkFormView()) && /pkl-surat-buka/.test(y.pkFormView()) && /pkl-surat-hapus/.test(y.pkFormView()));
+    const t = { id: 'T1', nama: 'CV Bintang', pksFile: 'drive:PKSFILE12345' }; let dibuka = null; y.pkBukaPdf = (u) => { dibuka = u; };
     y.pkSuratBuka(t); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
-    T('surat dibuka lewat getpks dengan docId tempat dan fileId', calls.some((c) => c.action === 'getpks' && c.docId === t.id && c.fileId === 'PKSFILE12345') && /^data:application\/pdf/.test(dibuka || ''), calls);
-    y.PK.tab = 'tempat'; const vt = y.viewPkl();
-    T('daftar tempat guru: tombol Surat perjanjian (PDF)', /pkl-surat-lihat/.test(vt));
+    T('surat dibuka lewat getpks dengan docId tempat dan fileId', calls.some((c) => c.action === 'getpks' && c.docId === 'T1' && c.fileId === 'PKSFILE12345') && /^data:application\/pdf/.test(dibuka || ''), calls);
+    y.PK.tab = 'tempat'; y.PK.D.tempat.push(tempat({ pksFile: 'drive:Q' }));
+    T('daftar tempat guru: tombol Surat perjanjian (PDF) untuk surat lama', /pkl-surat-lihat/.test(y.viewPkl()));
     T('daftar tempat guru: tempat tanpa koordinat diberi peringatan', /Koordinat belum diisi/.test((() => { const g2 = boot({ peran: 'guru' }).ctx; g2.PK.D.tempat.push(tempat({ lat: '', lng: '' })); return g2.viewPkl(); })()));
-    // gagal unggah: data tidak disimpan, pesan jelas, PDF tetap tertunda untuk dicoba lagi
-    const gagal = boot({ peran: 'guru', cloud: true, ctx: { ldCall: async () => { throw new Error('Format foto tidak valid.'); } } }), z = gagal.ctx;
-    z.PK.fk = 'tempat'; z.PK.f = { nama: 'CV Baru', negeri: 'dalam', lat: '', lng: '', radius: '' }; z.PK.pksPdf = { data: 'data:application/pdf;base64,JVBERi0xLjQ=', hal: 2 };
-    z.pkSimpan(); for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r));
-    T('unggah surat gagal: tempat tidak tersimpan, PDF tertunda tetap ada, pesan menyebut pembaruan fungsi', z.PK.D.tempat.length === 0 && z.PK.pksPdf && /foto-drive perlu diperbarui/.test(z.PK.msg), z.PK.msg);
-    // mode lokal
-    const lok = boot({ peran: 'guru' }).ctx; lok.PK.fk = 'tempat'; lok.PK.f = { nama: 'CV Lokal', negeri: 'dalam', lat: '', lng: '', radius: '' }; lok.PK.pksPdf = { data: 'data:application/pdf;base64,' + 'A'.repeat(1000), hal: 1 };
-    lok.pkSimpan(); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
-    T('mode lokal: PDF kecil disimpan di perangkat', lok.PK.D.tempat.length === 1 && /^data:application\/pdf/.test(lok.PK.D.tempat[0].pksFile), lok.PK.D.tempat);
-    const besar = boot({ peran: 'guru' }).ctx; besar.PK.fk = 'tempat'; besar.PK.f = { nama: 'CV Besar', negeri: 'dalam', lat: '', lng: '', radius: '' }; besar.PK.pksPdf = { data: 'data:application/pdf;base64,' + 'A'.repeat(800000), hal: 8 };
-    besar.pkSimpan(); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
-    T('mode lokal: PDF terlalu besar ditolak dengan pesan', besar.PK.D.tempat.length === 0 && /terlalu besar/.test(besar.PK.msg), besar.PK.msg);
-    y.PK.pksPdf = { data: 'x', hal: 1 }; y.PK.f = { pksFile: 'drive:Q', pksHal: 1 };
-    T('Lepas surat: fungsi tersedia', typeof y.pkSuratBuka === 'function' && typeof y.pkScan === 'function' && typeof y.pdFilter === 'function' && typeof y.pdDeteksi === 'function');
   }
 
-  console.log('Pemindai surat: kamera langsung dan cadangan');
-  {
-    const mulai = (md) => {
-      const cache = {}; const stub = (sel) => cache[sel] || (cache[sel] = { hidden: false, disabled: false, textContent: '', innerHTML: '', style: {}, files: [], ls: {}, classList: { add() {}, remove() {} },
-        addEventListener(t, f) { (this.ls[t] = this.ls[t] || []).push(f); }, setAttribute() {}, getAttribute() { return null; }, hasAttribute() { return false; }, click() {}, scrollTo() {}, play() { return Promise.resolve(); } });
-      const ov = { innerHTML: '', className: '', setAttribute() {}, remove() {}, querySelector: stub, querySelectorAll: () => [], addEventListener() {}, classList: { add() {}, remove() {} } };
-      const d = boot({ peran: 'guru', ctx: { navigator: { onLine: true, mediaDevices: md }, document: { addEventListener() {}, getElementById: () => null, querySelector: () => null, createElement: () => ov, head: { appendChild() {} }, body: { appendChild() {}, contains: () => true } } } });
-      d.ctx.pkScan(); return { cache, ov };
-    };
-    let r = mulai(undefined);
-    T('tanpa kamera langsung: muncul pilihan kamera perangkat dan galeri dengan penjelasan', /Buka kamera perangkat/.test(r.cache['[data-sc="off"]'].innerHTML) && /Pilih dari galeri/.test(r.cache['[data-sc="off"]'].innerHTML) && /https/.test(r.cache['[data-sc="off"]'].innerHTML) && r.cache['[data-sc="off"]'].hidden === false && r.cache['[data-sc="shot"]'].disabled === true);
-    T('markup pemindai memuat semua elemen yang dipakai kode', ['x', 'cnt', 'torch', 'vid', 'hint', 'off', 'strip', 'gal', 'shot', 'pdf', 'batal', 'fk', 'fg'].every((k) => r.ov.innerHTML.includes('data-sc="' + k + '"')));
-    r = mulai({ getUserMedia: () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })) }); await new Promise((q) => setImmediate(q));
-    T('izin kamera ditolak: pesan jelas dan cadangan tersedia', /Izin kamera ditolak/.test(r.cache['[data-sc="off"]'].innerHTML) && /Buka kamera perangkat/.test(r.cache['[data-sc="off"]'].innerHTML));
-    r = mulai({ getUserMedia: () => Promise.reject(Object.assign(new Error('x'), { name: 'NotFoundError' })) }); await new Promise((q) => setImmediate(q));
-    T('kamera tidak ditemukan: pesan sesuai', /tidak ditemukan/.test(r.cache['[data-sc="off"]'].innerHTML));
-    let berhenti = 0; const trk = { getCapabilities: () => ({ torch: true }), applyConstraints: async () => {}, stop() { berhenti++; } };
-    r = mulai({ getUserMedia: async (c) => { T('meminta kamera belakang resolusi tinggi tanpa audio', c.video.facingMode.ideal === 'environment' && c.video.width.ideal >= 1920 && c.audio === false); return { getTracks: () => [trk], getVideoTracks: () => [trk] }; } }); await new Promise((q) => setImmediate(q)); await new Promise((q) => setImmediate(q));
-    T('kamera menyala: tombol rana aktif, petunjuk bingkai, tombol lampu muncul bila didukung', r.cache['[data-sc="shot"]'].disabled === false && /bingkai/.test(r.cache['[data-sc="hint"]'].textContent) && r.cache['[data-sc="torch"]'].hidden === false && !r.cache['[data-sc="off"]']);
-    r.cache['[data-sc="x"]'].ls.click[0]();
-    T('menutup pemindai mematikan kamera', berhenti === 1);
-  }
 
   console.log(`\nUji PKL: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);
 })();

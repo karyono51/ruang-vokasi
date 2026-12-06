@@ -119,7 +119,7 @@
 
  /* 4c. Deretan tab/pil yang bisa digeser: beri petunjuk bayangan di tepi yang masih punya isi tersembunyi */
  function petunjukGeser(){
-  qa('.akd-tabs,.ptabs,.pk-sc-strip').forEach(function(el){
+  qa('.akd-tabs,.ptabs').forEach(function(el){
    if(el.getAttribute('data-gl'))return;
    el.setAttribute('data-gl','1');
    var up=function(){

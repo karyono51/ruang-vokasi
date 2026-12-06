@@ -455,44 +455,13 @@ function pkPeta(){
  });
 }
 
-/* ---------- Surat perjanjian: pindai dengan kamera menjadi PDF ----------
-   Halaman difoto, dijadikan abu-abu dan dikontraskan seperti hasil pindai, disusun jadi satu PDF (jsPDF), lalu diunggah ke Drive (fungsi foto-drive, kind 'pks') saat Simpan.
-   Di data tempat hanya tersimpan penanda 'drive:<fileId>' (pksFile) dan jumlah halaman (pksHal); PDF hanya dapat dibuka guru/admin. */
-/* Pemindai (kamera, potong perspektif, filter, PDF) ada di js/pindai.js; konstanta PK_SCAN_HAL dan PK_SCAN_MAX didefinisikan di sana. */
+/* ---------- Surat perjanjian (PDF) ----------
+   Pemindai kamera sudah dihapus dari aplikasi. Surat yang sudah terlanjur terlampir (pksFile: 'drive:<fileId>' atau data lokal) tetap
+   bisa dibuka dan dilepas; surat baru tidak bisa dibuat lagi dari aplikasi. */
 function pkSuratTools(f){
- var p=PK.pksPdf,ada=p||f.pksFile,
-  ket=p?('PDF baru ('+p.hal+' halaman, ±'+Math.round(p.data.length*.75/1024)+' KB) diunggah saat Simpan.'):(f.pksFile?'Surat perjanjian sudah terlampir'+(f.pksHal?' ('+f.pksHal+' halaman)':'')+'.':'Belum ada surat perjanjian terlampir.');
- return '<div class="pk-lok"><div class="note"><b>Surat perjanjian (PDF)</b><br>'+esc(ket)+'</div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="pkl-scan">'+svg(ICO.camera||'',16)+' Pindai dengan kamera</button>'+
-  (ada?'<button type="button" class="btn small" data-act="pkl-surat-buka">Buka PDF</button><button type="button" class="btn small danger" data-act="pkl-surat-hapus">Lepas</button>':'')+'</div></div>';
-}
-/* Pemindai mandiri dari pintasan dasbor admin: hasil langsung diunduh sebagai PDF, tidak disimpan ke data PKL. */
-function pkUnduhPdf(dataUrl,nama){
- var a=String(dataUrl).split(','),b=atob(a[1]||''),u=new Uint8Array(b.length),i;
- for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
- var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),l=document.createElement('a');
- l.href=url;l.download=nama||'pindai.pdf';document.body.appendChild(l);l.click();l.remove();
- setTimeout(function(){URL.revokeObjectURL(url)},60000);
-}
-function pkPindaiMandiri(){
- pkScan({judul:'Pindai dokumen',onPdf:function(d,n){
-  pkUnduhPdf(d,'Pindai_'+pkToday().replace(/-/g,'')+'.pdf');
-  toast('PDF '+n+' halaman diunduh.');
- }});
-}
-async function pkSuratUnggah(){
- var p=PK.pksPdf,f=PK.f;if(!p)return true;
- if(!Cloud.on||typeof ldCall!=='function'){
-  if(p.data.length>700000){PK.msg='Surat terlalu besar untuk mode lokal (maks ±500 KB). Kurangi jumlah halaman atau pakai mode Appwrite.';render();return false}
-  f.pksFile=p.data;f.pksHal=p.hal;PK.pksPdf=null;return true;
- }
- try{
-  var r=await ldCall({action:'upload',kind:'pks',data:p.data,nama:['PKS',pkSlug(f.nama,40),pkToday().replace(/-/g,'')].filter(Boolean).join('_')});
-  f.pksFile='drive:'+r.fileId;f.pksHal=p.hal;PK.pksPdf=null;return true;
- }catch(e){
-  var m=(e&&e.message)||'galat';
-  PK.msg='Surat perjanjian gagal diunggah: '+m+(/tidak valid|tidak dikenal|bukan gambar/i.test(m)?' (fungsi foto-drive perlu diperbarui, lihat docs-PKL.md).':'');
-  render();return false;
- }
+ if(!f.pksFile)return '';
+ return '<div class="pk-lok"><div class="note"><b>Surat perjanjian (PDF)</b><br>Surat perjanjian sudah terlampir'+(f.pksHal?' ('+f.pksHal+' halaman)':'')+'.</div><div class="row" style="gap:8px;flex-wrap:wrap">'+
+  '<button type="button" class="btn small" data-act="pkl-surat-buka">Buka PDF</button><button type="button" class="btn small danger" data-act="pkl-surat-hapus">Lepas</button></div></div>';
 }
 function pkBukaPdf(dataUrl,nama){
  var a=String(dataUrl).split(','),b=atob(a[1]||''),u=new Uint8Array(b.length),i;
@@ -890,7 +859,7 @@ function viewPkl(){
  return h+(isStaff()?pkStaffView():pkSiswaView());
 }
 function pkFormBuka(k,id){
- var sk=k;PK.fk=k;PK.msg='';PK.lokMsg='';PK.pksPdf=null;
+ var sk=k;PK.fk=k;PK.msg='';PK.lokMsg='';
  var rec=id?pkById(k==='jurnalcat'?'jurnal':k,id):null;
  PK.f=rec?Object.assign({},rec):Object.assign({},pkDefault(k));
  PK.mode='form';render();
@@ -899,7 +868,6 @@ function pkSimpan(){
  var k=PK.fk,f=PK.f||{},F=pkSchema(k),dk=k==='jurnalcat'?'jurnal':k,me=S.user,miss=F.filter(function(x){return x.r&&!String(f[x.k]==null?'':f[x.k]).trim()}).map(function(x){return x.l});
  if(miss.length){PK.msg='Lengkapi: '+miss.join(', ');return render()}
  if(k==='jurnal'&&pkFotoWajib('jurnal')&&!f.foto){PK.msg='Lampirkan foto kegiatan.';return render()}
- if(k==='tempat'&&PK.pksPdf)return pkSuratUnggah().then(function(ok){if(ok)pkSimpan()});
  var o=Object.assign({},f);
  if(!o.id)o.id=(k==='nilai'?'':uid())||uid();
  if(k==='nilai'){
@@ -941,7 +909,7 @@ document.addEventListener('click',function(e){
  if(a==='pkl-tab'){PK.tab=v;render()}
  else if(a==='pkl-new')pkFormBuka(k);
  else if(a==='pkl-edit')pkFormBuka(k,v);
- else if(a==='pkl-cancel'){PK.pksPdf=null;PK.mode='list';PK.f=null;PK.msg='';render()}
+ else if(a==='pkl-cancel'){PK.mode='list';PK.f=null;PK.msg='';render()}
  else if(a==='pkl-save')pkSimpan();
  else if(a==='pkl-del'){
   if(k==='absen'&&actRole()!=='admin'){toast('Hanya admin yang boleh menghapus absen.');return}
@@ -954,11 +922,9 @@ document.addEventListener('click',function(e){
  else if(a==='pkl-lok-gps')pkLokGps();
  else if(a==='pkl-fotoj'){var fj=document.querySelector('[data-pklfotoj]');if(fj)fj.click()}
  else if(a==='pkl-fotoj-hapus'){PK.f.foto='';render()}
- else if(a==='pkl-scan')pkScan({batas:(Cloud.on&&typeof ldCall==='function')?5000000:690000});
- else if(a==='pkl-pindai')pkPindaiMandiri();
- else if(a==='pkl-surat-buka')pkSuratBuka(PK.pksPdf||PK.f);
+ else if(a==='pkl-surat-buka')pkSuratBuka(PK.f);
  else if(a==='pkl-surat-lihat')pkSuratBuka(pkById('tempat',v));
- else if(a==='pkl-surat-hapus'){PK.pksPdf=null;PK.f.pksFile='';PK.f.pksHal='';render()}
+ else if(a==='pkl-surat-hapus'){PK.f.pksFile='';PK.f.pksHal='';render()}
  else if(a==='pkl-lok-peta')pkPeta();
  else if(a==='pkl-selfie'){
   var hd3=PK.f&&(PK.f.tipe==='masuk'||PK.f.tipe==='pulang');

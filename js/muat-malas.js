@@ -17,11 +17,4 @@ function muatMalas(p) {
     document.head.appendChild(el);
   }));
 }
-/* js/pindai.js: pkScan (pemindai dokumen). Setelah modul dimuat, deklarasi pkScan miliknya menggantikan stub ini. */
-var PK_SCAN_STUB = pkScan;
-function pkScan(opt) {
-  return muatMalas('js/pindai.js').then(function () {
-    if (window.pkScan === PK_SCAN_STUB) throw new Error('Pemindai tidak tersedia.');
-    return window.pkScan(opt);
-  }).catch(function (e) { if (typeof toast === 'function') toast(e && e.message ? e.message : 'Pemindai gagal dimuat.'); });
-}
+/* Saat ini tidak ada modul malas (pemindai PDF js/pindai.js sudah dihapus). Pemuat dibiarkan agar modul berat lain bisa dipasang lagi: tambahkan jalurnya ke JSON muat-malas di index.html dan pasang stub di sini. */
