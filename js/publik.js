@@ -245,10 +245,12 @@ function pubBeranda(){
 
 
 /* ---------- halaman Business Center Otomotif (#business-center) ---------- */
+var BC_URL='https://business-center-tbsm-smk-df.appwrite.network/';
+function bcTaut(k){return '<a class="btn '+k+'" href="'+BC_URL+'" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi situs Business Center, terbuka di tab baru">Kunjungi situs Business Center<span aria-hidden="true">&nbsp;&#8599;</span></a>'}
 var MOTO_SVG='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
 function bcStat(){return [[TOOLS.length,'alat bantu'],[G.length,'panduan gejala'],[KM.length,'istilah kamus']]}
 function bcKartu(){
- return '<article class="pb-sub pb-bcc">'+MOTO_SVG+'<span class="pb-tag">Sub Ruang TeFa</span><b>Business Center Otomotif</b><p>Unit usaha otomotif di dalam Ruang TeFa. Layanan servis, alat bantu hitung, panduan gejala, dan kamus otomotif, semuanya di satu halaman.</p><ul class="pb-bcs">'+bcStat().map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul><button type="button" class="btn pb-bcb" data-pb="bc">Buka Business Center'+svg(IC.panah,18)+'</button></article>'
+ return '<article class="pb-sub pb-bcc">'+MOTO_SVG+'<span class="pb-tag">Sub Ruang TeFa</span><b>Business Center Otomotif</b><p>Unit usaha otomotif di dalam Ruang TeFa. Layanan servis, alat bantu hitung, panduan gejala, dan kamus otomotif, semuanya di satu halaman.</p><ul class="pb-bcs">'+bcStat().map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul><button type="button" class="btn pb-bcb" data-pb="bc">Buka Business Center'+svg(IC.panah,18)+'</button>'+bcTaut('pb-bcx')+'</article>'
 }
 function bcBody(){
  var saran=['busi','aki','torsi','CVT','rem'].map(function(x){return '<button type="button" data-pb="saran" data-v="'+x+'">'+x+'</button>'}).join('');
@@ -261,7 +263,7 @@ function bcBody(){
 function bcPage(){
  var pasang=terpasang()?'':'<button type="button" class="btn small" data-pb="pasang">'+svg(IC.unduh,16)+'Pasang di HP</button>';
  return '<div class="pb pb-pribadi pb-bc"><div class="pb-bch"><button type="button" class="pb-back" data-pb="beranda">'+svg(IC.kembali,18)+'Beranda</button><button type="button" class="btn small primary" data-pb="masuk">Masuk</button></div><main>'+
-  '<section class="pb-hero pb-bchero" aria-labelledby="pb-jd">'+MOTO_SVG+'<p class="pb-crumb">Ruang Vokasi<i aria-hidden="true">/</i>Ruang TeFa</p><h1 id="pb-jd">Business Center Otomotif</h1><p>Unit usaha otomotif di dalam Ruang TeFa: layanan servis, serta pustaka alat bantu, panduan, dan kamus otomotif.</p><ul class="pb-pts" aria-label="Isi halaman">'+bcStat().map(function(x){return '<li><b>'+x[0]+'</b>&nbsp;'+x[1]+'</li>'}).join('')+'</ul><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="alat">Coba alat bantu'+svg(IC.turun,16)+'</button></div></section>'+
+  '<section class="pb-hero pb-bchero" aria-labelledby="pb-jd">'+MOTO_SVG+'<p class="pb-crumb">Ruang Vokasi<i aria-hidden="true">/</i>Ruang TeFa</p><h1 id="pb-jd">Business Center Otomotif</h1><p>Unit usaha otomotif di dalam Ruang TeFa: layanan servis, serta pustaka alat bantu, panduan, dan kamus otomotif.</p><ul class="pb-pts" aria-label="Isi halaman">'+bcStat().map(function(x){return '<li><b>'+x[0]+'</b>&nbsp;'+x[1]+'</li>'}).join('')+'</ul><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="alat">Coba alat bantu'+svg(IC.turun,16)+'</button>'+bcTaut('pb-w2')+'</div></section>'+
   bcBody()+'</main>'+
   '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a></div><p class="note">© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono</p></footer></div>'+sheet()+(P.lg?loginModal():'')
 }

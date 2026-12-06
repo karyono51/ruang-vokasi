@@ -331,3 +331,10 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-bc .pb-pts li b{font-weight:800}
 .pb-bc .pb-h:first-of-type{margin-top:32px}
 @media(prefers-reduced-motion:no-preference){.pb-bc main>*{animation:pbf .28s both}}
+
+/* tautan ke situs Business Center (luar) */
+.pb-bcc .pb-bcb{margin-right:10px}
+.pb-bcc .pb-bcx{display:inline-flex;align-items:center;min-height:46px;margin-top:10px;padding:0 18px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.pb-bcc .pb-bcx:active{transform:scale(.97)}.pb-bcc .pb-bcx:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pb-bc .pb-w2{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:15px;font-weight:700;text-decoration:none}
+.pb-bc .pb-w2:active{transform:scale(.97)}.pb-bc .pb-w2:focus-visible{outline:3px solid var(--ink);outline-offset:3px}

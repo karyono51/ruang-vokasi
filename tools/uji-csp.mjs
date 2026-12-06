@@ -54,7 +54,7 @@ for (const f of isiDist.filter((x) => /^js\/.*\.js$/.test(x) && !x.startsWith('j
 T('js/: tanpa eval/new Function/setTimeout(string)', evalPakai.length === 0, evalPakai);
 
 /* 4. host luar */
-const TAUTAN_BIASA = new Set(['schema.org', 'www.w3.org', 'wa.me', 'www.google.com', 'www.komunitasbelajar.id', 'tracervokasi.kemendikdasmen.go.id', 'kurikulum.kemdikbud.go.id', 'en.wikipedia.org', 'karyono51.github.io', 'id.wikipedia.org']);
+const TAUTAN_BIASA = new Set(['schema.org', 'www.w3.org', 'wa.me', 'www.google.com', 'www.komunitasbelajar.id', 'tracervokasi.kemendikdasmen.go.id', 'kurikulum.kemdikbud.go.id', 'en.wikipedia.org', 'karyono51.github.io', 'id.wikipedia.org', 'business-center-tbsm-smk-df.appwrite.network']);
 const kebAplikasi = bangunCsp(baca(path.join(root, 'index.html')), 'index.html');
 const hostTerizin = new Set([...kebAplikasi.matchAll(/(?:https|wss):\/\/([a-z0-9.-]+)/g)].map((m) => m[1]));
 const tidakTerdaftar = new Set();
