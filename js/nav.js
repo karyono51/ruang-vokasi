@@ -61,11 +61,19 @@ function navApply(u){
 
 /* ---- Segarkan data dari Appwrite tanpa pindah halaman ---- */
 if(Cloud.on){
+/* cek ulang sesi: saat aplikasi dibuka kembali, sesi server harus masih milik akun yang tampil di layar */
+ var cekT=0;
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!S.user||!Cloud.authId||Date.now()-cekT<30000)return;cekT=Date.now();
+  var g=SESI;Cloud.me().then(function(m){if(g!==SESI||m==='offline'||!S.user)return;if(!m||m.$id!==Cloud.authId){bersihSesi();dropSnap();location.reload()}}).catch(function(){})
+ });
  Cloud.refresh=async function(){
-  var p=S.user,staff=roleList(p).some(function(r){return r!=='siswa'&&r!=='proktor'});
+  var g=SESI,p=S.user,staff=roleList(p).some(function(r){return r!=='siswa'&&r!=='proktor'});
   /* Segarkan hanya mengambil dokumen yang berubah (lihat Cloud.muatData di core.js). window.TBSM_PENUH=true memaksa pembacaan penuh sekali. */
   var paksa=!!window.TBSM_PENUH;window.TBSM_PENUH=false;
   var D=await this.muatData(p,staff,paksa,true);
+  /* sudah keluar atau ganti akun selama memuat: buang hasilnya, jangan timpa pengguna yang sekarang */
+  if(!sesiSama(g,p))return;
   if(staff)S.observasi=D.obs;
   if(D.users){S.users=D.users;S.user=D.users.find(function(u){return u.id===p.id})||p}
   S.results=D.results;S.lkpd=D.lkpd;S.lkpdModules=D.mods;

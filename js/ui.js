@@ -140,7 +140,10 @@ document.addEventListener('submit',async function(e){
  var k=f.dataset.form,fd=new FormData(f),d=Object.fromEntries(fd);d.peranAll=fd.getAll('peran');A.err='';
  try{
   if(k==='login'){
-   if(Cloud.on){await Cloud.login(d.id.trim(),d.pw);await Cloud.enter(await Cloud.me())}
+   if(Cloud.on){var idm=d.id.trim();await Cloud.login(idm,d.pw);var me0=await Cloud.me();
+    /* cek ulang: sesi yang terbentuk harus milik email yang diketik, bukan sisa sesi akun sebelumnya */
+    if(me0&&me0!=='offline'&&/@/.test(idm)&&String(me0.email||'').toLowerCase()!==idm.toLowerCase()){try{await Cloud.logoutTuntas()}catch(x){}throw new Error('Sesi sebelumnya masih aktif dan tidak cocok dengan akun yang Anda masukkan. Silakan masuk lagi.')}
+    await Cloud.enter(me0)}
    else{var u=await localLogin(d.id.trim(),d.pw);if(!u)throw new Error('Username atau sandi salah.');localStorage.setItem(SES,u.id);enter(u)}
   }else if(k==='register'){await Cloud.register(d.nama.trim(),d.id.trim(),d.pw);await Cloud.enter(await Cloud.me())}
   else if(k==='akun')await saveAkun(d);
@@ -154,8 +157,12 @@ document.addEventListener('submit',async function(e){
 });
 async function doLogout(){
  stopTimer();
- if(Cloud.on){await Cloud.logout();dropSnap();S.users=[];S.results=[];S.lkpd=[];S.lkpdBukti=[];S.observasi=[];OB.mode='list';OB.d=null;OB.view=null}else localStorage.removeItem(SES);
- S.user=null;A.edit=null;A.imp=null;A.impn=null;A.err='';resetV();render();
+ SESI++; /* batalkan pemuatan data yang sedang berjalan agar tidak memulihkan akun lama */
+ var tak=false;
+ if(Cloud.on){try{await Cloud.logoutTuntas()}catch(e){tak=true}dropSnap();OB.mode='list';OB.d=null;OB.view=null}else localStorage.removeItem(SES);
+ bersihSesi();
+ A.edit=null;A.imp=null;A.impn=null;A.err='';resetV();render();
+ if(tak)toast('Keluar dari server belum tuntas. Muat ulang halaman sebelum masuk dengan akun lain.');
 }
 document.addEventListener('click',async function(e){
  var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,v=b.dataset.v;

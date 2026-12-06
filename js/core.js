@@ -36,7 +36,20 @@ async function hashPw(p,s){var t=s+':'+p;if(window.crypto&&crypto.subtle){var b=
 async function setPw(u,pw){u.salt=uid();u.pw=await hashPw(pw,u.salt)}
 async function seed(){if(!S.users.length){var u={id:uid(),nama:'Administrator',username:'admin',email:'',peran:'admin',kelas:'',aktif:true,dibuat:Date.now()};await setPw(u,'admin123');S.users.push(u);save()}}
 async function localLogin(id,pw){id=id.toLowerCase();var u=S.users.find(function(x){return x.aktif!==false&&(unAngka(x.username)===unAngka(id)||(x.email&&x.email===id))});if(!u||!u.pw)return null;return (await hashPw(pw,u.salt))===u.pw?u:null}
-function enter(u){S.user=u;schMasuk(u);var rl=roleList(u),sv='';try{sv=localStorage.getItem('tbsm-act-'+u.id)||''}catch(e){}S.act=rl.indexOf(sv)>-1?sv:rl[0];S.role=S.act;S.siswaName=u.nama;if(S.act==='siswa'&&u.kelas)S.kelas=u.kelas;S.tab='beranda';resetV();syncRoster()}
+/* Generasi sesi: naik setiap kali keluar atau masuk. Pemuatan data yang mulai sebelum itu (Segarkan, login yang lambat) tidak boleh menimpa
+   pengguna yang sekarang: dulu hasilnya tiba setelah keluar dan memulihkan akun admin lama di layar akun peran lain. */
+var SESI=0;
+function sesiSama(g,p){return g===SESI&&!!S.user&&!!p&&S.user.id===p.id}
+/* Bersihkan semua yang menempel pada pengguna sebelumnya (peran aktif, data akun/nilai, penanda login, cache bank soal). Dipanggil saat keluar. */
+function bersihSesi(){
+ SESI++;
+ S.user=null;S.role='siswa';S.act='';S.siswaName='';S.tab='katalog';
+ if(Cloud.on){S.users=[];S.results=[];S.lkpd=[];S.lkpdModules=[];S.lkpdBukti=[];S.observasi=[];S.inc=null;Cloud.authId=null;if(Cloud.lcBersih)Cloud.lcBersih();try{localStorage.removeItem('tbsm-auth')}catch(e){}}
+ try{if(typeof BS!=='undefined'&&BS&&BS.D){BS.loaded=false;BS.soalOk=false;BS.soalTry=0;BS.D={soal:[],sesi:[],hasil:[],lat:[]};BS.run=null;BS.res=null}}catch(e){}
+}
+/* Cek ulang peran: peran aktif harus salah satu peran akun yang sedang masuk; bila tidak, kembali ke peran pertama akun itu. */
+function cekPeran(){if(!S.user)return;var rl=roleList(S.user);if(rl.indexOf(S.act)<0){S.act=rl[0];S.role=S.act}else if(S.role!==S.act)S.role=S.act}
+function enter(u){SESI++;S.user=u;schMasuk(u);var rl=roleList(u),sv='';try{sv=localStorage.getItem('tbsm-act-'+u.id)||''}catch(e){}S.act=rl.indexOf(sv)>-1?sv:rl[0];S.role=S.act;S.siswaName=u.nama;if(S.act==='siswa'&&u.kelas)S.kelas=u.kelas;S.tab='beranda';cekPeran();resetV();syncRoster()}
 function quickSiswa(nama,kelas){var u={id:uid(),nama:nama,username:slug(nama)+'.'+Math.random().toString(36).slice(2,5),email:'',peran:'siswa',kelas:kelas,aktif:true,dibuat:Date.now()};S.users.push(u);persist();toast('Siswa ditambahkan')}
 
 /* ---- Appwrite ---- */
@@ -105,6 +118,12 @@ var Cloud={on:CLOUD_ON,busy:false,
  register:async function(n,e,p){await this.acc.create(Appwrite.ID.unique(),e,p,n);await this.login(e,p)},
  google:function(){this.acc.createOAuth2Session('google',location.href,location.href)},
  logout:async function(){try{await this.acc.deleteSession('current')}catch(e){}},
+ /* Keluar tuntas: setelah hapus sesi, pastikan server benar-benar tidak lagi mengenali sesi lama; bila masih ada, hapus semua sesi. Melempar galat bila tetap aktif. */
+ logoutTuntas:async function(){
+  try{await this.acc.deleteSession('current')}catch(e){}
+  var m=await this.me();
+  if(m&&m!=='offline'){try{await this.acc.deleteSessions()}catch(e){}var m2=await this.me();if(m2&&m2!=='offline')throw new Error('Sesi lama masih aktif di server')}
+ },
  /* Cache singkat 8 detik + berbagi Promise untuk permintaan identik yang berjalan bersamaan (hemat database reads). Dibersihkan saat ada tulis/hapus. */
  _lc:{},
  lcBersih:function(){this._lc={}},
@@ -145,10 +164,14 @@ var Cloud={on:CLOUD_ON,busy:false,
   var p={id:uid(),nama:me.name||em,username:em.split('@')[0],email:em,peran:adm?'admin':'siswa',kelas:'X',aktif:true,sekolah:adm?'ALL':(schKode()||'')};
   try{await this.db.createDocument(CFG.DB,'akun',p.id,pick(p,FA))}catch(e){await tolak(e)}
   p.r=1;return p},
- enter:async function(me){var p=await this.resolve(me);this.authId=me.$id;try{localStorage.setItem('tbsm-auth',JSON.stringify({sid:p.id,auth:me.$id}))}catch(e){}if(p.aktif===false){await this.logout();throw new Error('Akun dinonaktifkan. Hubungi admin.')}
+ enter:async function(me){var g=SESI,p=await this.resolve(me);if(g!==SESI)return;
+  /* cek ulang: profil yang dimuat harus milik email yang sedang masuk (bukan sisa sesi akun lain) */
+  if(p&&p.email&&me&&me.email&&String(p.email).toLowerCase()!==String(me.email).toLowerCase()){try{await this.logout()}catch(e){}throw new Error('Profil tidak cocok dengan akun yang masuk. Silakan masuk lagi.')}
+  this.authId=me.$id;try{localStorage.setItem('tbsm-auth',JSON.stringify({sid:p.id,auth:me.$id}))}catch(e){}if(p.aktif===false){await this.logout();throw new Error('Akun dinonaktifkan. Hubungi admin.')}
   S.user=p;S.users=[p];
   var staf=roleList(p).some(function(r){return r!=='siswa'&&r!=='proktor'});
   var D=await this.muatData(p,staf,false,false);
+  if(g!==SESI||S.user!==p){return}
   if(D.users)S.users=D.users;S.results=D.results;S.lkpd=D.lkpd;S.lkpdModules=D.mods;if(D.obs)S.observasi=D.obs;
   enter(S.users.find(function(u){return u.id===p.id})||p)},
  /* Muat data login/Segarkan. staf: akun, nilai, LKPD, modul, observasi semua; siswa: nilai dan LKPD miliknya, serta modul.
