@@ -169,9 +169,32 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
 }
 /* alat baru: aki, gir, tenaga, konversi, pencarian */
 ctx.A.err = ''; ctx.location.hash = '';
-ok(T.TOOLS.length === 8 && T.TOOLS.every((x) => x.length === 4), 'delapan alat, tiap alat punya kata kunci pencarian');
-ok(['aki', 'gear', 'daya', 'konv'].every((x) => hb.includes('data-v="' + x + '"') || ctx.viewLogin().includes('data-v="' + x + '"')), 'beranda menampilkan alat aki, gir, tenaga, konversi');
+ok(T.TOOLS.length === 12 && T.TOOLS.every((x) => x.length === 4), 'dua belas alat, tiap alat punya kata kunci pencarian');
+ok(['aki', 'gear', 'daya', 'konv', 'listrik', 'mil', 'rem', 'panas'].every((x) => hb.includes('data-v="' + x + '"') || ctx.viewLogin().includes('data-v="' + x + '"')), 'beranda menampilkan alat aki, gir, tenaga, konversi, kelistrikan, kode MIL, rem, pendingin');
 { const b = hb; ok(b.includes('id="pb-cari"') && b.includes('data-cari="') && b.includes('data-pb="gj"') && b.includes('pb-bch') && b.includes('id="alat"') && b.includes('data-pb="saran"'), 'pencarian cepat, saran kata, pintasan gejala, bilah atas, dan jangkar alat tampil'); }
+/* alat baru: kelistrikan, kode MIL, jarak pengereman, panas pendingin */
+{ const oh = hit('ohm', { ov: '12', or: '2,4' });
+  ok(/5 A/.test(oh) && /60 W/.test(oh) && /2,4 ohm/.test(oh), 'Ohm: 12 V dan 2,4 ohm = 5 A, 60 W');
+  ok(/2,4 ohm/.test(hit('ohm', { ov: '12', oi: '5' })) && /12 V/.test(hit('ohm', { oi: '5', or: '2,4' })), 'Ohm: hambatan dari V dan I, tegangan dari I dan R');
+  const bb = hit('beban', { w1: '35', w2: '21', w3: '5', vb: '14', ak: '3' });
+  ok(/4,4 A/.test(bb) && /61 W/.test(bb) && /Kurang 1,4 A/.test(bb), 'beban lampu: 61 W pada 14 V = 4,4 A, pengisian 3 A kurang 1,4 A');
+  ok(/Cukup, sisa 3,6 A/.test(hit('beban', { w1: '35', w2: '21', w3: '5', ak: '8' })), 'beban lampu: tegangan kosong dianggap 14 V, pengisian 8 A cukup');
+  const pk = hit('pack', { sk: '13', pl: '8', vc: '3,6', ac: '2,6', pw: '2000' });
+  ok(/973 Wh/.test(pk) && /46,8 V/.test(pk) && /20,8 Ah/.test(pk) && /42,7 A/.test(pk) && /23 menit/.test(pk) && /104 sel/.test(pk), 'pack 13S8P: 973 Wh, 46,8 V, 20,8 Ah, 42,7 A, 23 menit');
+  ok(/Sensor oksigen/.test(hit('mil', { pj: '2', pd: '1' })) && /Sensor CKP/.test(hit('mil', { pj: '5', pd: '2' })) && /Sensor MAP/.test(hit('mil', { pj: '', pd: '1' })), 'MIL: 2 panjang 1 pendek = O2, 52 = CKP, 1 pendek = MAP');
+  ok(/tidak ada di daftar/.test(hit('mil', { pj: '9', pd: '9' })) && /Isi kedipan/.test(hit('mil', { pj: '12', pd: '1' })) && /Isi data/.test(hit('mil', { pj: '', pd: '' })), 'MIL: kode tak dikenal, kedipan di luar 0 sampai 9, dan input kosong');
+  T.P.sf = 0; const rk = hit('rem', { sp: '60', tr: '1,2' });
+  ok(/39 m/.test(rk) && /20 m/.test(rk) && /18,9 m/.test(rk), 'rem: 60 km/jam aspal kering = 39 m (reaksi 20 m, rem 18,9 m)');
+  T.P.sf = 1; ok(/31,5 m/.test(hit('rem', { sp: '60', tr: '1,2' })), 'rem: aspal basah jarak rem 31,5 m'); T.P.sf = 0;
+  const pn = hit('panas', { fl: '8', dt: '8' });
+  ok(/3,9 kW/.test(pn) && /0,14 kg/.test(pn), 'panas pendingin: 8 liter/menit, naik 8 derajat = 3,9 kW');
+  ok(!/NaN|undefined/.test(oh + bb + pk + rk + pn + hit('mil', { pj: '2', pd: '1' })), 'alat baru tanpa NaN atau undefined');
+  for (const [t, k] of [['listrik', 'data-k="ov"'], ['mil', 'data-k="pj"'], ['rem', 'data-pb="sf"'], ['panas', 'data-k="fl"']]) { T.P.tool = t; T.P.tab = T.tabAwal(t); ok(T.isi().includes(k), 'lembar ' + t + ' tampil'); }
+  T.P.tool = '';
+  const stat = (f, a) => r(f).includes('#alat-' + a);
+  ok(stat('motor-listrik-baterai.html', 'listrik') && stat('diagnosis-multimeter-motor.html', 'listrik') && stat('sistem-pengisian-pengapian-motor.html', 'listrik') && stat('diagnosis-injeksi-ecu.html', 'mil') && stat('sistem-abs-motor.html', 'rem') && stat('sistem-pendingin-motor.html', 'panas'), 'halaman panduan punya tombol ke alat yang sesuai');
+  ok(/#alat-\(kalk\|siap\|gejala\|kamus\|aki\|gear\|daya\|konv\|listrik\|mil\|rem\|panas\)/.test(r('js/publik.js')), 'alamat #alat- mengenali empat alat baru');
+  ok(r('diagnosis-injeksi-ecu.html').includes('<td>52</td><td>Sensor CKP</td>') && r('diagnosis-injeksi-ecu.html').includes('<td>54</td>'), 'tabel kode MIL di halaman panduan dibangun dari data yang sama dengan alat'); }
 const aki = hit('aki', { vo: '12,3', vn: '14,2', vst: '8,7' });
 ok(/Lemah, isi ulang/.test(aki) && /Pengisian normal/.test(aki) && /Jatuh, aki lemah/.test(aki), 'aki: 12,3 V lemah, 14,2 V normal, 8,7 V saat starter jatuh');
 ok(/Terlalu tinggi/.test(hit('aki', { vn: '15,6' })) && /Tidak mengisi/.test(hit('aki', { vn: '12,2' })) && /Penuh/.test(hit('aki', { vo: '12,7' })), 'aki: batas kiprok dan aki penuh');

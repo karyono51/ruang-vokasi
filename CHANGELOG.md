@@ -1,3 +1,9 @@
+## Alat interaktif baru di beranda: kelistrikan, kode MIL, jarak pengereman, panas pendingin
+- Empat alat di Business Center Otomotif (alat jadi 12), tanpa login dan dihitung di HP: **Hitung kelistrikan** (tab Hukum Ohm, Beban lampu, Baterai S/P), **Kode kedip MIL** (kedipan panjang dan pendek ke arti kode Honda PGM-FI), **Jarak pengereman** (aspal kering, basah, licin) dan **Panas pendingin** (kW dari aliran dan kenaikan suhu).
+- Alamat langsung `#alat-listrik`, `#alat-mil`, `#alat-rem`, `#alat-panas`. Halaman panduan terkait (motor listrik, multimeter, pengisian dan pengapian, injeksi/ECU, ABS, pendingin) memuat tombol "Buka alatnya".
+- Tabel kode MIL kini satu sumber: data `MIL` di `js/publik.js` dipakai alat dan dibaca `tools/bangun-seo.mjs` untuk halaman panduan.
+- Uji: `tools/uji-publik.mjs` 301 menjadi 319 pemeriksaan (angka contoh sama dengan halaman panduan: 973 Wh, 39 m, 3,9 kW); `uji-semua` 78 dari 78.
+
 ## Dua panduan TBSM baru: pengisian dan pengapian, sistem pendingin
 - `sistem-pengisian-pengapian-motor.html`: spul, kiprok, aki, CDI atau ECU, koil, busi; contoh hitung beban listrik, tegangan koil, dan waktu per derajat poros engkol; tabel gejala dan urutan pemeriksaan.
 - `sistem-pendingin-motor.html`: pendingin udara dan cairan, radiator, pompa, termostat, kipas, tutup radiator; contoh hitung panas yang dibuang; tabel gejala, perawatan, dan keselamatan.
