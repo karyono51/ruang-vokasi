@@ -52,6 +52,12 @@
  function uid(){return (typeof S!=='undefined'&&S.user&&S.user.id)||'x'}
  function load(k,def){try{var v=JSON.parse(localStorage.getItem('tbsm.menu.'+k+'.'+uid())||'null');return v==null?def:v}catch(e){return def}}
  function save(k,v){try{localStorage.setItem('tbsm.menu.'+k+'.'+uid(),JSON.stringify(v))}catch(e){}}
+ /* Riwayat "Terakhir dibuka": satu-satunya sumber adalah localStorage perangkat ini (kunci per akun). Tidak ada data server, snapshot, atau akun lain.
+    Dibaca juga oleh js/ux.js (kartu di Beranda). Isi disaring: hanya teks, tanpa ganda, maksimal 6. */
+ window.riwayatMenu=function(){
+  var r=load('recent',[]),o=[];if(!Array.isArray(r))return o;
+  r.forEach(function(v){if(typeof v==='string'&&v&&v!=='beranda'&&o.indexOf(v)<0&&o.length<6)o.push(v)});return o;
+ };
 
  var sessionClosed={},lastCur='';
  function tidy(){

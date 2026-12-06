@@ -84,8 +84,10 @@
  function terakhir(main){
   if(q('.ux-rc-wrap',main))return;
   var anchor=q('.strip',main);if(!anchor)return;
-  var id=(window.S&&S.user&&S.user.id)||'x',list=[];
-  try{list=JSON.parse(localStorage.getItem('tbsm.menu.recent.'+id)||'[]')}catch(e){list=[]}
+  /* sumber tunggal: riwayat di perangkat ini (js/menu-dasbor.js); cadangan membaca kunci yang sama dari localStorage */
+  var list=[];
+  if(typeof window.riwayatMenu==='function')list=window.riwayatMenu();
+  else{var id=(window.S&&S.user&&S.user.id)||'x';try{list=JSON.parse(localStorage.getItem('tbsm.menu.recent.'+id)||'[]')}catch(e){list=[]}}
   if(!Array.isArray(list))return;
   var out=[];
   for(var i=0;i<list.length&&out.length<3;i++){

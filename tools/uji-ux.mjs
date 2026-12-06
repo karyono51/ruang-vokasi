@@ -19,9 +19,13 @@ for (const k of ['font-size:16px', '--tap:44px', '.bc-row', '.ux-pw-btn', 'prefe
 ok((css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'kurung kurawal ux.css seimbang');
 /* header mini: nama lengkap + tombol Segarkan tetap ada; kartu profil menu tiga baris */
 const ui = r('js/ui.js'), appCss = r('css/app.css');
+const md = r('js/menu-dasbor.js'), rw = (md.match(/window\.riwayatMenu=function\(\)\{[^]*?\n \};/) || [''])[0];
+ok(rw && /load\('recent'/.test(rw) && !/Cloud|fetch|createExecution|S\.(results|users|lkpd)/.test(rw), 'riwayat terakhir dibuka: hanya dari localStorage perangkat (tanpa Cloud/server)');
+ok(/window\.riwayatMenu\(\)/.test(js) && !/Cloud\./.test((js.match(/function terakhir[^]*?\n }\n/) || [''])[0]), 'ux.js: kartu Terakhir dibuka memakai riwayat perangkat');
 ok(/class="nm-s"/.test(ui) && /class="nm-f"/.test(ui), 'ui.js: header memuat nama singkat (nm-s) dan nama lengkap (nm-f)');
 ok(/header\.top\.mini \.hello b\.nm-f\{display:inline/.test(css) && /header\.top\.mini \.hello b\.nm-s\{display:none/.test(css), 'ux.css: header mini menampilkan nama lengkap');
-ok(/header\.top\.mini \.hi \.hmeta\{display:flex/.test(css) && /\.hmeta>:not\(\[data-act="refresh"\]\)\{display:none/.test(css), 'ux.css: header mini mempertahankan tombol Segarkan saja');
+ok(/header\.top\.mini \.hi \.hmeta\{display:contents\}/.test(css) && /\.hmeta>\[data-act="refresh"\]\{order:1/.test(css) && /\.hmeta>:first-child:not\(\[data-act="refresh"\]\)\{order:3/.test(css), 'ux.css: header mini mempertahankan tombol Segarkan dan menaruh peran di baris sendiri');
+ok(/header\.top\.big:not\(\.mini\) \.hello b\.nm-f\{display:block/.test(css) && /header\.top\.big:not\(\.mini\) \.hello span\{display:block/.test(css), 'ux.css: header Beranda memisahkan baris Halo dan nama lengkap');
 ok(!/header\.top\.mini \.hi \.hmeta\{display:none\}/.test(css) && !/header\.top\.mini \.hi \.schname,header\.top\.mini \.hi \.hmeta/.test(appCss), 'tidak ada lagi aturan yang menyembunyikan tombol Segarkan di header mini');
 ok(/<div class="grow"><b>'\+esc\(u\.nama\)\+'<\/b><div class="note">[^]*?<span class="pill">'\+PERAN\[act\]\+'<\/span>'\)\+'<\/div><\/div>'/.test(ui), 'ui.js: kartu profil menu menaruh nama, email, dan peran dalam satu kolom (tiga baris)');
 ok(/function aksiBank/.test(js)&&/function petunjukGeser/.test(js)&&/aksiBank,petunjukGeser/.test(js), 'ux.js memuat aksiBank dan petunjukGeser dalam daftar langkah');
