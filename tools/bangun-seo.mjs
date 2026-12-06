@@ -224,8 +224,8 @@ ${kartu}
 <dl class="nama">${NAMA.map((n) => `<dt>${e(n[0])}</dt><dd>${e(n[1])}</dd>`).join('')}</dl>
 <h2 id="fitur">Satu platform, sepuluh modul</h2>
 <ul>${MOD.map((m) => `<li><b>${m[0]}</b>: ${m[1]}</li>`).join('')}</ul>
-<h2 id="peran">Untuk siapa</h2>
-<p>Peserta didik belajar, mengerjakan tugas, dan menyusun portofolio dari HP. Guru menyusun LKPD dan ujian digital, menilai praktik, dan melihat rekap nilai otomatis. Sekolah mengelola pengguna, kelas, dan data sekolah, dengan data tiap sekolah tersimpan terpisah.</p>
+<h2 id="tefa">Ruang TeFa</h2>
+<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu. Business Center Otomotif menjadi sub Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif.</p>
 <h2 id="infra">Infrastruktur bersama</h2>
 <p>Database, penyimpanan, PWA, mode offline, dan sinkronisasi dipakai oleh semua modul. Aplikasi dapat dipasang di HP dan tetap bisa dipakai saat sinyal lemah.</p>
 <h2 id="panduan">Panduan dan alat bantu</h2>
