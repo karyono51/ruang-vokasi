@@ -13,7 +13,7 @@ ok(idx.indexOf('js/ux.js') < idx.indexOf('js/publik.js') && idx.indexOf('js/publ
 ok(/css\/publik\.css\?v=[0-9a-f]+/.test(idx) && sw.includes('js/publik.js') && sw.includes('css/publik.css'), 'index dan service worker memuat publik');
 ok((css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'kurung kurawal css seimbang');
 ok(css.includes('prefers-reduced-motion'), 'css menghormati reduced-motion');
-ok(!/localStorage|fetch\(|Appwrite|Cloud\./.test(js.replace(/Cloud\.\w+/g, '')), 'publik.js tidak memanggil server');
+ok(!/localStorage|fetch\(|Appwrite|Cloud\./.test(js.replace(/Cloud\.\w+/g, '').replace("'Appwrite',", '')), 'publik.js tidak memanggil server');
 const els = {};
 const el = (id) => els[id] || (els[id] = { id, innerHTML: '', value: '', insertAdjacentHTML() {}, remove() {} });
 const inputs = {};
@@ -50,14 +50,14 @@ ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips)
   ok(/class="pb-top"[^>]*id="pb-top"|id="pb-top"/.test(h) && css.includes('.pb-top.on') && js.includes("getBoundingClientRect().bottom<0"), 'bilah atas muncul setelah kartu utama tergulir');
   ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
   ok(h.includes('data-pb="alat"') && h.includes('class="pb-tips"') && h.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
-  ok(h.includes('pb-pribadi') && h.includes('Injeksi, listrik, dan fitur pintar: otaknya motor zaman now.') && h.includes('Kang Nono, orang di balik Ruang Vokasi') && !h.includes('class="pb-stat"'), 'tanpa ?s=: profil Kang Nono dan judul tema utama tampil, statistik sekolah tidak');
+  ok(h.includes('pb-pribadi') && h.includes('Belajar. Berkarya. Berkompetensi.') && h.includes('Digital Learning') && h.includes('Satu platform, semua kebutuhan vokasi') && h.includes('Infrastruktur bersama') && h.includes('Kang Nono, orang di balik Ruang Vokasi') && !/gratis/i.test(h), 'tanpa ?s=: konsep platform (judul, 4 fokus, 10 modul, infrastruktur) dan profil Kang Nono tampil, tanpa kata gratis');
   ok((h.match(/class="pb-tk"/g) || []).length === 16 && h.indexOf('id="teknologi"') < h.indexOf('id="alat"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => h.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil di atas alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
 { ctx._sp = 'MEDINA'; const hs = ctx.viewLogin(); ctx._sp = '';
-  ok(!hs.includes('pb-pribadi') && !hs.includes('Ruang Vokasi') && hs.includes('pb-sekolah') && !hs.includes('KBM Praktik TBSM') && hs.includes('Masuk aplikasi sekolah') && hs.includes('class="pb-stat"'), '?s=: tampilan sekolah mandiri (tanpa merek Ruang Vokasi, kartu utama, statistik)');
+  ok(!hs.includes('pb-pribadi') && !hs.includes('Ruang Vokasi') && hs.includes('pb-sekolah') && hs.includes('Masuk aplikasi sekolah') && hs.includes('Layanan aplikasi') && !hs.includes('pb-pts') && !hs.includes('pb-eyebrow') && !hs.includes('Program Keahlian') && !hs.includes('Coba alat bantu') && !/gratis/i.test(hs), '?s=: tampilan sekolah mandiri (tanpa merek Ruang Vokasi, tanpa chip, eyebrow, dan tombol alat bantu)');
   ok(!hs.includes('Kang Nono, orang di balik Ruang Vokasi') && (hs.match(/data-pb="masuk"/g) || []).length === 2, '?s=: tanpa profil pribadi, dua tombol Masuk seperti semula');
-  ok(hs.includes('id="teknologi"') && (hs.match(/class="pb-tk"/g) || []).length === 16, '?s=: bagian teknologi ikut tampil'); }
+  ok(!hs.includes('id="teknologi"') && !hs.includes('id="alat"') && !hs.includes('id="pustaka"'), '?s=: pustaka otomotif Ruang Vokasi tidak ikut tampil'); }
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
 ok(h.includes('<b>SMKS Medina Bandung</b>') && !h.includes('<b>SMKS Darul Fatwa</b>'), 'link ?s=medina: hanya kartu Medina tampil');

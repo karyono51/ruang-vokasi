@@ -13,3 +13,8 @@ Kredit "supported by @pakar1501" tetap tampil di footer semua identitas.
 ## SEO per identitas
 - `smk-medina/` dan `smk-darul-fatwa/` kini halaman sekolah yang bisa diindeks: canonical, JSON-LD `HighSchool` (alamat, NPSN), gambar pratinjau 1200x630 (`assets/og-medina.jpg`, `assets/og-df.jpg`), masuk sitemap (14 alamat). Tombol Masuk menuju `../?s=...#masuk`; tidak ada pengalihan otomatis.
 - Setelah deploy: kirim ulang `sitemap.xml`, Inspeksi URL kedua halaman sekolah lalu Minta pengindeksan, tambahkan properti Search Console bila ingin laporan terpisah.
+
+## Konten beranda
+- Ruang Vokasi: judul "Belajar. Berkarya. Berkompetensi.", 4 fokus (Digital Learning, Practical Learning, Assessment, Portfolio), 10 modul, infrastruktur bersama, lalu pustaka otomotif dan profil Kang Nono. Mengikuti kartu konsep awal.
+- Sekolah: hanya nama, tombol Masuk, layanan aplikasi, dan profil sekolah. Tanpa chip, tanpa baris program keahlian, tanpa alat bantu otomotif.
+- Kata "gratis" tidak dipakai di teks publik.

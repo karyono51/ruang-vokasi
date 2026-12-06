@@ -62,7 +62,7 @@ function render(){
 
 function viewLogin(){
  var reg=Cloud.on&&A.reg,c=schCfg();
- var head=c?'<img class="logo big" src="'+c.logo+'" alt="Logo '+c.nama+'"><h1>'+c.nama+'</h1><p class="muted">'+c.program+'</p>'
+ var head=c?'<img class="logo big" src="'+c.logo+'" alt="Logo '+c.nama+'"><h1>'+c.nama+'</h1><p class="muted">Portal pembelajaran</p>'
   :'<img class="logo big" src="assets/icon-192.png" alt="Logo Ruang Vokasi"><h1>Ruang Vokasi</h1><p class="muted">Belajar. Berkarya. Berkompetensi.</p>';
  var dev=c?'':'<div class="devcard"><span class="av" aria-hidden="true">K</span><div><b>Karyono, S.T.</b><small>Guru Teknik Bisnis Sepeda Motor · pengembang sistem Ruang Vokasi</small></div></div>';
  return '<div class="auth">'+head+

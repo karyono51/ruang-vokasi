@@ -28,7 +28,7 @@ const SEK = [['SMKS Darul Fatwa', 'Jl. Letda Lukito No. 90, Jatiroke, Kec. Jatin
 const isi = {
   'kalkulator-motor.html': () => {
     const cc = Math.PI / 4 * 52.4 ** 2 * 57.9 / 1000, kr = (124.8 + 13.3) / 13.3;
-    return `<p>Empat hitungan dasar yang sering dibutuhkan pemilik motor, siswa, dan mekanik. Semua dapat dicoba langsung di kalkulator interaktif, gratis dan tanpa login.</p>
+    return `<p>Empat hitungan dasar yang sering dibutuhkan pemilik motor, siswa, dan mekanik. Semua dapat dicoba langsung di kalkulator interaktif, tanpa login.</p>
 <h2>Volume silinder (cc)</h2><p>Rumus: <b>π/4 × bore² × stroke × jumlah silinder</b>, dengan bore dan stroke dalam milimeter, hasil dibagi 1.000 untuk mendapat cc. Contoh: bore 52,4 mm dan stroke 57,9 mm pada mesin satu silinder menghasilkan sekitar <b>${f(cc, 1)} cc</b>. Bore yang lebih besar dari stroke disebut oversquare (cenderung berkarakter putaran tinggi), sebaliknya undersquare (cenderung torsi bawah).</p>
 <h2>Rasio kompresi</h2><p>Rumus: <b>(Vs + Vc) / Vc</b>. Vs adalah volume langkah silinder dan Vc volume ruang bakar. Contoh: Vs 124,8 cc dan Vc 13,3 cc memberi rasio sekitar <b>${f(kr)} : 1</b>. Rasio yang makin tinggi menambah tenaga, tetapi bahan bakar harus beroktan sesuai agar tidak terjadi ketukan.</p>
 <h2>Konsumsi bahan bakar</h2><p>Isi tangki penuh, catat odometer, jalan seperti biasa, lalu isi penuh lagi. Konsumsi = <b>jarak tempuh (km) / BBM yang terisi (liter)</b>. Contoh: 180 km dengan 4 liter berarti <b>${f(180 / 4)} km/liter</b>. Dengan harga BBM per liter, biaya per km = harga × liter / jarak.</p>
@@ -38,7 +38,7 @@ const isi = {
   'cek-gejala-motor.html': () => `<p>Urutan periksa untuk gejala yang paling sering dialami, dari penyebab yang paling umum dan paling mudah dicek. Untuk bagian yang berisiko seperti rem, percayakan pada mekanik.</p>` + G.map((g) => `<h2>${e(g[0])}</h2><ol>${g[1].map((s) => `<li>${e(s)}</li>`).join('')}</ol>`).join(''),
   'siap-berkendara.html': () => `<p>Lakukan pemeriksaan singkat ini sebelum berangkat, terutama untuk perjalanan jauh. Bila ada butir yang meragukan, periksakan ke bengkel lebih dulu.</p><ol>${SP.map((s) => `<li>${e(s)}</li>`).join('')}</ol>`,
   'kamus-otomotif.html': () => `<p>${KM.length} istilah yang sering muncul pada mesin, CVT, kelistrikan, dan oli sepeda motor.</p><dl>${KM.map((k) => `<dt id="${e(k[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}">${e(k[0])}</dt><dd>${e(k[1])}</dd>`).join('')}</dl>`,
-  'cek-aki-motor.html': () => `<p>Aki yang lemah atau sistem pengisian yang bermasalah adalah penyebab umum motor sulit hidup. Pemeriksaannya cukup dengan multimeter DC. Masukkan tiga angka di alat interaktif untuk melihat statusnya langsung, gratis dan tanpa login.</p>
+  'cek-aki-motor.html': () => `<p>Aki yang lemah atau sistem pengisian yang bermasalah adalah penyebab umum motor sulit hidup. Pemeriksaannya cukup dengan multimeter DC. Masukkan tiga angka di alat interaktif untuk melihat statusnya langsung, tanpa login.</p>
 <h2>Tegangan aki yang normal</h2><p>Batas di bawah adalah acuan umum untuk aki motor 12 V, bukan angka pabrikan. Ikuti buku manual motor Anda.</p>
 <table><thead><tr><th>Kondisi pengukuran</th><th>Tegangan</th><th>Arti</th></tr></thead><tbody>
 <tr><td>Mesin mati</td><td>12,6 V ke atas</td><td>Aki penuh</td></tr><tr><td>Mesin mati</td><td>12,4 sampai 12,6 V</td><td>Cukup</td></tr><tr><td>Mesin mati</td><td>12,0 sampai 12,4 V</td><td>Lemah, perlu diisi ulang</td></tr><tr><td>Mesin mati</td><td>Di bawah 12,0 V</td><td>Kosong atau rusak</td></tr>
@@ -50,7 +50,7 @@ const isi = {
   'rasio-gir-motor.html': () => {
     const gd = 14, gb = 42, lb = 80, pr = 90, vg = 17, rt = 5, rpm = 8000, ra = gb / gd, dm = vg * 25.4 + 2 * lb * pr / 100, kl = Math.PI * dm / 1000;
     const kec = (g2, rp) => rp / (rt * g2 / gd) * kl * 60 / 1000, r60 = (g2) => 60000 / 60 / kl * rt * g2 / gd;
-    return `<p>Pada motor berantai atau bergir, mengganti jumlah gigi gir depan dan belakang mengubah karakter motor: lebih galak di tarikan atau lebih panjang di kecepatan. Halaman ini menjelaskan hitungannya, dan alat interaktif di beranda menghitungnya otomatis, gratis dan tanpa login.</p>
+    return `<p>Pada motor berantai atau bergir, mengganti jumlah gigi gir depan dan belakang mengubah karakter motor: lebih galak di tarikan atau lebih panjang di kecepatan. Halaman ini menjelaskan hitungannya, dan alat interaktif di beranda menghitungnya otomatis, tanpa login.</p>
 <h2>Rasio akhir</h2><p>Rumus: <b>rasio akhir = gigi gir belakang / gigi gir depan</b>. Contoh: gir depan ${gd} dan belakang ${gb} memberi rasio <b>${f(ra, 3)} : 1</b>, artinya roda berputar sekali setiap rantai memutar gir depan ${f(ra, 0)} kali. Rasio lebih besar (gir belakang lebih besar atau gir depan lebih kecil) menambah tarikan awal tetapi menurunkan kecepatan puncak, dan sebaliknya.</p>
 <h2>Keliling ban</h2><p>Kode ban seperti <b>${lb}/${pr}-${vg}</b> berarti lebar ${lb} mm, tinggi dinding ${pr}% dari lebar, dan diameter velg ${vg} inci. Diameter ban = velg (inci × 25,4) + 2 × lebar × profil / 100 = ${f(dm, 1)} mm, sehingga keliling = π × diameter = <b>${f(kl, 3)} m</b>.</p>
 <h2>Kecepatan dari putaran mesin</h2><p>Rumus: <b>kecepatan (km/jam) = rpm / (rasio transmisi total × rasio akhir) × keliling ban (m) × 60 / 1.000</b>. Rasio transmisi total adalah rasio primer dikali rasio gigi yang dipakai; lihat buku manual motor Anda. Dengan rasio transmisi total ${rt}, putaran ${f(rpm, 0)} rpm menghasilkan sekitar <b>${f(kec(gb, rpm), 1)} km/jam</b>.</p>
@@ -59,7 +59,7 @@ const isi = {
   },
   'torsi-tenaga-motor.html': () => {
     const kw1 = 10 * 6000 / 9549.3, ps2 = 8.5, kw2 = ps2 / 1.35962;
-    return `<p>Spesifikasi motor biasanya memuat torsi dalam Nm dan tenaga dalam PS, HP, atau kW. Ketiganya berkaitan lewat putaran mesin. Alat interaktif di beranda menghitungnya langsung, gratis dan tanpa login.</p>
+    return `<p>Spesifikasi motor biasanya memuat torsi dalam Nm dan tenaga dalam PS, HP, atau kW. Ketiganya berkaitan lewat putaran mesin. Alat interaktif di beranda menghitungnya langsung, tanpa login.</p>
 <h2>Torsi dan tenaga: apa bedanya</h2><p>${kam('Torsi', 'Torsi')} adalah gaya putar mesin (Nm) yang terasa sebagai tarikan. Tenaga adalah seberapa cepat kerja itu dilakukan, yaitu torsi dikalikan putaran mesin. Karena itu puncak tenaga biasanya tercapai pada rpm lebih tinggi daripada puncak torsi.</p>
 <h2>Dari torsi ke tenaga</h2><p>Rumus: <b>tenaga (kW) = torsi (Nm) × rpm / 9.549,3</b>. Kalikan kW dengan 1,35962 untuk PS atau 1,34102 untuk HP. Contoh: torsi 10 Nm pada 6.000 rpm = <b>${f(kw1)} kW</b> = <b>${f(kw1 * 1.35962, 1)} PS</b> = ${f(kw1 * 1.34102, 1)} HP.</p>
 <h2>Dari tenaga ke torsi</h2><p>Rumus: <b>torsi (Nm) = tenaga (kW) × 9.549,3 / rpm</b>. Contoh: tenaga ${f(ps2, 1)} PS pada 6.000 rpm = ${f(kw2)} kW, sehingga torsinya sekitar <b>${f(kw2 * 9549.3 / 6000, 1)} Nm</b>.</p>
@@ -70,7 +70,7 @@ const isi = {
     const ek = (c, i, j, v) => f(v * KV[c][1][i][1] / KV[c][1][j][1], 4);
     const baris = (c, i, j, ns) => ns.map((n) => `<tr><td>${f(n, 0)} ${e(KV[c][1][i][0])}</td><td>${ek(c, i, j, n)} ${e(KV[c][1][j][0])}</td></tr>`).join('');
     const kes = (c) => KV[c][1].slice(1).map((u) => `<li>1 ${e(u[0])} = ${f(u[1], 4)} ${e(KV[c][1][0][0])}</li>`).join('');
-    return `<p>Buku manual, torsi baut, dan tekanan ban sering memakai satuan berbeda. Berikut konversi yang paling sering dipakai di bengkel. Di beranda, alat konversi interaktif mengubah semua satuan sekaligus, gratis dan tanpa login.</p>
+    return `<p>Buku manual, torsi baut, dan tekanan ban sering memakai satuan berbeda. Berikut konversi yang paling sering dipakai di bengkel. Di beranda, alat konversi interaktif mengubah semua satuan sekaligus, tanpa login.</p>
 <h2>Torsi: Nm, kgf·m, kgf·cm, lb·ft</h2><ul>${kes(0)}</ul><table><thead><tr><th>Torsi</th><th>Setara</th></tr></thead><tbody>${baris(0, 0, 1, [5, 8, 10, 12, 15, 20, 25, 30])}</tbody></table><p>${e(KV[0][2])}</p>
 <h2>Tekanan: kPa, psi, bar, kgf/cm²</h2><ul>${kes(1)}</ul><table><thead><tr><th>Tekanan</th><th>Dalam kPa</th><th>Dalam bar</th></tr></thead><tbody>${[20, 25, 28, 30, 32, 35].map((n) => `<tr><td>${n} psi</td><td>${ek(1, 1, 0, n)}</td><td>${ek(1, 1, 2, n)}</td></tr>`).join('')}</tbody></table><p>${e(KV[1][2])}</p>
 <h2>Panjang: mm, cm, inci</h2><ul>${kes(2)}</ul><table><thead><tr><th>Ukuran velg</th><th>Dalam mm</th></tr></thead><tbody>${[14, 17, 18, 21].map((n) => `<tr><td>${n} inci</td><td>${ek(2, 2, 0, n)}</td></tr>`).join('')}</tbody></table><p>${e(KV[2][2])}</p>
@@ -102,7 +102,7 @@ const GAMBAR = { '@type': 'ImageObject', url: OG, width: 1200, height: 630 };
 /* [judul pendek (+ " | Ruang Vokasi" harus <= 60 huruf), deskripsi 110 sampai 160 huruf]. Judul h1 tetap dari PAGES di js/publik.js */
 const SEO = {
   'teknologi-motor.html': ['Teknologi Motor Terbaru: EFI, Listrik, ABS', 'Penjelasan ringkas teknologi motor masa kini: injeksi EFI dan sensor, motor listrik dan BMS, ABS, kopling otomatis, smart key, plus catatan untuk bengkel.'],
-  'kalkulator-motor.html': ['Kalkulator Motor: cc, Rasio Kompresi, BBM', 'Hitung cc mesin dari bore dan stroke, rasio kompresi, konsumsi BBM, dan jadwal servis motor. Ada rumus dan contoh hitung, gratis tanpa login.'],
+  'kalkulator-motor.html': ['Kalkulator Motor: cc, Rasio Kompresi, BBM', 'Hitung cc mesin dari bore dan stroke, rasio kompresi, konsumsi BBM, dan jadwal servis motor. Ada rumus dan contoh hitung, tanpa login.'],
   'cek-gejala-motor.html': ['Cek Gejala Motor: Sulit Hidup, Brebet, Boros', 'Langkah periksa berurutan untuk motor sulit hidup, brebet, boros BBM, rem kurang pakem, aki cepat habis, dan knalpot berasap, dari penyebab paling umum.'],
   'siap-berkendara.html': ['Daftar Periksa Sebelum Berkendara Motor', 'Sepuluh butir pemeriksaan singkat sebelum naik motor, dari ban, rem, lampu, dan oli sampai perlengkapan berkendara, agar perjalanan lebih aman.'],
   'kamus-otomotif.html': ['Kamus Istilah Otomotif Sepeda Motor', `${KM.length} istilah otomotif motor dijelaskan singkat: CVT, V-belt, torsi, rasio kompresi, bore dan stroke, kiprok, spul, JASO, dan lainnya.`],
@@ -181,9 +181,9 @@ function halaman(p) {
     ...(fq.length ? [{ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: fq.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) }] : []),
     PENULIS, ORG] };
   const lain = PAGES.filter((x) => x[0] !== file).map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li>';
-  const c = CTA[file], cta = c ? `<div class="cta"><p><b>Versi interaktifnya ada di beranda.</b> Gratis dan berjalan di ponsel.</p><a class="btn" href="${c[0]}">${c[1]}</a></div>`
-    : alat ? `<div class="cta"><p><b>Lebih cepat dengan versi interaktif.</b> Gratis, tanpa login, berjalan di ponsel.</p><a class="btn" href="./#alat-${alat}">Buka alatnya</a></div>`
-      : `<div class="cta"><p><b>Alat bantu otomotif lainnya</b> tersedia gratis di beranda.</p><a class="btn" href="./">Buka beranda</a></div>`;
+  const c = CTA[file], cta = c ? `<div class="cta"><p><b>Versi interaktifnya ada di beranda.</b> Berjalan di ponsel.</p><a class="btn" href="${c[0]}">${c[1]}</a></div>`
+    : alat ? `<div class="cta"><p><b>Lebih cepat dengan versi interaktif.</b> Tanpa login, berjalan di ponsel.</p><a class="btn" href="./#alat-${alat}">Buka alatnya</a></div>`
+      : `<div class="cta"><p><b>Alat bantu otomotif lainnya</b> tersedia di beranda.</p><a class="btn" href="./">Buka beranda</a></div>`;
   return bungkus({
     meta: metaSeo({ url, ttl, desk, terbit, bagian: BAGIAN[file] || 'Alat hitung motor' }), ld,
     isiBody: `<main class="w">
@@ -205,7 +205,7 @@ const TOPI = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12 60 26 
 const TAG = ['Digital Learning', 'Practical Learning', 'Assessment', 'Portfolio'];
 const NAMA = [['Nama produk', 'RUANG VOKASI'], ['Nama sistem', 'Sistem Pembelajaran dan Asesmen Vokasi'], ['Singkatan', 'SIPAV'], ['Sasaran', 'SMK/MAK'], ['Identitas sekolah', 'dapat dikonfigurasi masing-masing sekolah.']];
 function tentang() {
-  const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi: Platform Pembelajaran SMK', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Lengkap dengan alat bantu otomotif gratis.';
+  const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi: Platform Pembelajaran SMK', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Lengkap dengan alat bantu otomotif.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('tentang.html: judul atau deskripsi terlalu panjang (' + ttl.length + ', ' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, about: [{ '@id': ORG_ID }, { '@id': PERSON_ID }], primaryImageOfPage: GAMBAR },
@@ -217,9 +217,9 @@ function tentang() {
 <nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › Tentang</nav>
 <h1>Tentang Ruang Vokasi</h1>
 ${kartu}
-<p>Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Dirancang untuk SMK, lengkap dengan alat bantu dan panduan motor gratis buatan Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor. Aplikasi dapat dipasang di ponsel.</p>
+<p>Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Dirancang untuk SMK, lengkap dengan alat bantu dan panduan motor buatan Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor. Aplikasi dapat dipasang di ponsel.</p>
 <p><a class="btn blok" href="./#masuk">Masuk ke aplikasi</a></p>
-<p>Akun diberikan oleh sekolah Anda. Belum punya akun? <a href="./">Buka beranda dengan alat bantu otomotif gratis</a>.</p>
+<p>Akun diberikan oleh sekolah Anda. Belum punya akun? <a href="./">Buka beranda dengan alat bantu otomotif</a>.</p>
 <h2 id="nama">Struktur nama</h2>
 <dl class="nama">${NAMA.map((n) => `<dt>${e(n[0])}</dt><dd>${e(n[1])}</dd>`).join('')}</dl>
 <h2 id="fitur">Fitur</h2>
@@ -231,7 +231,7 @@ ${kartu}
 <li>Praktik Kerja Lapangan: penempatan, absensi, jurnal, monitoring, dan nilai.</li>
 <li>Absensi barcode, observasi pembelajaran, administrasi akademik, serta tracer alumni.</li>
 </ul>
-<h2 id="panduan">Panduan dan alat bantu gratis</h2>
+<h2 id="panduan">Panduan dan alat bantu</h2>
 <ul class="l">${PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('')}</ul>
 </main>`
   });
@@ -250,7 +250,7 @@ const CSS_PINTU = ':root{color-scheme:light dark;--bg:#F2F5FA;--ink:#121C2B;--mu
 function pintu(dir, kode) {
   const c = SC.L[kode], url = BASE + dir + '/', masuk = '../?s=' + c.param + '#masuk';
   const gambar = BASE + 'assets/og-' + c.param + '.jpg', logo = '../' + c.file, alt = 'Logo ' + c.nama;
-  const ttl = c.nama + ': Portal Praktik Teknik Sepeda Motor', desk = 'Portal pembelajaran dan penilaian praktik ' + c.program.replace('Program Keahlian ', '') + ' ' + c.nama + ', ' + c.kota + '. LKPD, ujian, dan nilai.';
+  const ttl = c.nama + ': Portal Pembelajaran dan Praktik', desk = 'Portal pembelajaran dan penilaian praktik ' + c.nama + ', ' + c.kota + '. Lembar kerja digital, ujian, dan rekap nilai untuk warga sekolah.';
   if (ttl.length > 70 || desk.length < 80 || desk.length > 170) throw new Error(dir + ': judul atau deskripsi di luar batas (' + ttl.length + ', ' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'HighSchool', '@id': url + '#sekolah', name: c.nama, url, logo: BASE + c.file, image: gambar, description: desk, address: { '@type': 'PostalAddress', streetAddress: c.a1.replace(/,$/, ''), addressLocality: c.kota, addressCountry: 'ID' }, identifier: { '@type': 'PropertyValue', propertyID: 'NPSN', value: c.npsn } },
@@ -281,7 +281,6 @@ function pintu(dir, kode) {
 <main>
 <img src="${logo}" alt="${e(alt)}" width="96" height="96">
 <h1>${e(c.nama)}</h1>
-<p>${e(c.program)}</p>
 <p>Portal pembelajaran dan penilaian praktik: LKPD, latihan dan ujian, serta rekap nilai untuk warga ${e(c.nama)}.</p>
 <a class="b" href="${masuk}">Masuk sebagai warga ${e(c.nama)}</a>
 <p><address>${e(c.alamat)}<br>NPSN ${c.npsn}</address></p>
@@ -314,8 +313,8 @@ fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="
 function patchIndex() {
   const fp = path.join(root, 'index.html');
   let h = fs.readFileSync(fp, 'utf8');
-  const ttl = 'Ruang Vokasi: Injeksi, Motor Listrik, Kalkulator';
-  const desk = 'Bedah injeksi, motor listrik, ABS, dan fitur pintar motor, plus kalkulator cc, cek aki, dan rasio gir. Gratis, bareng Kang Nono, guru Teknik Sepeda Motor.';
+  const ttl = 'Ruang Vokasi: Platform Pembelajaran SMK';
+  const desk = 'Platform digital pembelajaran, praktik, asesmen, dan portofolio peserta didik SMK, dengan alat bantu otomotif dari Kang Nono.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
   if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
   h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }) + '\n');
@@ -323,7 +322,7 @@ function patchIndex() {
   const j = JSON.parse(m[1]);
   const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage', 'HighSchool'].includes(x['@type']));
   const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
-  const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
+  const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
   g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL, author: { '@id': PERSON_ID } },
     { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: FAQ.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
