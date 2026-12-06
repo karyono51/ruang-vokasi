@@ -193,7 +193,7 @@ body:has(.pb-pribadi){background:#F6F7F8}
 @media(max-width:340px){.pb-pribadi .pb-tn button{padding:0 6px;font-size:13px}.pb-pribadi .pb-topb{font-size:17px}}
 /* hero: pil kecil di atas judul, judul bergradasi tinta ke indigo, bintik halus di latar */
 .pb-pribadi .pb-hero{padding:28px 2px 8px}
-.pb-pribadi .pb-hero::before{display:inline-flex;align-items:center;gap:8px;position:static;width:auto;height:auto;margin:0 0 18px;padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font:700 11.5px/1 'Manrope',var(--f);letter-spacing:.08em;text-transform:uppercase;content:"● Teknologi motor"}
+.pb-pribadi .pb-hero::before{display:inline-flex;align-items:center;gap:8px;position:static;width:auto;height:auto;margin:0 0 18px;padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font:700 11.5px/1 'Manrope',var(--f);letter-spacing:.08em;text-transform:uppercase;content:"● Platform pembelajaran vokasi"}
 .pb-pribadi .pb-hero h1{background:linear-gradient(100deg,var(--ink) 48%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:.08em}
 .pb-pribadi .pb-hero{background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:none;mask-image:none}
 .pb-pribadi .pb-hero p{font-size:16px;line-height:1.65}
@@ -271,7 +271,7 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 /* ---- beranda sekolah bersih, modul platform, cincin hero per sekolah ---- */
 .pb-medina .pb-hero::before{border-color:rgba(255,120,130,.38)}
 .pb-df .pb-hero::before{border-color:rgba(255,255,255,.14)}
-.pb-pribadi .pb-pts{display:flex;margin:0 0 22px}
+.pb-pribadi .pb-pts{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
 .pb-pribadi .pb-pts li{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
 .pb-pribadi .pb-pts svg{stroke:var(--accent)}
 .pb-mod{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -288,7 +288,6 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pb-steps li{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--surface);border:1px solid rgba(127,127,127,.2)}
 .pb-steps em{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font:700 15px/1 system-ui,sans-serif;font-style:normal}
-:root[data-theme=dark] .pb-steps em,:root:not([data-theme=light]) .pb-pribadi .pb-steps em{color:#0B1B33}
 .pb-steps b{display:block;font-size:15.5px}.pb-steps span{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--muted)}
 .pb-roles{display:grid;gap:10px}
 .pb-role{padding:16px;border-radius:18px;background:var(--surface);border:1px solid rgba(127,127,127,.2)}
@@ -298,3 +297,7 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-role li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .pb-cat{margin:10px 2px 0;font-size:14px;line-height:1.5;color:var(--muted)}
 @media(min-width:720px){.pb-roles{grid-template-columns:repeat(3,1fr)}.pb-mod{grid-template-columns:repeat(3,1fr)}.pb-steps{grid-template-columns:repeat(3,1fr)}}
+
+.pb-pribadi .pb-pts li{padding:6px 12px;font-size:12.5px;gap:6px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb-pribadi .pb-steps em{color:#0B1B33}}
+:root[data-theme=dark] .pb-pribadi .pb-steps em{color:#0B1B33}
