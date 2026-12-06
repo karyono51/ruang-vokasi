@@ -62,6 +62,36 @@
     return '<button type="button" class="tile" data-act="menu" data-v="'+t[0]+'"><span class="ico '+t[2]+'">'+svg(ICO[t[0]]||ICO.menu,26)+'</span><span>'+t[1]+'</span></button>'}).join('')+'</div>';
   };
  }
+ /* Beranda Pengawas Sekolah: ringkasan supervisi (bukan ringkasan nilai siswa), pintasan diurut menurut tugas supervisi,
+    dan catatan tegas bahwa selain Observasi guru semuanya hanya-lihat. */
+ var URUT_PGS=['observasi','observasi-siswa','observasi-ukk','rekap','riwayatlatihan','cbtonline','akd-guru'];
+ function supPgs(){
+  var L=[];try{L=typeof obsVisible==='function'?obsVisible('guru'):[]}catch(e){}
+  var mine=L.filter(function(r){return S.user&&r.pengamatId===S.user.id}),g={};
+  L.forEach(function(r){g[r.guruId||r.guru||'?']=1});
+  var avg=L.length?Math.round(L.reduce(function(t,r){return t+(+r.skor||0)},0)/L.length):null,last=L[0];
+  var h='<section class="strip" aria-label="Ringkasan supervisi"><div><b class="mono">'+mine.length+'</b><span>observasi saya</span></div><div><b class="mono">'+Object.keys(g).length+'</b><span>guru diobservasi</span></div><div><b class="mono">'+(avg==null?'–':avg)+'</b><span>rata-rata nilai</span></div></section>';
+  h+='<p class="note">'+(last?'Observasi guru terbaru: '+esc(last.guru||'-')+' · '+esc(typeof obsTgl==='function'?obsTgl(last.tanggal):last.tanggal)+' · nilai '+(+last.skor||0)+'.':'Belum ada observasi guru. Mulai dari Observasi guru.')+' Selain Observasi guru, semua menu hanya bisa dilihat.</p>';
+  return h;
+ }
+ if(typeof viewBeranda==='function'){
+  var vb1=viewBeranda;
+  viewBeranda=function(){
+   var h=vb1.apply(this,arguments);
+   try{
+    if(!S.user||actRole()!=='pengawassek')return h;
+    var box=document.createElement('div');box.innerHTML=h;
+    var strip=box.querySelector('.strip'),tl=box.querySelector('.tiles');
+    if(strip)strip.outerHTML=supPgs();
+    if(tl){
+     var b=[].slice.call(tl.children);
+     var idx=function(e){if(e.getAttribute('data-act')==='drawer')return 99;var i=URUT_PGS.indexOf(e.getAttribute('data-v')||'');return i<0?50:i};
+     b.map(function(e,i){return {e:e,i:i}}).sort(function(x,y){return idx(x.e)-idx(y.e)||x.i-y.i}).forEach(function(o){tl.appendChild(o.e)});
+    }
+    return box.innerHTML;
+   }catch(e){return h}
+  };
+ }
  /* mendarat di Observasi UKK hanya pada render pertama setelah masuk; sesudah itu Beranda boleh dibuka */
  var mendarat='';
  if(typeof enter==='function'){var en0=enter;enter=function(){mendarat='';return en0.apply(this,arguments)}}

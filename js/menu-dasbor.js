@@ -30,10 +30,16 @@
 
  /* Susunan kelompok ada di menu-peta.js (satu sumber). Label disesuaikan untuk siswa. */
  function groups(siswa){
-  return MENU_KELOMPOK.map(function(g){
+  var G=MENU_KELOMPOK.map(function(g){
    var post=(g.post||[]).concat(siswa&&g.postSiswa||[]);
    return {key:g.key,label:menuLabel(g,siswa),ic:g.ic,keys:g.keys,pre:g.pre,post:post,compact:g.compact};
   });
+  /* Pengawas Sekolah: tugas utamanya supervisi, jadi Supervisi dan Nilai tampil lebih dulu */
+  try{if(typeof actRole==='function'&&actRole()==='pengawassek'){
+   var U=['home','obs','nilai','ukk','akd','uji','ajar','pkl','alm','sys','app','keluar'];
+   G.sort(function(a,b){var x=U.indexOf(a.key),y=U.indexOf(b.key);return (x<0?99:x)-(y<0?99:y)});
+  }}catch(e){}
+  return G;
  }
  function icon(n){try{return n&&typeof ICO!=='undefined'&&ICO[n]?svg(ICO[n],16):''}catch(e){return ''}}
 

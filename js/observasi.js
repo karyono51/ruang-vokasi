@@ -25,6 +25,17 @@ ICO['observasi-siswa']='<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c0-3.6 2
 ICO.observasi='<path d="M9 4.5h6a1 1 0 0 1 1 1V6h2a1 1 0 0 1 1 1v12.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2v-.5a1 1 0 0 1 1-1z"/><path d="m9 13.5 2 2 4-4.5"/>';
 
 function obsKat(r){return r>=3.5?'Sangat Baik':r>=2.5?'Baik':r>=1.5?'Cukup':'Kurang'}
+/* Catatan kaki dan teks kosong daftar observasi, menyesuaikan peran (Admin, Kepala Sekolah, Pengawas Sekolah, Guru) */
+function obsCatatan(admin){
+ var lihat=typeof isLihat==='function'&&isLihat(),pg=typeof actRole==='function'&&actRole()==='pengawassek';
+ if(pg&&S.tab==='observasi')return 'Anda melihat semua observasi sekolah ini, tetapi hanya bisa mengubah observasi guru yang Anda isi sendiri.';
+ if(lihat)return 'Anda melihat semua observasi sekolah ini (hanya lihat).';
+ return admin?'Admin melihat semua observasi.':'Anda hanya melihat observasi yang Anda isi sendiri.';
+}
+function obsKosong(){
+ var lihat=typeof isLihat==='function'&&isLihat(),pg=typeof actRole==='function'&&actRole()==='pengawassek';
+ return lihat&&!(pg&&S.tab==='observasi')?'Belum ada observasi.':'Belum ada observasi. Ketuk <b>+ Observasi baru</b> untuk mulai.';
+}
 function obsKatCls(k){return k==='Sangat Baik'||k==='Baik'?'ok':k==='Cukup'?'warn':'bad'}
 function obsHitung(nl,t){
  var fl=obsDef(t).flat,N=fl.length,tot=0,done=0;
@@ -71,8 +82,8 @@ function obsListView(){
   '<div class="stats"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div><div class="card"><span class="label">'+D.unit+'</span><b class="mono">'+Object.keys(gset).length+'</b></div></div>'+
   '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="ob-new">+ Observasi baru</button>'+(L.length?'<button type="button" class="btn small" data-act="ob-xls">Unduh Excel</button>':'')+'</div>'+
   (L.length>3?'<label class="f">Cari<input id="obq" type="search" value="'+esc(OB.q)+'" placeholder="Nama, mata pelajaran/unit, kelas"></label>':'')+
-  '<div class="jobs">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':'Belum ada observasi. Ketuk <b>+ Observasi baru</b> untuk mulai.')+'</p></div>')+'</div>'+
-  '<p class="note">'+(admin?'Admin melihat semua observasi.':'Anda hanya melihat observasi yang Anda isi sendiri.')+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
+  '<div class="jobs">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':obsKosong())+'</p></div>')+'</div>'+
+  '<p class="note">'+obsCatatan(admin)+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
 }
 function obsFormView(){
  if(OB.d.tipe==='siswa')return obsFormSiswa();

@@ -337,7 +337,7 @@ function viewAkdGuru(){
 }
 function akGuruCards(){
  var q=akNorm(AKD.q),L=akGuruList().filter(function(u){return !q||akNorm(u.nama+' '+(u.email||'')).indexOf(q)>-1}),ed=akEdit();
- if(!L.length)return '<p class="muted center">Belum ada guru'+(AKD.q?' yang cocok':'')+'. Tambah akun berperan Guru di menu Akun.</p>';
+ if(!L.length)return '<p class="muted center">Belum ada guru'+(AKD.q?' yang cocok':'')+(typeof can==='function'&&can('akun')?'. Tambah akun berperan Guru di menu Akun.':'. Akun guru dibuat oleh Admin.')+'</p>';
  return L.map(function(u){
   var p=akProfil(u.id),tg=akTugasGuruAktif(u.id),mp={};tg.forEach(function(t){var m=akById('mapel',t.mapelId);if(m)mp[m.nama]=1});
   var mk=Object.keys(mp),wali=AKD.D.kelas.filter(function(k){return k.waliId===u.id&&k.aktif!==false});

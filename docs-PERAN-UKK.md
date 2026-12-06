@@ -38,3 +38,8 @@ Seperti peran Kepala Sekolah, pembatasan dijalankan oleh aplikasi, bukan server:
 
 ## Form masuk di beranda profil utama
 Beranda tanpa `?s=` memuat bagian **Masuk** (email dan kata sandi) sebelum profil Kang Nono. Form ini memakai penangan login yang sama dengan layar masuk lama. Tombol **Masuk** di bilah atas menggulir dan memfokuskan form itu. Bila sandi salah, pesan galat tampil di form tanpa berpindah ke layar masuk lama. Tautan `?s=df` dan `?s=medina` tetap memakai layar masuk lama.
+
+## Pengawas Sekolah: yang berlaku di layar
+- Boleh mengisi, mengubah, dan menghapus **hanya Observasi guru miliknya**. Semua yang lain hanya-lihat.
+- Penjaga ada di `js/kepsek.js` (`tulisEl`): daftar aksi tulis = `BS_TULIS`, `ACT_TULIS`, `ACT_TULIS2`, `LAT_TULIS` (`data-lat`), `OBE_TULIS` (`data-obe`). Aksi tulis baru yang namanya tidak memuat kata di `ACT_TULIS` (mis. `xxx-toggle`) harus ditambahkan ke `ACT_TULIS2`, kalau tidak peran hanya-lihat bisa memakainya. `tools/uji-lihat.mjs` menguji daftar ini.
+- Beranda: `supPgs()` di `js/peran-ukk.js`. Urutan kelompok menu: `groups()` di `js/menu-dasbor.js`.
