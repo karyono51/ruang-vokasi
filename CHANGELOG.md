@@ -1,3 +1,9 @@
+## Pemindai: hasil lebih tajam, teks miring diluruskan sampai 20 derajat
+- `js/pindai.js`: anggaran ukuran per halaman mengikuti batas total PDF (`pdBatasHal`), mutu JPEG minimal 0,56 pada anggaran longgar, resolusi sumber 3600 px dan keluaran 3200 px; halaman penuh teks naik dari sekitar 143 ke 250 DPI pada unggahan server.
+- OCR memakai `user_defined_dpi=300` dan menjaga spasi antarkata.
+- Pelurusan teks miring: rentang +-6 menjadi +-20 derajat (dulu kertas yang miring 7 derajat ke atas tidak diluruskan sama sekali).
+- Uji: `tools/uji-pindai.mjs` 97 menjadi 101 pemeriksaan.
+
 - Business Center Otomotif (halaman #business-center), empat perbaikan UX dan satu tautan baru:
   1. **Tombol Beranda dan back HP**: dulu butuh dua ketukan (back.js ikut menambah entri riwayat saat hash diubah). Sekarang masuk lewat pushState bertanda `bc`, jadi satu ketukan kembali ke beranda dan kartu Business Center tetap terlihat. Tautan langsung ke #business-center juga kembali ke beranda saat back HP.
   2. **Alat bantu naik ke atas**: urutan menjadi alat bantu, gejala, tips, lalu Bedah teknologinya (dulu alat baru muncul setelah sekitar 5 layar gulir).

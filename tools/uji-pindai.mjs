@@ -174,6 +174,8 @@ T('teks miring +2,5 derajat: sudut koreksi sekitar -2,5', Math.abs(mk + 2.5) <= 
 mk = P.pdMiringTeks(hal(600, 800, teksMiring(-3.2)));
 T('teks miring -3,2 derajat: sudut koreksi sekitar +3,2', Math.abs(mk - 3.2) <= .3, mk);
 T('teks sudah lurus: tidak diputar', P.pdMiringTeks(hal(600, 800, teksMiring(0))) === 0);
+for (const g of [8, -12, 14]) { const m2 = P.pdMiringTeks(hal(600, 800, teksMiring(g))); T('teks miring ' + g + ' derajat (di atas 6): sudut koreksi sekitar ' + (-g), Math.abs(m2 + g) <= .4, m2); }
+T('teks miring 25 derajat (di luar rentang): tidak diputar', P.pdMiringTeks(hal(600, 800, teksMiring(25))) === 0);
 T('foto tanpa teks (gradasi mulus): tidak diputar', P.pdMiringTeks(hal(600, 800, (x, y) => { const v = 200 + 40 * Math.sin(x / 90) * Math.cos(y / 120); return [v, v, v] })) === 0);
 const tajam = (m) => { const a = yg(m), w = m.width, h = m.height, x0 = Math.round(w * .2), x1 = Math.round(w * .8); const rs = []; for (let y = Math.round(h * .2); y < Math.round(h * .8); y++) { let s = 0; for (let x = x0; x < x1; x++) s += a[y * w + x]; rs.push(s / (x1 - x0)) } const mu = rs.reduce((p, c) => p + c, 0) / rs.length; return rs.reduce((p, c) => p + (c - mu) * (c - mu), 0) / rs.length };
 const miring = hal(600, 800, teksMiring(2.5)), lurus = P.pdRapikan(miring);

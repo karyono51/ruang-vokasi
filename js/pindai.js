@@ -9,7 +9,11 @@
    Pemakai: pkl.js (pkl-scan, pkPindaiMandiri). Hasilnya diteruskan lewat opt.onPdf(dataUri, jumlahHalaman) atau PK.pksPdf. */
 
 var PK_SCAN_HAL=8,PK_SCAN_MAX=420000;        /* maks halaman; maks karakter base64 per halaman */
-var PD_SRC=3000,PD_PREV=900,PD_OUT=2600,PD_BATAS=5000000;
+var PD_MIRING_MAX=20;
+var PD_SRC=3600,PD_PREV=900,PD_OUT=3200,PD_BATAS=5000000;
+/* batas karakter per halaman mengikuti batas total PDF: unggahan ke server (5 juta) boleh memberi tiap halaman ~1 juta, mode lokal (690 ribu) tetap PK_SCAN_MAX.
+   Dulu selalu 420 ribu: halaman penuh teks dipaksa turun ke mutu JPEG 0,46 dan diperkecil, hasilnya buram dan OCR salah baca. */
+function pdBatasHal(batas){return Math.round(Math.min(1100000,Math.max(PK_SCAN_MAX,(batas||0)*.2)))}
 var PD_FILTER=[['dok','Dokumen'],['ajaib','Ajaib'],['warna','Warna asli'],['abu','Abu-abu'],['bw','Hitam putih']];
 
 /* ================= 1. INTI PENGOLAH GAMBAR (murni) ================= */
@@ -493,11 +497,15 @@ function pdMiringTeks(im){
   for(j=0;j<nx;j+=st){bin=(xa[j]*sa+ya[j]*ca+nb/2+.5)|0;if(bin>=0&&bin<nb)hs[bin]++}
   sk=0;for(j=0;j<nb;j++)sk+=hs[j]*hs[j];return sk;
  }
+ /* rentang +-PD_MIRING_MAX derajat (dulu +-6: kertas yang difoto miring 7 derajat ke atas tidak pernah diluruskan). Kasar tiap 1 derajat,
+    lalu dua kali penghalusan (0,25 dan 0,05). Puncak di ujung rentang berarti tidak ada arah baris yang jelas: jangan memutar. */
  s0=skor(0);best=0;bs=s0;
- for(a=-6;a<=6.001;a+=.5){sc=skor(a);if(sc>bs){bs=sc;best=a}}
- if(Math.abs(best)>=5.99)return 0;
- for(a=best-.5;a<=best+.5001;a+=.1){sc=skor(a);if(sc>bs){bs=sc;best=a}}
- if(Math.abs(best)<.3||bs<s0*1.06)return 0;
+ for(a=-PD_MIRING_MAX;a<=PD_MIRING_MAX+.001;a+=1){sc=skor(a);if(sc>bs){bs=sc;best=a}}
+ if(Math.abs(best)>=PD_MIRING_MAX-.01)return 0;
+ var c0=best;for(a=c0-1;a<=c0+1.001;a+=.25){sc=skor(a);if(sc>bs){bs=sc;best=a}}
+ c0=best;for(a=c0-.25;a<=c0+.2501;a+=.05){sc=skor(a);if(sc>bs){bs=sc;best=a}}
+ /* sudut kecil cukup bukti 6%; sudut besar butuh puncak yang lebih tegas agar halaman bertabel atau berfoto tidak salah putar */
+ if(Math.abs(best)<.2||bs<s0*(Math.abs(best)>5?1.12:1.06))return 0;
  return Math.round(best*10)/10;
 }
 /* pangkas latar lalu luruskan teks; hasil gambar baru */
@@ -726,12 +734,15 @@ function pdPutar(wr,fl,rot){
 }
 /* JPEG data URL <= maks karakter: turunkan mutu, lalu ukuran, sampai muat */
 function pdKodekan(c,maks){
- var side=Math.max(c.width,c.height),i,q,k,t,u,g;
- for(i=0;i<9;i++){
+ /* anggaran longgar (unggah ke server): mutu JPEG dijaga >= 0,56 dan ukuran diperkecil pelan-pelan, supaya teks kecil tetap tajam (sekitar 250 DPI).
+    anggaran ketat (mode lokal, <= PK_SCAN_MAX): perilaku lama, mutu boleh turun sampai 0,44 demi menjaga ukuran piksel */
+ var longgar=maks>PK_SCAN_MAX,q0=longgar?.86:.82,qm=longgar?.56:.44,qs=longgar?.10:.09,sk=longgar?.92:.85,
+  side=Math.max(c.width,c.height),i,q,k,t,u,g;
+ for(i=0;i<14;i++){
   k=Math.min(1,side/Math.max(c.width,c.height));
   if(k<1){t=pdCanvas(Math.max(1,Math.round(c.width*k)),Math.max(1,Math.round(c.height*k)));g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.imageSmoothingQuality='high';g.drawImage(c,0,0,t.width,t.height)}else t=c;
-  for(q=.82;q>=.44;q-=.09){u=t.toDataURL('image/jpeg',q);if(u.length<=maks)return {d:u,w:t.width,h:t.height}}
-  side=Math.round(side*.85);
+  for(q=q0;q>=qm-1e-9;q-=qs){u=t.toDataURL('image/jpeg',q);if(u.length<=maks)return {d:u,w:t.width,h:t.height}}
+  side=Math.round(side*sk);
  }
  return null;
 }
@@ -760,7 +771,10 @@ function pdOcrPustaka(){
 }
 function pdOcrPekerjaBuat(prog){
  if(pdOcrPekerja)return pdOcrPekerja;
- pdOcrPekerja=Promise.resolve(window.Tesseract.createWorker(PD_OCR_BHS,1,{logger:function(m){if(m&&typeof prog==='function')prog(m)}})).catch(function(e){pdOcrPekerja=null;throw e});
+ pdOcrPekerja=Promise.resolve(window.Tesseract.createWorker(PD_OCR_BHS,1,{logger:function(m){if(m&&typeof prog==='function')prog(m)}})).then(function(wk){
+  /* gambar dari canvas tak punya info DPI: tanpa ini Tesseract menebak (peringatan "Invalid resolution 0 dpi") dan akurasi turun */
+  try{return Promise.resolve(wk.setParameters({user_defined_dpi:'300',preserve_interword_spaces:'1'})).then(function(){return wk},function(){return wk})}catch(e){return wk}
+ }).catch(function(e){pdOcrPekerja=null;throw e});
  return pdOcrPekerja;
 }
 function pdOcrAkhir(){
@@ -837,7 +851,7 @@ function pdKecilHal(p,k){
   if(!c)return p;
   var t=pdCanvas(Math.max(1,Math.round(p.w*k)),Math.max(1,Math.round(p.h*k))),g=t.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.imageSmoothingQuality='high';g.drawImage(c,0,0,t.width,t.height);
-  return {d:t.toDataURL('image/jpeg',.62),w:t.width,h:t.height,ow:p.ow,teks:p.teks};
+  return {d:t.toDataURL('image/jpeg',.72),w:t.width,h:t.height,ow:p.ow,teks:p.teks};
  });
 }
 /* PDF dengan batas ukuran: bila melewati batas, halaman dikecilkan bertahap (maks 4 kali); null bila tetap terlalu besar */
@@ -989,9 +1003,9 @@ function pkScan(opt){
    if(cepat)simpanOto(c,r.c).then(lanjut);else bukaEd(c,r.c,null,null);
   });
  }
- function srcUrl(c){return c.toDataURL('image/jpeg',.86)}
+ function srcUrl(c){return c.toDataURL('image/jpeg',.9)}
  function halaman(src,srcU,cor,f,kec,kon,rot){
-  var c=pdHasil(src,cor,f,kec,kon,rot),k=c&&pdKodekan(c,PK_SCAN_MAX);
+  var c=pdHasil(src,cor,f,kec,kon,rot),k=c&&pdKodekan(c,pdBatasHal(batas));
   if(!k)return null;
   return {src:srcU||srcUrl(src),c:cor.map(function(p){return {x:p.x,y:p.y}}),f:f,kec:kec,kon:kon,rot:rot,d:k.d,w:k.w,h:k.h};
  }

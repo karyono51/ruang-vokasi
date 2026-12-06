@@ -12,7 +12,7 @@ Berkas: `js/pindai.js` (dimuat setelah `pkl.js`). Dipakai oleh **Surat perjanjia
 Mode **Cepat** (kamera): tiap foto langsung dipotong otomatis dan disimpan sebagai halaman tanpa layar edit. Mode **Tinjau** (bawaan) membuka layar edit tiap foto.
 
 ## Batas ukuran
-- Per halaman: 260.000 karakter base64 (`PK_SCAN_MAX`), JPEG diturunkan mutunya lalu ukurannya sampai muat.
+- Per halaman: mengikuti batas total (`pdBatasHal`): 20% batas total, minimal 420.000 dan maksimal 1.100.000 karakter base64. Unggahan ke server (5 juta) jadi sekitar 1 juta per halaman (kira-kira 250 DPI); mode lokal tetap 420.000. Mutu JPEG dijaga minimal 0,56 pada anggaran longgar (0,44 pada anggaran ketat) sebelum ukuran piksel diperkecil. Resolusi sumber maks 3600 px, keluaran 3200 px (`PD_SRC`, `PD_OUT`).
 - Total PDF: 5.000.000 karakter (server `foto-drive`: 6.000.000). Mode lokal (tanpa Appwrite): 690.000, dikecilkan otomatis.
 
 ## Algoritma (semua di perangkat, tanpa internet kecuali memuat jsPDF)
@@ -60,3 +60,8 @@ Tombol **Buat PDF** di layar kamera kini membuka layar **Pratinjau PDF**: semua 
 - **Putar** di bilah halaman (ketuk miniatur dulu): memutar 90 derajat tanpa membuka layar edit.
 - **Pilihan diingat**: Ukuran PDF, OCR, mode Tinjau/Cepat, dan Auto tersimpan di perangkat (`localStorage`, kunci `tbsm.pindai.opsi`).
 Belum bisa diuji di sini: kamera sungguhan (waktu tunggu Auto dan zoom perlu dicoba di HP).
+
+
+## Kualitas hasil (perbaikan Desember 2026)
+- **Buram dan OCR salah baca**: batas 420.000 karakter per halaman dulu berlaku di mode server juga, sehingga halaman penuh teks turun ke 143 DPI dengan mutu JPEG 0,46, dan OCR membaca gambar yang sudah rusak itu. Kini anggaran per halaman mengikuti batas total (sekitar 250 DPI di mode server). OCR memakai `user_defined_dpi=300` dan `preserve_interword_spaces`.
+- **Teks miring tidak lurus**: pelurusan otomatis (`pdMiringTeks`) dulu hanya mencari +-6 derajat dan mengabaikannya bila lebih. Kini +-20 derajat (`PD_MIRING_MAX`), kasar 1 derajat lalu dihaluskan sampai 0,05. Sudut di atas 5 derajat butuh puncak profil 12% lebih tegas (6% untuk sudut kecil) agar halaman bertabel tidak salah putar.
