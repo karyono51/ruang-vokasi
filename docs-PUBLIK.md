@@ -62,3 +62,8 @@ Semua data ada di bagian atas `js/publik.js`: `TOOLS` (nama, deskripsi, kata kun
 ## Layar muat (splash) dan offline
 - Layar muat di `index.html` memakai nama dan logo sekolah **hanya** bila alamat memuat `?s=df` atau `?s=medina` (termasuk aplikasi sekolah yang dipasang, karena `start_url` manifestnya memuat `?s=`). Alamat polos selalu menampilkan Ruang Vokasi, sama dengan berandanya. Sekolah yang diingat di perangkat (`tbsm-sch`) tidak lagi memengaruhi layar muat; ia tetap dipakai untuk ikon dan manifest pemasangan.
 - Foto profil `assets/kang-nono.jpg` dicatat di daftar `LOCAL` `service-worker.js`, jadi tersimpan saat pemasangan service worker dan tampil saat offline.
+
+## Business Center Otomotif (#business-center)
+- Urutan isi: hero (tombol utama **Layanan servis** ke situs Service Point di `BC_URL` pada `js/publik.js`, tombol kedua Coba alat bantu), Alat bantu, Motor bermasalah?, Tips, Bedah teknologinya, Panduan lengkap, Pertanyaan.
+- Riwayat: tombol **Buka Business Center** memakai `history.pushState({tbsm:'guard',bc:1})`, bukan `location.hash=`, supaya `back.js` tidak menambah entri penjaga kedua. Fungsi `bcHash()` dipakai bersama oleh hashchange dan tombol itu. Jangan kembali ke `location.hash=` untuk membuka halaman ini.
+- Host luar baru didaftarkan sebagai tautan biasa di `tools/uji-csp.mjs` (`TAUTAN_BIASA`); bila alamat berganti, ubah `BC_URL` dan daftar itu.

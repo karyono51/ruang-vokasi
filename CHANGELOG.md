@@ -1,3 +1,8 @@
+- Business Center Otomotif (halaman #business-center), empat perbaikan UX dan satu tautan baru:
+  1. **Tombol Beranda dan back HP**: dulu butuh dua ketukan (back.js ikut menambah entri riwayat saat hash diubah). Sekarang masuk lewat pushState bertanda `bc`, jadi satu ketukan kembali ke beranda dan kartu Business Center tetap terlihat. Tautan langsung ke #business-center juga kembali ke beranda saat back HP.
+  2. **Alat bantu naik ke atas**: urutan menjadi alat bantu, gejala, tips, lalu Bedah teknologinya (dulu alat baru muncul setelah sekitar 5 layar gulir).
+  3. **Janji "layanan servis" dipenuhi**: tombol utama hero "Layanan servis" menuju https://business-center-tbsm-smk-df.appwrite.network/ (tab baru, rel noopener), dengan catatan pengelolanya SMKS Darul Fatwa.
+  4. **Label tidak membingungkan**: kartu di Ruang TeFa kini berisi "Buka Business Center" (halaman pustaka) dan "Layanan servis" (situs luar).
 ## Alat interaktif baru di beranda: kelistrikan, kode MIL, jarak pengereman, panas pendingin
 - Empat alat di Business Center Otomotif (alat jadi 12), tanpa login dan dihitung di HP: **Hitung kelistrikan** (tab Hukum Ohm, Beban lampu, Baterai S/P), **Kode kedip MIL** (kedipan panjang dan pendek ke arti kode Honda PGM-FI), **Jarak pengereman** (aspal kering, basah, licin) dan **Panas pendingin** (kW dari aliran dan kenaikan suhu).
 - Alamat langsung `#alat-listrik`, `#alat-mil`, `#alat-rem`, `#alat-panas`. Halaman panduan terkait (motor listrik, multimeter, pengisian dan pengapian, injeksi/ECU, ABS, pendingin) memuat tombol "Buka alatnya".

@@ -55,7 +55,7 @@ ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips)
   ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
   ok(h.includes('data-pb="tefa"') && hb.includes('class="pb-tips"') && hb.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
   ok(h.includes('pb-pribadi') && h.includes('Belajar. Berkarya. Berkompetensi.') && h.includes('Digital Learning') && h.includes('Satu platform, semua kebutuhan vokasi') && h.includes('Infrastruktur bersama') && h.includes('Ruang TeFa') && h.includes('Business Center Otomotif') && !h.includes('Tiga langkah') && !h.includes('Dibuat untuk semua peran') && h.includes('Kang Nono, pengembang Ruang Vokasi') && !/gratis/i.test(h), 'tanpa ?s=: konsep platform (judul, 4 fokus, 10 modul, infrastruktur) dan profil Kang Nono tampil, tanpa kata gratis');
-  ok((hb.match(/class="pb-tk"/g) || []).length === 16 && hb.indexOf('id="teknologi"') < hb.indexOf('id="alat"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => hb.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil di atas alat bantu');
+  ok((hb.match(/class="pb-tk"/g) || []).length === 16 && hb.indexOf('id="alat"') < hb.indexOf('id="teknologi"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => hb.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil sesudah alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
 { ctx._sp = 'MEDINA'; const hs = ctx.viewLogin(); ctx._sp = '';
