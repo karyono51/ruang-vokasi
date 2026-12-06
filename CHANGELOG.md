@@ -1,3 +1,9 @@
+## Dua panduan TBSM baru: pengisian dan pengapian, sistem pendingin
+- `sistem-pengisian-pengapian-motor.html`: spul, kiprok, aki, CDI atau ECU, koil, busi; contoh hitung beban listrik, tegangan koil, dan waktu per derajat poros engkol; tabel gejala dan urutan pemeriksaan.
+- `sistem-pendingin-motor.html`: pendingin udara dan cairan, radiator, pompa, termostat, kipas, tutup radiator; contoh hitung panas yang dibuang; tabel gejala, perawatan, dan keselamatan.
+- Daftar PAGES di `js/publik.js`, SEO dan BAGIAN di `tools/bangun-seo.mjs`, serta daftar cache `service-worker.js` ditambah. Jumlah panduan 17 dan alamat sitemap 21.
+- Uji: `tools/uji-publik.mjs` 277 menjadi 301 pemeriksaan; `uji-semua` 78 dari 78.
+
 ## UI/UX: area ketuk header dan tombol Ke atas
 - Audit 29 layar menu (admin, mode lokal) di lebar 390, 360, dan 320 px: tidak ada layar yang melebar ke samping dan tidak ada galat JavaScript. Temuan: tombol header (Buka menu 36x36, pilih sekolah 68x34, Segarkan 30x34) di bawah 44 px, dan halaman panjang (Peta LKPD 7.900 px, Mata pelajaran 5.100 px) tanpa jalan cepat kembali ke atas.
 - `css/ux.css`: area ketuk ketiga tombol header diperluas ke 44 px lewat pseudo-elemen (tampilan tidak berubah).

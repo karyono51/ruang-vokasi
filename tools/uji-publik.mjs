@@ -104,7 +104,7 @@ ok(T.bodySiap().includes('checkbox') && T.bodyGejala().includes('checkbox'), 'da
 const idxJ = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1]);
 ok(idxJ['@graph'].some((x) => x['@type'] === 'WebSite') && idxJ['@graph'].some((x) => x['@type'] === 'CollectionPage'), 'JSON-LD beranda: WebSite dan CollectionPage');
 const smap = r('sitemap.xml'), judulSemua = [];
-for (const f of ['teknologi-motor.html', 'kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'cek-aki-motor.html', 'rasio-gir-motor.html', 'torsi-tenaga-motor.html', 'konversi-satuan-motor.html', 'tips-rawat-motor.html', 'motor-listrik-baterai.html', 'diagnosis-injeksi-ecu.html', 'cvt-motor-matik.html', 'sistem-abs-motor.html', 'diagnosis-multimeter-motor.html']) {
+for (const f of ['teknologi-motor.html', 'kalkulator-motor.html', 'cek-gejala-motor.html', 'siap-berkendara.html', 'kamus-otomotif.html', 'cek-aki-motor.html', 'rasio-gir-motor.html', 'torsi-tenaga-motor.html', 'konversi-satuan-motor.html', 'tips-rawat-motor.html', 'motor-listrik-baterai.html', 'diagnosis-injeksi-ecu.html', 'cvt-motor-matik.html', 'sistem-abs-motor.html', 'diagnosis-multimeter-motor.html', 'sistem-pengisian-pengapian-motor.html', 'sistem-pendingin-motor.html']) {
   const p = r(f), t = /<title>(.*?)<\/title>/.exec(p)[1], d = /name="description" content="(.*?)"/.exec(p)[1];
   ok(p.includes('<link rel="canonical" href="https://karyono51.github.io/ruang-vokasi/' + f + '">'), f + ': canonical');
   ok((p.match(/<h1>/g) || []).length === 1, f + ': satu h1');
@@ -131,9 +131,9 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   ok(q.includes('8,5 PS') && q.includes('6,28 kW') && q.includes('#alat-daya'), 'halaman tenaga: contoh hitung sama dengan alat');
   ok(k.includes('1,0197 kgf·m') && k.includes('206,8427') && k.includes('#alat-konv'), 'halaman konversi: angka dari tabel KV yang sama dengan alat');
   const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
-  ok(idj.length === T.PAGES.length && idj.length === 15 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 15 panduan sama dengan PAGES, posisi berurutan');
+  ok(idj.length === T.PAGES.length && idj.length === 17 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 17 panduan sama dengan PAGES, posisi berurutan');
   ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
-  ok((smap.match(/<loc>/g) || []).length === 19 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 19 && !smap.includes('404.html'), 'sitemap: 19 alamat (beranda, tentang, 15 panduan, 2 sekolah), tanggal sama, tanpa 404'); }
+  ok((smap.match(/<loc>/g) || []).length === 21 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 21 && !smap.includes('404.html'), 'sitemap: 21 alamat (beranda, tentang, 17 panduan, 2 sekolah), tanggal sama, tanpa 404'); }
 { /* beranda, tentang, 404 */
   const hd = (x) => x.split('</head>')[0];
   const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
