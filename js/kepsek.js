@@ -52,7 +52,7 @@
  /* 3. Tombol dan pilihan yang jelas mengubah data */
  var BS_TULIS=/^(aktif|baru|hapushasil|hapussoal|salin|sesiaktif|sesibaru|sesigandakan|sesihapus|sesisimpan|sesiubah|simpansoal|ubah|tuj|kirimulang|bsio-apply|pn-(akhiri|ext|extall|nilai|nilai1|nilaisemua|reset|susulan|token|buka|pindah|beku|bukasesi)|an-ulang)$/;
  var ACT_BOLEH=/^(menu|drawer|refresh|switchrole|menulogout|mypw|updateapp|akunfilter|rtab|back|togglereg)$/;
- var ACT_TULIS=/(hapus|delete|simpan|save|tambah|add|baru|new|impor|imp[a-z]*apply|reset|edit|ubah|kkm|setpw|nonaktif|salin|ganda|submit|kirim|akhiri)/i;
+ var ACT_TULIS=/(hapus|delete|(^|[^a-z])del($|[^a-z])|simpan|save|tambah|add|baru|new|impor|imp[a-z]*apply|reset|edit|ubah|kkm|setpw|nonaktif|salin|ganda|submit|kirim|akhiri)/i;
  /* aksi yang mengubah data tetapi namanya tidak memuat kata di ACT_TULIS: terbitkan/sembunyikan, kunci, duplikat, buka akses */
  var ACT_TULIS2=/^(aks-buka|aks-tutup|lk-toggle|lkt-toggle|lkk-lock|lkk-unlock|lks-dup|ukf-toggle|uki-apply|ukm-dup|ukm-toggle)$/;
  var LAT_TULIS=/^(buka|aktif|hapus)$/;
@@ -77,15 +77,15 @@
 
  /* 4. Tombol yang akan ditolak diberi tampilan redup (aria-disabled), supaya peran hanya-lihat tahu sebelum mengetuk */
  try{
-  var stl=document.createElement('style');stl.textContent='.lihat-off{opacity:.5}';document.head.appendChild(stl);
+  var stl=document.createElement('style');stl.textContent='.lihat-off{opacity:.5;cursor:not-allowed}.btn.danger.lihat-off{background:transparent;border-color:var(--line);color:var(--muted)}';document.head.appendChild(stl);
  }catch(e){}
  function tandai(){
-  if(!kp()){[].forEach.call(document.querySelectorAll('.lihat-off'),function(el){el.classList.remove('lihat-off');el.removeAttribute('aria-disabled')});return}
+  if(!kp()){[].forEach.call(document.querySelectorAll('.lihat-off'),function(el){el.classList.remove('lihat-off');el.removeAttribute('aria-disabled');if(el.hasAttribute('data-lihat-ket')){el.removeAttribute('title');el.removeAttribute('data-lihat-ket')}});return}
   var bebas=bebasHalaman();
   [].forEach.call(document.querySelectorAll(SEL_AKSI),function(el){
    var on=!bebas&&tulisEl(el);
-   if(on){el.classList.add('lihat-off');el.setAttribute('aria-disabled','true')}
-   else if(el.classList.contains('lihat-off')){el.classList.remove('lihat-off');el.removeAttribute('aria-disabled')}
+   if(on){el.classList.add('lihat-off');el.setAttribute('aria-disabled','true');if(!el.hasAttribute('title')){el.setAttribute('title','Terkunci: '+MSG);el.setAttribute('data-lihat-ket','1')}}
+   else if(el.classList.contains('lihat-off')){el.classList.remove('lihat-off');el.removeAttribute('aria-disabled');if(el.hasAttribute('data-lihat-ket')){el.removeAttribute('title');el.removeAttribute('data-lihat-ket')}}
   });
  }
  if(typeof render==='function'){

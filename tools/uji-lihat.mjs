@@ -9,7 +9,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let ok = 0, gagal = 0;
 const T = (n, c) => { if (c) ok++; else { gagal++; console.log('  GAGAL', n); } };
 const baca = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const el = (attrs) => { const cls = new Set(); return { attrs: { ...attrs }, cls, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), contains: (c) => cls.has(c) }, getAttribute(a) { return this.attrs[a] ?? null; }, setAttribute(a, v) { this.attrs[a] = v; }, removeAttribute(a) { delete this.attrs[a]; } }; };
+const el = (attrs) => { const cls = new Set(); return { attrs: { ...attrs }, cls, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), contains: (c) => cls.has(c) }, getAttribute(a) { return this.attrs[a] ?? null; }, setAttribute(a, v) { this.attrs[a] = v; }, removeAttribute(a) { delete this.attrs[a]; }, hasAttribute(a) { return a in this.attrs; } }; };
 function boot(peran, tab) {
   const h = {}, toasts = [];
   const ctx = { S: { user: { id: 'u1', peran }, act: peran, tab }, toasts, console };
@@ -30,8 +30,10 @@ const TULIS = [
   { 'data-lat': 'buka' }, { 'data-lat': 'aktif' }, { 'data-lat': 'hapus' },
   { 'data-obe': 'daftar' }, { 'data-obe': 'simpan' }, { 'data-obe': 'edit' }, { 'data-obe': 'unit-baru' },
   { 'data-act': 'obu-new' }, { 'data-act': 'ob-new' }, { 'data-bs': 'sesibaru' },
+  { 'data-act': 'pkl-del', 'data-k': 'tempat' }, { 'data-act': 'pkl-del', 'data-k': 'jurnal' }, { 'data-act': 'pkl-edit' }, { 'data-act': 'pkl-new' }, { 'data-act': 'pkl-surat-hapus' },
 ];
-const BACA = [{ 'data-act': 'menu', 'data-v': 'rekap' }, { 'data-act': 'ob-view' }, { 'data-act': 'ob-pdf' }, { 'data-act': 'togglereg' }, { 'data-obe': 'tutup' }, { 'data-obe': 'kriteria' }];
+const BACA = [{ 'data-act': 'menu', 'data-v': 'rekap' }, { 'data-act': 'ob-view' }, { 'data-act': 'ob-pdf' }, { 'data-act': 'togglereg' }, { 'data-obe': 'tutup' }, { 'data-obe': 'kriteria' },
+  { 'data-act': 'pkl-tab' }, { 'data-act': 'pkl-pdf-nilai' }, { 'data-act': 'pkl-xls' }, { 'data-act': 'pkl-zoom' }, { 'data-act': 'modelku' }];
 for (const peran of ['kepsek', 'pengawassek']) {
   const b = boot(peran, 'lkpd:X');
   TULIS.forEach((a) => T(`${peran}: ditolak ${JSON.stringify(a)}`, b.klik(a) === true));
@@ -50,6 +52,13 @@ const t1 = el({ 'data-act': 'lk-toggle' }), t2 = el({ 'data-act': 'menu' }), t3 
 b.ctx.semua = [t1, t2, t3]; b.ctx.render();
 T('kepsek: tombol tulis diredupkan', t1.cls.has('lihat-off') && t1.attrs['aria-disabled'] === 'true' && t3.cls.has('lihat-off'));
 T('kepsek: tombol navigasi tidak diredupkan', !t2.cls.has('lihat-off'));
+T('kepsek: tombol terkunci diberi keterangan (title)', /Terkunci/.test(t1.attrs.title || ''));
+T('kepsek: tombol navigasi tanpa title', t2.attrs.title === undefined);
+const pd = el({ 'data-act': 'pkl-del', 'data-k': 'tempat' }), pt = el({ 'data-act': 'pkl-tab' });
+b.ctx.semua = [pd, pt]; b.ctx.render();
+T('kepsek: tombol Hapus PKL diredupkan dan dikunci', pd.cls.has('lihat-off') && pd.attrs['aria-disabled'] === 'true');
+T('kepsek: tab PKL tidak diredupkan', !pt.cls.has('lihat-off'));
+b.ctx.semua = [t1, t2, t3];
 b = boot('pengawassek', 'observasi');
 const t4 = el({ 'data-act': 'ob-new' }); b.ctx.semua = [t4]; b.ctx.render();
 T('pengawas: tombol di Observasi guru tidak diredupkan', !t4.cls.has('lihat-off'));

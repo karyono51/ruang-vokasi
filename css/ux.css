@@ -46,7 +46,6 @@ header.top:not(.big) .hi .hello b{font-size:15px}
 header.top:not(.big) .hi .hmeta{margin:0;flex:none;flex-wrap:nowrap}
 header.top:not(.big) .hi .netslot{flex:1 0 100%;margin:0}
 header.top:not(.big) .logo{width:36px;height:36px}
-header.top.mini .hi .hmeta{display:none}
 
 /* ---------- 3. Baris Kembali + jejak halaman (dibungkus js/ux.js menjadi .bc-row) ---------- */
 .bc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--tap);margin:0 0 -6px}
@@ -219,3 +218,23 @@ header.top [data-act="drawer"]::after,header.top [data-act="schswitch"]::after,h
 .ux-top:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body.bs-run .ux-top{display:none}
 @media print{.ux-top{display:none}}
+
+/* ---------- 8. Header mini (saat digulir) dan kartu profil di menu ---------- */
+/* Nama: header besar dan header biasa memakai nama singkat (.nm-s); header mini memakai nama lengkap (.nm-f, maksimal dua baris). */
+header.top .hello b.nm-f{display:none}
+header.top.mini .hello b.nm-s{display:none}
+header.top.mini .hello b.nm-f{display:inline;font-size:clamp(14px,4.2vw,16px);line-height:1.2;overflow-wrap:anywhere}
+header.top.mini .hello{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+/* Tombol Segarkan tetap ada di header mini; pil peran, sekolah, dan kelas disembunyikan agar ringkas. */
+header.top.mini .hi{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 10px}
+header.top.mini .hi .hmeta{display:flex;margin:0;flex:none}
+header.top.mini .hi .hmeta>:not([data-act="refresh"]){display:none}
+/* Kartu profil menu: tiga baris (nama, email, peran) dengan avatar di kiri. */
+.sprofile .grow{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.sprofile .grow b,.sprofile .grow .note{max-width:100%}
+.sprofile .grow .pill{margin-top:4px}
+/* Header besar yang diringkas saat digulir (Beranda) mengikuti bentuk header mini di halaman lain. */
+header.top.mini .hello span{display:none}
+header.top.big.mini{padding-bottom:8px}
+header.top.big.mini .logo{width:36px;height:36px}
+header.top.big.mini .logobtn{width:auto;height:auto}

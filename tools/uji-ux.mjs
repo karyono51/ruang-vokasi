@@ -17,6 +17,13 @@ ok(sw.includes('css/ux.css') && sw.includes('js/ux.js'), 'service worker menyimp
 try { new vm.Script(js); ok(true, ''); } catch (e) { ok(false, 'sintaks ux.js: ' + e.message); }
 for (const k of ['font-size:16px', '--tap:44px', '.bc-row', '.ux-pw-btn', 'prefers-reduced-motion', 'min-width:1024px', 'kc-mine', 'ux-kosong', '.ex-foot .ex-list', 'body.bs-run .ex-qh', '.pd-baris .pill', 'svg.moto{display:none}', '.bs-acts', 'data-geser="tengah"', '.tiles.n10 .tile:last-child', 'details>summary.note', '.btn:disabled']) ok(css.includes(k), 'ux.css memuat ' + k);
 ok((css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'kurung kurawal ux.css seimbang');
+/* header mini: nama lengkap + tombol Segarkan tetap ada; kartu profil menu tiga baris */
+const ui = r('js/ui.js'), appCss = r('css/app.css');
+ok(/class="nm-s"/.test(ui) && /class="nm-f"/.test(ui), 'ui.js: header memuat nama singkat (nm-s) dan nama lengkap (nm-f)');
+ok(/header\.top\.mini \.hello b\.nm-f\{display:inline/.test(css) && /header\.top\.mini \.hello b\.nm-s\{display:none/.test(css), 'ux.css: header mini menampilkan nama lengkap');
+ok(/header\.top\.mini \.hi \.hmeta\{display:flex/.test(css) && /\.hmeta>:not\(\[data-act="refresh"\]\)\{display:none/.test(css), 'ux.css: header mini mempertahankan tombol Segarkan saja');
+ok(!/header\.top\.mini \.hi \.hmeta\{display:none\}/.test(css) && !/header\.top\.mini \.hi \.schname,header\.top\.mini \.hi \.hmeta/.test(appCss), 'tidak ada lagi aturan yang menyembunyikan tombol Segarkan di header mini');
+ok(/<div class="grow"><b>'\+esc\(u\.nama\)\+'<\/b><div class="note">[^]*?<span class="pill">'\+PERAN\[act\]\+'<\/span>'\)\+'<\/div><\/div>'/.test(ui), 'ui.js: kartu profil menu menaruh nama, email, dan peran dalam satu kolom (tiga baris)');
 ok(/function aksiBank/.test(js)&&/function petunjukGeser/.test(js)&&/aksiBank,petunjukGeser/.test(js), 'ux.js memuat aksiBank dan petunjukGeser dalam daftar langkah');
 ok(/V\.mode==='exam'/.test(js), 'ux.js melewati layar ujian');
 ok(!/location\.hash|history\./.test(js), 'ux.js tidak menyentuh rute/hash');

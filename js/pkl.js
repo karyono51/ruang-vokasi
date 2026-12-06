@@ -142,6 +142,7 @@ function pkPut(k,o){
  return pkRemote(k,o);
 }
 async function pkDel(k,id){
+ if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
  var a=PK.D[k],i=a.findIndex(function(x){return x.id===id});if(i<0)return;
  var o=a[i];a.splice(i,1);pkSaveLocal();
  if(Cloud.on&&o.r){var ok=await Cloud.remove(PKC[k],id);if(!ok){a.push(o);pkSaveLocal()}}
