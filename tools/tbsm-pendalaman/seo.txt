@@ -1,0 +1,5 @@
+  'motor-listrik-baterai.html': ['Motor Listrik dan Baterai: LFP vs NMC', 'Komponen motor listrik, beda baterai LFP dan NMC, cara menghitung kemasan baterai (tegangan, kapasitas, Wh), pemeriksaan dasar, dan gejala umum.'],
+  'diagnosis-injeksi-ecu.html': ['Kode Kedip MIL Honda PGM-FI: Cara Baca', 'Cara membaca kedipan lampu MIL motor Honda injeksi PGM-FI, daftar kode umum sensor MAP, ECT, TP, O2, CKP, dan urutan diagnosis dengan multimeter.'],
+  'cvt-motor-matik.html': ['CVT Motor Matik: Cara Kerja dan Gejala', 'Cara kerja CVT motor matik, fungsi roller, sabuk V, kampas kopling, tanda aus tiap komponen, serta gejala umum seperti getar dan tarikan berat.'],
+  'sistem-abs-motor.html': ['Sistem ABS Motor: Cara Kerja dan Gejala', 'Cara kerja ABS motor, komponen sensor roda dan modulator hidrolik, gejala lampu ABS menyala, dan contoh hitung jarak pengereman kering dan basah.'],
+  'diagnosis-multimeter-motor.html': ['Diagnosis Kelistrikan Motor, Multimeter', 'Cara memakai multimeter untuk tegangan, hambatan, dan arus pada motor, uji voltage drop, hukum Ohm dengan contoh hitung, dan urutan menelusuri kerusakan.']
