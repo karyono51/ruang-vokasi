@@ -40,8 +40,10 @@
   if(P&&P.createExecution){
    var c0=P.createExecution;
    P.createExecution=function(fid,body){
-    if(kp()){var a='';try{a=JSON.parse(body||'{}').action}catch(e){}
-     if(BACA.indexOf(a)<0)return Promise.reject(tolak())}
+    if(kp()){var a='',op='';try{var jb=JSON.parse(body||'{}');a=jb.action;op=jb.op}catch(e){}
+     /* jalur dokumen CBT (Neon): membaca (list, get) boleh, menulis ditolak */
+     var bacaDok=a==='dok'&&(op==='list'||op==='get');
+     if(BACA.indexOf(a)<0&&!bacaDok)return Promise.reject(tolak())}
     return c0.apply(this,arguments);
    };
   }

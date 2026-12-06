@@ -71,7 +71,7 @@
   L.forEach(function(r){g[r.guruId||r.guru||'?']=1});
   var avg=L.length?Math.round(L.reduce(function(t,r){return t+(+r.skor||0)},0)/L.length):null,last=L[0];
   var h='<section class="strip" aria-label="Ringkasan supervisi"><div><b class="mono">'+mine.length+'</b><span>observasi saya</span></div><div><b class="mono">'+Object.keys(g).length+'</b><span>guru diobservasi</span></div><div><b class="mono">'+(avg==null?'–':avg)+'</b><span>rata-rata nilai</span></div></section>';
-  h+='<p class="note">'+(last?'Observasi guru terbaru: '+esc(last.guru||'-')+' · '+esc(typeof obsTgl==='function'?obsTgl(last.tanggal):last.tanggal)+' · nilai '+(+last.skor||0)+'.':'Belum ada observasi guru. Mulai dari Observasi guru.')+' Selain Observasi guru, semua menu hanya bisa dilihat.</p>';
+  h+='<p class="ux-note">'+(last?'Observasi guru terbaru: '+esc(last.guru||'-')+' · '+esc(typeof obsTgl==='function'?obsTgl(last.tanggal):last.tanggal)+' · nilai '+(+last.skor||0)+'.':'Belum ada observasi guru. Mulai dari Observasi guru.')+' Selain Observasi guru, semua menu hanya bisa dilihat.</p>';
   return h;
  }
  if(typeof viewBeranda==='function'){

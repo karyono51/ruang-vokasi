@@ -16,11 +16,13 @@ function boot(peran, tab) {
   ctx.window = ctx; ctx.toast = (m) => toasts.push(m);
   ctx.document = { addEventListener: (t, f) => { h[t] = f; }, createElement: () => ({}), head: { appendChild() {} }, querySelectorAll: () => ctx.semua || [] };
   ctx.render = function () { return 'x'; };
+  ctx.Appwrite = { Functions: function () {} }; ctx.Appwrite.Functions.prototype.createExecution = function () { return Promise.resolve('lolos'); };
   vm.createContext(ctx);
   vm.runInContext(baca('js/core.js').split('\n').filter((l) => /^(var PERAN|var PERM|var URUT|function (roleList|hasRole|actRole|can|isLihat)\b)/.test(l)).join('\n'), ctx);
   vm.runInContext(baca('js/kepsek.js'), ctx);
   const klik = (attrs) => { let stop = false; const e = el(attrs); h.click({ type: 'click', target: { closest: () => e }, preventDefault() {}, stopImmediatePropagation() { stop = true; } }); return stop; };
-  return { ctx, klik, toasts };
+  const exec = (body) => new ctx.Appwrite.Functions().createExecution('f', JSON.stringify(body)).then(() => 'lolos', () => 'ditolak');
+  return { ctx, klik, toasts, exec };
 }
 const TULIS = [
   { 'data-act': 'lk-toggle' }, { 'data-act': 'lkt-toggle' }, { 'data-act': 'ukm-toggle' }, { 'data-act': 'ukf-toggle' }, { 'data-act': 'ukm-dup' },
@@ -71,7 +73,24 @@ c = teks('admin', 'observasi');
 T('teks: admin dan guru tetap seperti semula', c.obsCatatan(true) === 'Admin melihat semua observasi.' && /\+ Observasi baru/.test(c.obsKosong()));
 c = teks('guru', 'observasi');
 T('teks: guru hanya melihat miliknya', c.obsCatatan(false) === 'Anda hanya melihat observasi yang Anda isi sendiri.');
+
+/* fungsi server: jalur dokumen CBT (Neon) boleh dibaca, tidak boleh ditulis, oleh peran hanya-lihat */
+for (const peran of ['kepsek', 'pengawassek']) {
+  const e = boot(peran, 'cbtonline').exec;
+  T(`${peran}: dok list lolos`, await e({ action: 'dok', op: 'list', col: 'soal_hasil' }) === 'lolos');
+  T(`${peran}: dok get lolos`, await e({ action: 'dok', op: 'get', col: 'soal_kunci', id: 'a' }) === 'lolos');
+  for (const op of ['create', 'update', 'delete']) T(`${peran}: dok ${op} ditolak`, await e({ action: 'dok', op, col: 'soal_hasil', id: 'a' }) === 'ditolak');
+  T(`${peran}: aksi baca lama tetap lolos`, await e({ action: 'ulasan' }) === 'lolos');
+  T(`${peran}: aksi tulis CBT ditolak`, await e({ action: 'rilisToken' }) === 'ditolak' && await e({ action: 'akhiri' }) === 'ditolak');
+}
+{ const e = boot('guru', 'cbtonline').exec; T('guru: dok create tidak diblok', await e({ action: 'dok', op: 'create', col: 'soal_hasil', id: 'a' }) === 'lolos'); }
+/* galat izin Appwrite jadi petunjuk berbahasa Indonesia */
+{ const c = {}; vm.createContext(c); const src = baca('js/core.js'); const a = src.indexOf('function pesanGalat'), z = src.indexOf('function persist');
+  vm.runInContext(src.slice(a, z), c);
+  T('pesanGalat: izin ditolak diterjemahkan', /Admin memastikan label akun/.test(c.pesanGalat({ message: 'The current user is not authorized to perform the requested action.' })));
+  T('pesanGalat: galat lain tidak diubah', c.pesanGalat({ message: 'Server error 500' }) === 'Server error 500'); }
 /* urutan menu dan Beranda Pengawas ada di sumber */
 T('menu: kelompok Supervisi didahulukan untuk pengawas', /actRole\(\)==='pengawassek'[\s\S]{0,200}\['home','obs','nilai'/.test(baca('js/menu-dasbor.js')));
+T('menu: Observasi UKK ikut Supervisi untuk pengawas', /g\.key==='obs'\)g\.keys=\(g\.keys\|\|\[\]\)\.concat\(\['observasi-ukk'\]\)/.test(baca('js/menu-dasbor.js')));
 T('Beranda: ringkasan supervisi untuk pengawas', /supPgs\(\)/.test(baca('js/peran-ukk.js')) && /observasi saya/.test(baca('js/peran-ukk.js')));
 console.log(`Uji hanya-lihat: ${ok} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

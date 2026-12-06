@@ -177,7 +177,7 @@ async function bsLoad(){
      }else{
       inc.docs.map(bsFromDoc).forEach(function(o){var j=BS.D[k].findIndex(function(y){return y.id===o.id});if(j<0)BS.D[k].push(o);else if(BS.D[k][j].r&&!BS.D[k][j].d)BS.D[k][j]=o});
      }
-    }catch(e){BS.err.push(BSC[k]+': '+((e&&e.message)||e));if(k==='soal')soalGalat=true}
+    }catch(e){BS.err.push(BSC[k]+': '+pesanGalat(e));if(k==='soal')soalGalat=true}
    };
    /* Baca hemat: sesi (kecil) dan hasil milik sendiri selalu dibaca; bank soal bagi siswa hanya bila ada akses (latihan dibuka guru, ujian terbuka/terjadwal, atau pengerjaan yang belum selesai). Staf membaca semuanya. */
    var jobs=[['sesi',[]],['hasil',stf?[]:[Q.equal('sid',[S.user.id])]]];
@@ -203,7 +203,7 @@ async function bsLoadRahasia(){
   /* kunci yang baru dibuat di perangkat ini dan belum terkirim tetap dipertahankan */
   BS.D.soal.forEach(function(x){if(x.kc)kc[x.id]=x.kc});
   BS.kc=kc;BS.tk=tk;BS.tkR=tkr;BS.kcLoaded=true;BS.all=null;bsKcSave();
- }catch(e){if(!(e&&e.code===404))BS.err.push('soal_kunci: '+((e&&e.message)||e))}
+ }catch(e){if(!(e&&e.code===404))BS.err.push('soal_kunci: '+pesanGalat(e))}
 }
 /* pindahkan kunci dari soal lama (payload berisi kunci) ke soal_kunci, lalu bersihkan payload soal */
 async function bsMigrasi(){

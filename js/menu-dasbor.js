@@ -38,6 +38,11 @@
   try{if(typeof actRole==='function'&&actRole()==='pengawassek'){
    var U=['home','obs','nilai','ukk','akd','uji','ajar','pkl','alm','sys','app','keluar'];
    G.sort(function(a,b){var x=U.indexOf(a.key),y=U.indexOf(b.key);return (x<0?99:x)-(y<0?99:y)});
+   /* Observasi UKK ikut kelompok Supervisi (tugas pengawas), bukan di kelompok UKK */
+   G.forEach(function(g){
+    if(g.key==='obs')g.keys=(g.keys||[]).concat(['observasi-ukk']);
+    if(g.key==='ukk')g.post=(g.post||[]).filter(function(k){return k!=='observasi-ukk'});
+   });
   }}catch(e){}
   return G;
  }

@@ -118,7 +118,7 @@ async function akLoad(){
       var a=AKD.D[o.jenis],j=a.findIndex(function(y){return y.id===o.id});
       if(j<0)a.push(o);else if(a[j].r&&!a[j].d)a[j]=o;
      });
-    }catch(e){okAll=false;AKD.err.push(cc[0]+': '+((e&&e.message)||e))}
+    }catch(e){okAll=false;AKD.err.push(cc[0]+': '+pesanGalat(e))}
    }));
    akSaveLocal();
    if(okAll&&akEdit()&&!AKD.seeded&&!AKD.D.mapel.length){AKD.seeded=true;AKD.loading=false;await akSeed()}
@@ -833,7 +833,7 @@ render=function(){
   var sb=document.querySelector('.sbody');
   if(sb&&!sb.querySelector('[data-v="akd-guru"]')){
    var cur=V.mode==='list'?S.tab:'';
-   var html=AKTABS.map(function(t){var sub=t==='akd-guru'&&!akEdit()?'Tugas mengajar saya':t==='akd-tata'&&!akEdit()?'Tahun ajaran dan pemeriksaan':AKSUB[t];
+   var html=AKTABS.map(function(t){var sub=t==='akd-guru'&&!akEdit()&&!(typeof isLihat==='function'&&isLihat())?'Tugas mengajar saya':t==='akd-tata'&&!akEdit()?'Tahun ajaran dan pemeriksaan':AKSUB[t];
     return '<button type="button" class="srow" data-act="menu" data-v="'+t+'"'+(cur===t?' aria-current="page"':'')+'><span class="ico">'+svg(ICO[AKICO[t]],22)+'</span><span class="st"><b>'+AKNAMA[t]+'</b><small>'+sub+'</small></span>'+svg(ICO.chev,18)+'</button>'}).join('');
    var br=sb.querySelector('.srow[data-v="beranda"]');
    if(br)br.insertAdjacentHTML('afterend',html);else sb.insertAdjacentHTML('beforeend',html);

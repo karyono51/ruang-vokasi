@@ -9,6 +9,8 @@ var CLOUD_ON=!!(CFG.APPWRITE_ENDPOINT&&CFG.APPWRITE_PROJECT&&window.Appwrite);
 if(!CLOUD_ON){try{var d0=JSON.parse(localStorage.getItem(KEY)||'null');if(d0){S.users=d0.users||[];S.results=d0.results||[]}try{S.lkpd=JSON.parse(localStorage.getItem('tbsm-lkpd-records')||'[]')}catch(e2){S.lkpd=[]}try{S.lkpdModules=JSON.parse(localStorage.getItem('tbsm-lkpd-modules')||'[]')}catch(e3){S.lkpdModules=[]}try{S.observasi=JSON.parse(localStorage.getItem('tbsm-observasi')||'[]')}catch(e4){S.observasi=[]}}catch(e){}}
 
 function save(){try{localStorage.setItem('tbsm-kkm',S.kkm);if(!CLOUD_ON)localStorage.setItem(KEY,JSON.stringify({users:S.users,results:S.results}));localStorage.setItem('tbsm-lkpd-records',JSON.stringify(S.lkpd||[]));localStorage.setItem('tbsm-lkpd-modules',JSON.stringify(S.lkpdModules||[]));localStorage.setItem('tbsm-observasi',JSON.stringify(S.observasi||[]))}catch(e){}}
+/* galat izin Appwrite yang berbahasa Inggris diganti petunjuk berbahasa Indonesia */
+function pesanGalat(e){var m=String((e&&e.message)||e);return /not authorized|authorized to perform|\b401\b/i.test(m)?'Akun ini belum diizinkan membaca data. Minta Admin memastikan label akun di Appwrite sudah benar (guru), lalu keluar dan masuk lagi.':m}
 function persist(){syncRoster();save();Cloud.flush()}
 /* Peran ganda: kolom peran menyimpan daftar dipisah koma (mis. 'guru,siswa', maksimal 16 karakter). Peran aktif dipilih di header. */
 var URUT=['admin','guru','siswa'];
