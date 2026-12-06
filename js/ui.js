@@ -268,10 +268,9 @@ function hdrRingkas(){
 function hdrMuatNama(){
  var b=document.querySelector('header.top .hello b.nm-f');if(!b||!b.parentNode)return;
  var h=b.closest('header.top'),mini=h.classList.contains('mini');
- if(!mini&&!h.classList.contains('big'))return;
  var p=b.parentNode;
  b.style.fontSize='';b.style.display='';b.style.whiteSpace='';p.style.whiteSpace='';
- var maks=parseFloat(getComputedStyle(b).fontSize)||16,min=mini?12.5:13,w=p.clientWidth;
+ var maks=parseFloat(getComputedStyle(b).fontSize)||16,min=(mini||!h.classList.contains('big'))?12.5:13,w=p.clientWidth;
  if(!w)return;
  var saveD=b.style.display;b.style.display='inline-block';b.style.whiteSpace='nowrap';
  var f=maks;

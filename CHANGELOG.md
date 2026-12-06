@@ -1,3 +1,7 @@
+## Header halaman dalam (belum digulir) disamakan dengan header mini
+- Sebelumnya hanya header yang sudah digulir (`.mini`) yang memakai nama lengkap dan baris peran sendiri; header halaman dalam di posisi atas masih memotong nama ("Tubagus Hida…") dan menaruh peran sebaris dengan nama. Kini `header.top:not(.big)` memakai tata letak yang sama: nama lengkap (dikecilkan agar satu baris oleh `hdrMuatNama`), tombol Segarkan di kanan, peran di baris sendiri, bar status jaringan (`.netslot`) paling bawah. Menggulir hanya mengurangi jarak atas dan bawah.
+- Diuji di lebar 320 dan 360 px: nama pendek, sedang, dan sangat panjang, peran tunggal dan ganda, dengan pil sekolah dan bar status.
+
 ## Nama di header muat satu baris
 - `hdrMuatNama()` di `js/ui.js`: nama lengkap di header Beranda dan header mini dikecilkan bertahap (batas bawah 13 px Beranda, 12,5 px mini) sampai muat satu baris. Bila tetap tidak muat (nama sangat panjang), nama turun ke baris berikutnya (Beranda dua baris, mini sampai tiga baris). Diukur ulang saat render, saat header berubah ke/dari mini, saat font selesai dimuat, dan saat layar diputar.
 - Header mini: lebar kolom nama tetap (`flex:1 1 0`) agar ukuran huruf tidak bergantung panjang nama; diperiksa di lebar 320, 360, dan 412 px dengan nama pendek, sedang, dan sangat panjang, peran tunggal dan ganda, serta pil sekolah.
