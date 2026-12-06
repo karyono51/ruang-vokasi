@@ -33,6 +33,8 @@ let h = ctx.viewLogin();
 /* halaman Business Center Otomotif (#business-center): alat bantu, teknologi, gejala, tips, panduan, FAQ otomotif */
 ctx.location.hash = '#business-center'; const hb = ctx.viewLogin(); ctx.location.hash = '';
 ok(hb.includes('Business Center Otomotif') && hb.includes('data-pb="beranda"') && hb.includes('pb-bc') && !/gratis/i.test(hb) && !h.includes('id="alat"') && !h.includes('id="teknologi"') && !h.includes('class="pb-tips"'), 'Business Center Otomotif: halaman sendiri berisi semua konten otomotif; beranda tidak lagi memuatnya');
+ok(hb.includes('class="pb-jump"') && ['alat', 'gejala', 'tips', 'teknologi', 'panduan', 'tanya-oto'].every((x) => hb.includes('data-v="' + x + '"') && hb.includes('id="' + x + '"')) && hb.includes('class="pb-tkl ring"') && hb.includes('data-pb="tkall"'), 'Business Center: navigasi lompat ke tiap bagian, daftar teknologi diringkas dengan tombol tampilkan semua');
+ctx.location.hash = '#gejala'; { const hg = ctx.viewLogin(); ok(hg.includes('pb-bc') && hg.includes('id="gejala"') && /Business Center Otomotif \| Ruang Vokasi/.test(ctx.window.pubJudul()), 'tautan dalam #gejala membuka halaman Business Center dan judul tab ikut'); } ctx.location.hash = '';
 ok(h.includes('data-pb="bc"') && h.includes('class="pb-sub pb-bcc"') && h.includes('class="pb-bcs"') && !h.includes('data-pb="pustaka"'), 'kartu Business Center di Ruang TeFa: ringkasan, tiga angka, tombol membuka halaman');
 ok(h.includes('<main>') && hb.includes('kamus-otomotif.html') && h.includes('<details '), 'beranda semantik: main, tautan panduan, FAQ');
 ok(/class="pb( pb-pribadi)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 && !h.includes('name="nama"'), 'awal: beranda publik hanya memuat form masuk (tanpa formulir daftar)');
@@ -133,7 +135,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
   ok(idj.length === T.PAGES.length && idj.length === 17 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 17 panduan sama dengan PAGES, posisi berurutan');
   ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
-  ok((smap.match(/<loc>/g) || []).length === 21 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 21 && !smap.includes('404.html'), 'sitemap: 21 alamat (beranda, tentang, 17 panduan, 2 sekolah), tanggal sama, tanpa 404'); }
+  ok((smap.match(/<loc>/g) || []).length === 22 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 22 && !smap.includes('404.html'), 'sitemap: 22 alamat (beranda, Business Center, tentang, 17 panduan, 2 sekolah), tanggal sama, tanpa 404'); }
 { /* beranda, tentang, 404 */
   const hd = (x) => x.split('</head>')[0];
   const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
@@ -210,4 +212,8 @@ ok(T.konvAll(0, 0, 'abc').every((x) => x === ''), 'konversi: input bukan angka d
 ok(T.tabAwal('daya') === 'tq' && T.tabAwal('aki') === 'aki' && T.tabAwal('kalk') === 'cc', 'tab awal tiap alat benar');
 ok(['aki', 'gear', 'daya', 'konv'].every((x) => { T.P.tool = x; T.P.tab = T.tabAwal(x); return T.isi().length > 200; }), 'isi lembar tiap alat baru terbentuk');
 ok(/kaki|pointerdown/.test(js) && js.includes('scroll') && !/localStorage/.test(js), 'geser tutup lembar dan tombol melayang ada, tanpa penyimpanan');
+/* halaman statis Business Center dan robots.txt */
+{ const bcs = r('business-center.html'), rb = r('robots.txt');
+  ok(bcs.includes('<link rel="canonical" href="https://karyono51.github.io/ruang-vokasi/business-center.html">') && bcs.includes('BreadcrumbList') && bcs.includes('CollectionPage') && bcs.includes('href="./#business-center"') && (bcs.match(/<h1>/g) || []).length === 1 && T.PAGES.every((x) => bcs.includes('href="' + x[0] + '"')) && !/gratis|appwrite/i.test(bcs), 'business-center.html: canonical, JSON-LD, satu h1, tautan ke semua panduan dan ke versi interaktif');
+  ok(rb.includes('Sitemap: https://karyono51.github.io/ruang-vokasi/sitemap.xml') && rb.includes('Allow: /') && !/Disallow: \/\s*$/m.test(rb), 'robots.txt: mengizinkan semua dan menunjuk sitemap'); }
 console.log(`publik dan SEO: ${lulus} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

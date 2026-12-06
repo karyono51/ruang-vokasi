@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://karyono51.github.io/ruang-vokasi/sitemap.xml

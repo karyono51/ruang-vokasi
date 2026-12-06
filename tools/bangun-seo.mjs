@@ -194,7 +194,7 @@ const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-
   `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(ttl)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${OG}"><meta name="twitter:image:alt" content="${e(OG_ALT)}">`
 ].join('\n');
 
-const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.<a href="./">Beranda</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 Ruang Vokasi | supported by @pakar1501</div></footer>`;
+const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.<a href="./">Beranda</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 Ruang Vokasi | supported by @pakar1501</div></footer>`;
 const kepalaHalaman = `<header><div class="w"><b>Ruang Vokasi</b><a class="btn" href="./">Beranda</a></div></header>`;
 const ikon = '<meta name="theme-color" content="#0F2B50">\n<link rel="icon" href="assets/favicon.png">\n<link rel="apple-touch-icon" href="assets/icon-192.png">';
 const bungkus = ({ meta, ld, isiBody, css = CSS2, ikonHtml = ikon }) => `<!doctype html>
@@ -350,12 +350,40 @@ function halaman404() {
   const lis = PAGES.map((x) => `<li><a href="${BASE}${x[0]}">${e(x[1])}</a></li>`).join('');
   const html = bungkus({ meta, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Halaman tidak ditemukan', url: BASE }, ikonHtml: ik,
     isiBody: `<main class="w"><h1>Halaman tidak ditemukan</h1><p>Alamat yang Anda buka tidak ada atau sudah dipindah. Mulai dari beranda Ruang Vokasi, atau pilih panduan berikut.</p><ul class="l">${lis}</ul><p><a class="btn" href="${BASE}">Ke beranda</a></p></main>` });
-  return html.replace(/href="(\.\/|tentang\.html|sitemap\.xml)"/g, (m, h) => `href="${BASE}${h === './' ? '' : h}"`);
+  return html.replace(/href="(\.\/|tentang\.html|business-center\.html|sitemap\.xml)"/g, (m, h) => `href="${BASE}${h === './' ? '' : h}"`);
 }
 fs.writeFileSync(path.join(root, '404.html'), halaman404());
 
+/* business-center.html: halaman statis yang bisa diindeks untuk sub Ruang TeFa (versi interaktifnya di ./#business-center) */
+function bcStatis() {
+  const file = 'business-center.html', url = BASE + file, judul = 'Business Center Otomotif';
+  const ttl = 'Business Center Otomotif: Alat Bantu Motor' + BRAND;
+  const desk = 'Business Center Otomotif adalah sub Ruang TeFa di Ruang Vokasi: alat bantu hitung, cek gejala, kamus, dan panduan motor untuk peserta didik SMK.';
+  if (ttl.length > 60 || desk.length < 110 || desk.length > 160) throw new Error('business-center.html: judul/deskripsi di luar batas (' + ttl.length + '/' + desk.length + ')');
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, inLanguage: 'id', dateModified: TGL, image: GAMBAR, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
+      mainEntity: { '@type': 'ItemList', itemListElement: PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] })) } },
+    crumbs(judul, url), PENULIS, ORG] };
+  const daftar = PAGES.map((x) => `<li><a href="${x[0]}"><b>${e(x[1])}</b><span>${e(x[2] || '')}</span></a></li>`).join('');
+  return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL, bagian: 'Ruang TeFa' }), ld, isiBody: `<main class="w">
+<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › ${e(judul)}</nav>
+<h1>${e(judul)}</h1>
+${bylineHtml()}
+<p>Business Center Otomotif adalah unit usaha otomotif di dalam Ruang TeFa (Teaching Factory) pada Ruang Vokasi. Di sini peserta didik belajar lewat pekerjaan nyata: layanan servis yang tercatat rapi, ditambah pustaka alat bantu, panduan, dan kamus otomotif yang bisa dipakai kapan saja.</p>
+<div class="cta"><p><b>Versi interaktifnya berjalan di ponsel.</b> Pencarian cepat, ${G.length} panduan gejala, dan ${KM.length} istilah kamus.</p><a class="btn" href="./#business-center">Buka Business Center</a></div>
+<h2 id="isi">Isi Business Center</h2>
+<ul class="l"><li><b>Alat bantu hitung</b> untuk cc, rasio kompresi, BBM, aki, rasio gir, torsi, dan konversi satuan.</li><li><b>Cek gejala</b> dengan langkah periksa berurutan untuk ${G.length} keluhan motor.</li><li><b>Kamus otomotif</b> berisi ${KM.length} istilah yang dijelaskan singkat.</li><li><b>Teknologi motor</b> terbaru: injeksi, listrik, ABS, dan fitur pintar.</li></ul>
+<h2 id="panduan">Panduan lengkap</h2>
+<ul class="l">${daftar}</ul>
+<h2 id="tefa">Tentang Ruang TeFa</h2>
+<p>Teaching Factory adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Ruang TeFa membantu mencatat, mengelola, dan menilai kegiatan itu dalam satu tempat. <a href="./">Kembali ke beranda Ruang Vokasi</a>.</p>
+</main>` });
+}
+fs.writeFileSync(path.join(root, 'business-center.html'), bcStatis());
+fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + 'sitemap.xml\n');
+
 /* sitemap.xml: beranda, tentang, semua panduan (404.html sengaja tidak ada) */
-const urls = [BASE, BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
+const urls = [BASE, BASE + 'business-center.html', BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => ` <url><loc>${u}</loc><lastmod>${TGL}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
 /* index.html: kepala SEO, JSON-LD (penulis, FAQ, daftar panduan, halaman) dan isi <noscript> disamakan dengan data di atas. Aman dijalankan berulang */
@@ -363,7 +391,7 @@ function patchIndex() {
   const fp = path.join(root, 'index.html');
   let h = fs.readFileSync(fp, 'utf8');
   const ttl = 'Ruang Vokasi: Platform Pembelajaran SMK';
-  const desk = 'Platform digital pembelajaran, praktik, asesmen, dan portofolio peserta didik SMK, dengan alat bantu otomotif dari Kang Nono.';
+  const desk = 'Platform digital pembelajaran, praktik, asesmen, dan portofolio peserta didik SMK, dengan Ruang TeFa dan Business Center Otomotif.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
   if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
   h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }) + '\n');
@@ -381,7 +409,7 @@ function patchIndex() {
     g.length = 0; g.push(...JSON.parse(bersih)); }
   j['@graph'] = g;
   h = h.replace(m[0], () => `<script type="application/ld+json">${JSON.stringify(j)}</script>`);
-  const ul = '<ul>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
+  const ul = '<ul><li><a href="business-center.html">Business Center Otomotif: alat bantu dan panduan motor</a></li>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
   if (!/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/.test(h)) throw new Error('index.html: isi noscript tidak ditemukan');
   h = h.replace(/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/, (a, b) => b + ul);
   fs.writeFileSync(fp, h);

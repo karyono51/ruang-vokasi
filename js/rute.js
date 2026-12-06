@@ -62,7 +62,7 @@
   var r=lama.apply(this,arguments);
   try{
    if(!S.user){
-    document.title=JUDUL_AWAL;
+    document.title=(window.pubJudul&&window.pubJudul())||JUDUL_AWAL;
     /* keluar: bersihkan alamat agar akun berikutnya mulai dari Beranda */
     if(pernahMasuk){pernahMasuk=false;pernahKeluar=true;simpan('');tulis('')}
    }else{

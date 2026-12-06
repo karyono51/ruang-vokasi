@@ -340,3 +340,15 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-bc .pb-w2:active{transform:scale(.97)}.pb-bc .pb-w2:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .pb-bc .pb-bcn{position:relative;z-index:1;margin:10px 0 0}
 .pb-bc .pb-cta .pb-w{text-decoration:none}
+/* ---- perbaikan audit: chip tidak terpotong, navigasi lompat, daftar teknologi ringkas ---- */
+.pb-tkc,.pb-gj,.pb-tips{scroll-padding-left:16px;scroll-padding-inline:16px}
+.pb-jump{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:25;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);scrollbar-width:none;scroll-padding-inline:16px}
+.pb-jump::-webkit-scrollbar{display:none}
+.pb-jump button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:600 13px 'Manrope',var(--f);cursor:pointer}
+.pb-jump button:hover{border-color:var(--ink)}.pb-jump button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pb-bc .pb-h{scroll-margin-top:120px}
+.pb-tkl.ring .pb-tk:nth-child(n+5){display:none}
+.pb-tkm{width:100%;margin:6px 0 14px;min-height:46px;justify-content:center}
+.pb-tkm[hidden]{display:none}
+.pb-bch .btn,.pb-top .btn,.pb-back{min-height:40px}
+:focus-visible{scroll-margin-top:96px}
