@@ -1,3 +1,7 @@
+## PKL: guru hanya melihat bengkel yang dibimbingnya
+- Tab Tempat PKL untuk peran Guru kini bernama "Bengkel bimbingan saya" dan hanya memuat tempat yang punya penempatan siswa (selain Dibatalkan) atau monitoring atas nama guru itu, ditambah tempat yang ia tambahkan sendiri (kolom baru `dibuatOleh`, juga terisi pada impor Excel). Admin tetap melihat semua tempat.
+- Penempatan tidak dibatalkan memakai `guruId`; bengkel tanpa siswa bimbingan guru itu tidak tampil. Tes: `tools/uji-pkl.mjs` (3 tes baru), `tools/uji-pkl-xls.mjs` disesuaikan.
+
 ## Header halaman dalam (belum digulir) disamakan dengan header mini
 - Sebelumnya hanya header yang sudah digulir (`.mini`) yang memakai nama lengkap dan baris peran sendiri; header halaman dalam di posisi atas masih memotong nama ("Tubagus Hida…") dan menaruh peran sebaris dengan nama. Kini `header.top:not(.big)` memakai tata letak yang sama: nama lengkap (dikecilkan agar satu baris oleh `hdrMuatNama`), tombol Segarkan di kanan, peran di baris sendiri, bar status jaringan (`.netslot`) paling bawah. Menggulir hanya mengurangi jarak atas dan bawah.
 - Diuji di lebar 320 dan 360 px: nama pendek, sedang, dan sangat panjang, peran tunggal dan ganda, dengan pil sekolah dan bar status.

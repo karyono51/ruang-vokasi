@@ -53,7 +53,7 @@ function boot(opt = {}) {
   const ubah = (f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkximp: '' }, files: [f], value: 'x' } }));
   return { ctx, log, hs, store, dbDocs, klik, ubah };
 }
-const tempat = (o = {}) => ({ id: 't1', nama: 'PT Maju Motor', bidang: 'Bengkel', alamat: 'Jl. Soekarno-Hatta 1', kota: 'Bandung', negeri: 'dalam', telp: '022111', instruktur: 'Pak Dedi', instrTelp: '0812', kuota: 2, jam: '08.00-16.00', pks: '012/PKS', pksSelesai: '2027-12-31', lat: -6.9175, lng: 107.6191, radius: 200, sekolah: 'MEDINA', r: 1, d: 0, ts: 1, ...o });
+const tempat = (o = {}) => ({ id: 't1', nama: 'PT Maju Motor', bidang: 'Bengkel', alamat: 'Jl. Soekarno-Hatta 1', kota: 'Bandung', negeri: 'dalam', telp: '022111', instruktur: 'Pak Dedi', instrTelp: '0812', kuota: 2, jam: '08.00-16.00', pks: '012/PKS', pksSelesai: '2027-12-31', lat: -6.9175, lng: 107.6191, radius: 200, sekolah: 'MEDINA', dibuatOleh: 'g1', r: 1, d: 0, ts: 1, ...o });
 const berkas = (rows, nama = 'Tempat PKL') => ({ arrayBuffer: async () => ({ __wb: { SheetNames: [nama], Sheets: { [nama]: { rows } } } }) });
 const berkasWb = (wb) => ({ arrayBuffer: async () => ({ __wb: wb }) });
 async function siap(opt = {}, data = []) {

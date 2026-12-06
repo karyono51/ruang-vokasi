@@ -135,7 +135,7 @@ function pkxParse(raw,ada){
  return {ok:ok,err:err,same:same,contoh:contoh};
 }
 function pkxRakit(it){
- var o=it.rec?Object.assign({},it.rec,it.p):Object.assign({id:uid(),negeri:'dalam',radius:200},it.p);
+ var o=it.rec?Object.assign({},it.rec,it.p):Object.assign({id:uid(),negeri:'dalam',radius:200,dibuatOleh:(typeof S!=='undefined'&&S.user&&S.user.id)||''},it.p);
  if(!o.radius)o.radius=200;
  return o;
 }

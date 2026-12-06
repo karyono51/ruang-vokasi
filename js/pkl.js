@@ -647,13 +647,21 @@ function pkStaffView(){
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(pkTabTampak);
  return pkMenuHtml()+f()+pkRingkas();
 }
+/* Guru hanya melihat bengkel yang dibimbingnya (ada penempatan siswa atas namanya) dan bengkel yang ia tambahkan sendiri. Admin melihat semua. */
+function pkTempatSaya(){
+ if(actRole()!=='guru'||!S.user)return null;
+ var id=S.user.id,ada={};
+ pkList('tugas').forEach(function(g){if(g.guruId===id&&g.status!=='dibatalkan')ada[g.tempatId]=1});
+ pkList('kunjungan').forEach(function(k){if(k.guruId===id)ada[k.tempatId]=1});
+ return pkList('tempat').filter(function(t){return ada[t.id]||t.dibuatOleh===id});
+}
 function pkTabTempat(){
- var T0=pkList('tempat').sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}),Z=pkSaring('tempat',T0),T=Z.list;
- return '<div class="card"><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+pkTambah('tempat','Tempat PKL baru')+(typeof pkxBar==='function'?pkxBar():'')+Z.bar+(T.length?T.map(function(t){
+ var sy=pkTempatSaya(),T0=(sy||pkList('tempat')).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}),Z=pkSaring('tempat',T0),T=Z.list;
+ return '<div class="card"><b>'+(sy?'Bengkel bimbingan saya':'Daftar tempat PKL')+' ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+(sy?'<div class="note">Hanya bengkel tempat siswa bimbingan Anda.</div>':'')+pkTambah('tempat','Tempat PKL baru')+(typeof pkxBar==='function'?pkxBar():'')+Z.bar+(T.length?T.map(function(t){
   var ps=pkPksStatus(t),n=pkList('tugas').filter(function(x){return x.tempatId===t.id&&x.status==='aktif'}).length,k=pkKunjunganAkhir(t.id),h=k?pkHariSejak(k.tanggal):null;
   return '<div style="padding:8px 0;border-top:1px solid var(--line)">'+pkTempatCard(t,false)+
    '<div class="note">'+(t.pks?'PKS sekolah: '+esc(t.pks):'')+(t.pksMitra?' · PKS mitra: '+esc(t.pksMitra):'')+(t.pksSelesai?' · berlaku s.d. '+esc(t.pksSelesai):'')+(t.fasilitas?'<br>Fasilitas: '+esc(t.fasilitas):'')+
-   '<br>'+(k?'Monitoring terakhir '+esc(k.tanggal)+' ('+h+' hari lalu)':'Belum pernah dimonitor')+(n&&(h==null||h>30)?' '+pkPill('warn','Perlu monitoring'):'')+(t.lat&&t.lng?' · '+pkPill('plain','Koordinat terisi'):' · '+pkPill('warn','Koordinat belum diisi: lokasi absen tidak bisa dicek'))+(t.pksFile?'<br><button type="button" class="btn small" data-act="pkl-surat-lihat" data-v="'+esc(t.id)+'">Surat perjanjian (PDF)</button>':'')+'</div>'+pkAksi('tempat',t.id)+'</div>'}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</div>';
+   '<br>'+(k?'Monitoring terakhir '+esc(k.tanggal)+' ('+h+' hari lalu)':'Belum pernah dimonitor')+(n&&(h==null||h>30)?' '+pkPill('warn','Perlu monitoring'):'')+(t.lat&&t.lng?' · '+pkPill('plain','Koordinat terisi'):' · '+pkPill('warn','Koordinat belum diisi: lokasi absen tidak bisa dicek'))+(t.pksFile?'<br><button type="button" class="btn small" data-act="pkl-surat-lihat" data-v="'+esc(t.id)+'">Surat perjanjian (PDF)</button>':'')+'</div>'+pkAksi('tempat',t.id)+'</div>'}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':(sy?'Anda belum membimbing bengkel mana pun.':'Belum ada tempat PKL.'))+'</div>')+'</div>';
 }
 function pkTabTugas(){
  var G0=pkList('tugas').sort(function(a,b){return pkTempatNama(a.tempatId).localeCompare(pkTempatNama(b.tempatId),'id')||pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('tugas',G0),G=Z.list,bel=pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)});
@@ -884,6 +892,7 @@ function pkSimpan(){
   var dup=pkList('tugas').filter(function(x){return x.sid===o.sid&&x.id!==o.id&&x.status==='aktif'})[0];if(dup&&o.status==='aktif'){PK.msg='Siswa ini sudah punya penempatan aktif. Ubah yang lama menjadi Selesai atau Dibatalkan.';return render()}
   var tp2=pkById('tempat',o.tempatId);if(tp2&&tp2.kuota&&o.status==='aktif'){var terisi=pkList('tugas').filter(function(x){return x.tempatId===o.tempatId&&x.status==='aktif'&&x.id!==o.id}).length;if(terisi>=+tp2.kuota){PK.msg='Kuota tempat ini ('+tp2.kuota+') sudah penuh.';return render()}}
  }
+ if(k==='tempat'&&!o.dibuatOleh&&!pkById('tempat',o.id)&&me&&me.id)o.dibuatOleh=me.id;
  if(k==='tempat'){['lat','lng'].forEach(function(x){if(o[x]!==''&&o[x]!=null){var n=+String(o[x]).replace(',','.');if(isNaN(n)){PK.msg='Koordinat harus berupa angka.';o.__bad=1}else o[x]=n}else delete o[x]});if(o.__bad)return render();
   if(o.kuota!==''&&o.kuota!=null)o.kuota=+o.kuota;else delete o.kuota;o.radius=+o.radius||200}
  if(k==='jurnal'||k==='jurnalcat'){
