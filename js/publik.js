@@ -186,7 +186,7 @@ function tefaHtml(){
  var u=[['Produk dan jasa','Daftar layanan atau produk yang dikerjakan peserta didik.','kunci'],['Alur kerja','Dari penerimaan order sampai penyerahan hasil, sesuai prosedur industri.','lkpd'],['Peran dan rotasi','Pembagian tugas peserta didik dan pembimbing.','user'],['Penilaian kompetensi','Hasil kerja nyata dinilai, lalu masuk rekap dan portofolio.','nilai']];
  return '<h2 class="pb-h" id="tefa">Ruang TeFa<small>Teaching Factory: belajar lewat produk dan jasa nyata</small></h2><p class="pb-cat">Teaching Factory (TeFa) adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Ruang TeFa membantu mencatat, mengelola, dan menilai kegiatan itu dalam satu tempat.</p>'+
   '<ul class="pb-mod">'+u.map(function(m){return '<li><i class="pb-mi">'+micon(m[2])+'</i><b>'+m[0]+'</b><small>'+m[1]+'</small></li>'}).join('')+'</ul>'+
-  '<article class="pb-sub"><span class="pb-tag">Sub Ruang TeFa</span><b>Business Center Otomotif</b><p>Unit usaha otomotif di dalam Ruang TeFa: layanan servis, serta pustaka alat bantu, panduan, dan kamus otomotif.</p><button type="button" class="btn small" data-pb="pustaka">Buka Business Center Otomotif'+svg(IC.turun,16)+'</button></article>'}
+  bcKartu()}
 function platformHtml(){
  var grup=MOD_GRUP.map(function(g){return '<h3 class="pb-gh">'+g[0]+'</h3>'+modList(g[1])}).join('');
  return '<h2 class="pb-h" id="fitur">Satu platform, semua kebutuhan vokasi<small>Sepuluh modul yang saling terhubung</small></h2>'+grup+
@@ -196,7 +196,7 @@ function platformHtml(){
 function sekolahHtml(k){
  return '<h2 class="pb-h" id="fitur">Layanan aplikasi<small>Yang tersedia untuk warga '+k.nama+'</small></h2>'+modList(MOD_SEKOLAH)+
   '<h2 class="pb-h">Cara masuk<small>Tiga langkah singkat</small></h2>'+stepList([['Dapatkan akun','Akun dibagikan oleh '+k.nama+'.'],['Masuk','Ketuk Masuk di atas, lalu isi akun Anda.'],['Mulai belajar','Buka lembar kerja, ujian, dan lihat nilai Anda.']])}
-function pub(){
+function pubBeranda(){
  var sp=schParam(),k=sp?SCH_LIST[sp]:null,moto='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
  var pasang=terpasang()?'':'<button type="button" class="btn small" data-pb="pasang">'+svg(IC.unduh,16)+'Pasang di HP</button>';
  var sek=(sp?[sp]:SCH_URUT).map(function(c){var s=SCH_LIST[c];
@@ -206,13 +206,36 @@ function pub(){
  return '<div class="pb'+(k?' pb-sekolah pb-'+sp:' pb-pribadi')+'"><div class="pb-top" id="pb-top"><div class="pb-topin">'+(k?'<span class="pb-topb pb-sch"><img src="'+k.logo+'" alt="" width="28" height="28">'+k.nama+'</span>':'<span class="pb-topb">Ruang <i>Vokasi</i></span><span class="pb-tn"><button type="button" data-pb="fitur">Fitur</button><button type="button" data-pb="tefa">TeFa</button></span>')+'<button type="button" class="btn small primary" data-pb="masuk">Masuk</button></div></div><main>'+
   '<section class="pb-hero" aria-labelledby="pb-jd">'+(k?'<h1 id="pb-jd">'+k.nama+'</h1><p>Portal belajar dan penilaian praktik untuk warga '+k.nama+'. Masuk untuk membuka lembar kerja, ujian, dan nilai Anda.</p><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button></div>':'<h1 id="pb-jd">Belajar. Berkarya. Berkompetensi.</h1><p>Platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK.</p><ul class="pb-pts" aria-label="Fokus platform">'+['Digital Learning','Practical Learning','Assessment','Portfolio'].map(function(x){return '<li>'+svg(IC.cek,14)+x+'</li>'}).join('')+'</ul><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="tefa">Ruang TeFa'+svg(IC.turun,16)+'</button></div>')+'</section>'+
   (k?sekolahHtml(k):platformHtml())+
-  (k?'':'<h2 class="pb-h" id="pustaka">Business Center Otomotif<small>Sub Ruang TeFa: alat bantu, panduan, dan kamus otomotif dari Kang Nono</small></h2>'+tekHtml()+'<h2 class="pb-h" id="alat">Alat bantu otomotif<small>Tanpa login. Hasil dihitung di HP Anda.</small></h2><label class="pb-find">'+svg(IC.cari,18)+'<input id="pb-cari" type="search" placeholder="Cari alat atau istilah: busi, aki, torsi" autocomplete="off" aria-label="Cari alat atau istilah"></label><div class="pb-saran" aria-label="Contoh pencarian"><span>Coba:</span>'+saran+'</div><div id="pb-hasil" class="pb-hasil" aria-live="polite"></div><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'" data-cari="'+(t[1]+' '+t[2]+' '+t[3]).toLowerCase()+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pb-go" aria-hidden="true">'+svg(IC.panah,16)+'</span></button>'}).join('')+'</div>'+
-  '<h2 class="pb-h">Motor bermasalah?<small>Pilih gejala, langkah periksa langsung muncul</small></h2><div class="pb-gj" role="group" aria-label="Pilih gejala">'+G.map(function(g,i){return '<button type="button" data-pb="gj" data-v="'+i+'">'+g[0]+'</button>'}).join('')+'</div>'+
-  '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Geser untuk melihat semua. Praktis untuk sehari-hari.</small></h2><ul class="pb-tips">'+TIPS.map(function(x,i){return '<li><em>'+(i+1)+'</em><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>')+
-  (k?'':'<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>')+
-  (k?'':'<h2 class="pb-h">Pertanyaan seputar otomotif</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>')+
   (k?'<h2 class="pb-h">Profil sekolah</h2>'+sek:profilHtml())+'</main>'+
   '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+(k?'':'<a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a>')+'</div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
+}
+
+
+/* ---------- halaman Business Center Otomotif (#business-center) ---------- */
+var MOTO_SVG='<svg class="moto" viewBox="0 0 170 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="66" r="19"/><circle cx="138" cy="66" r="19"/><circle cx="32" cy="66" r="5"/><circle cx="138" cy="66" r="5"/><path d="M32 66 56 42h40l14 24M96 42l12-22h16M108 20 138 66M60 42l-6-8h24M62 66h32l8-14"/></svg>';
+function bcStat(){return [[TOOLS.length,'alat bantu'],[G.length,'panduan gejala'],[KM.length,'istilah kamus']]}
+function bcKartu(){
+ return '<article class="pb-sub pb-bcc">'+MOTO_SVG+'<span class="pb-tag">Sub Ruang TeFa</span><b>Business Center Otomotif</b><p>Unit usaha otomotif di dalam Ruang TeFa. Layanan servis, alat bantu hitung, panduan gejala, dan kamus otomotif, semuanya di satu halaman.</p><ul class="pb-bcs">'+bcStat().map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul><button type="button" class="btn pb-bcb" data-pb="bc">Buka Business Center'+svg(IC.panah,18)+'</button></article>'
+}
+function bcBody(){
+ var saran=['busi','aki','torsi','CVT','rem'].map(function(x){return '<button type="button" data-pb="saran" data-v="'+x+'">'+x+'</button>'}).join('');
+ return (tekHtml()+'<h2 class="pb-h" id="alat">Alat bantu otomotif<small>Tanpa login. Hasil dihitung di HP Anda.</small></h2><label class="pb-find">'+svg(IC.cari,18)+'<input id="pb-cari" type="search" placeholder="Cari alat atau istilah: busi, aki, torsi" autocomplete="off" aria-label="Cari alat atau istilah"></label><div class="pb-saran" aria-label="Contoh pencarian"><span>Coba:</span>'+saran+'</div><div id="pb-hasil" class="pb-hasil" aria-live="polite"></div><div class="pb-grid">'+TOOLS.map(function(t,i){return '<button type="button" class="pb-tc" style="--i:'+i+'" data-pb="tool" data-v="'+t[0]+'" data-cari="'+(t[1]+' '+t[2]+' '+t[3]).toLowerCase()+'"><span class="pb-ic">'+svg(IC[t[0]],24)+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small><span class="pb-go" aria-hidden="true">'+svg(IC.panah,16)+'</span></button>'}).join('')+'</div>'+
+  '<h2 class="pb-h">Motor bermasalah?<small>Pilih gejala, langkah periksa langsung muncul</small></h2><div class="pb-gj" role="group" aria-label="Pilih gejala">'+G.map(function(g,i){return '<button type="button" data-pb="gj" data-v="'+i+'">'+g[0]+'</button>'}).join('')+'</div>'+
+  '<h2 class="pb-h">Tips rawat dan hemat BBM<small>Geser untuk melihat semua. Praktis untuk sehari-hari.</small></h2><ul class="pb-tips">'+TIPS.map(function(x,i){return '<li><em>'+(i+1)+'</em><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('')+'</ul>')+
+  ('<h2 class="pb-h">Panduan lengkap<small>Bisa dibaca tanpa login</small></h2><ul class="pb-nav">'+PAGES.map(function(x){return '<li><a href="'+x[0]+'"><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+svg(IC.panah,18)+'</a></li>'}).join('')+'</ul>')+
+  ('<h2 class="pb-h">Pertanyaan seputar otomotif</h2><div class="pb-faq">'+FAQ.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>')+'';
+}
+function bcPage(){
+ var pasang=terpasang()?'':'<button type="button" class="btn small" data-pb="pasang">'+svg(IC.unduh,16)+'Pasang di HP</button>';
+ return '<div class="pb pb-pribadi pb-bc"><div class="pb-bch"><button type="button" class="pb-back" data-pb="beranda">'+svg(IC.kembali,18)+'Beranda</button><button type="button" class="btn small primary" data-pb="masuk">Masuk</button></div><main>'+
+  '<section class="pb-hero pb-bchero" aria-labelledby="pb-jd">'+MOTO_SVG+'<p class="pb-crumb">Ruang Vokasi<i aria-hidden="true">/</i>Ruang TeFa</p><h1 id="pb-jd">Business Center Otomotif</h1><p>Unit usaha otomotif di dalam Ruang TeFa: layanan servis, serta pustaka alat bantu, panduan, dan kamus otomotif.</p><ul class="pb-pts" aria-label="Isi halaman">'+bcStat().map(function(x){return '<li><b>'+x[0]+'</b>&nbsp;'+x[1]+'</li>'}).join('')+'</ul><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="alat">Coba alat bantu'+svg(IC.turun,16)+'</button></div></section>'+
+  bcBody()+'</main>'+
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+'<a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a></div><p class="note">© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono</p></footer></div>'+sheet()+(P.lg?loginModal():'')
+}
+function bcAktif(){return !schParam()&&location.hash==='#business-center'}
+function pub(){
+ try{if(typeof document!=='undefined'&&document){if(!P.t0)P.t0=document.title;document.title=bcAktif()?'Business Center Otomotif | Ruang Vokasi':P.t0}}catch(e){}
+ return bcAktif()?bcPage():pubBeranda();
 }
 
 /* ---------- pasang ke layar: viewLogin lama dipakai sebagai layar masuk ---------- */
@@ -278,7 +301,8 @@ document.addEventListener('click',function(e){
  var a=b.dataset.pb,v=b.dataset.v;
  if(a==='masuk'){if(document.querySelector('.pb.pb-pribadi')){if(P.tool)tutup();bukaLg()}else location.hash='masuk'}
  else if(a==='lgx')tutupLgNav()
- else if(a==='beranda'){history.replaceState(history.state,'',location.pathname+location.search);render();window.scrollTo(0,0)}
+ else if(a==='beranda'){if(location.hash==='#business-center'&&P.bcDari){P.bcDari=0;history.back()}else{history.replaceState(history.state,'',location.pathname+location.search);render();window.scrollTo(0,0)}}
+ else if(a==='bc'){P.bcDari=1;location.hash='business-center'}
  else if(a==='tool')buka(v);
  else if(a==='tkf'){Array.prototype.forEach.call(document.querySelectorAll('.pb-tkc button'),function(x){x.setAttribute('aria-pressed',String(x===b))});Array.prototype.forEach.call(document.querySelectorAll('.pb-tk'),function(t){t.hidden=!!v&&(' '+t.dataset.c+' ').indexOf(' '+v+' ')<0})}
  else if(a==='alat'||a==='tek'||a==='fitur'||a==='pustaka'||a==='tefa'){var al=document.getElementById(a==='tek'?'teknologi':a==='fitur'?'fitur':a==='pustaka'?'pustaka':a==='tefa'?'tefa':'alat');if(al&&al.scrollIntoView){var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;al.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}}
@@ -317,7 +341,7 @@ window.addEventListener('scroll',fab,{passive:true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&P.lg&&!S.user){tutupLgNav();return}if(e.key==='Escape'&&P.tool&&!S.user){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}});
 window.addEventListener('popstate',function(){if(P.lg&&!(history.state&&history.state.sheet==='pl'))tutupLg();if(P.tool&&!(history.state&&history.state.sheet==='pb'))tutup()});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',fitLg);window.visualViewport.addEventListener('scroll',fitLg)}
-window.addEventListener('hashchange',function(){if(!S.user){render();window.scrollTo(0,0)}});
+window.addEventListener('hashchange',function(){if(!S.user){var dari=P.bcSebelum;P.bcSebelum=bcAktif();render();var t=!P.bcSebelum&&dari?document.getElementById('tefa'):null;if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo(0,0)}});
 document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.getAttribute||f.getAttribute('id')!=='pb-login')return;P.bf=1;var i=f.querySelector('[name=id]');P.id=i?i.value:'';var b=f.querySelector('button[type=submit]');if(b){b.classList.add('load');b.setAttribute('aria-busy','true')}},true);
 /* setelah berhasil masuk: bersihkan keadaan popup dan email yang tersisa */
 if(window.MutationObserver)new MutationObserver(function(){if(S.user&&(P.lg||P.id)){P.lg=0;P.id=''}}).observe(document.body,{childList:true,subtree:true});
