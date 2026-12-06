@@ -22,6 +22,8 @@ const ui = r('js/ui.js'), appCss = r('css/app.css');
 const md = r('js/menu-dasbor.js'), rw = (md.match(/window\.riwayatMenu=function\(\)\{[^]*?\n \};/) || [''])[0];
 ok(rw && /load\('recent'/.test(rw) && !/Cloud|fetch|createExecution|S\.(results|users|lkpd)/.test(rw), 'riwayat terakhir dibuka: hanya dari localStorage perangkat (tanpa Cloud/server)');
 ok(/window\.riwayatMenu\(\)/.test(js) && !/Cloud\./.test((js.match(/function terakhir[^]*?\n }\n/) || [''])[0]), 'ux.js: kartu Terakhir dibuka memakai riwayat perangkat');
+ok(/function hdrMuatNama\(\)/.test(ui) && /hdrRingkas\(\);hdrMuatNama\(\)/.test(ui) && /document\.fonts\.ready/.test(ui), 'ui.js: nama lengkap di header dikecilkan agar satu baris (diukur ulang saat render, ringkas, dan font siap)');
+ok(/header\.top\.mini \.hi \.hello\{order:1;flex:1 1 0;min-width:0\}/.test(css), 'ux.css: lebar nama di header mini tidak bergantung isi');
 ok(/class="nm-s"/.test(ui) && /class="nm-f"/.test(ui), 'ui.js: header memuat nama singkat (nm-s) dan nama lengkap (nm-f)');
 ok(/header\.top\.mini \.hello b\.nm-f\{display:inline/.test(css) && /header\.top\.mini \.hello b\.nm-s\{display:none/.test(css), 'ux.css: header mini menampilkan nama lengkap');
 ok(/header\.top\.mini \.hi \.hmeta\{display:contents\}/.test(css) && /\.hmeta>\[data-act="refresh"\]\{order:1/.test(css) && /\.hmeta>:first-child:not\(\[data-act="refresh"\]\)\{order:3/.test(css), 'ux.css: header mini mempertahankan tombol Segarkan dan menaruh peran di baris sendiri');

@@ -1,3 +1,7 @@
+## Nama di header muat satu baris
+- `hdrMuatNama()` di `js/ui.js`: nama lengkap di header Beranda dan header mini dikecilkan bertahap (batas bawah 13 px Beranda, 12,5 px mini) sampai muat satu baris. Bila tetap tidak muat (nama sangat panjang), nama turun ke baris berikutnya (Beranda dua baris, mini sampai tiga baris). Diukur ulang saat render, saat header berubah ke/dari mini, saat font selesai dimuat, dan saat layar diputar.
+- Header mini: lebar kolom nama tetap (`flex:1 1 0`) agar ukuran huruf tidak bergantung panjang nama; diperiksa di lebar 320, 360, dan 412 px dengan nama pendek, sedang, dan sangat panjang, peran tunggal dan ganda, serta pil sekolah.
+
 ## Header Beranda berbaris, header mini dengan baris peran, riwayat hanya dari perangkat
 - **Header Beranda** (`css/ux.css`): "Halo," satu baris, nama lengkap (dengan gelar) di baris berikutnya, boleh dua baris. Saat digulir, header mini tetap seperti sebelumnya.
 - **Header mini**: peran tampil di baris sendiri di bawah nama (pil kecil, tetap bisa diketuk untuk ganti peran); tombol Segarkan tetap di kanan nama. Pil sekolah dan kelas tetap disembunyikan. Header mini kini sedikit lebih tinggi daripada sebelumnya karena baris peran.

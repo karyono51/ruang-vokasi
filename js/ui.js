@@ -20,7 +20,7 @@ function svg(d,n){n=n||20;return '<svg viewBox="0 0 24 24" width="'+n+'" height=
 
 function render(){
  if(!S.user){$('#app').innerHTML=viewLogin();return}
- if(window.requestAnimationFrame)requestAnimationFrame(hdrRingkas);
+ if(window.requestAnimationFrame)requestAnimationFrame(function(){hdrRingkas();hdrMuatNama()});
  var u=S.user,home=V.mode==='list'&&S.tab==='beranda',act=actRole(),multi=roleList(u).length>1;
  var logoBtn='<button type="button" class="logobtn" data-act="drawer" aria-label="Buka menu" aria-controls="drawer" aria-expanded="false"><img class="logo" src="'+LOGO+'" alt="Logo '+schNama()+'"></button>';
  var rolePill=multi?'<button type="button" class="pill glass role" data-act="switchrole" aria-label="Peran aktif '+PERAN[act]+'. Ketuk untuk berganti peran">'+PERAN[act]+svg(ICO.swap,14)+'</button>':'<span class="pill glass">'+PERAN[act]+'</span>';
@@ -260,6 +260,30 @@ function hdrRingkas(){
  if(!mini&&y>(h._d||0)+40){
   h.classList.add('mini');
   h.style.marginBottom=(h._m||0)+'px';
- }else if(mini&&y<12){h.classList.remove('mini');h.style.marginBottom=''}
+  hdrMuatNama();
+ }else if(mini&&y<12){h.classList.remove('mini');h.style.marginBottom='';hdrMuatNama()}
+}
+/* Nama lengkap di header (Beranda dan mini) dikecilkan secukupnya agar muat satu baris; batas bawah 13 px (Beranda) atau 12,5 px (mini),
+   bila masih tidak muat, nama boleh turun ke baris berikutnya. Diukur ulang saat font selesai dimuat dan saat layar berputar. */
+function hdrMuatNama(){
+ var b=document.querySelector('header.top .hello b.nm-f');if(!b||!b.parentNode)return;
+ var h=b.closest('header.top'),mini=h.classList.contains('mini');
+ if(!mini&&!h.classList.contains('big'))return;
+ var p=b.parentNode;
+ b.style.fontSize='';b.style.display='';b.style.whiteSpace='';p.style.whiteSpace='';
+ var maks=parseFloat(getComputedStyle(b).fontSize)||16,min=mini?12.5:13,w=p.clientWidth;
+ if(!w)return;
+ var saveD=b.style.display;b.style.display='inline-block';b.style.whiteSpace='nowrap';
+ var f=maks;
+ for(;f>min;f-=0.5){b.style.fontSize=f+'px';if(b.offsetWidth<=w)break}
+ b.style.fontSize=f+'px';
+ var muat=b.offsetWidth<=w;
+ b.style.display=saveD;b.style.whiteSpace=muat?'nowrap':'';
+ if(muat)p.style.whiteSpace='nowrap';
+}
+if(window.addEventListener){
+ window.addEventListener('resize',function(){hdrMuatNama()});
+ window.addEventListener('orientationchange',function(){setTimeout(hdrMuatNama,200)});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){hdrMuatNama()});
 }
 if(window.addEventListener)window.addEventListener('scroll',hdrRingkas,{passive:true});
