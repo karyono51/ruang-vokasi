@@ -148,7 +148,10 @@ const r4 = await hapusArsip('u', PB, JW, 'k', h);
 T('dokumen berubah sejak arsip tidak dihapus', r4.berubah === 1 && r4.dihapus === 2 && st.simpan.has('x1') && !st.simpan.has('x2') && !st.simpan.has('x3'));
 T('tanpa kunci fungsi ditolak', await nolak(hapusArsip('u', PB, JW, '', h)));
 pasang('x1', 'x2', 'x3'); st.panggilHapus = 0; st.gagalBaca = true;
-T('galat selain 404 saat verifikasi tidak dianggap berhasil', await nolak(hapusArsip('u', PB, JW, 'k', h)));
+{ /* 502 sementara saat verifikasi: tidak pernah dihitung berhasil; berhenti (tertahan) atau galat, lalu bisa dilanjutkan */
+  let hasil = null, galat = false; try { hasil = await hapusArsip('u', PB, JW, 'k', { ...h, tunda: async () => {}, jeda: 0 }); } catch (e) { galat = true; }
+  T('galat selain 404 saat verifikasi tidak dianggap berhasil', galat || (hasil.tertahan === true && hasil.dihapus === 0 && hasil.ids.length === 0));
+}
 st.gagalBaca = false;
 T('minggu tanpa berkas arsip ditolak', await nolak(hapusArsip('u', { ...PB, minggu: '2026-11-09' }, JW, 'k', h)));
 st.labels = ['guru'];
@@ -274,6 +277,25 @@ ulang(); st.akun = [{ $id: 's1', sekolah: 'DF' }];
 st.data.pkl_catat = [{ ...pd('p-lama', 's1'), tanggal: '2026-08-03', $updatedAt: '2026-08-03T05:00:00.000+00:00' }, pd('p-baru', 's1'), { ...pd('p-jurnal', 's1'), jenis: 'jurnal' }];
 const hp = await arsipAbsen('u', { jenis: 'pkl', minggu: '2026-11-16', sekolah: 'DF' }, {}, 'k', h);
 T('PKL hemat: hanya absen minggu itu dibaca (jurnal dan riwayat lama tidak)', hp.dibaca === 1 && hp.jumlah === 1 && st.kueri[0].some((q) => q.method === 'equal' && q.attribute === 'jenis') && st.kueri[0].some((q) => q.attribute === '$updatedAt'));
+
+/* ================= Appwrite membatasi laju (429) saat hapus ================= */
+console.log('Hapus dengan batas laju Appwrite (429)');
+{
+  const tidur = []; const hh = (hapusDokBaru) => ({ ...h, hapusDok: hapusDokBaru, tunda: async (ms) => { tidur.push(ms); }, jeda: 0 });
+  const siap = () => { ulang(); st.akun = [{ $id: 's1', sekolah: 'DF' }]; pasang('x1', 'x2', 'x3'); taruh('arsip-absen_pkl_2026-11-16_DF_XII-TBSM-1.json', [mk('x1'), mk('x2'), mk('x3')]); };
+  siap(); let n429 = 0;
+  const r = await hapusArsip('u', PB, JW, 'k', hh(async (p, hd) => { if (n429 < 2) { n429++; throw new Error('Appwrite menolak penghapusan (429).'); } return hapusDok(p, hd); }));
+  T('429 sebentar: dicoba ulang dengan jeda bertahap, lalu semua terhapus', r.dihapus === 3 && r.gagal === 0 && !r.tertahan && st.simpan.size === 0 && tidur.length === 2 && tidur[1] > tidur[0], { r, tidur });
+  siap(); tidur.length = 0; let hitung = 0;
+  const r2 = await hapusArsip('u', PB, JW, 'k', hh(async (p, hd) => { hitung++; if (hitung > 1) throw new Error('Appwrite menolak penghapusan (429).'); return hapusDok(p, hd); }));
+  T('429 terus-menerus: berhenti tertahan, yang sudah terhapus dilaporkan, tidak melempar galat', r2.tertahan === true && r2.dihapus === 1 && r2.ids.length === 1 && r2.lanjut === 1 && r2.tunggu > 0, r2);
+  T('yang belum terhapus tetap ada di Appwrite (tidak dianggap berhasil)', st.simpan.size === 2, [...st.simpan.keys()]);
+  const r3 = await hapusArsip('u', { ...PB, mulai: r2.lanjut }, JW, 'k', hh(hapusDok));
+  T('dilanjutkan dari posisi tertahan: sisanya terhapus, selesai (lanjut null)', r3.dihapus === 2 && r3.lanjut === null && !r3.tertahan && st.simpan.size === 0, r3);
+  siap(); tidur.length = 0;
+  let gagalLain = false; try { await hapusArsip('u', PB, JW, 'k', hh(async () => { throw new Error('Appwrite menolak penghapusan (401).'); })); } catch (e) { gagalLain = true; }
+  T('galat bukan batas laju (401) tetap dilempar, tidak dicoba ulang', gagalLain && tidur.length === 0, tidur);
+}
 
 /* ================= pemisahan sekolah (arsip dan hapus) ================= */
 ulang();

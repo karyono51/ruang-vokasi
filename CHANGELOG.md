@@ -1,3 +1,10 @@
+## Hapus arsip mingguan: tahan batas laju Appwrite (429)
+- **Masalah**: "Hapus dari Appwrite" gagal di tengah dengan "Appwrite menolak penghapusan (429)" bila puluhan dokumen dihapus beruntun (tiap dokumen = baca, hapus, baca ulang).
+- **Fungsi `foto-drive` (aksi `hapus-arsip`)**: jeda 150 ms antar dokumen; permintaan yang kena 429/502/503/504 dicoba ulang dengan jeda bertahap (0,8 s, 1,6 s, 3,2 s, 6,4 s; anggaran 15 detik per panggilan). Bila tetap dibatasi, fungsi **tidak lagi melempar galat**: ia berhenti di dokumen itu dan mengembalikan yang sudah terhapus beserta `tertahan:true`, `tunggu` dan `lanjut`. Dokumen tidak pernah dihitung terhapus tanpa pembuktian baca ulang (404).
+- **Aplikasi (`akaHapus`)**: menunggu sesuai `tunggu` lalu melanjutkan dari posisi yang sama, maksimal 6 kali; pesan "Appwrite membatasi laju, menunggu N detik…" tampil di kartu. Berlaku juga untuk **fungsi lama** yang masih melempar 429 (menunggu 10 detik lalu mengulang), jadi perbaikan klien bekerja walau fungsi belum dideploy ulang. Galat lain tetap langsung dilaporkan.
+- Perlu **deploy ulang fungsi `foto-drive`** (folder `functions/foto-drive`, berkas `foto-drive.tar.gz`) agar jeda dan percobaan ulang sisi server aktif.
+- Tes: `tools/uji-arsip-absen.mjs` (429 sebentar, 429 terus-menerus, dilanjutkan dari posisi tertahan, 401 tetap dilempar) dan `tools/uji-absen-selfie.mjs` (4 tes klien). Semua uji proyek lolos.
+
 ## Absen selfie: alat Rapikan catatan ganda (khusus admin)
 - Kartu baru **Catatan ganda** di lembar guru (di bawah Selfie harian), hanya tampil untuk **admin** dan hanya bila ada ganda. Ganda = siswa, tanggal, dan jenis (Masuk/Pulang/Izin/Sakit) yang sama tercatat lebih dari sekali, mis. data lama Hanif (Pulang dua kali, jam sama, foto beda).
 - Tiap kelompok menampilkan semua salinan dengan foto selfie dan jam. Bawaan: yang **paling awal** dipertahankan (sama dengan aturan server: yang pertama diterima); ketuk **Pertahankan ini** untuk memilih salinan lain. Satu tombol **Hapus N catatan ganda** menghapus sisanya setelah dialog konfirmasi.

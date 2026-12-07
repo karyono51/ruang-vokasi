@@ -270,6 +270,17 @@ export async function bacaArsip(callerId, body, key, h) {
    Keberadaan dokumen selalu diperiksa dengan kunci fungsi (bukan token admin): token yang tidak boleh membaca dokumen juga mendapat 404,
    jadi 404 dari token tidak membuktikan dokumennya hilang. Setiap penghapusan dibuktikan dengan membaca ulang (harus 404).
    Hasil: dihapus = terhapus pada panggilan ini; sudah = sudah tidak ada sebelumnya; gagal = masih ada setelah dihapus; berubah = dilewati. */
+/* Appwrite membatasi laju permintaan (429) bila puluhan dokumen dihapus beruntun; 502/503/504 juga sementara. Coba ulang dengan jeda bertahap dalam anggaran waktu satu panggilan. */
+const SEMENTARA = /\((429|502|503|504)\)/;
+async function coba(fn, anggaran, tunda) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (!SEMENTARA.test(String((e && e.message) || e)) || i >= 4 || anggaran.sisa < 500) throw e;
+      const w = Math.min(anggaran.sisa, 800 * 2 ** i);
+      anggaran.sisa -= w; await tunda(w);
+    }
+  }
+}
 export async function hapusArsip(callerId, body, auth, key, h) {
   if (!key) throw new h.Fail('Izin fungsi belum lengkap (users.read dan documents.read).', 500);
   if (!(await peran(callerId, key, h)).includes('admin')) throw new h.Fail('Hanya admin yang boleh menghapus.', 403);
@@ -279,20 +290,30 @@ export async function hapusArsip(callerId, body, auth, key, h) {
   if (!L) throw new h.Fail('Minggu ini belum diarsipkan.', 400);
   const punya = await pemilahSekolah(callerId, body, jenis, key, h), milik = L.filter(punya);
   const kunci = { 'X-Appwrite-Key': key };
-  const mulai = Math.max(0, Number(body.mulai) || 0), dihapus = [], sudah = [];
-  let berubah = 0, gagal = 0;
-  for (const d of milik.slice(mulai, mulai + 20)) {
+  const tunda = h.tunda || ((ms) => new Promise((r) => setTimeout(r, ms))), jeda = h.jeda == null ? 150 : h.jeda, anggaran = { sisa: 15000 };
+  const mulai = Math.max(0, Number(body.mulai) || 0), akhir = Math.min(milik.length, mulai + 20), dihapus = [], sudah = [];
+  let berubah = 0, gagal = 0, tertahan = false, i = mulai;
+  for (; i < akhir; i++) {
+    const d = milik[i];
     const path = '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/' + s.col + '/documents/' + encodeURIComponent(d.$id);
-    let now;
-    try { now = await h.aw(path, kunci); } catch (e) { if (/\(404\)/.test(e.message)) { sudah.push(d.$id); continue; } throw e; }
-    if (!s.cocok(now) || now.$updatedAt !== d.$updatedAt) { berubah++; continue; }
-    await h.hapusDok(path, auth);
-    let masih = true;
-    try { await h.aw(path, kunci); } catch (e) { if (/\(404\)/.test(e.message)) masih = false; else throw e; }
-    if (masih) { gagal++; continue; }
-    dihapus.push(d.$id);
+    try {
+      let now;
+      try { now = await coba(() => h.aw(path, kunci), anggaran, tunda); } catch (e) { if (/\(404\)/.test(e.message)) { sudah.push(d.$id); continue; } throw e; }
+      if (!s.cocok(now) || now.$updatedAt !== d.$updatedAt) { berubah++; continue; }
+      await coba(() => h.hapusDok(path, auth), anggaran, tunda);
+      let masih = true;
+      try { await coba(() => h.aw(path, kunci), anggaran, tunda); } catch (e) { if (/\(404\)/.test(e.message)) masih = false; else throw e; }
+      if (masih) { gagal++; continue; }
+      dihapus.push(d.$id);
+      if (jeda) await tunda(jeda);
+    } catch (e) {
+      /* tetap dibatasi sesudah percobaan ulang: hentikan di dokumen ini, laporkan yang sudah terhapus, klien melanjutkan dari sini setelah menunggu */
+      if (SEMENTARA.test(String((e && e.message) || e))) { tertahan = true; break; }
+      throw e;
+    }
   }
-  return { ok: true, ids: [...dihapus, ...sudah], dihapus: dihapus.length, sudah: sudah.length, berubah, gagal, lanjut: mulai + 20 < milik.length ? mulai + 20 : null };
+  const lanjut = tertahan ? i : akhir < milik.length ? akhir : null;
+  return { ok: true, ids: [...dihapus, ...sudah], dihapus: dihapus.length, sudah: sudah.length, berubah, gagal, lanjut, ...(tertahan ? { tertahan: true, tunggu: 8000 } : {}) };
 }
 
 /* Kehadiran milik pemanggil saja. Identitas dari sesi login (email -> dokumen akun); isian dari aplikasi tidak dipercaya. */

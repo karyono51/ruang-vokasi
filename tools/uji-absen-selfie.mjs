@@ -504,6 +504,25 @@ console.log('Lembar guru ringkas');
  T('satu tombol di baris aks-two memakai lebar penuh',/\.aks-two>\.btn:only-child\{grid-column:1\/-1\}/.test(css),null);
 }
 
+/* ---------- hapus arsip dengan batas laju Appwrite (429) ---------- */
+console.log('Hapus arsip: batas laju Appwrite (429)');
+{
+ const aslinya=ctx.setTimeout,tidur=[];ctx.setTimeout=(f,ms)=>{tidur.push(ms);return aslinya(f,0)};
+ ctx.schKode=()=>'DF';ctx.PK.D.absenkelas=[{id:'a',sid:'s1',tanggal:'2026-11-24'},{id:'b',sid:'s1',tanggal:'2026-11-25'},{id:'c',sid:'s1',tanggal:'2026-11-26'}];
+ const jalan=async(skrip)=>{const dipanggil=[];ctx.ldCall=async(p)=>{dipanggil.push(p.mulai);const r=skrip.shift();if(r instanceof Error)throw r;return r};tidur.length=0;
+  const t=await X.hapusArsip('2026-11-23',0,{d:0,s:0,lewat:0,gagal:0},'DF');return {t,dipanggil}};
+ let o=await jalan([{ok:true,ids:['a'],dihapus:1,sudah:0,berubah:0,gagal:0,lanjut:1,tertahan:true,tunggu:8000},{ok:true,ids:['b','c'],dihapus:2,sudah:0,berubah:0,gagal:0,lanjut:null}]);
+ T('fungsi baru melapor tertahan: klien menunggu lalu melanjutkan dari posisi yang sama, total tiga terhapus',o.t.d===3&&o.dipanggil.join()==='0,1'&&tidur.join()==='8000'&&ctx.PK.D.absenkelas.length===0,{o,tidur});
+ ctx.PK.D.absenkelas=[{id:'a',sid:'s1',tanggal:'2026-11-24'},{id:'b',sid:'s1',tanggal:'2026-11-25'}];
+ o=await jalan([new Error('Appwrite menolak penghapusan (429).'),{ok:true,ids:['a','b'],dihapus:2,sudah:0,berubah:0,gagal:0,lanjut:null}]);
+ T('fungsi lama melempar 429: klien menunggu 10 detik lalu mengulang dari posisi yang sama',o.t.d===2&&o.dipanggil.join()==='0,0'&&tidur.join()==='10000',{o,tidur});
+ let galat=null;try{await jalan(Array(8).fill(new Error('Appwrite menolak penghapusan (429).')))}catch(e){galat=e}
+ T('429 terus-menerus: berhenti sesudah 6 kali menunggu dengan pesan jelas (tidak berputar tanpa akhir)',galat&&/masih membatasi laju/.test(galat.message)&&tidur.length===6,{galat:galat&&galat.message,tidur});
+ galat=null;try{await jalan([new Error('Hanya admin yang boleh menghapus.')])}catch(e){galat=e}
+ T('galat lain (bukan batas laju) langsung dilempar tanpa menunggu',galat&&/Hanya admin/.test(galat.message)&&tidur.length===0,tidur);
+ ctx.setTimeout=aslinya;
+}
+
 /* ---------- rapikan catatan ganda (admin) ---------- */
 console.log('Rapikan catatan ganda (khusus admin)');
 {

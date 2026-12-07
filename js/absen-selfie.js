@@ -44,7 +44,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKD,kartuGanda:aksKartuGanda};
+window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKD,hapusArsip:akaHapus,kartuGanda:aksKartuGanda};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -298,12 +298,25 @@ function akaPesan(t,sn){
  if(t.gagal)p.push(t.gagal+' GAGAL dihapus, masih ada di Appwrite (cek izin hapus akun admin)');
  return p.join(', ')+'.';
 }
+/* Appwrite membatasi laju (429) bila banyak dokumen dihapus beruntun. Fungsi baru melapor tertahan (dengan yang sudah terhapus), fungsi lama melempar galat 429:
+   keduanya ditunggu lalu dilanjutkan dari posisi yang sama (maksimal 6 kali), yang sudah terhapus dilaporkan "sudah terhapus sebelumnya". */
+function akaTunggu(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function akaHapus(m,mulai,t,sk){
+ var lagi=function(ms,dari){
+  t.tahan=(t.tahan||0)+1;
+  if(t.tahan>6)throw new Error('Appwrite masih membatasi laju (429) sesudah beberapa kali menunggu. Tunggu beberapa menit lalu ulangi.');
+  AKA.hasil='Appwrite membatasi laju, menunggu '+Math.round(ms/1000)+' detik lalu melanjutkan (sudah '+t.d+' terhapus)…';akaRender();
+  return akaTunggu(ms).then(function(){return akaHapus(m,dari,t,sk)});
+ };
  return ldCall({action:'hapus-arsip',jenis:'selfie',minggu:m,mulai:mulai,sekolah:sk}).then(function(r){
   var buang={};r.ids.forEach(function(i){buang[i]=1});
   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return !(buang[x.id]&&!x.d)});if(typeof pkSaveLocal==='function')pkSaveLocal();
   t.d+=r.dihapus!=null?r.dihapus:r.ids.length;t.s+=r.sudah||0;t.lewat+=r.berubah||0;t.gagal+=r.gagal||0;
+  if(r.tertahan&&r.lanjut!=null)return lagi(r.tunggu||8000,r.lanjut);
   return r.lanjut!=null?akaHapus(m,r.lanjut,t,sk):t;
+ },function(e){
+  if(/\((429|502|503|504)\)/.test(String((e&&e.message)||e)))return lagi(10000,mulai);
+  throw e;
  });
 }
 function akaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
