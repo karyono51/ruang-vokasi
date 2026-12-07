@@ -329,6 +329,50 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  T('dialog hapus selfie menjalankan ulang aksi sesudah OK (bukan null)',/uiOk\('aksarhapus'\+sk\+m,[^\n]*function\(\)\{aksArsipAksi\('aks-arhapus'\)\}/.test(src),null);
 }
 
+/* ---------- absen pulang ganda ---------- */
+console.log('Absen ganda (pulang dua kali)');
+{
+ const now=Date.now(),id=X.id;
+ T('ID tetap: sama untuk siswa, tanggal, jenis yang sama; beda untuk jenis lain',id('s1','2026-12-02','pulang')===id('s1','2026-12-02','pulang')&&id('s1','2026-12-02','pulang')!==id('s1','2026-12-02','masuk')&&id('s1','2026-12-02','pulang')!==id('s2','2026-12-02','pulang')&&id('s1','2026-12-02','pulang')!==id('s1','2026-12-03','pulang'),[id('s1','2026-12-02','pulang'),id('s1','2026-12-02','masuk')]);
+ const ak='abcdefghij0123456789';/* panjang ID akun Appwrite biasa (20) */
+ const panjang=id(ak,'2026-12-02','masuk');
+ T('ID tetap valid untuk Appwrite: maks 36 karakter, huruf/angka/_/-, tidak diawali simbol',panjang.length<=36&&/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(panjang)&&panjang==='k_20261202m'+ak,panjang);
+ T('ID akun terlalu panjang atau tak lazim: kembali ke ID acak (tidak melewati batas 36)',id('x'.repeat(30),'2026-12-02','masuk')==='x1'&&id('a b','2026-12-02','masuk')==='x1'&&id('s1','bukan-tanggal','masuk')==='x1',null);
+ /* bug utama: pembacaan server yang mulai SEBELUM absen terkirim tidak boleh membuang absen itu dari daftar lokal */
+ ctx.PK.D.absenkelas=[{id:'p-baru',sid:'s1',tanggal:'2026-12-02',tipe:'pulang',r:1,d:0,ts:now}];
+ X.gabung('absenkelas',[],now-1000);
+ T('gabung: catatan yang baru terkirim (ts sesudah pembacaan dimulai) tidak dibuang',ctx.PK.D.absenkelas.some(x=>x.id==='p-baru'),ctx.PK.D.absenkelas);
+ ctx.PK.D.absenkelas=[{id:'lama',sid:'s1',tanggal:'2026-12-02',tipe:'pulang',r:1,d:0,ts:now-600000}];
+ X.gabung('absenkelas',[],now-1000);
+ T('gabung: catatan lama yang sudah tersinkron tetapi tidak ada di server tetap dibuang',ctx.PK.D.absenkelas.length===0,ctx.PK.D.absenkelas);
+ ctx.PK.D.absenkelas=[{id:'p-baru',sid:'s1',tanggal:'2026-12-02',tipe:'pulang',d:1,ts:now-600000},{id:'dobel',sid:'s1',tanggal:'2026-12-02',tipe:'masuk',r:1,d:0,ts:now}];
+ X.gabung('absenkelas',[{id:'dobel',sid:'s1',tanggal:'2026-12-02',tipe:'masuk'}],now-1000);
+ T('gabung: yang belum terkirim dipertahankan; yang sudah ada di server tidak ganda',ctx.PK.D.absenkelas.map(x=>x.id).sort().join()==='dobel,p-baru',ctx.PK.D.absenkelas);
+ /* uji menyeluruh: absen pulang terkirim SELAMA pembacaan berjalan, lalu daftar hari ini harus tetap memuatnya */
+ peran='siswa';S.user={id:'s1',nama:'Ahmad',kelas:'X'};
+ const Q={equal:(a,v)=>({m:'equal',a,v})};ctx.Appwrite={Query:Q};ctx.navigator.onLine=true;
+ ctx.PK.D.absenkelas=[{id:'m1',sid:'s1',tanggal:'2026-12-02',tipe:'masuk',jam:'06:50',r:1,d:0,ts:now-3600000}];ctx.PK.D.selfiekelas=[];
+ let sisip=false;
+ ctx.Cloud={on:true,db:{},list:async(col)=>{
+  if(col==='pkl_catat'&&!sisip){sisip=true;/* siswa menekan Kirim saat pembacaan sedang berjalan: catatan masuk ke daftar lokal dan sudah tersinkron */
+   ctx.PK.D.absenkelas.push({id:'p-tengah',sid:'s1',tanggal:'2026-12-02',tipe:'pulang',jam:'09:32',r:1,d:0,ts:Date.now()});
+   return [{id:'m1',sid:'s1',tanggal:'2026-12-02',jenis:'absenkelas',tipe:'masuk',jam:'06:50'}];/* server belum memuat pulang */}
+  return [];}};
+ X.state.t=0;X.state.hari='';X.state.busy=0;X.state.kirim=0;
+ await X.muat(true);
+ const ada=ctx.pkList('absenkelas').filter(x=>x.sid==='s1'&&x.tanggal==='2026-12-02').map(x=>x.tipe+':'+x.id).sort().join();
+ T('absen pulang yang terkirim selama pembacaan tetap tercatat (tombol Kirim Pulang tidak terbuka lagi)',ada==='masuk:m1,pulang:p-tengah',ada);
+ X.state.t=0;X.state.hari='';X.state.kirim=1;ctx.Cloud.list=async()=>{throw new Error('tidak boleh membaca')};
+ let dibaca=false;ctx.Cloud.list=async()=>{dibaca=true;return []};
+ await X.muat(true);
+ T('selama pengiriman berjalan (AKS.kirim), muat ulang ditunda dan tidak membaca server',dibaca===false,null);
+ X.state.kirim=0;
+ /* pengiriman memakai ID tetap dan menangani duplikat dari perangkat lain */
+ T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/var o=\{id:aksId\(me\.id,t,tipe\),sid:me\.id,/.test(src),null);
+ T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if\(o\.dup\)\{toast\('Absen '\+AKS_TIPE\[tipe\]\.toLowerCase\(\)\+' hari ini sudah tercatat dari perangkat lain\.'\);AKS\.t=0;aksTutup\(\);aksMuatSiswa\(true\)/.test(src),null);
+ T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/\(dg\?' \(ganda\)':''\)/.test(src),null);
+}
+
 /* ---------- hemat kuota baca: siswa hanya membaca absen hari ini ---------- */
 console.log('Hemat kuota baca (siswa)');
 {

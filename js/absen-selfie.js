@@ -43,17 +43,24 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar};
+window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
 function aksSetSiswa(){var me=S.user&&S.user.id;return aksSets().filter(function(s){return (s.ids||[]).indexOf(me)>-1})[0]||null}
-function aksGabung(k,docs){
+/* t0 = waktu pembacaan dimulai. Catatan yang ditulis sesudah itu (ts >= t0) belum ada di hasil baca, jadi tidak boleh dibuang:
+   dulu catatan yang baru terkirim ikut terhapus dari daftar lokal, jadi absen pulang tampak belum ada dan bisa dikirim lagi. */
+function aksGabung(k,docs,t0){
  var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
- PK.D[k]=neu.concat(PK.D[k].filter(function(x){return (!x.r||x.d)&&!ada[x.id]}));
+ PK.D[k]=neu.concat(PK.D[k].filter(function(x){return (!x.r||x.d||(t0&&(x.ts||0)>=t0-5000))&&!ada[x.id]}));
+}
+/* ID tetap per siswa, tanggal, dan jenis: server menolak (409) catatan kedua walau dikirim dari perangkat atau tab lain. */
+function aksId(sid,tgl,tipe){
+ var c={masuk:'m',pulang:'p',izin:'i',sakit:'s'}[tipe],x=String(sid||'');
+ return c&&/^[A-Za-z0-9_-]{1,25}$/.test(x)&&/^\d{4}-\d{2}-\d{2}$/.test(String(tgl))?'k_'+String(tgl).replace(/-/g,'')+c+x:uid();
 }
 async function aksMuatSiswa(force){
- if(AKS.busy||!S.user||actRole()!=='siswa')return;
+ if(AKS.busy||AKS.kirim||!S.user||actRole()!=='siswa')return;
  /* hemat kuota baca: muat ulang paling cepat tiap aksJeda() (2 menit di jam padat, 10 menit di luar), atau segera bila tanggal berganti */
  if(!force&&AKS.hari===pkToday()&&Date.now()-AKS.t<aksJeda())return;
  AKS.busy=1;
@@ -61,11 +68,11 @@ async function aksMuatSiswa(force){
   if(!AKS.local){AKS.local=1;pkLoadLocal()}
   if(Cloud.on&&Cloud.db&&navigator.onLine!==false&&typeof Appwrite!=='undefined'){
    await pkFlush();
-   var Q=Appwrite.Query,me=S.user.id;
+   var Q=Appwrite.Query,me=S.user.id,t0=Date.now();
    var a=await Cloud.list('pkl',[Q.equal('jenis',['selfiekelas'])]);
    /* kartu Beranda hanya memakai absen hari ini: baca 1-3 dokumen, bukan seluruh riwayat */
    var b=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[pkToday()])]);
-   aksGabung('selfiekelas',a);aksGabung('absenkelas',b.filter(function(d){return d.jenis==='absenkelas'}));
+   aksGabung('selfiekelas',a,t0);aksGabung('absenkelas',b.filter(function(d){return d.jenis==='absenkelas'}),t0);
    pkSaveLocal();
   }
  }catch(e){}
@@ -190,11 +197,13 @@ function aksKirim(){
    if(lok==='tidak')return gagal('Absen ditolak: Anda ±'+jarak+' m dari titik sekolah (batas '+rad+' m). Bila sudah di sekolah, ketuk Muat ulang lokasi lalu kirim lagi.');
   }
   var jam=pkJam();
-  var o={id:uid(),sid:me.id,nama:me.nama,kelas:me.kelas||'',rb:st.rb,rn:st.rn||'',tanggal:t,jam:jam,tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),lokasi:lok,
+  var o={id:aksId(me.id,t,tipe),sid:me.id,nama:me.nama,kelas:me.kelas||'',rb:st.rb,rn:st.rn||'',tanggal:t,jam:jam,tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),lokasi:lok,
    lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak,telat:tipe==='masuk'&&aksTelat(jam,st.jamMasuk)};
   /* beri tahu siswa bila absennya ditandai terlambat atau di luar zona: dulu hanya guru yang melihat tandanya */
   var cat2=(o.telat?' Kamu tercatat terlambat.':'')+(hadir&&o.lokasi==='tidak'?' Lokasi di luar zona sekolah, absen ditandai.':'');
-  pkPut('absenkelas',o).then(function(ok){AKS.kirim=0;toast(ok?'Absen '+AKS_TIPE[tipe].toLowerCase()+' tercatat.'+cat2:'Absen tersimpan di perangkat, akan dikirim saat online.'+cat2);aksTutup()},function(e){AKS.kirim=0;toast('Absen gagal dikirim. Coba lagi.');aksRenderSiswa()});
+  pkPut('absenkelas',o).then(function(ok){AKS.kirim=0;
+   if(o.dup){toast('Absen '+AKS_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat dari perangkat lain.');AKS.t=0;aksTutup();aksMuatSiswa(true);return}
+   toast(ok?'Absen '+AKS_TIPE[tipe].toLowerCase()+' tercatat.'+cat2:'Absen tersimpan di perangkat, akan dikirim saat online.'+cat2);aksTutup()},function(e){AKS.kirim=0;toast('Absen gagal dikirim. Coba lagi.');aksRenderSiswa()});
  };
  /* kunci tombol sejak sekarang (cek lokasi bisa sampai 12 detik) dan tampilkan "Mengirim…"; gagal() membukanya lagi */
  AKS.kirim=1;AKS.msg='';aksRenderSiswa();
@@ -458,8 +467,8 @@ function aksRenderStaf(){
  var hr=recs.filter(function(x){return x.tanggal===AKS.tgl});
  var baris=function(id){
    var A=hr.filter(function(x){return x.sid===id}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))});
-   var tw=A.map(aksTandaWaktu).filter(Boolean)[0]||'';
-   return '<div class="aks-row"><div class="grow"><b>'+esc(aksNamaSiswa(id))+'</b><div class="note">'+A.map(function(a){return esc(AKS_TIPE[a.tipe]||a.tipe)+' '+esc(a.jam||'')+(a.telat?' (terlambat)':'')+(a.lokasi==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join(' · ')+'</div>'+tw+'</div>'+
+   var tw=A.map(aksTandaWaktu).filter(Boolean)[0]||'',nT={};
+   return '<div class="aks-row"><div class="grow"><b>'+esc(aksNamaSiswa(id))+'</b><div class="note">'+A.map(function(a){var dg=(a.tipe==='masuk'||a.tipe==='pulang')&&((nT[a.tipe]=(nT[a.tipe]||0)+1)>1);return esc(AKS_TIPE[a.tipe]||a.tipe)+' '+esc(a.jam||'')+(dg?' (ganda)':'')+(a.telat?' (terlambat)':'')+(a.lokasi==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join(' · ')+'</div>'+tw+'</div>'+
     A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){var src=pkFotoSrc(a);return '<img class="aks-th" data-aksimg="'+esc(a.id)+'" data-act="aks-zoom" data-v="'+esc(a.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(id))+'">'}).join('')+'</div>'};
  var cek=urut.filter(function(id){return hr.some(function(x){return x.sid===id&&aksTandaWaktu(x)})}).length;
  var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),blm=urut.filter(function(id){return sdh.indexOf(id)<0});

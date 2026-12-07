@@ -81,7 +81,13 @@ async function pkRemote(k,o){
   var data=pkPack(k,o);
   if(!o.r){
    try{await Cloud.db.createDocument(CFG.DB,col,o.id,data)}
-   catch(e){if(e&&e.code===409)await Cloud.db.updateDocument(CFG.DB,col,o.id,data);else throw e}
+   catch(e){
+    if(e&&e.code===409){
+     /* absen selfie kelas memakai ID tetap per siswa+tanggal+jenis (k_YYYYMMDD<m|p|i|s><sid>): 409 berarti sudah ada catatan jenis itu.
+        Yang di server dipertahankan, salinan lokal dibuang (tidak menimpa jam dan foto yang sudah tercatat). o.dup memberi tahu pemanggil. */
+     if(k==='absenkelas'&&/^k_\d{8}[mpis]/.test(String(o.id))){o.dup=1;var aa=PK.D.absenkelas,ii=aa.indexOf(o);if(ii>-1)aa.splice(ii,1);pkSaveLocal();return true}
+     await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
+    }else throw e}
    o.r=1;
   }else await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
   o.d=0;delete o.err;pkSaveLocal();return true;

@@ -23,6 +23,9 @@ Tidak perlu fungsi ketiga: aksi laporan sudah digabung ke fungsi **foto-drive** 
 4. Push situs seperti biasa (`sh up.sh "absen selfie kelas"`). Link berbentuk `<alamat situs>/laporan.html?t=<token>`.
 5. Di aplikasi (guru): Absensi, Absen selfie kelas, pilih X TSM 1, **Aktifkan**, lalu buat link.
 
+## Satu catatan per jenis per hari
+Catatan absen kelas memakai ID tetap `k_<YYYYMMDD><m|p|i|s><id siswa>` (Masuk, Pulang, Izin, Sakit). Server menolak catatan kedua dengan jenis yang sama pada hari yang sama (409), jadi absen Pulang tidak bisa tercatat dua kali walau dikirim dari dua perangkat atau tab. Catatan lama ber-ID acak yang sudah ganda tampil dengan tanda "(ganda)" di daftar guru.
+
 ## Laporan mingguan dan arsip Drive (hemat bacaan Appwrite)
 - **Laporan orangtua per minggu** (Senin-Minggu, tombol minggu sebelumnya/berikutnya). Tiap pembukaan hanya memuat satu minggu.
 - **Minggu terarsip dibaca dari Drive**, bukan Appwrite: fungsi `foto-drive` membaca berkas `arsip-absen_selfie_<Senin>_<sekolah>_<rombel>.json` di folder Drive yang sama dengan arsip PKL. Hanya minggu yang belum diarsipkan (biasanya minggu berjalan) dibaca dari Appwrite. Foto selfie tetap di Drive; bila catatannya sudah dihapus dari Appwrite, fotonya dibuka lewat penanda `drive:<id>` di arsip.

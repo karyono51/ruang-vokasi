@@ -164,6 +164,23 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-21', tempatId: 't1', mode: 'luring' }; x.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   T('gagal kirim: data tetap di perangkat, ditandai belum terkirim', x.PK.D.kunjungan.some((k) => k.tanggal === '2026-11-21' && !k.r));
 
+  console.log('Absen selfie kelas: ID tetap menolak catatan kedua (409)');
+  {
+    const b2 = boot({ peran: 'siswa', cloud: true }), y = b2.ctx; y.PK.D.absenkelas = []; y.PKC.absenkelas = 'pkl_catat';
+    b2.ctx.Cloud.db.createDocument = async () => { throw { code: 409, message: 'exists' }; };
+    const o = { id: 'k_20261126ps1', sid: 's1', tanggal: '2026-11-26', tipe: 'pulang', jam: '09:32', rb: 'rb1' };
+    const ok = await y.pkPut('absenkelas', o);
+    T('ID tetap + 409: catatan kedua tidak menimpa yang di server (tanpa update)', ok === true && b2.log.update.length === 0, b2.log.update);
+    T('ID tetap + 409: salinan lokal dibuang dan pemanggil diberi tanda duplikat (o.dup)', o.dup === 1 && !y.PK.D.absenkelas.includes(o), y.PK.D.absenkelas);
+    const lama = { id: 'xold1', sid: 's1', tanggal: '2026-11-26', tipe: 'masuk', jam: '06:50', rb: 'rb1' };
+    await y.pkPut('absenkelas', lama);
+    T('ID acak lama + 409 (kirim ulang sebagian): tetap diperbarui seperti dulu, tidak dibuang', b2.log.update.length === 1 && b2.log.update[0].id === 'xold1' && y.PK.D.absenkelas.includes(lama) && !lama.dup, b2.log.update);
+    const b3 = boot({ peran: 'siswa', cloud: true }), z = b3.ctx; z.PK.D.absenkelas = []; z.PKC.absenkelas = 'pkl_catat';
+    const baru = { id: 'k_20261126ms1', sid: 's1', tanggal: '2026-11-26', tipe: 'masuk', jam: '06:50', rb: 'rb1' };
+    await z.pkPut('absenkelas', baru);
+    T('ID tetap tanpa konflik: dibuat normal di pkl_catat', b3.log.create.length === 1 && b3.log.create[0].id === 'k_20261126ms1' && z.PK.D.absenkelas.includes(baru) && baru.r === 1 && !baru.dup, b3.log.create);
+  }
+
   console.log('Kepala Sekolah hanya melihat');
   b = boot({ peran: 'kepsek' }); x = b.ctx; x.PK.D.tempat.push(tempat());
   b.klik('pkl-new', { k: 'tempat' }); T('kepsek: tambah data diblokir', x.PK.mode === 'list' && b.log.toast.some((m) => /hanya dapat melihat/.test(m)));
