@@ -43,7 +43,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar};
+window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -242,15 +242,43 @@ if(typeof pkList==='function'){var _akaPl=pkList;pkList=function(k){
  var ada={};L.forEach(function(x){ada[x.id]=1});
  return L.concat(AKA.L.filter(function(x){return !ada[x.id]}));
 }}
+/* Status arsip per minggu dan sekolah. Arsip otomatis (cron Senin) ikut terbaca: minggu yang berkasnya sudah ada di Drive dianggap terarsip.
+   'belum' | 'arsip' | 'ubah' (ada catatan baru/berubah sesudah diarsipkan) | 'hapus' | 'berjalan' (minggu belum selesai) | 'memuat' | 'gagal' (arsip tak terbaca).
+   Tanda 'hapus' dan 'ubah' disimpan di perangkat (localStorage) agar tombol tetap terkunci sesudah muat ulang. */
+var AKK_KEY='tbsm_aka_status',AKK_MEM={};
+function akkBaca(){var o={};try{o=JSON.parse(localStorage.getItem(AKK_KEY)||'{}')||{}}catch(e){}for(var k in AKK_MEM){if(AKK_MEM[k])o[k]=AKK_MEM[k];else delete o[k]}return o}
+function akkTulis(sk,m,v){var k=sk+'|'+m;AKK_MEM[k]=v||'';var o={};try{o=JSON.parse(localStorage.getItem(AKK_KEY)||'{}')||{}}catch(e){}if(v)o[k]=v;else delete o[k];try{localStorage.setItem(AKK_KEY,JSON.stringify(o))}catch(e){}}
+function akaSekolahCocok(x,sk){var k=String(x.sekolah||'').toUpperCase();return !k||k===String(sk||'').toUpperCase()}
+function akaStatus(m,sk){
+ var akhir=aksAkhirMg(m),tersimpan=akkBaca()[sk+'|'+m]||'';
+ if(akhir>=pkToday())return 'berjalan';
+ var h=tersimpan==='hapus';
+ if(AKA.st===3)return h?'hapus':'gagal';
+ if(AKA.st!==2)return h?'hapus':'memuat';
+ function dalam(x){return String(x.tanggal)>=m&&String(x.tanggal)<=akhir&&akaSekolahCocok(x,sk)}
+ var arsip=AKA.L.filter(dalam),ids={};arsip.forEach(function(x){ids[x.id]=1});
+ if(!arsip.length)return 'belum';
+ var baru=(PK.D.absenkelas||[]).filter(function(x){return !x.d&&dalam(x)&&!ids[x.id]}).length;
+ if(baru||tersimpan==='ubah')return 'ubah';
+ return h?'hapus':'arsip';
+}
+var AKA_BISA_ARSIP={belum:1,ubah:1,gagal:1},AKA_BISA_HAPUS={arsip:1};
+var AKA_KET={berjalan:'Minggu ini belum selesai, belum bisa diarsipkan.',memuat:'Memeriksa status arsip…',belum:'Minggu ini belum diarsipkan. Arsipkan dulu sebelum menghapus.',
+ arsip:'Minggu ini sudah diarsipkan ke Drive (otomatis atau manual). Tombol arsip dikunci; catatan di Appwrite siap dihapus.',
+ ubah:'Ada catatan baru atau berubah sesudah diarsipkan. Arsipkan ulang dulu, baru hapus.',
+ hapus:'Minggu ini sudah diarsipkan dan dihapus dari Appwrite. Kedua tombol dikunci; datanya aman di Drive.',
+ gagal:'Arsip Drive belum terbaca. Ketuk Segarkan arsip; menghapus baru bisa setelah arsip terbaca.'};
 function aksKartuArsip(){
  if(typeof actRole!=='function'||actRole()!=='admin'||!Cloud.on)return '';
  akaAkun();if(!AKA.mg)AKA.mg=aksSenin(null,true);
  var st=AKA.st===3?'Arsip gagal dimuat, rekap minggu lama bisa belum lengkap ('+AKA.pesan+'). ':AKA.st<2?'Memuat arsip dari Drive… ':'Arsip terbaca ('+AKA.L.length+' catatan). ';
+ var sk0=typeof schKode==='function'?schKode():'',sh=akaStatus(AKA.mg,sk0),bA=!AKA.sibuk&&AKA_BISA_ARSIP[sh],bH=!AKA.sibuk&&AKA_BISA_HAPUS[sh];
  return aksLipat('arsip','Arsip mingguan','hemat bacaan Appwrite',
   '<div class="note">Minggu yang sudah selesai disimpan ke Drive sebagai JSON. Laporan orangtua membaca minggu itu dari Drive, bukan dari Appwrite. Setelah terarsip dan terverifikasi, catatannya bisa dihapus dari Appwrite; foto selfie tetap di Drive.</div>'+
   '<label class="f">Pilih tanggal dalam minggu<input type="date" data-aksarm="1" value="'+esc(AKA.mg)+'"></label>'+
   '<div class="note">'+esc(AKA.mg)+' s.d. '+esc(aksAkhirMg(AKA.mg))+'</div>'+
-  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="aks-arsip">Arsipkan ke Drive</button><button type="button" class="btn small danger" data-act="aks-arhapus">Hapus dari Appwrite</button><button type="button" class="btn small" data-act="aks-arsegar">Segarkan arsip</button></div>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="aks-arsip"'+(bA?'':' disabled aria-disabled="true"')+'>'+(sh==='arsip'||sh==='hapus'?'Sudah diarsipkan ✓':'Arsipkan ke Drive')+'</button><button type="button" class="btn small danger" data-act="aks-arhapus"'+(bH?'':' disabled aria-disabled="true"')+'>'+(sh==='hapus'?'Sudah dihapus ✓':'Hapus dari Appwrite')+'</button><button type="button" class="btn small" data-act="aks-arsegar"'+(AKA.sibuk?' disabled':'')+'>Segarkan arsip</button></div>'+
+  '<div class="note" role="status">'+esc(AKA_KET[sh]||'')+'</div>'+
   '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div>');
 }
 function akaPesan(t,sn){
@@ -272,23 +300,32 @@ function akaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
 function aksArsipAksi(a){
  var m=AKA.mg||aksSenin(null,true),sk=typeof schKode==='function'?schKode():'',sn=typeof schNama==='function'?schNama():'';
  if(!sk){toast('Pilih sekolah dulu.');return}
- if(a==='aks-arsegar'){akaMuat(true);akaRender();return}
+ if(a==='aks-arsegar'){if(AKA.sibuk)return;akaMuat(true);akaRender();return}
+ if(AKA.sibuk)return;
+ var sh=akaStatus(m,sk);
  if(a==='aks-arsip'){
-  AKA.hasil='Mengarsipkan…';akaRender();
+  if(!AKA_BISA_ARSIP[sh]){toast(AKA_KET[sh]||'Arsip tidak bisa dijalankan sekarang.');akaRender();return}
+  AKA.sibuk=true;AKA.hasil='Mengarsipkan…';akaRender();
   ldCall({action:'arsip-absen',jenis:'selfie',minggu:m,sekolah:sk}).then(function(r){
    AKA.hasil=r.jumlah?'Terarsip dan terverifikasi: '+r.jumlah+' catatan '+sn+(r.berkas?' dalam '+r.berkas+' berkas rombel':'')+'.':'Tidak ada catatan '+sn+' untuk diarsipkan pada minggu ini.';
    if(r.dibaca!=null)AKA.hasil+=' Dibaca dari Appwrite: '+r.dibaca+' dokumen.';
+   if(r.jumlah)akkTulis(sk,m,'arsip');
    return akaMuat(true);
-  }).catch(function(x){AKA.hasil='Arsip gagal: '+x.message}).then(function(){akaRender()});
+  }).catch(function(x){AKA.hasil='Arsip gagal: '+x.message}).then(function(){AKA.sibuk=false;akaRender()});
   return;
  }
  if(a==='aks-arhapus'){
-  if(typeof uiOk==='function'&&!uiOk('aksarhapus'+sk+m,'Hapus catatan absen selfie '+sn+' minggu '+m+' dari Appwrite?\nData tetap ada di arsip Drive. Penghapusan tidak bisa dibatalkan.',null,{ok:'Hapus',cancel:'Batal',danger:true}))return;
-  AKA.hasil='Memeriksa arsip…';akaRender();
+  if(!AKA_BISA_HAPUS[sh]){toast(AKA_KET[sh]||'Hapus tidak bisa dijalankan sekarang.');akaRender();return}
+  if(typeof uiOk==='function'&&!uiOk('aksarhapus'+sk+m,'Hapus catatan absen selfie '+sn+' minggu '+m+' dari Appwrite?\nData tetap ada di arsip Drive. Penghapusan tidak bisa dibatalkan.',function(){aksArsipAksi('aks-arhapus')},{ok:'Hapus',cancel:'Batal',danger:true}))return;
+  AKA.sibuk=true;AKA.hasil='Memeriksa arsip…';akaRender();
   akaMuat(true).then(function(ok){
    if(!ok||AKA.st!==2)throw new Error('arsip belum terbaca di aplikasi, penghapusan dibatalkan.');
    return akaHapus(m,0,{d:0,s:0,lewat:0,gagal:0},sk);
-  }).then(function(t){AKA.hasil=akaPesan(t,sn)}).catch(function(x){AKA.hasil='Hapus gagal: '+x.message}).then(function(){akaRender()});
+  }).then(function(t){
+   AKA.hasil=akaPesan(t,sn);
+   /* terkunci hanya bila semua catatan minggu ini sudah tiada: tidak ada yang berubah dan tidak ada yang gagal */
+   if(t.lewat)akkTulis(sk,m,'ubah');else if(!t.gagal)akkTulis(sk,m,'hapus');
+  }).catch(function(x){AKA.hasil='Hapus gagal: '+x.message}).then(function(){AKA.sibuk=false;akaRender()});
  }
 }
 function aksBukaStaf(){

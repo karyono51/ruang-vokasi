@@ -1,3 +1,11 @@
+## Absen selfie: tombol Arsip mingguan dikunci menurut status minggu (selaras arsip otomatis)
+- **Status per minggu dan sekolah**: belum diarsipkan, terarsip, ada catatan baru/berubah, terhapus, minggu berjalan, memuat, gagal baca. Status dibaca dari arsip Drive yang termuat, jadi minggu yang diarsipkan oleh **arsip otomatis (cron Senin)** langsung terkunci tanpa admin menekan apa pun.
+- **Arsipkan ke Drive**: terkunci (label "Sudah diarsipkan ✓") bila minggu sudah terarsip atau terhapus, dan selama minggu belum selesai. Terbuka lagi bila ada catatan baru yang belum masuk arsip (sinkron terlambat) atau hapus melaporkan catatan berubah.
+- **Hapus dari Appwrite**: aktif hanya bila minggu sudah terarsip dan tidak ada catatan baru. Terkunci (label "Sudah dihapus ✓") sesudah penghapusan tuntas tanpa yang gagal atau berubah; tanda disimpan di perangkat (`tbsm_aka_status`) agar tetap terkunci sesudah muat ulang. Hapus yang gagal sebagian tetap bisa diulang.
+- Penjagaan juga di logika aksi (bukan hanya tombol nonaktif), klik ganda saat proses diabaikan, dan keterangan status tampil di bawah tombol.
+- **Bug**: dialog konfirmasi Hapus tidak menjalankan penghapusan (`uiOk` hanya menjalankan ulang aksi lewat parameter ketiga, di sini `null`). Kini aksi dijalankan ulang sesudah OK.
+- Tes: `tools/uji-absen-selfie.mjs` memakai tiruan `uiOk` yang setia pada `js/dialog.js`; 16 tes baru untuk kunci arsip/hapus. Semua uji proyek lolos (80 dari 80).
+
 ## Absen selfie: perbaikan hasil uji sisi siswa (kamera, selfie terbawa, keyboard, tombol Kirim)
 - **Kamera tersembunyi (paling penting)**: kamera dalam aplikasi (`.ld-ov`, z-index 1000) terbuka di BELAKANG lembar absen selfie (z-index 3000), jadi Ambil selfie terlihat tidak berfungsi dan tombol rana tertutup. `css/absen-selfie.css`: `.aks-ov~.ld-ov{z-index:3200}`.
 - **Selfie Masuk terbawa ke Pulang**: pindah jenis Masuk ke Pulang (atau sebaliknya) tidak mengosongkan foto, jadi selfie yang sama bisa dikirim dua kali. Kini tiap jenis hadir wajib selfie baru; Izin dan Sakit tetap boleh berbagi foto surat.
