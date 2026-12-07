@@ -108,7 +108,7 @@ async function pkLoad(){
    await pkFlush();
    var Q=Appwrite.Query,me=S.user.id,jobs=[],staf=isStaff();
    /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
-   var inc=staf?pkIncBaca():null,incOn=!!(inc&&inc.u===me&&inc.db===CFG.DB&&Date.now()-inc.full<PK_PENUH&&PK.D.tugas&&PK.D.tugas.length+PK.D.tempat.length>0);
+   var inc=staf?pkIncBaca():null,incOn=!!(inc&&inc.u===me&&inc.db===CFG.DB&&Date.now()-inc.full<PK_PENUH&&PK.D.tugas&&(PK.D.tugas.length+PK.D.tempat.length>0||(inc.pt===0&&Object.keys(PK.D).some(function(k){return PK.D[k].length>0}))));
    if(staf){['pkl','pkl_catat','pkl_nilai'].forEach(function(c){jobs.push([c,incOn&&inc.s[c]?[Q.greaterThan('$updatedAt',new Date(Date.parse(inc.s[c])-15000).toISOString())]:[]])})}
    else{jobs.push(['pkl',[Q.equal('jenis',['tempat','setelan'])]],['pkl',[Q.equal('sid',[me])]],['pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal'])]])}
    var rows={},okCol={},mx={};
@@ -134,7 +134,7 @@ async function pkLoad(){
    if(staf&&okCol.pkl===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
     var ns=incOn?Object.assign({},inc.s):{},nowIso=new Date().toISOString();
     ['pkl','pkl_catat','pkl_nilai'].forEach(function(c){ns[c]=mx[c]&&(!ns[c]||mx[c]>ns[c])?mx[c]:(ns[c]||nowIso)});
-    pkIncTulis({u:me,db:CFG.DB,s:ns,full:incOn?inc.full:Date.now()});
+    pkIncTulis({u:me,db:CFG.DB,s:ns,full:incOn?inc.full:Date.now(),pt:PK.D.tugas.length+PK.D.tempat.length});
    }
    pkSaveLocal();
   }else if(Cloud.on)PK.err.push('Offline: memakai salinan terakhir di perangkat.');

@@ -359,7 +359,10 @@ function aksBukaStaf(){
  AKS.form=null;AKS.dirty=0;AKS.formSig='';
  try{if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded)akLoad().then(function(){if(AKS.mode==='staf')aksRenderStaf()})}catch(e){}
  aksRenderStaf();
- pkLoad().then(function(){return aksMuatHari(AKS.tgl||pkToday())}).then(function(){aksCatatSegar();if(AKS.mode==='staf')aksRenderStaf()});
+ pkLoad().then(function(){var t=AKS.tgl||pkToday(),h=AKS.hariN;
+  /* baca hemat: membuka lagi lembar ini dalam 5 menit tidak membaca ulang seluruh catatan tanggal itu (tombol Segarkan tetap membaca) */
+  if(h&&h.t===t&&h.u===S.user.id&&Date.now()-h.at<300000&&!(PK.err||[]).length)return;
+  return aksMuatHari(t)}).then(function(){aksCatatSegar();if(AKS.mode==='staf')aksRenderStaf()});
  akaMuat();
  aksMuatTautan();
 }
@@ -414,7 +417,7 @@ async function aksMuatHari(t){
   PK.D.absenkelas=sisa.concat(rows.filter(function(o){return !sisa.some(function(x){return x.id===o.id})}));
   pkSaveLocal();
   AKS.hariErr='';
-  AKS.hariN={t:t,n:rows.length,m:rows.filter(function(o){return o.tipe==='masuk'}).length,p:rows.filter(function(o){return o.tipe==='pulang'}).length};
+  AKS.hariN={t:t,at:Date.now(),u:S.user.id,n:rows.length,m:rows.filter(function(o){return o.tipe==='masuk'}).length,p:rows.filter(function(o){return o.tipe==='pulang'}).length};
  }catch(e){AKS.hariN=null;AKS.hariErr='Catatan tanggal '+t+' gagal dibaca dari server: '+String((e&&e.message)||e)}
 }
 /* penyegaran lembar guru: pkLoad membaca bertahap (hanya dokumen yang berubah), jadi murah; waktu hanya dicatat bila semua koleksi berhasil dimuat */
