@@ -324,7 +324,7 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-bc .pb-bch{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -2px;padding:calc(10px + env(safe-area-inset-top)) 2px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .pb-bc .pb-bch .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pb-bc .pb-hero{margin-top:0}
-.pb-bc .pb-hero::before{content:"● Sub Ruang TeFa"}
+.pb-bc .pb-hero::before{content:"● Ruang TeFa"}
 .pb-bc .pb-hero .moto{display:block;position:absolute;right:0;top:20px;width:112px;opacity:.1;color:var(--ink)}
 .pb-bc .pb-crumb{margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--muted)}.pb-bc .pb-crumb i{margin:0 6px;font-style:normal;opacity:.6}
 .pb-bc .pb-hero .pb-pts{display:flex}
@@ -354,3 +354,8 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 :focus-visible{scroll-margin-top:96px}
 .pb-topb.pb-rv{display:inline-flex;align-items:center;line-height:0;overflow:visible;flex:0 1 auto}.pb-topb.pb-rv img{display:block;height:38px;width:auto;max-width:100%}
 @media(max-width:340px){.pb-topb.pb-rv img{height:32px}}
+/* tema Ruang TeFa (padanan "Belajar. Berkarya. Berkompetensi." milik Ruang Vokasi) */
+.pb-tema{margin:0 0 14px;font:800 16px/1.3 'Manrope',var(--f);letter-spacing:.005em}
+.pb-tema span:nth-child(1){color:#2563EB}.pb-tema span:nth-child(2){color:var(--ink)}.pb-tema span:nth-child(3){color:#C2410C}
+.pb-pribadi h2.pb-h+.pb-tema{margin-top:-2px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb-tema span:nth-child(1){color:#7DB1FF}:root:not([data-theme=light]) .pb-tema span:nth-child(3){color:#FB923C}}
