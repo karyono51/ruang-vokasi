@@ -19,6 +19,9 @@
 .aks-row>.grow{min-width:150px}
 .aks-th{width:52px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:zoom-in}
 .aks-act{display:flex;gap:6px;flex-wrap:wrap}
+.aks-g{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:4px}
+.aks-gr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aks-gr>.grow{flex:1 1 90px;min-width:70px}
 /* lembar pilihan (js/bank-pilihan.js), dialog, dan toast dibuka di atas lembar absen selfie (z-index 3000); tanpa ini dropdown Rombel dan "Absen di luar zona" tampil di belakang lembar dan tidak bisa dipilih */
 .aks-ov~.ui-ov{z-index:3200}
 .aks-ov~.toast{z-index:3100}

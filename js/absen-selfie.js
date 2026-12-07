@@ -12,6 +12,7 @@ if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
 var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:'',hariN:null,hariErr:''};
+var AKD={keep:{},sibuk:false,hasil:''};/* alat rapikan catatan ganda (admin), lihat aksKelompokGanda */
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 var AKS_HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],AKS_BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -43,7 +44,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar};
+window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKD,kartuGanda:aksKartuGanda};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -430,6 +431,78 @@ function aksLipat(key,judul,ringkas,isi,paksa){
  var b=!!(paksa||(AKS.buka&&AKS.buka[key]));
  return '<div class="card"><button type="button" class="aks-lh" data-act="aks-lipat" data-v="'+key+'" aria-expanded="'+(b?'true':'false')+'"><b>'+judul+'</b><span class="note">'+esc(ringkas||'')+'</span><span class="aks-ch" aria-hidden="true">'+(b?'▴':'▾')+'</span></button>'+(b?'<div class="aks-lb">'+isi+'</div>':'')+'</div>';
 }
+/* ---------- Rapikan catatan ganda (khusus admin) ----------
+   Catatan lama berID acak bisa ganda: siswa yang sama, tanggal sama, jenis sama (Masuk/Pulang/Izin/Sakit). Server kini menolak yang baru (ID tetap),
+   alat ini membersihkan yang sudah telanjur ada. Hanya catatan yang masih di Appwrite/perangkat (bukan salinan arsip Drive), hanya sekolah aktif,
+   hanya siswa rombel yang dibuka. Dalam tiap kelompok satu catatan dipertahankan (bawaan: yang paling awal; admin bisa memilih lain), sisanya dihapus. */
+function aksKelompokGanda(recs,sk){
+ var g={},urut=[];
+ (recs||[]).forEach(function(x){
+  if(!x||x.arsip||!x.sid||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.tanggal||''))||!AKS_TIPE[x.tipe]||!akaSekolahCocok(x,sk))return;
+  var k=x.sid+'|'+x.tanggal+'|'+x.tipe;if(!g[k]){g[k]=[];urut.push(k)}g[k].push(x);
+ });
+ return urut.filter(function(k){return g[k].length>1}).map(function(k){
+  var L=g[k].slice().sort(function(a,b){return String(a.jam||'').localeCompare(String(b.jam||''))||(a.ts||0)-(b.ts||0)||String(a.id).localeCompare(String(b.id))});
+  var pil=AKD.keep[k],kp=L.filter(function(x){return x.id===pil})[0]||L[0];
+  return {key:k,sid:L[0].sid,tanggal:L[0].tanggal,tipe:L[0].tipe,recs:L,keep:kp.id,hapus:L.filter(function(x){return x.id!==kp.id})};
+ }).sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))||aksNamaSiswa(a.sid).localeCompare(aksNamaSiswa(b.sid),'id')});
+}
+function aksGandaAdmin(){return !!S.user&&typeof actRole==='function'&&actRole()==='admin'&&!(typeof isLihat==='function'&&isLihat())}
+function aksKartuGanda(recs){
+ if(!aksGandaAdmin()||!Cloud.on)return '';
+ var sk=typeof schKode==='function'?schKode():'',G=aksKelompokGanda(recs,sk),n=0;G.forEach(function(k){n+=k.hapus.length});
+ if(!G.length&&!AKD.hasil)return '';
+ if(G.length&&AKS.buka.ganda===undefined)AKS.buka.ganda=true;
+ var isi='<div class="note">Siswa, tanggal, dan jenis yang sama tercatat lebih dari sekali. Satu catatan dipertahankan per kelompok (bawaan: yang paling awal); ketuk <b>Pertahankan ini</b> untuk memilih yang lain. Foto selfie di Drive tidak ikut dihapus.</div>'+
+  G.slice(0,30).map(function(k){
+   return '<div class="aks-g"><b>'+esc(aksNamaSiswa(k.sid))+'</b><div class="note">'+esc(AKS_TIPE[k.tipe])+' · '+esc(aksTgl(k.tanggal))+'</div>'+
+    k.recs.map(function(x){var ok=x.id===k.keep,src=(x.foto||x.fotoAda)&&typeof pkFotoSrc==='function'?pkFotoSrc(x):'';
+     return '<div class="aks-gr">'+((x.foto||x.fotoAda)?'<img class="aks-th" data-aksimg="'+esc(x.id)+'" data-act="aks-zoom" data-v="'+esc(x.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(k.sid))+'">':'')+
+      '<span class="grow">'+esc(x.jam||'-')+(x.cat?' · '+esc(x.cat):'')+'</span>'+
+      (ok?'<span class="pill ok">Dipertahankan</span>':'<span class="pill bad">Akan dihapus</span><button type="button" class="btn small" data-act="aks-gkeep" data-v="'+esc(x.id)+'">Pertahankan ini</button>')+'</div>'}).join('')+'</div>'}).join('')+
+  (G.length>30?'<div class="note">Menampilkan 30 kelompok pertama; sisanya ikut terhapus bila diteruskan ('+(G.length-30)+' kelompok lagi).</div>':'')+
+  (G.length?'<button type="button" class="btn danger" data-act="aks-ghapus"'+(AKD.sibuk?' disabled aria-disabled="true"':'')+'>'+(AKD.sibuk?'Menghapus…':'Hapus '+n+' catatan ganda')+'</button>':'')+
+  (AKD.hasil?'<div class="note" role="status">'+esc(AKD.hasil)+'</div>':'');
+ return aksLipat('ganda','Catatan ganda',G.length?G.length+' kelompok · '+n+' akan dihapus':'tidak ada',isi,false);
+}
+function aksGandaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
+function aksGandaPilih(id){
+ var sk=typeof schKode==='function'?schKode():'';
+ if(!aksGandaAdmin()||AKD.sibuk)return;
+ var k=aksKelompokGanda(pkList('absenkelas'),sk).filter(function(g){return g.recs.some(function(x){return x.id===id})})[0];
+ if(!k)return;AKD.keep[k.key]=id;aksGandaRender();
+}
+async function aksGandaHapus(){
+ if(!aksGandaAdmin()){toast('Hanya admin yang boleh menghapus catatan ganda.');return}
+ if(AKD.sibuk||!Cloud.on)return;
+ var sk=typeof schKode==='function'?schKode():'',ids=(aksSetRb(aksRbAktif())||{}).ids||[];
+ var recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),G=aksKelompokGanda(recs,sk),n=0;
+ G.forEach(function(k){n+=k.hapus.length});
+ if(!n){toast('Tidak ada catatan ganda.');return}
+ if(typeof uiOk==='function'&&!uiOk('aksghapus'+n+'-'+G.length,'Hapus '+n+' catatan ganda ('+G.length+' kelompok)?\nSatu catatan per kelompok dipertahankan. Penghapusan dari Appwrite tidak bisa dibatalkan; foto selfie di Drive tidak ikut dihapus.',function(){return aksGandaHapus()},{ok:'Hapus',cancel:'Batal',danger:true}))return;
+ AKD.sibuk=true;AKD.hasil='Menghapus…';aksGandaRender();
+ var ok=0,gagal=0,tgl={},mgArsip={};
+ try{
+  for(var i=0;i<G.length;i++)for(var j=0;j<G[i].hapus.length;j++){
+   var o=G[i].hapus[j],b=true;
+   if(o.r)b=await Cloud.remove('pkl_catat',o.id);
+   if(!b){gagal++;continue}
+   ok++;tgl[o.tanggal]=1;
+   if(AKA.L.some(function(x){return x.id===o.id}))mgArsip[aksSenin(o.tanggal)]=1;
+   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return x.id!==o.id});
+   AKA.L=AKA.L.filter(function(x){return x.id!==o.id});
+  }
+  if(typeof pkSaveLocal==='function')pkSaveLocal();
+  /* minggu yang sudah punya arsip Drive: arsipnya masih memuat catatan ganda, jadi buka kunci Arsipkan agar bisa diarsipkan ulang */
+  Object.keys(mgArsip).forEach(function(m){akkTulis(sk,m,'ubah')});
+  /* baca ulang tanggal yang berubah dari server untuk memastikan hasilnya */
+  for(var t in tgl)await aksMuatHari(t);
+  var sisa=aksKelompokGanda(pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),sk).length;
+  AKD.hasil=ok+' catatan ganda dihapus'+(gagal?', '+gagal+' GAGAL dihapus (cek izin hapus akun admin)':'')+'. '+(sisa?sisa+' kelompok masih ganda.':'Tidak ada ganda yang tersisa.')+(Object.keys(mgArsip).length?' Minggu yang sudah diarsipkan ('+Object.keys(mgArsip).join(', ')+') perlu diarsipkan ulang agar arsip Drive ikut bersih.':'');
+  AKD.keep={};
+ }catch(e){AKD.hasil='Hapus berhenti: '+String((e&&e.message)||e)+' ('+ok+' sudah terhapus).'}
+ AKD.sibuk=false;aksGandaRender();
+}
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
  var h='<div class="aks-bar"><b>Absen selfie kelas</b><span class="aks-bt"><button type="button" class="btn small" data-act="aks-segar"'+(AKS.segarBusy?' disabled':'')+'>'+(AKS.segarBusy?'Memuat…':'Segarkan')+'</button><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></span></div><div class="aks-body"><div class="note" role="status">'+esc(aksInfoSegar())+'</div>';
@@ -477,6 +550,7 @@ function aksRenderStaf(){
   (blm.length?'<button type="button" class="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded="'+(AKS.buka.belum?'true':'false')+'"><span>Belum absen ('+blm.length+')</span><span class="aks-ch" aria-hidden="true">'+(AKS.buka.belum?'▴':'▾')+'</span></button>'+(AKS.buka.belum?'<div class="note aks-lb">'+blm.map(function(id){return esc(aksNamaSiswa(id))}).join(', ')+'</div>':''):'')+'</div>';
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
+ h+=aksKartuGanda(recs);
  h+=aksKartuArsip();
  h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
   '<div class="aks-two"><label class="f">Berlaku<select data-aksf="durasi">'+[30,90,180].map(function(d){return '<option value="'+d+'"'+(AKS.durasi===d?' selected':'')+'>'+d+' hari</option>'}).join('')+'</select></label>'+
@@ -647,6 +721,8 @@ document.addEventListener('click',function(e){
  if(a==='aks-nonaktif'){var s=aksSetRb(aksRbAktif());aksSimpan(s&&s.aktif===false);return}
  if(a==='aks-peta'){aksPeta();return}
  if(a==='aks-arsip'||a==='aks-arhapus'||a==='aks-arsegar'){aksArsipAksi(a);return}
+ if(a==='aks-gkeep'){aksGandaPilih(v);return}
+ if(a==='aks-ghapus'){aksGandaHapus();return}
  if(a==='aks-lokhapus'){var Fh=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));Fh.lat='';Fh.lng='';aksFormUbah();AKS.lokMsg='Titik sekolah dikosongkan. Zona tidak dicek setelah disimpan.';aksRenderStaf();return}
  if(a==='aks-lokasi'){
   if(!navigator.geolocation){toast('Perangkat tidak mendukung lokasi.');return}

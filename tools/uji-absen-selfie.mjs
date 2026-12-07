@@ -503,4 +503,105 @@ console.log('Lembar guru ringkas');
  T('tombol lembar absen minimal 44 px (tap target)',/\.aks-ov \.btn,\.aks-ov \.chips button\{min-height:44px\}/.test(css),null);
  T('satu tombol di baris aks-two memakai lebar penuh',/\.aks-two>\.btn:only-child\{grid-column:1\/-1\}/.test(css),null);
 }
+
+/* ---------- rapikan catatan ganda (admin) ---------- */
+console.log('Rapikan catatan ganda (khusus admin)');
+{
+ const st=X.state,A=X.arsip(),sk='DF',terhapus=[],panggil=[];
+ ctx.schKode=()=>sk;ctx.schNama=()=>'SMK DF';ctx.isStaff=()=>true;
+ ctx.abPilihan=()=>[{key:'rb1',nama:'X TSM 1',ids:['s1','s2']}];st.rb='rb1';st.mode='';
+ ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});ctx.pkToday=()=>'2026-12-07';
+ ctx.Appwrite={Query:{equal:(a,v)=>({m:'equal',a,v})}};ctx.navigator.onLine=true;
+ let gagalId=null,serverDocs=[];
+ ctx.Cloud={on:true,db:{},lcBersih(){},remove:async(col,id)=>{panggil.push(col+':'+id);if(id===gagalId)return false;terhapus.push(id);serverDocs=serverDocs.filter(d=>d.id!==id);return true},list:async()=>serverDocs.map(d=>({$id:d.id,jenis:'absenkelas',sid:d.sid,tanggal:d.tanggal,ts:d.ts,sekolah:d.sekolah,payload:JSON.stringify({tipe:d.tipe,jam:d.jam})}))};
+ ctx.pkParse=d=>{const o=JSON.parse(d.payload||'{}');o.id=d.$id;o.sid=d.sid;o.tanggal=d.tanggal;o.sekolah=d.sekolah||'';o.ts=d.ts;o.r=1;o.d=0;return o};
+ const R=(id,sid,tanggal,tipe,jam,x)=>Object.assign({id,sid,tanggal,tipe,jam,sekolah:sk,r:1,d:0,ts:Date.parse(tanggal+'T'+(jam||'00:00')+':00Z')},x||{});
+ const reset=()=>{terhapus.length=0;panggil.length=0;gagalId=null;X.gandaState.keep={};X.gandaState.hasil='';X.gandaState.sibuk=false;A.L=[];for(const k of Object.keys(ctx.localStorage._d))delete ctx.localStorage._d[k]};
+ let dlg=null;ctx.uiOk=(key,msg,again)=>{if(dlg&&dlg.key===key&&dlg.lewat){dlg=null;return true}dlg={key,msg,again,lewat:false};return false};
+ const tekanOk=async()=>{const d=dlg;d.lewat=true;await d.again()};
+ const data=()=>[R('h1','s1','2026-12-07','pulang','09:32',{foto:'drive:A'}),R('h2','s1','2026-12-07','pulang','09:32',{foto:'drive:B',ts:Date.parse('2026-12-07T09:32:30Z')}),R('m1','s1','2026-12-07','masuk','06:50'),R('m2','s2','2026-12-07','masuk','06:55'),R('i1','s2','2026-12-05','izin','',{cat:'acara'}),R('i2','s2','2026-12-05','sakit','')];
+ peran='admin';ctx.S.user={id:'adm',nama:'Admin'};
+
+ reset();ctx.PK.D.absenkelas=data();
+ let G=X.ganda(ctx.PK.D.absenkelas,sk);
+ T('hanya kelompok yang ganda: Hanif (s1) pulang 7 Des; masuk tunggal, izin vs sakit bukan ganda',G.length===1&&G[0].sid==='s1'&&G[0].tipe==='pulang'&&G[0].recs.length===2,G.map(g=>g.key));
+ T('bawaan: yang paling awal dipertahankan, sisanya dihapus',G[0].keep==='h1'&&G[0].hapus.map(x=>x.id).join()==='h2',G[0]);
+ ctx.PK.D.absenkelas=[R('a','s1','2026-12-07','masuk','06:50',{arsip:true}),R('a2','s1','2026-12-07','masuk','06:50')];
+ T('salinan arsip Drive tidak dihitung ganda',X.ganda(ctx.PK.D.absenkelas,sk).length===0,null);
+ ctx.PK.D.absenkelas=[R('a','s1','2026-12-07','masuk','06:50',{sekolah:'MD'}),R('a2','s1','2026-12-07','masuk','06:51',{sekolah:'MD'})];
+ T('catatan sekolah lain tidak disentuh',X.ganda(ctx.PK.D.absenkelas,sk).length===0,null);
+ ctx.PK.D.absenkelas=[R('a','s1','2026-12-07','masuk','06:50',{sekolah:''}),R('a2','s1','2026-12-07','masuk','06:51',{sekolah:''})];
+ T('catatan lama tanpa kode sekolah ikut dihitung (sama seperti arsip)',X.ganda(ctx.PK.D.absenkelas,sk).length===1,null);
+
+ /* memilih catatan lain yang dipertahankan */
+ reset();ctx.PK.D.absenkelas=data();
+ X.gandaPilih('h2');
+ G=X.ganda(ctx.PK.D.absenkelas,sk);
+ T('Pertahankan ini: h2 dipertahankan, h1 yang akan dihapus',G[0].keep==='h2'&&G[0].hapus[0].id==='h1',G[0]);
+ peran='guru';X.gandaState.keep={};X.gandaPilih('h2');
+ T('guru tidak bisa mengubah pilihan',Object.keys(X.gandaState.keep).length===0,X.gandaState.keep);
+
+ /* kartu */
+ peran='admin';reset();ctx.PK.D.absenkelas=data();st.buka={};
+ let kt=X.kartuGanda(ctx.PK.D.absenkelas);
+ T('kartu tampil untuk admin, terbuka bila ada ganda, memuat tombol Hapus 1 catatan ganda dan foto',/Catatan ganda/.test(kt)&&/Hapus 1 catatan ganda/.test(kt)&&/aks-ghapus/.test(kt)&&/data-aksimg="h2"/.test(kt),kt.slice(0,300));
+ peran='guru';
+ T('kartu tidak tampil untuk guru',X.kartuGanda(ctx.PK.D.absenkelas)==='',null);
+ peran='admin';ctx.PK.D.absenkelas=[R('m1','s1','2026-12-07','masuk','06:50')];reset();
+ T('tanpa ganda dan tanpa pesan: kartu tidak tampil',X.kartuGanda(ctx.PK.D.absenkelas)==='',null);
+
+ /* hapus */
+ reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;
+ peran='guru';await X.gandaHapus();
+ T('guru: tidak ada penghapusan dan tidak ada dialog',panggil.length===0&&dlg===null,panggil);
+ peran='admin';ctx.isLihat=()=>true;await X.gandaHapus();ctx.isLihat=()=>false;
+ T('peran hanya-lihat: ditolak',panggil.length===0&&dlg===null,panggil);
+ await X.gandaHapus();
+ T('admin: dialog konfirmasi dulu, belum ada yang dihapus',dlg&&panggil.length===0&&/Hapus 1 catatan ganda/.test(dlg.msg),dlg&&dlg.msg);
+ await tekanOk();
+ T('setelah OK: hanya h2 yang dihapus dari pkl_catat (yang paling awal, h1, tetap)',panggil.join()==='pkl_catat:h2'&&terhapus.join()==='h2',panggil);
+ T('dibuang dari data lokal; catatan lain utuh',ctx.PK.D.absenkelas.map(x=>x.id).sort().join()==='h1,i1,i2,m1,m2',ctx.PK.D.absenkelas.map(x=>x.id));
+ T('hasil: jumlah terhapus dan tidak ada ganda tersisa',/^1 catatan ganda dihapus\. Tidak ada ganda yang tersisa\./.test(X.gandaState.hasil)&&!X.gandaState.sibuk,X.gandaState.hasil);
+ T('kartu menampilkan hasil walau sudah tidak ada ganda',/Tidak ada ganda yang tersisa/.test(X.kartuGanda(ctx.PK.D.absenkelas)),null);
+ const sebelum=panggil.length;await X.gandaHapus();
+ T('diulang tanpa ganda: tidak ada penghapusan lagi',panggil.length===sebelum,panggil);
+
+ /* pilihan admin dihormati */
+ reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;
+ X.gandaPilih('h2');await X.gandaHapus();await tekanOk();
+ T('admin memilih h2: h1 yang dihapus',terhapus.join()==='h1'&&ctx.PK.D.absenkelas.some(x=>x.id==='h2')&&!ctx.PK.D.absenkelas.some(x=>x.id==='h1'),terhapus);
+
+ /* gagal hapus di server */
+ reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;gagalId='h2';
+ await X.gandaHapus();await tekanOk();
+ T('gagal di server: tetap ada di data lokal, dilaporkan GAGAL, tombol tidak macet',ctx.PK.D.absenkelas.some(x=>x.id==='h2')&&/1 GAGAL dihapus/.test(X.gandaState.hasil)&&!X.gandaState.sibuk&&/1 kelompok masih ganda/.test(X.gandaState.hasil),X.gandaState.hasil);
+
+ /* klik ganda saat proses */
+ reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;
+ await X.gandaHapus();
+ const p1=tekanOk();X.gandaHapus();await p1;
+ T('klik ganda saat proses: dihapus sekali saja',terhapus.length===1,terhapus);
+
+ /* data dengan ganda di beberapa hari dan siswa */
+ reset();dlg=null;ctx.PK.D.absenkelas=[...data(),R('x1','s1','2026-12-04','masuk','06:40'),R('x2','s1','2026-12-04','masuk','06:41'),R('x3','s1','2026-12-04','masuk','06:42')];serverDocs=ctx.PK.D.absenkelas.slice();
+ await X.gandaHapus();
+ T('dialog menyebut jumlah catatan dan kelompok yang benar (3 catatan, 2 kelompok)',/Hapus 3 catatan ganda \(2 kelompok\)/.test(dlg.msg),dlg.msg);
+ await tekanOk();
+ T('tiga salinan: yang paling awal (x1) dipertahankan, x2 dan x3 dihapus',terhapus.sort().join()==='h2,x2,x3'&&ctx.PK.D.absenkelas.some(x=>x.id==='x1'),terhapus);
+
+ /* minggu yang sudah diarsipkan di Drive: arsip dibuka kuncinya supaya bisa diarsipkan ulang */
+ reset();dlg=null;ctx.PK.D.absenkelas=data();serverDocs=data();
+ A.st=2;A.L=[...data().map(x=>Object.assign({},x,{arsip:true})),R('lama','s1','2026-11-30','masuk','06:50',{arsip:true})];
+ ctx.pkToday=()=>'2026-12-20';/* minggu 7 Des sudah selesai */
+ T('sebelum: minggu 7 Des sudah terarsip (Arsipkan terkunci)',X.status('2026-12-07',sk)==='arsip',X.status('2026-12-07',sk));
+ await X.gandaHapus();await tekanOk();
+ T('sesudah: status minggu itu "ubah" (Arsipkan terbuka lagi, Hapus terkunci)',X.status('2026-12-07',sk)==='ubah',X.status('2026-12-07',sk));
+ T('salinan ganda juga dibuang dari arsip yang dibaca di memori; minggu lain tidak terpengaruh',!A.L.some(x=>x.id==='h2')&&A.L.some(x=>x.id==='lama')&&X.status('2026-11-30',sk)!=='ubah',A.L.map(x=>x.id));
+ T('hasil mengingatkan arsip ulang',/diarsipkan ulang/.test(X.gandaState.hasil),X.gandaState.hasil);
+ ctx.pkToday=()=>'2026-12-07';A.L=[];
+
+ /* kode: tombol hanya dapat dipakai admin, bukan hanya disembunyikan */
+ T('penjagaan admin ada di logika aksi (bukan hanya tombol)',/async function aksGandaHapus\(\)\{\s*if\(!aksGandaAdmin\(\)\)/.test(src)&&/function aksGandaPilih\(id\)\{\s*var sk=[^\n]*\n if\(!aksGandaAdmin\(\)/.test(src),null);
+ T('aksi aks-ghapus dan aks-gkeep terpasang di penangan klik',/a==='aks-gkeep'/.test(src)&&/a==='aks-ghapus'/.test(src),null);
+}
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

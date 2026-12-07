@@ -53,3 +53,10 @@ Tombol **Ambil selfie** membuka kamera langsung di dalam aplikasi: kamera depan 
 - Sesudah mengirim, toast menyebut bila absen ditandai terlambat atau di luar zona.
 - Kamera dalam aplikasi dibuka di atas lembar (z-index 3200). Bila menambah lapisan baru di atas lembar ini, beri z-index lebih tinggi dari 3000 lewat `.aks-ov~.<kelas>` di `css/absen-selfie.css`.
 
+## Rapikan catatan ganda (admin)
+Catatan lama berID acak bisa ganda (siswa, tanggal, dan jenis sama). Server kini menolak yang baru, dan kartu **Catatan ganda** di lembar guru membersihkan yang sudah ada.
+- Hanya admin yang melihat kartu dan bisa menghapus (juga dijaga di logika aksi). Kartu muncul hanya bila ada ganda atau ada pesan hasil.
+- Per kelompok: yang paling awal dipertahankan; ketuk **Pertahankan ini** untuk memilih salinan lain (foto selfie tiap salinan terlihat). **Hapus N catatan ganda** meminta konfirmasi lalu menghapus sisanya dari Appwrite.
+- Tidak menyentuh salinan arsip Drive, sekolah lain, atau siswa di luar rombel yang dibuka. Foto di Drive tidak ikut dihapus.
+- Minggu yang sudah diarsipkan: arsip Drive masih memuat salinan ganda, jadi status minggu itu menjadi "ubah" dan tombol Arsipkan terbuka lagi. Arsipkan ulang, baru hapus dari Appwrite.
+
