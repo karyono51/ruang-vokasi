@@ -352,3 +352,5 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 .pb-tkm[hidden]{display:none}
 .pb-bch .btn,.pb-top .btn,.pb-back{min-height:40px}
 :focus-visible{scroll-margin-top:96px}
+.pb-topb.pb-rv{display:inline-flex;align-items:center;line-height:0;overflow:visible;flex:0 1 auto}.pb-topb.pb-rv img{display:block;height:38px;width:auto;max-width:100%}
+@media(max-width:340px){.pb-topb.pb-rv img{height:32px}}
