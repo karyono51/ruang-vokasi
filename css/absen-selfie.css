@@ -22,6 +22,8 @@
 /* lembar pilihan (js/bank-pilihan.js), dialog, dan toast dibuka di atas lembar absen selfie (z-index 3000); tanpa ini dropdown Rombel dan "Absen di luar zona" tampil di belakang lembar dan tidak bisa dipilih */
 .aks-ov~.ui-ov{z-index:3200}
 .aks-ov~.toast{z-index:3100}
+/* kamera dalam aplikasi (js/lkpd-drive.js, ldOpenCam, z-index 1000) dibuka dari lembar absen selfie: tanpa ini kamera dan tombol rana tampil DI BELAKANG lembar, jadi tombol Ambil selfie terlihat tidak berfungsi */
+.aks-ov~.ld-ov{z-index:3200}
 /* pemilih titik sekolah di peta (js/absen-selfie.js, aksPeta): di atas lembar absen selfie dan lembar pilihan */
 .aks-peta{position:fixed;inset:0;z-index:3300;display:flex;flex-direction:column;background:var(--bg,#fff);color:inherit}
 .aks-peta-bar{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--surface,#fff);border-bottom:1px solid var(--line)}
@@ -40,3 +42,13 @@
 .aks-lb .aks-row{flex-direction:column;align-items:stretch;gap:6px}
 .aks-tab .link+.link{margin-left:6px}
 .aks-bt{display:flex;gap:8px}
+
+/* perbaikan UX (uji di HP 360x640 dan 390x844) */
+.aks-two>.btn:only-child{grid-column:1/-1}
+.aks-pv{max-height:42vh}
+.aks-pv.aks-kecil{width:min(100%,180px)}
+.aks-ringkas{margin-top:2px}
+.aks-ov .btn,.aks-ov .chips button{min-height:44px}
+.aks-ov .btn.small{min-height:44px;padding-inline:14px}
+.aks-ov .aks-lnk,.aks-tab .link{min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
+.aks-ov .btn:disabled,.aks-ov .chips button:disabled{opacity:.55;cursor:default}

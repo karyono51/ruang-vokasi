@@ -1,3 +1,16 @@
+## Absen selfie: perbaikan hasil uji sisi siswa (kamera, selfie terbawa, keyboard, tombol Kirim)
+- **Kamera tersembunyi (paling penting)**: kamera dalam aplikasi (`.ld-ov`, z-index 1000) terbuka di BELAKANG lembar absen selfie (z-index 3000), jadi Ambil selfie terlihat tidak berfungsi dan tombol rana tertutup. `css/absen-selfie.css`: `.aks-ov~.ld-ov{z-index:3200}`.
+- **Selfie Masuk terbawa ke Pulang**: pindah jenis Masuk ke Pulang (atau sebaliknya) tidak mengosongkan foto, jadi selfie yang sama bisa dikirim dua kali. Kini tiap jenis hadir wajib selfie baru; Izin dan Sakit tetap boleh berbagi foto surat.
+- **Keyboard menutup sendiri**: saat GPS tiba, seluruh lembar dirender ulang dan kolom Keterangan kehilangan fokus. Kini hanya catatan lokasi yang diperbarui (`data-aks-gps`), dan render ulang lain memulihkan fokus dan kursor.
+- **Tombol Kirim**: terkunci dan berlabel "Mengirim…" selama proses, termasuk selama cek lokasi (sampai 12 detik); Tutup, Batal, dan tombol foto ikut terkunci. Bila gagal, tombol terbuka lagi.
+- **Jenis yang sudah tercatat**: chip bertanda ✓, baris "Tercatat hari ini", dan Kirim menjadi "Masuk sudah tercatat" (dinonaktifkan).
+- **Izin/Sakit**: kolom Keterangan (wajib) dipindah di atas foto (opsional) supaya tidak terdorong keluar layar di HP kecil (360x640). Kotak foto lebih kecil.
+- **Umpan balik**: toast sesudah absen menyebut bila ditandai terlambat atau di luar zona sekolah (dulu hanya guru yang melihat tandanya).
+- **Tanggal ramah baca** ("Senin, 7 Desember 2026") di kartu Beranda dan lembar.
+- **Tata letak dan tap target**: tombol tunggal (Ambil selfie) selebar penuh; tombol, chip, dan tautan di lembar minimal 44 px; kotak foto dibatasi 42% tinggi layar.
+- **Guru**: Cabut link dan Bagikan ke grup memakai dialog dalam aplikasi (`uiOk`) bukan `confirm` bawaan; pesan WhatsApp memakai nama sekolah aktif (dulu selalu "SMK Medina", salah untuk Darul Fatwa); tombol Link di tabel rekap punya `aria-label` dengan nama siswa.
+- Diuji di Chromium (kamera dan GPS tiruan) pada lebar 360 dan 390 px. `tools/uji-absen-selfie.mjs`: 14 tes baru dan 1 disesuaikan.
+
 ## PKL: guru hanya melihat bengkel yang dibimbingnya
 - Tab Tempat PKL untuk peran Guru kini bernama "Bengkel bimbingan saya" dan hanya memuat tempat yang punya penempatan siswa (selain Dibatalkan) atau monitoring atas nama guru itu, ditambah tempat yang ia tambahkan sendiri (kolom baru `dibuatOleh`, juga terisi pada impor Excel). Admin tetap melihat semua tempat.
 - Penempatan tidak dibatalkan memakai `guruId`; bengkel tanpa siswa bimbingan guru itu tidak tampil. Tes: `tools/uji-pkl.mjs` (3 tes baru), `tools/uji-pkl-xls.mjs` disesuaikan.

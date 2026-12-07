@@ -40,3 +40,12 @@ Uji: `node tools/uji-absen-selfie.mjs`. Yang belum bisa diuji di sini: kamera da
 
 ## Kamera
 Tombol **Ambil selfie** membuka kamera langsung di dalam aplikasi: kamera depan untuk masuk/pulang, kamera belakang untuk foto surat/bukti (izin/sakit). Foto tidak disimpan ke galeri ponsel, jadi tetap bisa dipakai saat memori ponsel hampir penuh. Ikon balik kamera tersedia bila perangkat punya lebih dari satu kamera. Bila izin kamera ditolak atau halaman bukan https, aplikasi memakai aplikasi kamera perangkat sebagai cadangan (butuh ruang penyimpanan). Izin/sakit juga bisa **Pilih dari galeri** untuk surat lama. Absen PKL memakai pola yang sama.
+
+## Perilaku lembar siswa (hasil uji UX)
+- Jenis yang sudah tercatat hari ini bertanda ✓; memilihnya lagi menonaktifkan Kirim ("Masuk sudah tercatat").
+- Masuk dan Pulang masing-masing wajib selfie baru. Berpindah jenis mengosongkan foto; hanya Izin dan Sakit yang berbagi foto surat.
+- Izin/Sakit: Keterangan wajib diisi (kolom di atas), foto opsional.
+- Selama pengiriman (termasuk cek lokasi) tombol terkunci dan berlabel "Mengirim…".
+- Sesudah mengirim, toast menyebut bila absen ditandai terlambat atau di luar zona.
+- Kamera dalam aplikasi dibuka di atas lembar (z-index 3200). Bila menambah lapisan baru di atas lembar ini, beri z-index lebih tinggi dari 3000 lewat `.aks-ov~.<kelas>` di `css/absen-selfie.css`.
+

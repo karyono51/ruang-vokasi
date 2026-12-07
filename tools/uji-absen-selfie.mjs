@@ -203,7 +203,7 @@ X.state.tautan=[{id:t1,rb:'rb1',rn:'X TSM 1',sid:''}];
 const pg=X.pesanGrup(t1);
 T('pesan grup memuat nama rombel dan link laporan, menyebut seluruh siswa',pg.includes('kelas X TSM 1')&&pg.includes('laporan.html?t='+t1)&&/seluruh siswa/.test(pg),pg);
 T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/\(x\.sid\?'':'<button[^\n]*aks-grup/.test(src),null);
-T('aksi grup: konfirmasi privasi dan dijaga peran guru',/if\(a==='aks-grup'\)\{\n  var okg=[^\n]*confirm/.test(src)&&src.indexOf("if(a==='aks-grup')")>src.indexOf("if(!aksStafBoleh())return;"),null);
+T('aksi grup: konfirmasi privasi (dialog dalam aplikasi) dan dijaga peran guru',/if\(a==='aks-grup'\)\{\n  if\(typeof uiOk==='function'\)\{if\(!uiOk\('aksgrup'/.test(src)&&src.indexOf("if(a==='aks-grup')")>src.indexOf("if(!aksStafBoleh())return;"),null);
 
 console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap dibuka)');
 {
@@ -370,5 +370,24 @@ console.log('Lembar guru ringkas');
  T('Segarkan saat offline: tampil "Offline" dan waktu terakhir berhasil',/Offline: menampilkan data terakhir/.test(ov.innerHTML)&&/Terakhir berhasil pukul/.test(ov.innerHTML),null);
  ctx.PK.err=[];ctx.pkLoad=async()=>{};X.state.segarT=0;X.state.segarMsg='';X.state.mode='';
  X.state.msg='';sets.splice(0,sets.length,...setAsli);
+}
+/* ---------- perbaikan UX hasil uji di browser (HP 360x640 dan 390x844) ---------- */
+{
+ const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8'),drive=fs.readFileSync(new URL('../js/lkpd-drive.js',import.meta.url),'utf8');
+ const zl=+(/\.ld-ov\{position:fixed;inset:0;z-index:(\d+)/.exec(drive)||[])[1],za=+(/\.aks-ov\{[^}]*z-index:(\d+)/.exec(css)||[])[1],zk=+(/\.aks-ov~\.ld-ov\{z-index:(\d+)\}/.exec(css)||[])[1];
+ T('kamera dalam aplikasi tampil DI ATAS lembar absen selfie (dulu z-index 1000 < 3000: kamera tersembunyi di belakang lembar)',zk>za&&zk>zl,{zl,za,zk});
+ T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/\(hd\(AKS\.f\.tipe\)\|\|hd\(v\)\)\)AKS\.f\.foto=''/.test(src),null);
+ T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/AKS\.gpsMsg='';aksCatatGps\(\)/.test(src)&&/data-aks-gps/.test(src),null);
+ T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/jaga=!!\(ae&&/.test(src)&&/ta\.setSelectionRange\(ss,se\)/.test(src),null);
+ T('tombol Kirim terkunci dan berlabel \"Mengirim…\" selama proses (juga selama cek lokasi)',/AKS\.kirim=1;AKS\.msg='';aksRenderSiswa\(\)/.test(src)&&/'Mengirim…'/.test(src)&&/var gagal=function\(m\)\{AKS\.kirim=0;/.test(src),null);
+ T('pengiriman gagal membuka kunci dan merender ulang (tombol tidak macet)',/Absen gagal dikirim\. Coba lagi\.'\);aksRenderSiswa\(\)/.test(src),null);
+ T('jenis yang sudah tercatat hari ini bertanda ✓ dan Kirim dinonaktifkan ("sudah tercatat")',/AKS_TIPE\[k\]\+\(a\?' ✓':''\)/.test(src)&&/sudah tercatat'/.test(src),null);
+ T('Izin/Sakit: kolom Keterangan (wajib) di atas foto opsional',/\(hadir\?foto:ket\+foto\)/.test(src),null);
+ T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/Kamu tercatat terlambat/.test(src)&&/di luar zona sekolah, absen ditandai/.test(src),null);
+ T('tanggal ramah baca (Senin, 7 Desember 2026) di kartu Beranda dan lembar',/aksTgl\(pkToday\(\)\)/.test(src)&&/esc\(aksTgl\(t\)\)/.test(src),null);
+ T('pesan WhatsApp memakai nama sekolah aktif, bukan SMK Medina tetap',!/\(SMK Medina\)/.test(src)&&/aksSekolah\(\)/.test(src),null);
+ T('Cabut link memakai dialog dalam aplikasi (uiOk), bukan confirm bawaan',/uiOk\('akscabut'\+v/.test(src),null);
+ T('tombol lembar absen minimal 44 px (tap target)',/\.aks-ov \.btn,\.aks-ov \.chips button\{min-height:44px\}/.test(css),null);
+ T('satu tombol di baris aks-two memakai lebar penuh',/\.aks-two>\.btn:only-child\{grid-column:1\/-1\}/.test(css),null);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');
