@@ -277,7 +277,7 @@ ${kartu}
 <h2 id="fitur">Satu platform, sepuluh modul</h2>
 <ul>${MOD.map((m) => `<li><b>${m[0]}</b>: ${m[1]}</li>`).join('')}</ul>
 <h2 id="tefa">Ruang TeFa</h2>
-<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu lewat tiga tahap: praktik, produksi, dan profesional. Business Center Otomotif adalah unit usaha di Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif.</p>
+<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu. Business Center Otomotif menjadi sub Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif.</p>
 <h2 id="infra">Infrastruktur bersama</h2>
 <p>Database, penyimpanan, PWA, mode offline, dan sinkronisasi dipakai oleh semua modul. Aplikasi dapat dipasang di HP dan tetap bisa dipakai saat sinyal lemah.</p>
 <h2 id="panduan">Panduan dan alat bantu</h2>
@@ -354,11 +354,11 @@ function halaman404() {
 }
 fs.writeFileSync(path.join(root, '404.html'), halaman404());
 
-/* business-center.html: halaman statis yang bisa diindeks untuk Ruang TeFa (versi interaktifnya di ./#business-center) */
+/* business-center.html: halaman statis yang bisa diindeks untuk sub Ruang TeFa (versi interaktifnya di ./#business-center) */
 function bcStatis() {
   const file = 'business-center.html', url = BASE + file, judul = 'Business Center Otomotif';
   const ttl = 'Business Center Otomotif: Alat Bantu Motor' + BRAND;
-  const desk = 'Business Center Otomotif adalah unit usaha Ruang TeFa di Ruang Vokasi: alat bantu hitung, cek gejala, kamus, dan panduan motor untuk peserta didik SMK.';
+  const desk = 'Business Center Otomotif adalah sub Ruang TeFa di Ruang Vokasi: alat bantu hitung, cek gejala, kamus, dan panduan motor untuk peserta didik SMK.';
   if (ttl.length > 60 || desk.length < 110 || desk.length > 160) throw new Error('business-center.html: judul/deskripsi di luar batas (' + ttl.length + '/' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, inLanguage: 'id', dateModified: TGL, image: GAMBAR, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
