@@ -371,3 +371,32 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 @media(min-width:720px){.pb-tf .pb-steps{grid-template-columns:repeat(2,1fr)}}
 .pb-mod4{grid-template-columns:1fr 1fr}@media(max-width:340px){.pb-mod4{grid-template-columns:1fr}}
 .pb-cat+.pb-mod,.pb-cat+.pb-steps{margin-top:14px}
+/* tiga pilar: Belajar, Berkarya, Berkompetensi */
+.pb-pil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.pb-pil button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.pb-pil button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.pb-pil em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.1em;opacity:.7}
+.pb-pil b{font:400 clamp(15px,4.4vw,20px)/1.1 var(--pf,Georgia,serif);overflow-wrap:anywhere}
+.pb-pp{padding:18px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);animation:pbPil .25s ease}
+.pb-pq{margin:0 0 6px;font:400 20px/1.3 var(--pf,Georgia,serif)}
+.pb-pd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.pb-pd div{padding:10px 12px;border-radius:12px;background:var(--accent-soft)}
+.pb-pd dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.pb-pd dd{margin:3px 0 0;font-size:13.5px;font-weight:600;line-height:1.35}
+.pb-ptag{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0}
+.pb-ptag li{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted)}
+@keyframes pbPil{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.pb-pp{animation:none}.pb-pil button{transition:none}}
+.pb-pil{position:relative;padding-bottom:10px}
+.pb-pil::before,.pb-pil::after{content:"";position:absolute;left:0;bottom:0;height:3px;border-radius:3px}
+.pb-pil::before{right:0;background:var(--line)}
+.pb-pil::after{width:calc((var(--p,0) + 1) * 100% / 3);background:var(--accent);transition:width .3s ease}
+.pb-pr{display:inline-flex;gap:2px;padding:3px;margin:4px 0 2px;border-radius:99px;background:var(--accent-soft)}
+.pb-pr button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--accent);font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+.pb-pr button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pb-px{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--accent);border-radius:4px 12px 12px 4px;background:var(--bg)}
+.pb-px figcaption{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.pb-px p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.pb-pn{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pb-pn .btn{display:inline-flex;align-items:center;gap:6px}
+@media(prefers-reduced-motion:reduce){.pb-pil::after{transition:none}}
