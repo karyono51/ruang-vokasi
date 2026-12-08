@@ -35,7 +35,14 @@ ctx.location.hash = '#business-center'; const hb = ctx.viewLogin(); ctx.location
 ok(hb.includes('Business Center Otomotif') && hb.includes('data-pb="beranda"') && hb.includes('pb-bc') && !/gratis/i.test(hb) && !h.includes('id="alat"') && !h.includes('id="teknologi"') && !h.includes('class="pb-tips"'), 'Business Center Otomotif: halaman sendiri berisi semua konten otomotif; beranda tidak lagi memuatnya');
 ok(hb.includes('class="pb-jump"') && ['alat', 'gejala', 'tips', 'teknologi', 'panduan', 'tanya-oto'].every((x) => hb.includes('data-v="' + x + '"') && hb.includes('id="' + x + '"')) && hb.includes('class="pb-tkl ring"') && hb.includes('data-pb="tkall"'), 'Business Center: navigasi lompat ke tiap bagian, daftar teknologi diringkas dengan tombol tampilkan semua');
 ctx.location.hash = '#gejala'; { const hg = ctx.viewLogin(); ok(hg.includes('pb-bc') && hg.includes('id="gejala"') && /Business Center Otomotif \| Ruang Vokasi/.test(ctx.window.pubJudul()), 'tautan dalam #gejala membuka halaman Business Center dan judul tab ikut'); } ctx.location.hash = '';
-ok(h.includes('data-pb="bc"') && h.includes('class="pb-sub pb-bcc"') && h.includes('class="pb-bcs"') && !h.includes('data-pb="pustaka"'), 'kartu Business Center di Ruang TeFa: ringkasan, tiga angka, tombol membuka halaman');
+/* halaman Ruang TeFa (#tefa): halaman sendiri; beranda hanya memuat ringkasan dan tautan */
+ctx.location.hash = '#tefa'; const ht = ctx.viewLogin(); const jtf = ctx.window.pubJudul(); ctx.location.hash = '';
+ok(ht.includes('pb-tf') && ht.includes('<h1 id="pb-jd">Ruang TeFa</h1>') && ht.includes('data-pb="beranda"') && /Ruang TeFa: Teaching Factory SMK \| Ruang Vokasi/.test(jtf) && (ht.match(/<h1/g) || []).length === 1, 'Ruang TeFa: halaman sendiri dengan satu h1 dan judul tab ikut');
+ok(['tf-apa', 'tf-isi', 'tf-alur', 'tf-peran', 'unit', 'tf-tanya'].every((x) => ht.includes('id="' + x + '"') && ht.includes('data-v="' + x + '"')) && ht.includes('class="pb-jump"') && (ht.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 4 && ht.includes('class="pb-steps"') && (ht.match(/<em>/g) || []).length === 6, 'Ruang TeFa: navigasi lompat, alur kerja enam langkah, peran, dan FAQ tampil');
+ok(ht.includes('class="pb-sub pb-bcc"') && ht.includes('class="pb-bcs"') && ht.includes('href="business-center.html" data-pb="bc"') && !ht.includes('id="alat"') && !ht.includes('class="pb-tips"') && !/gratis/i.test(ht), 'Ruang TeFa memuat kartu Business Center (tautan sungguhan) tanpa isi otomotifnya');
+ok(!h.includes('pb-tf"') && !h.includes('id="tf-alur"') && !h.includes('class="pb-sub pb-bcc"') && h.includes('id="tefa-ringkas"') && h.includes('href="tefa.html" data-pb="tefa"') && h.includes('Buka halaman Ruang TeFa'), 'beranda: bagian TeFa diringkas dengan tautan ke halamannya, isi lengkap tidak lagi di beranda');
+ok(hb.includes('href="tefa.html" data-pb="tefa"') && hb.includes('data-pb="tefabalik"') && !hb.includes('<button type="button" class="pb-back" data-pb="beranda">'), 'Business Center: remah roti dan tombol kembali menuju Ruang TeFa');
+ok(js.includes("else if(a==='tefa'") && js.includes("a==='tefabalik'") && js.includes("history.state.pg") && js.includes('e.preventDefault()') && /metaKey\|\|e\.ctrlKey/.test(js), 'rute #tefa: tombol, kembali, guard riwayat, dan klik dengan Ctrl/Cmd tetap ke halaman statis');
 ok(h.includes('<main>') && hb.includes('kamus-otomotif.html') && h.includes('<details '), 'beranda semantik: main, tautan panduan, FAQ');
 ok(/class="pb( pb-pribadi)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 && !h.includes('name="nama"'), 'awal: beranda publik hanya memuat form masuk (tanpa formulir daftar)');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => hb.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
@@ -78,8 +85,9 @@ ctx.location.hash = ''; ctx.A.err = 'salah';
 ok(ctx.viewLogin().includes('login'), 'galat login tetap di layar login');
 /* kalkulator: jalankan hitung() lewat pembungkus kecil di konteks yang sama */
 const jalan = (tab, v) => { Object.keys(inputs).forEach((k) => delete inputs[k]); for (const k in v) inputs[k] = { value: v[k] }; vm.runInContext(`P.tab='${tab}'`, ctx); };
-vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus,konvAll:konvAll,isi:isi,tabAwal:tabAwal,KV:KV,TOOLS:TOOLS,PAGES:PAGES,FAQ:FAQ}})();'), ctx);
+vm.runInContext(js.replace('(function(){', 'var __pb=(function(){').replace(/\}\)\(\);\s*$/, 'return {P:P,hitung:hitung,bodyKalk:bodyKalk,bodySiap:bodySiap,bodyGejala:bodyGejala,listKamus:listKamus,konvAll:konvAll,isi:isi,tabAwal:tabAwal,KV:KV,TOOLS:TOOLS,PAGES:PAGES,FAQ:FAQ,TFU:TFU,TFALUR:TFALUR,TFPERAN:TFPERAN,TFFAQ:TFFAQ}})();'), ctx);
 const T = ctx.__pb;
+ok(T.TFU.length === 4 && T.TFALUR.length === 6 && T.TFPERAN.length === 4 && T.TFFAQ.length === 4, 'data TeFa: 4 bagian, 6 langkah, 4 peran, 4 pertanyaan');
 /* popup masuk (beranda pribadi): tanpa subjudul peran, form ringkas, animasi, galat tampil di dalam popup */
 { ctx.A.err = ''; ctx.location.hash = ''; T.P.lg = 0; T.P.id = '';
   let b = ctx.viewLogin();
@@ -135,7 +143,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
   ok(idj.length === T.PAGES.length && idj.length === 17 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 17 panduan sama dengan PAGES, posisi berurutan');
   ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
-  ok((smap.match(/<loc>/g) || []).length === 22 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 22 && !smap.includes('404.html'), 'sitemap: 22 alamat (beranda, Business Center, tentang, 17 panduan, 2 sekolah), tanggal sama, tanpa 404'); }
+  ok((smap.match(/<loc>/g) || []).length === 23 && (smap.match(/<lastmod>2026-12-08<\/lastmod>/g) || []).length === 4 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 19 && !smap.includes('404.html'), 'sitemap: 23 alamat (beranda, Ruang TeFa, Business Center, tentang, 17 panduan, 2 sekolah); 4 halaman yang berubah bertanggal 2026-12-08, sisanya tetap; tanpa 404'); }
 { /* beranda, tentang, 404 */
   const hd = (x) => x.split('</head>')[0];
   const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
@@ -215,5 +223,10 @@ ok(/kaki|pointerdown/.test(js) && js.includes('scroll') && !/localStorage/.test(
 /* halaman statis Business Center dan robots.txt */
 { const bcs = r('business-center.html'), rb = r('robots.txt');
   ok(bcs.includes('<link rel="canonical" href="https://karyono51.github.io/ruang-vokasi/business-center.html">') && bcs.includes('BreadcrumbList') && bcs.includes('CollectionPage') && bcs.includes('href="./#business-center"') && (bcs.match(/<h1>/g) || []).length === 1 && T.PAGES.every((x) => bcs.includes('href="' + x[0] + '"')) && !/gratis|appwrite/i.test(bcs), 'business-center.html: canonical, JSON-LD, satu h1, tautan ke semua panduan dan ke versi interaktif');
+  { const tf = r('tefa.html'), sm = r('sitemap.xml'), tt = /<title>([^<]*)<\/title>/.exec(tf)[1], dd = /name="description" content="([^"]*)"/.exec(tf)[1];
+    ok(tf.includes('<link rel="canonical" href="https://karyono51.github.io/ruang-vokasi/tefa.html">') && tt.length <= 60 && dd.length >= 110 && dd.length <= 160 && (tf.match(/<h1>/g) || []).length === 1 && tf.includes('"@type":"FAQPage"') && tf.includes('"@type":"BreadcrumbList"') && tf.includes('href="./#tefa"') && tf.includes('href="business-center.html"') && T.TFFAQ.every((x) => tf.includes('<h3>' + x[0] + '</h3>')) && T.TFALUR.every((x) => tf.includes(x[0])), 'tefa.html: canonical, judul dan deskripsi dalam batas, satu h1, FAQPage, breadcrumb, tautan ke versi interaktif dan Business Center');
+    ok(sm.includes('<loc>https://karyono51.github.io/ruang-vokasi/tefa.html</loc>') && r('index.html').includes('href="tefa.html"') && r('404.html').includes('https://karyono51.github.io/ruang-vokasi/tefa.html') && r('tentang.html').includes('href="tefa.html"') && r('kalkulator-motor.html').includes('href="tefa.html"'), 'tefa.html masuk sitemap dan ditautkan dari noscript beranda, 404, tentang, dan footer semua halaman');
+    ok(bcs.includes('"position":3') && bcs.includes('href="tefa.html"') && bcs.includes('tefa.html#halaman'), 'business-center.html: breadcrumb tiga tingkat (Beranda, Ruang TeFa, Business Center) dan terhubung ke tefa.html');
+    const js2 = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(tf)[1]); ok(Array.isArray(js2['@graph']) && js2['@graph'].length === 5, 'tefa.html: JSON-LD valid (CollectionPage, BreadcrumbList, FAQPage, Person, Organization)'); }
   ok(rb.includes('Sitemap: https://karyono51.github.io/ruang-vokasi/sitemap.xml') && rb.includes('Allow: /') && !/Disallow: \/\s*$/m.test(rb), 'robots.txt: mengizinkan semua dan menunjuk sitemap'); }
 console.log(`publik dan SEO: ${lulus} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

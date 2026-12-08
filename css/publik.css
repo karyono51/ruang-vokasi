@@ -354,3 +354,20 @@ body:has(.pb-lgw:not(.out)){overflow:hidden}
 :focus-visible{scroll-margin-top:96px}
 .pb-topb.pb-rv{display:inline-flex;align-items:center;line-height:0;overflow:visible;flex:0 1 auto}.pb-topb.pb-rv img{display:block;height:38px;width:auto;max-width:100%}
 @media(max-width:340px){.pb-topb.pb-rv img{height:32px}}
+
+/* ---- Ruang TeFa: halaman sendiri (#tefa, tefa.html) dan ringkasan di beranda ---- */
+.pb-tf .pb-hero::before{content:"● Teaching Factory"}
+.pb-bc .pb-crumb a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.pb-bc .pb-crumb a:hover{border-bottom-color:currentColor}.pb-bc .pb-crumb a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.pb-bcc a.pb-bcb{text-decoration:none}
+.pb-tfb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:14px;padding:0 22px;border-radius:99px;text-decoration:none;font-weight:700}
+.pb-tfb svg{transition:transform .2s}@media(hover:hover){.pb-tfb:hover svg{transform:translateX(4px)}}
+.pb-tfb:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pb-tf .pb-steps{counter-reset:tf}
+.pb-tfp li b{font-size:15px}
+.pb-tf .pb-h{scroll-margin-top:120px}
+.pb-tf .pb-cat{font-size:15px;line-height:1.6;max-width:42em}
+.pb-tf .pb-pts{display:flex}
+@media(min-width:720px){.pb-tf .pb-steps{grid-template-columns:repeat(2,1fr)}}
+.pb-mod4{grid-template-columns:1fr 1fr}@media(max-width:340px){.pb-mod4{grid-template-columns:1fr}}
+.pb-cat+.pb-mod,.pb-cat+.pb-steps{margin-top:14px}

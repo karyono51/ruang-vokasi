@@ -10,8 +10,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(path.join(root, 'js/publik.js'), 'utf8');
 const bagian = src.slice(src.indexOf('var TOOLS='), src.indexOf('function f(x,d)'));
 const D = {}; vm.createContext(D);
-vm.runInContext(bagian + ';this.D={TOOLS:TOOLS,SV:SV,SP:SP,G:G,KM:KM,TIPS:TIPS,PAGES:PAGES,FAQ:FAQ,PFAQ:PFAQ,MOD:MOD,MIL:MIL}', D);
-const { SV, SP, G, KM, TIPS, PAGES, FAQ, PFAQ, MOD, MIL } = D.D;
+vm.runInContext(bagian + ';this.D={TOOLS:TOOLS,SV:SV,SP:SP,G:G,KM:KM,TIPS:TIPS,PAGES:PAGES,FAQ:FAQ,PFAQ:PFAQ,MOD:MOD,MIL:MIL,TFU:TFU,TFALUR:TFALUR,TFPERAN:TFPERAN,TFFAQ:TFFAQ}', D);
+const { SV, SP, G, KM, TIPS, PAGES, FAQ, PFAQ, MOD, MIL, TFU, TFALUR, TFPERAN, TFFAQ } = D.D;
 /* satuan konversi: satu sumber di js/publik.js (KV) */
 vm.runInContext(src.slice(src.indexOf('var KV='), src.indexOf('function angka')) + ';this.KV=KV', D);
 const KV = D.KV;
@@ -133,6 +133,8 @@ const isi = {
 const CSS = ':root{color-scheme:light dark;--bg:#F2F5FA;--sf:#fff;--ink:#121C2B;--mu:#56657C;--ln:#D9E1EC;--ac:#0F2B50;--rd:#D0101E}@media(prefers-color-scheme:dark){:root{--bg:#0A1220;--sf:#101B2E;--ink:#E6EDF7;--mu:#9FB1C9;--ln:#22314A;--ac:#8DB8F2;--rd:#FF6B76}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Plus Jakarta Sans",system-ui,sans-serif}a{color:var(--ac)}header{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--ac) 0 72%,var(--rd) 72% 100%) 1;background:var(--sf)}.w{max-width:680px;margin:0 auto;padding:0 18px}header .w{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}header b{flex:1;font-size:15px}.btn{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--ac);color:var(--bg);font-weight:700;text-decoration:none}nav.bc{font-size:13px;color:var(--mu);padding:14px 0 0}h1{font-size:clamp(25px,6vw,32px);line-height:1.2;margin:10px 0 12px;letter-spacing:-.02em}h2{font-size:20px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--ln)}li{margin:6px 0}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;color:var(--mu)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln)}.cta{margin:30px 0;padding:18px;border-radius:18px;background:var(--sf);border:1px solid var(--ln)}.cta p{margin:0 0 12px}footer{margin-top:36px;padding:20px 0 40px;border-top:1px solid var(--ln);font-size:13.5px;color:var(--mu)}address{font-style:normal;margin:4px 0 10px}ul.l{list-style:none;padding:0}ul.l li{margin:8px 0}';
 /* ====================== SEO: judul, deskripsi, penulis, gambar pratinjau ====================== */
 const TGL_ID = '6 Desember 2026', TGL_TERBIT = '2026-12-02';
+/* halaman yang isinya berubah pada rilis terakhir memakai tanggal ini; halaman lain tetap TGL supaya lastmod tidak naik tanpa perubahan isi */
+const TGL2 = '2026-12-08', TGL2_ID = '8 Desember 2026';
 const OG = BASE + 'assets/og-ruang-vokasi.jpg';
 const OG_ALT = 'Ruang Vokasi: Belajar. Berkarya. Berkompetensi. Platform pembelajaran vokasi Indonesia';
 const BRAND = ' | Ruang Vokasi';
@@ -181,7 +183,7 @@ const CSS2 = CSS + '.meta{font-size:13px;color:var(--mu);margin:-4px 0 14px}.toc
   + 'nav.bc a,.meta a{display:inline-block;padding:14px 6px;margin:-14px -6px}ul.l li{margin:0;border-bottom:1px solid var(--ln)}ul.l li:last-child{border-bottom:0}ul.l a{display:block;padding:12px 2px;min-height:44px}.toc ul{list-style:none;padding-left:0}.toc li{margin:0}.toc a{display:block;padding:11px 0;min-height:44px}footer a{display:inline-block;padding:11px 4px}.btn{min-height:44px}.btn.blok{display:block;text-align:center;padding:13px 16px;margin:10px 0 4px;min-height:48px}';
 
 /* satu sumber meta SEO untuk semua halaman dan beranda (dipakai juga untuk menimpa kepala index.html) */
-const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1', terbit, bagian }) => [
+const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1', terbit, bagian, ubah = TGL }) => [
   `<title>${e(ttl)}</title>`,
   `<meta name="description" content="${e(desk)}">`,
   `<meta name="robots" content="${robots}">`,
@@ -190,11 +192,11 @@ const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-
   `<link rel="alternate" hreflang="id" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}">`,
   `<meta property="og:type" content="${tipe}"><meta property="og:title" content="${e(ttl)}"><meta property="og:description" content="${e(desk)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="Ruang Vokasi"><meta property="og:locale" content="id_ID">`,
   `<meta property="og:image" content="${OG}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(OG_ALT)}">`,
-  ...(tipe === 'article' ? [`<meta property="article:published_time" content="${terbit || TGL_TERBIT}"><meta property="article:modified_time" content="${TGL}"><meta property="article:section" content="${e(bagian || 'Panduan motor')}">`] : []),
+  ...(tipe === 'article' ? [`<meta property="article:published_time" content="${terbit || TGL_TERBIT}"><meta property="article:modified_time" content="${ubah}"><meta property="article:section" content="${e(bagian || 'Panduan motor')}">`] : []),
   `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(ttl)}"><meta name="twitter:description" content="${e(desk)}"><meta name="twitter:image" content="${OG}"><meta name="twitter:image:alt" content="${e(OG_ALT)}">`
 ].join('\n');
 
-const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.<a href="./">Beranda</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 Ruang Vokasi | supported by @pakar1501</div></footer>`;
+const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.<a href="./">Beranda</a> · <a href="tefa.html">Ruang TeFa</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 Ruang Vokasi | supported by @pakar1501</div></footer>`;
 const kepalaHalaman = `<header><div class="w"><b>Ruang Vokasi</b><a class="btn" href="./">Beranda</a></div></header>`;
 const ikon = '<meta name="theme-color" content="#0F2B50">\n<link rel="icon" href="assets/favicon.png">\n<link rel="apple-touch-icon" href="assets/icon-192.png">';
 const bungkus = ({ meta, ld, isiBody, css = CSS2, ikonHtml = ikon }) => `<!doctype html>
@@ -214,7 +216,7 @@ ${kakiHalaman}
 </body>
 </html>
 `;
-const crumbs = (nama, url) => ({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Beranda', item: BASE }, { '@type': 'ListItem', position: 2, name: nama, item: url }] });
+const crumbs = (nama, url, induk) => ({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Beranda', item: BASE }, ...(induk ? [{ '@type': 'ListItem', position: 2, name: induk[0], item: induk[1] }] : []), { '@type': 'ListItem', position: induk ? 3 : 2, name: nama, item: url }] });
 const bylineHtml = (tgl = TGL, tglId = TGL_ID) => `<p class="meta">Oleh <a href="tentang.html">Kang Nono (Karyono, S.T.)</a>, guru Teknik Bisnis Sepeda Motor · Diperbarui <time datetime="${tgl}">${tglId}</time></p>`;
 
 function halaman(p) {
@@ -260,7 +262,7 @@ function tentang() {
   const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi: Platform Pembelajaran SMK', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Lengkap dengan alat bantu otomotif.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('tentang.html: judul atau deskripsi terlalu panjang (' + ttl.length + ', ' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, about: [{ '@id': ORG_ID }, { '@id': PERSON_ID }], primaryImageOfPage: GAMBAR },
+    { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL2, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, about: [{ '@id': ORG_ID }, { '@id': PERSON_ID }], primaryImageOfPage: GAMBAR },
     crumbs('Tentang', url), PENULIS, ORG] };
   const kartu = `<section class="merek" aria-label="Identitas Ruang Vokasi"><div class="mk-h"><span class="mk-ic">${TOPI}</span><div><b>RUANG VOKASI</b><small>INDONESIAN VOCATIONAL LEARNING PLATFORM</small></div></div><hr><p class="mk-t">Belajar. Berkarya. Berkompetensi.</p><p>Platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK.</p><ul>${TAG.map((t) => `<li>${t}</li>`).join('')}</ul><p class="mk-f">PLATFORM PEMBELAJARAN VOKASI INDONESIA</p></section>`;
   return bungkus({
@@ -277,7 +279,7 @@ ${kartu}
 <h2 id="fitur">Satu platform, sepuluh modul</h2>
 <ul>${MOD.map((m) => `<li><b>${m[0]}</b>: ${m[1]}</li>`).join('')}</ul>
 <h2 id="tefa">Ruang TeFa</h2>
-<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu. Business Center Otomotif menjadi sub Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif.</p>
+<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu. Business Center Otomotif menjadi sub Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif. <a href="tefa.html">Baca selengkapnya tentang Ruang TeFa</a>.</p>
 <h2 id="infra">Infrastruktur bersama</h2>
 <p>Database, penyimpanan, PWA, mode offline, dan sinkronisasi dipakai oleh semua modul. Aplikasi dapat dipasang di HP dan tetap bisa dipakai saat sinyal lemah.</p>
 <h2 id="panduan">Panduan dan alat bantu</h2>
@@ -350,9 +352,52 @@ function halaman404() {
   const lis = PAGES.map((x) => `<li><a href="${BASE}${x[0]}">${e(x[1])}</a></li>`).join('');
   const html = bungkus({ meta, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Halaman tidak ditemukan', url: BASE }, ikonHtml: ik,
     isiBody: `<main class="w"><h1>Halaman tidak ditemukan</h1><p>Alamat yang Anda buka tidak ada atau sudah dipindah. Mulai dari beranda Ruang Vokasi, atau pilih panduan berikut.</p><ul class="l">${lis}</ul><p><a class="btn" href="${BASE}">Ke beranda</a></p></main>` });
-  return html.replace(/href="(\.\/|tentang\.html|business-center\.html|sitemap\.xml)"/g, (m, h) => `href="${BASE}${h === './' ? '' : h}"`);
+  return html.replace(/href="(\.\/|tentang\.html|tefa\.html|business-center\.html|sitemap\.xml)"/g, (m, h) => `href="${BASE}${h === './' ? '' : h}"`);
 }
 fs.writeFileSync(path.join(root, '404.html'), halaman404());
+
+/* tefa.html: halaman statis yang bisa diindeks untuk Ruang TeFa (versi interaktifnya di ./#tefa). Isi dari TFU, TFALUR, TFPERAN, TFFAQ di js/publik.js (satu sumber) */
+function tefaStatis() {
+  const file = 'tefa.html', url = BASE + file, judul = 'Ruang TeFa';
+  const ttl = 'Ruang TeFa: Teaching Factory SMK' + BRAND;
+  const desk = 'Ruang TeFa (Teaching Factory) di Ruang Vokasi: alur kerja dari order sampai penilaian, peran peserta didik, dan unit usaha Business Center Otomotif.';
+  if (ttl.length > 60 || desk.length < 110 || desk.length > 160) throw new Error('tefa.html: judul/deskripsi di luar batas (' + ttl.length + '/' + desk.length + ')');
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: 'Ruang TeFa: Teaching Factory SMK', description: desk, url, inLanguage: 'id', datePublished: TGL2, dateModified: TGL2, image: GAMBAR, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
+      about: { '@type': 'Thing', name: 'Teaching Factory', description: 'Model pembelajaran SMK berbasis produksi barang atau jasa nyata dengan standar dan prosedur kerja industri.' },
+      hasPart: [{ '@type': 'CollectionPage', '@id': BASE + 'business-center.html#halaman', name: 'Business Center Otomotif', url: BASE + 'business-center.html' }] },
+    crumbs(judul, url),
+    { '@type': 'FAQPage', '@id': url + '#faq', mainEntity: TFFAQ.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
+    PENULIS, ORG] };
+  const ids = new Set(), hs = [];
+  const tambahId = (html) => html.replace(/<h2>(.*?)<\/h2>/g, (m, t) => { let id = slug(t.replace(/<[^>]+>/g, '')) || 'bagian', n = 2, b = id; while (ids.has(id)) id = b + '-' + n++; ids.add(id); hs.push([id, t]); return `<h2 id="${id}">${t}</h2>`; });
+  const badan = tambahId(`<h2>Apa itu Teaching Factory?</h2>
+<p>Teaching Factory (TeFa) adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Berbeda dari PKL yang berlangsung di dunia usaha atau industri, TeFa berjalan di sekolah dengan suasana dan standar kerja yang meniru industri.</p>
+<h2>Yang dikelola Ruang TeFa</h2>
+<ul>${TFU.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
+<h2>Alur kerja TeFa</h2>
+<ol>${TFALUR.map((m) => `<li><b>${e(m[0])}.</b> ${e(m[1])}</li>`).join('')}</ol>
+<h2>Peran peserta didik</h2>
+<p>Contoh pembagian tugas yang dijalankan bergiliran agar semua peserta didik merasakan tiap peran.</p>
+<ul>${TFPERAN.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
+<h2>Unit usaha: Business Center Otomotif</h2>
+<p>Unit usaha otomotif di dalam Ruang TeFa. Peserta didik belajar lewat pekerjaan nyata, ditambah pustaka alat bantu hitung, ${G.length} panduan gejala, dan ${KM.length} istilah kamus otomotif. Selengkapnya ada di halaman <a href="business-center.html">Business Center Otomotif</a>.</p>`);
+  const toc = `<nav class="toc" aria-label="Isi halaman"><b>Isi halaman</b><ul>${hs.map((h) => `<li><a href="#${h[0]}">${h[1]}</a></li>`).join('')}<li><a href="#pertanyaan-umum">Pertanyaan umum</a></li></ul></nav>`;
+  const faq = `<h2 id="pertanyaan-umum">Pertanyaan umum</h2><div class="faq">${TFFAQ.map((x) => `<h3>${e(x[0])}</h3><p>${e(x[1])}</p>`).join('')}</div>`;
+  return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL2, ubah: TGL2, bagian: 'Ruang TeFa' }), ld, isiBody: `<main class="w">
+<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › ${e(judul)}</nav>
+<h1>${e(judul)}</h1>
+${bylineHtml(TGL2, TGL2_ID)}
+<p>Teaching Factory: peserta didik SMK belajar lewat produk dan jasa nyata, dengan standar dan prosedur kerja industri.</p>
+${toc}
+${badan}
+${faq}
+<div class="cta"><p><b>Versi interaktifnya berjalan di ponsel.</b> Bisa dibuka tanpa login.</p><a class="btn" href="./#tefa">Buka Ruang TeFa</a></div>
+<h2>Halaman terkait</h2>
+<ul class="l"><li><a href="business-center.html">Business Center Otomotif: alat bantu dan panduan motor</a></li><li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li><li><a href="./">Beranda Ruang Vokasi</a></li></ul>
+</main>` });
+}
+fs.writeFileSync(path.join(root, 'tefa.html'), tefaStatis());
 
 /* business-center.html: halaman statis yang bisa diindeks untuk sub Ruang TeFa (versi interaktifnya di ./#business-center) */
 function bcStatis() {
@@ -361,14 +406,14 @@ function bcStatis() {
   const desk = 'Business Center Otomotif adalah sub Ruang TeFa di Ruang Vokasi: alat bantu hitung, cek gejala, kamus, dan panduan motor untuk peserta didik SMK.';
   if (ttl.length > 60 || desk.length < 110 || desk.length > 160) throw new Error('business-center.html: judul/deskripsi di luar batas (' + ttl.length + '/' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, inLanguage: 'id', dateModified: TGL, image: GAMBAR, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
+    { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, inLanguage: 'id', dateModified: TGL2, image: GAMBAR, isPartOf: { '@id': BASE + 'tefa.html#halaman' }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
       mainEntity: { '@type': 'ItemList', itemListElement: PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] })) } },
-    crumbs(judul, url), PENULIS, ORG] };
+    crumbs(judul, url, ['Ruang TeFa', BASE + 'tefa.html']), PENULIS, ORG] };
   const daftar = PAGES.map((x) => `<li><a href="${x[0]}"><b>${e(x[1])}</b><span>${e(x[2] || '')}</span></a></li>`).join('');
-  return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL, bagian: 'Ruang TeFa' }), ld, isiBody: `<main class="w">
-<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › ${e(judul)}</nav>
+  return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL, ubah: TGL2, bagian: 'Ruang TeFa' }), ld, isiBody: `<main class="w">
+<nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › <a href="tefa.html">Ruang TeFa</a> › ${e(judul)}</nav>
 <h1>${e(judul)}</h1>
-${bylineHtml()}
+${bylineHtml(TGL2, TGL2_ID)}
 <p>Business Center Otomotif adalah unit usaha otomotif di dalam Ruang TeFa (Teaching Factory) pada Ruang Vokasi. Di sini peserta didik belajar lewat pekerjaan nyata: layanan servis yang tercatat rapi, ditambah pustaka alat bantu, panduan, dan kamus otomotif yang bisa dipakai kapan saja.</p>
 <div class="cta"><p><b>Versi interaktifnya berjalan di ponsel.</b> Pencarian cepat, ${G.length} panduan gejala, dan ${KM.length} istilah kamus.</p><a class="btn" href="./#business-center">Buka Business Center</a></div>
 <h2 id="isi">Isi Business Center</h2>
@@ -376,15 +421,15 @@ ${bylineHtml()}
 <h2 id="panduan">Panduan lengkap</h2>
 <ul class="l">${daftar}</ul>
 <h2 id="tefa">Tentang Ruang TeFa</h2>
-<p>Teaching Factory adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Ruang TeFa membantu mencatat, mengelola, dan menilai kegiatan itu dalam satu tempat. <a href="./">Kembali ke beranda Ruang Vokasi</a>.</p>
+<p>Teaching Factory adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Ruang TeFa membantu mencatat, mengelola, dan menilai kegiatan itu dalam satu tempat. <a href="tefa.html">Baca halaman Ruang TeFa</a> atau <a href="./">kembali ke beranda Ruang Vokasi</a>.</p>
 </main>` });
 }
 fs.writeFileSync(path.join(root, 'business-center.html'), bcStatis());
 fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + 'sitemap.xml\n');
 
 /* sitemap.xml: beranda, tentang, semua panduan (404.html sengaja tidak ada) */
-const urls = [BASE, BASE + 'business-center.html', BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
-fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => ` <url><loc>${u}</loc><lastmod>${TGL}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+const urls = [BASE, BASE + 'tefa.html', BASE + 'business-center.html', BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
+fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => ` <url><loc>${u}</loc><lastmod>${[BASE, BASE + 'tefa.html', BASE + 'business-center.html', BASE + 'tentang.html'].includes(u) ? TGL2 : TGL}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
 /* index.html: kepala SEO, JSON-LD (penulis, FAQ, daftar panduan, halaman) dan isi <noscript> disamakan dengan data di atas. Aman dijalankan berulang */
 function patchIndex() {
@@ -401,7 +446,7 @@ function patchIndex() {
   const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
   const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
-  g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL, author: { '@id': PERSON_ID } },
+  g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL2, author: { '@id': PERSON_ID } },
     { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: PFAQ.concat(FAQ).map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
     PENULIS, ORG);
   /* Ruang Vokasi berdiri sendiri: tidak ada rujukan ke sekolah di data terstruktur beranda */
@@ -409,7 +454,7 @@ function patchIndex() {
     g.length = 0; g.push(...JSON.parse(bersih)); }
   j['@graph'] = g;
   h = h.replace(m[0], () => `<script type="application/ld+json">${JSON.stringify(j)}</script>`);
-  const ul = '<ul><li><a href="business-center.html">Business Center Otomotif: alat bantu dan panduan motor</a></li>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
+  const ul = '<ul><li><a href="tefa.html">Ruang TeFa: Teaching Factory SMK</a></li><li><a href="business-center.html">Business Center Otomotif: alat bantu dan panduan motor</a></li>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
   if (!/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/.test(h)) throw new Error('index.html: isi noscript tidak ditemukan');
   h = h.replace(/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/, (a, b) => b + ul);
   fs.writeFileSync(fp, h);

@@ -27,7 +27,7 @@ Urutan: Beranda, Pembelajaran, Uji Kompetensi (UKK), CBT dan bank soal, Nilai da
 Contoh `#rekap-nilai`, `#lkpd-kelas-x`, `#ukk-kelas-xi`. Bisa digabung dengan sekolah: `?s=medina#pkl`. Sebelum masuk, tujuan diingat lalu dibuka setelah login, hanya bila menu tersedia untuk peran aktif. Riwayat peramban tidak bertambah, jadi tombol back tetap seperti semula. Di SEB/Exambro alamat tidak diubah. Siswa yang sedang ujian tidak bisa pindah lewat alamat.
 
 ## SEO
-Yang bisa diindeks hanya halaman publik: `index.html` (beranda), `tentang.html`, dan 10 panduan statis. Menu di balik login tidak diindeks, dan alamat `#...` tidak dihitung sebagai halaman terpisah. `404.html` sengaja `noindex` dan tidak masuk sitemap.
+Yang bisa diindeks hanya halaman publik: `index.html` (beranda), **`tefa.html` (Ruang TeFa)**, `business-center.html`, `tentang.html`, dan panduan statis. Hierarki: Beranda, Ruang TeFa, Business Center, panduan. Halaman TeFa interaktif ada di `#tefa`; isi TeFa satu sumber di `js/publik.js` (`TFU`, `TFALUR`, `TFPERAN`, `TFFAQ`). Menu di balik login tidak diindeks, dan alamat `#...` tidak dihitung sebagai halaman terpisah. `404.html` sengaja `noindex` dan tidak masuk sitemap.
 
 ### Satu sumber: `tools/bangun-seo.mjs`
 Jalankan `node tools/bangun-seo.mjs` setiap mengubah isi, judul, atau daftar panduan. Alat ini menulis ulang 10 panduan, `tentang.html`, `404.html`, `sitemap.xml`, dan kepala SEO, JSON-LD, serta isi `<noscript>` di `index.html`. Daftar panduan (`PAGES`) dan FAQ diambil dari `js/publik.js`, teknologi dari `TEK`. Panduan baru: tambahkan ke `PAGES`, isi konten di `isi`, isi `SEO`, tambahkan ke `LOCAL` di `service-worker.js`, lalu jalankan alatnya. Alat berhenti dengan pesan bila judul lebih dari 60 huruf (termasuk " | Ruang Vokasi") atau deskripsi di luar 110 sampai 160 huruf.
@@ -45,7 +45,7 @@ Jalankan `node tools/bangun-seo.mjs` setiap mengubah isi, judul, atau daftar pan
 
 Setelah deploy:
 1. Google Search Console, tambah properti *URL prefix* `https://karyono51.github.io/ruang-vokasi/`.
-2. Kirim `sitemap.xml` (12 alamat; pintu sekolah `smk-*/` sengaja tidak masuk). (`robots.txt` tidak dibuat: pada situs proyek GitHub Pages, mesin pencari hanya membaca robots.txt di akar domain.) Bing Webmaster Tools bisa mengimpor properti dari Search Console.
+2. Kirim `sitemap.xml` (23 alamat, termasuk `tefa.html`; pintu sekolah `smk-*/` sengaja tidak masuk). (`robots.txt` tidak dibuat: pada situs proyek GitHub Pages, mesin pencari hanya membaca robots.txt di akar domain.) Bing Webmaster Tools bisa mengimpor properti dari Search Console.
 3. Inspeksi URL beranda, tentang, dan panduan baru lalu *Minta pengindeksan*. Setelah itu cek laporan *Hasil kaya* untuk FAQ dan breadcrumb.
 4. Uji pratinjau tautan di WhatsApp dan Facebook Sharing Debugger (gambar 1200x630 baru dibaca ulang setelah cache mereka dibersihkan).
 5. Pasang tautan ke aplikasi dari situs atau media sosial resmi sekolah dan akun @pakar1501.
