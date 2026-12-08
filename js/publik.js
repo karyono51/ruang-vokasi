@@ -255,9 +255,9 @@ function pilPilih(i,fokus){P.pl=i;var w=document.getElementById('pb-ppw');if(w)w
  try{history.replaceState(history.state,'',location.pathname+location.search+'#'+PIL[i].id)}catch(e){}}
 function platformHtml(){
  var grup=MOD_GRUP.map(function(g){return '<h3 class="pb-gh">'+g[0]+'</h3>'+modList(g[1])}).join('');
- return pilarHtml()+'<h2 class="pb-h" id="fitur">Satu platform, semua kebutuhan vokasi<small>Sepuluh modul yang saling terhubung</small></h2>'+grup+
+ return '<h2 class="pb-h" id="fitur">Satu platform, semua kebutuhan vokasi<small>Sepuluh modul yang saling terhubung</small></h2>'+grup+
   '<h2 class="pb-h">Infrastruktur bersama<small>Dipakai oleh semua modul</small></h2><ul class="pb-chips">'+['Database','Storage','PWA','Offline','Sinkronisasi'].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><p class="pb-cat">Pasang di HP seperti aplikasi. Data tersimpan di perangkat saat sinyal lemah, lalu tersinkron otomatis ketika koneksi kembali.</p>'+
-  tefaRingkas()+
+  pilarHtml()+tefaRingkas()+
   '<h2 class="pb-h" id="tanya">Pertanyaan umum<small>Seputar Ruang Vokasi</small></h2>'+faqHtml(PFAQ)}
 function sekolahHtml(k){
  return '<h2 class="pb-h" id="fitur">Layanan aplikasi<small>Yang tersedia untuk warga '+k.nama+'</small></h2>'+modList(MOD_SEKOLAH)+
@@ -417,7 +417,7 @@ document.addEventListener('click',function(e){
  else if(a==='tool')buka(v);
  else if(a==='tkf'){var tl2=document.getElementById('tkl'),mb=document.querySelector('.pb-tkm');if(v&&tl2){tl2.classList.remove('ring');if(mb)mb.hidden=true}else if(tl2&&mb&&!mb.hidden){tl2.classList.add('ring')}
   Array.prototype.forEach.call(document.querySelectorAll('.pb-tkc button'),function(x){x.setAttribute('aria-pressed',String(x===b))});Array.prototype.forEach.call(document.querySelectorAll('.pb-tk'),function(t){t.hidden=!!v&&(' '+t.dataset.c+' ').indexOf(' '+v+' ')<0})}
- else if(a==='alat'||a==='tek'||a==='fitur'||a==='pustaka'){var al=document.getElementById(a==='tek'?'teknologi':a==='fitur'?(document.getElementById('pilar')?'pilar':'fitur'):a==='pustaka'?'pustaka':'alat');if(al&&al.scrollIntoView){var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;al.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}}
+ else if(a==='alat'||a==='tek'||a==='fitur'||a==='pustaka'){var al=document.getElementById(a==='tek'?'teknologi':a==='fitur'?'fitur':a==='pustaka'?'pustaka':'alat');if(al&&al.scrollIntoView){var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;al.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'})}}
  else if(a==='saran'){var ci=document.getElementById('pb-cari');if(ci){ci.value=v;cari(v);ci.focus()}}
  else if(a==='tutup'){if(history.state&&history.state.sheet==='pb')history.back();else tutup()}
  else if(a==='tab'){P.tab=v;segar()}
