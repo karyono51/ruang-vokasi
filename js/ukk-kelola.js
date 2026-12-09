@@ -384,7 +384,7 @@ function ukeBuild(d){
  var s=d.S,old=ukkDocOf(s.id)||(!d.isNew&&ukkJobBy(s.id)?ukkDocFromJob(ukkJobBy(s.id)):null),src=old||{};
  var doc=Object.assign({},src,{id:ukeT(s.id),jenis:'ukk',version:1,sekolah:(schNorm(s.sekolah)==='ALL'?'':schNorm(s.sekolah)),title:ukeT(s.title),unit:ukeT(s.unit),kelas:s.kelas,fase:(KELAS[s.kelas]||{}).fase||'F',duration:Number(ukeNum(s.duration)),skkni:ukeT(s.skkni),
   form:{satuan:ukeT(s.form.satuan),konsentrasi:ukeT(s.form.konsentrasi),kode:ukeT(s.form.kode),tahun:ukeT(s.form.tahun),bentuk:ukeT(s.form.bentuk),paket:ukeT(s.form.paket)||'1',tempat:ukeT(s.form.tempat)||'Sumedang'},
-  items:ukeKids(s.items.filter(function(i){return !ukeBlank(i)}),ukeT(s.id),d.isNew).map(function(i){var o={t:ukeT(i.t),std:ukeT(i.std),k:!!i.k,f:!!i.f,kid:i.kid};if(i.ob&&/^[A-Za-z0-9_-]{1,40}$/.test(i.ob))o.ob=i.ob;
+  items:ukeKids(s.items.filter(function(i){return !ukeBlank(i)}),ukeT(s.id),d.isNew).map(function(i){var o={t:ukeT(i.t).replace(/\s*[\r\n]+\s*/g,' '),std:ukeT(i.std),k:!!i.k,f:!!i.f,kid:i.kid};if(i.ob&&/^[A-Za-z0-9_-]{1,40}$/.test(i.ob))o.ob=i.ob;
    if(i.ae!==undefined)o.ar=ukkFormKeAr(i.ae).ar;else if(i.ar!==undefined)o.ar=i.ar;return o}),
   status:s.status==='published'?'published':'draft',active:!!s.active,obs:uoNorm(s.obs,ukeT(s.id),s.kelas),maxTry:src.maxTry||0,buka:src.buka||'',tutup:src.tutup||''});
  if(s.arBawaan)doc.arBawaan=s.arBawaan;else delete doc.arBawaan;
@@ -461,10 +461,11 @@ function ukeRingkas(d,i,x,bk){
  var ae=ukeAeIsi(x),c=ae?ukkFormKeAr(ae):null,cp='';
  if(c&&c.err)cp+='<span class="pill warn">Aturan belum lengkap</span>';
  else if(c&&c.ar){cp+='<span class="pill plain">'+esc(ukkArTeks(c.ar))+'</span>';if(!ukkArStdCocok(c.ar,x.std))cp+='<span class="pill warn">Cek standar</span>'}
- if(x.k)cp+='<span class="pill warn">Wajib</span>';if(x.f)cp+='<span class="pill warn">Foto</span>';
  var std=ukeT(x.std);if(std.length>70)std=std.slice(0,68)+'…';
  return '<button type="button" class="uke-sum" data-uke-a="bk" data-i="'+i+'" aria-expanded="'+(!!bk)+'"><span class="uke-sum-t">'+(esc(ukeT(x.t))||'<i>(belum diisi)</i>')+'</span>'+(bk?'':(std?'<span class="uke-sum-s">'+esc(std)+'</span>':''))+(cp?'<span class="uke-sum-c">'+cp+'</span>':'')+'<span class="uke-sum-v" aria-hidden="true">'+(bk?'Tutup ▴':'Buka ▾')+'</span></button>';
 }
+/* Butir wajib dan Wajib foto selalu terlihat di luar butir yang dilipat */
+function ukeCek(i,x){return '<div class=\"uke-cek\"><label class=\"uke-wj\"><input type=\"checkbox\" data-uke=\"items.'+i+'.k\"'+(x.k?' checked':'')+'><span>Butir wajib</span></label><label class=\"uke-wj\"><input type=\"checkbox\" data-uke=\"items.'+i+'.f\"'+(x.f?' checked':'')+'><span>Wajib foto</span></label></div>'}
 function ukeGeser(d,i,j){/* tukar keadaan buka/tutup dua butir yang ditukar posisi (sebelum ukeMove) */
  var a=d.S.items,x=a[i],y=a[j];if(!x||!y)return;
  var bi=ukeBuka(d,i,x),bj=ukeBuka(d,j,y),ai=ukeAeBuka(d,i,x),aj=ukeAeBuka(d,j,y);
@@ -475,10 +476,10 @@ function ukeTabButir(d){
  var a=d.S.items;
  return '<section class="card"><div><h3>Butir pemeriksaan</h3><p class="note">Ketuk satu butir untuk membuka dan mengubahnya. Satu komponen per butir beserta standar manualnya; kotak hijau di dalam butir menunjukkan tampilannya di HP siswa. Wajib: satu butir wajib yang belum sesuai membuat hasil Belum Kompeten. Nomor otomatis mengikuti urutan.</p></div>'+
   (typeof uosNote==='function'?uosNote(d.S):'')+ukeBawaanBar(d)+'<div class="lke-calc" id="uke-calc">'+ukeCalc(d)+'</div><div class="lke-list">'+
-  a.map(function(x,i){var bk=ukeBuka(d,i,x);return '<div class=\"lke-item uke-item'+(x.k?' uke-wajib':'')+(bk?' uke-open':'')+'\" data-uke-i=\"'+i+'\"><span class=\"lke-n\">'+(i+1)+'</span><div class=\"lke-f\">'+ukeRingkas(d,i,x,bk)+(bk?
-   '<label class=\"uke-lb\">Komponen<input data-uke=\"items.'+i+'.t\" placeholder=\"contoh: Memeriksa tekanan ban depan\" value=\"'+esc(x.t)+'\"></label>'+
+  a.map(function(x,i){var bk=ukeBuka(d,i,x);return '<div class=\"lke-item uke-item'+(x.k?' uke-wajib':'')+(bk?' uke-open':'')+'\" data-uke-i=\"'+i+'\"><span class=\"lke-n\">'+(i+1)+'</span><div class=\"lke-f\">'+ukeRingkas(d,i,x,bk)+ukeCek(i,x)+(bk?
+   '<label class=\"uke-lb\">Komponen<textarea class=\"lke-1\" rows=\"1\" data-uke=\"items.'+i+'.t\" placeholder=\"contoh: Memeriksa tekanan ban depan\">'+esc(x.t)+'</textarea></label>'+
    '<label class=\"uke-lb\">Standar manual<textarea class=\"lke-1\" rows=\"1\" data-uke=\"items.'+i+'.std\" placeholder=\"contoh: 200 kPa\">'+esc(x.std)+'</textarea></label>'+
-   '<div class=\"uke-cek\"><label class=\"uke-wj\"><input type=\"checkbox\" data-uke=\"items.'+i+'.k\"'+(x.k?' checked':'')+'><span>Butir wajib</span></label><label class=\"uke-wj\"><input type=\"checkbox\" data-uke=\"items.'+i+'.f\"'+(x.f?' checked':'')+'><span>Wajib foto</span></label></div>'+
+   
    '<div class=\"uke-pv\" aria-live=\"polite\">'+ukePv(d.S.id,i,x)+'</div>'+ukeAeHtml(d,i,x):'')+'</div>'+ukeCtl(i,a.length)+'</div>'}).join('')+'</div>'+
   '<div class="row" style="gap:6px"><button type="button" class="btn small primary" data-uke-a="add">+ Tambah butir</button>'+(d.paste?'':'<button type="button" class="btn small" data-uke-a="paste-open">Tempel banyak</button>')+'</div>'+ukePasteBox(d)+'</section>';
 }
