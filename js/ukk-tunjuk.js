@@ -19,6 +19,7 @@
 var UKT={D:[],since:'',key:'',busy:false,sync:0,tm:0,tmPoll:0,ui:{sis:'',unit:''},cam:null,pol:0};
 var UKT_JENIS='ukktunjuk',UKT_KELAS='XII',UKT_MAX=400,UKT_UMUR=14*86400000,UKT_POLL=15000,UKT_MAXCHAR=19000;
 (function(){var st=document.createElement('style');st.textContent=
+'#uktscan .btn,#abscan .btn{color:#10231a;background:#fff;border-color:#fff}#uktscan .filebtn{cursor:pointer}'+
 '.ukt-card{display:grid;gap:10px}.ukt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line,#d5ddd8);padding-top:8px}.ukt-row .grow{min-width:140px}'+
 '.ukt-btns{display:flex;gap:6px;flex-wrap:wrap}.ukt-adm{display:grid;gap:6px;border:1px solid var(--line,#d5ddd8);border-radius:12px;padding:10px}'+
 '.ukt-ov{position:fixed;inset:0;z-index:1050;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,16,12,.55)}'+
