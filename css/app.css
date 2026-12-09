@@ -656,3 +656,13 @@ html,body{overflow-anchor:none}
  .ukk-std{display:block;width:fit-content;margin-top:8px;padding:4px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700}
 }
 @media print{.ukk-cat-btn{display:none}}
+
+/* Editor butir UKK (9 Des 2026): label terlihat, pratinjau mini seperti Lembar pemeriksaan siswa */
+.uke-lb{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
+.uke-lb :is(input,textarea){font-weight:400;color:var(--ink)}
+.uke-item{border-left:4px solid var(--line)}
+.uke-item.uke-wajib{border-left-color:var(--warn)}
+.uke-pv{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+.uke-pv .ukk-std{display:block;width:fit-content;padding:4px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700}
+.uke-pv small{font-size:12px;color:var(--muted);line-height:1.45}
+.uke-pv-kosong{font-size:12px;font-style:italic;color:var(--muted)}

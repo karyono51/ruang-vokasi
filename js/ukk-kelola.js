@@ -394,13 +394,30 @@ function ukePasteBox(d){
 }
 function ukeTabButir(d){
  var a=d.S.items;
- return '<section class="card"><div><h3>Butir pemeriksaan</h3><p class="note">Satu komponen per baris beserta standar manualnya. Centang Wajib bila butir menyangkut keselamatan atau ketepatan kerja: satu butir wajib yang belum sesuai membuat hasil Belum Kompeten. Nomor otomatis mengikuti urutan.</p></div>'+
+ return '<section class="card"><div><h3>Butir pemeriksaan</h3><p class="note">Isi tampil di kartu <b>Lembar pemeriksaan</b> siswa: nama komponen, chip standar, lalu Hasil pemeriksaan, Status, dan Catatan. Kotak hijau di tiap butir menunjukkan tampilannya di HP siswa. Satu komponen per butir beserta standar manualnya. Centang Wajib bila butir menyangkut keselamatan atau ketepatan kerja: satu butir wajib yang belum sesuai membuat hasil Belum Kompeten. Nomor otomatis mengikuti urutan.</p></div>'+
   '<div class="lke-calc" id="uke-calc">'+ukeCalc(d)+'</div><div class="lke-list">'+
-  a.map(function(x,i){return '<div class="lke-item uke-item"><span class="lke-n">'+(i+1)+'</span><div class="lke-f"><input data-uke="items.'+i+'.t" placeholder="Komponen (contoh: Tekanan ban depan)" value="'+esc(x.t)+'">'+
-   '<textarea class="lke-1" rows="1" data-uke="items.'+i+'.std" placeholder="Standar manual (contoh: 200 kPa)">'+esc(x.std)+'</textarea>'+
+  a.map(function(x,i){return '<div class="lke-item uke-item'+(x.k?' uke-wajib':'')+'" data-uke-i="'+i+'"><span class="lke-n">'+(i+1)+'</span><div class="lke-f"><label class="uke-lb">Komponen<input data-uke="items.'+i+'.t" placeholder="contoh: Memeriksa tekanan ban depan" value="'+esc(x.t)+'"></label>'+
+   '<label class="uke-lb">Standar manual<textarea class="lke-1" rows="1" data-uke="items.'+i+'.std" placeholder="contoh: 200 kPa">'+esc(x.std)+'</textarea></label>'+
+   '<div class="uke-pv" aria-live="polite">'+ukePv(d.S.id,i,x)+'</div>'+
    '<label class="uke-wj"><input type="checkbox" data-uke="items.'+i+'.k"'+(x.k?' checked':'')+'><span>Butir wajib</span></label><label class="uke-wj"><input type="checkbox" data-uke="items.'+i+'.f"'+(x.f?' checked':'')+'><span>Wajib foto</span></label></div>'+ukeCtl(i,a.length)+'</div>'}).join('')+'</div>'+
   '<div class="row" style="gap:6px"><button type="button" class="btn small primary" data-uke-a="add">+ Tambah butir</button>'+(d.paste?'':'<button type="button" class="btn small" data-uke-a="paste-open">Tempel banyak</button>')+'</div>'+ukePasteBox(d)+'</section>';
 }
+/* Pratinjau mini per butir: sama dengan kartu Lembar pemeriksaan siswa (chip standar, petunjuk isian, aturan Catatan) */
+function ukePv(id,i,x){
+ var it={id:ukeT(id)+'-'+i,std:ukeT(x.std)},ang=typeof ukkButirAngka==='function'&&ukkButirAngka(it);
+ var chip=it.std?'<span class="ukk-std">Standar: '+esc(it.std)+'</span>':'<span class="uke-pv-kosong">Standar belum diisi</span>';
+ var ket=ang?'Butir berangka: dinilai dari angka Hasil pemeriksaan. Petunjuk isian: <b>'+esc(ukkHint(it))+'</b>. Catatan opsional (dilipat).':
+  'Butir tanpa angka: dinilai bila Hasil pemeriksaan, Status, dan Catatan terisi. Catatan wajib (selalu terbuka).';
+ return chip+'<small>'+ket+(x.k?' <span class="pill warn">Wajib</span>':'')+(x.f?' <span class="pill warn">Foto</span>':'')+'</small>';
+}
+if(typeof document!=='undefined'){['input','change'].forEach(function(ev){document.addEventListener(ev,function(e){
+ var t=e.target;if(!t||!t.closest||!UKS.ed)return;var card=t.closest('.uke-item');if(!card)return;
+ /* ditunda satu putaran: pendengar penyimpan (ukeSet) terdaftar sesudah ini */
+ setTimeout(function(){if(!UKS.ed||!card.isConnected)return;
+  var i=+card.getAttribute('data-uke-i'),x=UKS.ed.S.items[i];if(!x)return;
+  card.classList.toggle('uke-wajib',!!x.k);var pv=card.querySelector('.uke-pv');if(pv)pv.innerHTML=ukePv(UKS.ed.S.id,i,x);
+ },0);
+})})}
 function ukeForm(){
  var d=UKS.ed,idx=UKE.TABS.map(function(t){return t[0]}).indexOf(d.tab),h='';
  if(d.rec)h+='<section class="card lke-rec"><b>Ada draf yang belum tersimpan</b><p class="note">Dari '+new Date(d.rec.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulihkan untuk melanjutkan pekerjaan sebelumnya.</p><div class="row"><button type="button" class="btn small" data-uke-a="rec-drop">Buang draf</button><button type="button" class="btn small primary" data-uke-a="rec-use">Pulihkan</button></div></section>';

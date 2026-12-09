@@ -1,3 +1,10 @@
+## Editor butir UKK disesuaikan dengan Lembar pemeriksaan
+- Tab **Butir pemeriksaan** di editor Kelola UKK: label **Komponen** dan **Standar manual** kini selalu terlihat (dulu hanya placeholder, hilang setelah diisi).
+- **Pratinjau mini per butir** (kotak hijau): chip "Standar: …" persis seperti di HP siswa, jenis penilaian (butir berangka + petunjuk isian, atau butir tanpa angka), dan aturan Catatan (opsional dilipat / wajib terbuka), plus pil Wajib dan Foto. Diperbarui langsung saat mengetik atau mencentang.
+- Butir wajib diberi **tepi kiri jingga**. Catatan bagian menjelaskan urutan tampilan di kartu Lembar pemeriksaan siswa.
+- Catatan: aturan angka terikat pada nomor urut butir (ID unit-nomor), jadi pratinjau ikut berubah bila butir dipindah urutannya.
+- Uji UKK editor, gerbang, peran, XI-1, observasi editor, UX, CSP lulus.
+
 ## Lembar pemeriksaan UKK lebih ringkas di HP
 - Judul kartu "Hasil pemeriksaan" diganti **"Lembar pemeriksaan"** (form UKK siswa dan Pratinjau Kelola UKK) agar tidak dobel dengan label kolom.
 - **Chip standar** di bawah nama butir (HP); kolom Standar manual terpisah disembunyikan di HP, tetap tampil di layar lebar.
