@@ -159,7 +159,8 @@ function ukkSimpanDoc(d){
  if(i<0)S.lkpdModules.push(d);else S.lkpdModules[i]=d;
  lkSaveModules();lkRefreshModules();
 }
-function ukkDocOf(id){return ukkDocs().filter(function(x){return x.id===id})[0]||null}
+/* Dokumen bertanda reset ("Kembalikan bawaan") tidak berlaku: pratinjau dan lembar siswa memakai bawaan, jadi editor juga tidak boleh membuka isi lamanya. */
+function ukkDocOf(id){return ukkDocs().filter(function(x){return x.id===id&&!x.reset})[0]||null}
 function ukkJobBy(id){return JOBS.filter(function(j){return j.id===id})[0]||null}
 function ukkIdTaken(id){
  var k=String(id).toLowerCase();
