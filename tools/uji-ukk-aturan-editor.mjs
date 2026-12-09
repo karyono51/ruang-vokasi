@@ -127,6 +127,7 @@ dN.S.arBawaan = undefined; ctx.__d = dN;
 T('tanpa bawaan, dokumen tidak membawa arBawaan', !('arBawaan' in R('ukeBuild(__d)')));
 
 // --- 8. tampilan editor
+dEd.ae = { 0: true, 3: true };
 const html = R('ukeAeHtml')(dEd, 0, dEd.S.items[3]);
 T('tampilan butir tanpa angka: dua tombol dan keterangan', /Tanpa angka/.test(html) && /Berangka/.test(html) && /Catatan terisi/.test(html) && !/Uji coba/.test(html));
 dEd.S.items[0].ae = R('ukkArKeForm')(ctx.UKK_ATURAN['UKK-1-5']);

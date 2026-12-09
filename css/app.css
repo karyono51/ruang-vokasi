@@ -666,3 +666,12 @@ html,body{overflow-anchor:none}
 .uke-pv .ukk-std{display:block;width:fit-content;padding:4px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700}
 .uke-pv small{font-size:12px;color:var(--muted);line-height:1.45}
 .uke-pv-kosong{font-size:12px;font-style:italic;color:var(--muted)}
+
+/* Butir UKK dilipat (9 Des 2026): satu baris ringkas per butir, diketuk untuk dibuka */
+.uke-sum{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:start;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card,transparent);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.uke-sum-t{grid-column:1;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.uke-sum-s{grid-column:1;font-size:12px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.uke-sum-c{grid-column:1;display:flex;flex-wrap:wrap;gap:4px}
+.uke-sum-v{grid-column:2;grid-row:1;font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap}
+.uke-open>.lke-f>.uke-sum{background:var(--accent-soft)}
+.uke-cek{display:flex;flex-wrap:wrap;gap:6px 16px}
