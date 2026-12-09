@@ -9,7 +9,7 @@
    2. Prasyarat masuk: soal prasyarat dipindah dari tab Soal ke tab sendiri (editornya tetap yang di lkpd-v2-editor.js).
    3. Tabel data: judul, kegiatan, label baris, baris, desimal, catatan, nama kolom; tambah tabel dari contoh dan hapus tabel.
       Kolom rumus (rata-rata, selisih) tetap karena dihitung otomatis.
-   4. Pemeriksaan: kegiatan tiap komponen dan sumber hasil aktual otomatis dari tabel.
+   4. Pemeriksaan: kegiatan tiap komponen dan sumber hasil pemeriksaan otomatis dari tabel.
    5. Alat & K3: kelompok K3 (nama, urutan, butir mana masuk kelompok) dan butir yang diparaf guru (APD).
    6. Syarat kirim: ringkasan syarat, isian wajib siswa, dan komponen yang wajib foto.
    Jumlah dan urutan langkah, butir K3, dan komponen pemeriksaan tetap dikunci (terhubung ke indeks data siswa).
@@ -347,13 +347,13 @@ function lksAutoOpts(v){
 }
 function lksCekHtml(d){
  var v=lksV(d),s=d.S,opts=lksAutoOpts(v);
- var h='<section class="card"><div><h3>Penempatan komponen di Lembar Kerja</h3><p class="note">Tiap komponen tampil di kartu kegiatannya, di bawah tabel kegiatan itu. Hasil aktual bisa terisi otomatis dari tabel data. Nama dan kriteria komponen diubah di atas. Jumlah dan urutannya tetap.</p></div><div class="lke-list">';
+ var h='<section class="card"><div><h3>Penempatan komponen di Lembar Kerja</h3><p class="note">Tiap komponen tampil di kartu kegiatannya, di bawah tabel kegiatan itu. Hasil pemeriksaan bisa terisi otomatis dari tabel data. Nama dan kriteria komponen diubah di atas. Jumlah dan urutannya tetap.</p></div><div class="lke-list">';
  h+=s.checks.map(function(c,i){
   var A=v.cekAuto[i],cur=A?A.t+'|'+A.f:'',has=opts.some(function(o){return o[0]===cur});
   var o2=has||!A?opts:opts.concat([[cur,'(sumber tidak ada lagi)']]);
   return '<div class="lks-sub"><b>'+(i+1)+'. '+esc(lkeT(c[0])||'(komponen kosong)')+'</b><div class="two">'+
    lksSel('v2s.cekK.'+i,lksKegOpts(v),v.cekK[i],'Kegiatan',true)+
-   lksSel('x',o2,cur,'Hasil aktual',false).replace('data-lksp="x"','data-lks-c="cek-auto" data-i="'+i+'"')+'</div></div>';
+   lksSel('x',o2,cur,'Hasil pemeriksaan',false).replace('data-lksp="x"','data-lks-c="cek-auto" data-i="'+i+'"')+'</div></div>';
  }).join('');
  return h+'</div></section>';
 }
@@ -398,7 +398,7 @@ function lksTabKirim(d){
  var h='<section class="card"><div><h3>Syarat kirim</h3><p class="note">Siswa baru bisa menekan Kirim LKPD bila semua syarat ini terpenuhi.</p></div><ul class="plain">'+
   '<li><b>Prasyarat masuk lulus</b>: nilai prasyarat minimal '+kkm+' dari 100'+(gate?' ('+gate+' soal)':'')+'. Diatur di tab Prasyarat masuk.</li>'+
   '<li><b>Semua butir K3 dicentang</b>: '+s.safety.length+' butir dalam '+v.k3grup.length+' kelompok. Diatur di tab Alat &amp; K3.</li>'+
-  '<li><b>Pemeriksaan dan bukti</b>: minimal satu komponen berisi hasil aktual dan status.</li></ul>'+
+  '<li><b>Pemeriksaan dan bukti</b>: minimal satu komponen berisi hasil pemeriksaan dan status.</li></ul>'+
   '<p class="lks-hint">Tiga syarat di atas berlaku untuk semua LKPD v2 dan tidak bisa dimatikan. Syarat tambahan ada di bawah.</p></section>';
  h+='<section class="card"><div><h3>Isian wajib siswa</h3><p class="note">Siswa tidak bisa mengirim sebelum bagian yang dicentang terisi. Pengaturan yang sama ada di tab Penilaian.</p></div>'+
   LKE.VAL.map(function(k){return '<label class="lk-check"><input type="checkbox" data-lke="val.'+k[0]+'"'+(s.val[k[0]]?' checked':'')+'><span><b>'+k[1]+'</b></span></label>'}).join('')+'</section>';

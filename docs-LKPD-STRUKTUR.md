@@ -32,13 +32,13 @@ Soal prasyarat masuk dipindah dari tab Soal ke tab **Prasyarat masuk**; editorny
 - LKPD-DDO-ALT-02 (dulu LKPD-X-06) belum punya tabel; tambahkan bila perlu.
 
 ## 4. Pemeriksaan
-Di tab Pemeriksaan, bagian *Penempatan komponen di Lembar Kerja*: tiap komponen punya **kegiatan** (kartu tempatnya) dan **hasil aktual**: diisi siswa atau otomatis dari tabel (nol alat, rata-rata, atau selisih). Nama dan kriteria komponen tetap diubah di bagian atas tab; jumlah dan urutan komponen tetap.
+Di tab Pemeriksaan, bagian *Penempatan komponen di Lembar Kerja*: tiap komponen punya **kegiatan** (kartu tempatnya) dan **hasil pemeriksaan**: diisi siswa atau otomatis dari tabel (nol alat, rata-rata, atau selisih). Nama dan kriteria komponen tetap diubah di bagian atas tab; jumlah dan urutan komponen tetap.
 
 ## 5. Kelompok K3 dan paraf guru
 Di tab Alat & K3: nama kelompok, urutan kelompok (Naik, Turun), tambah dan hapus kelompok (hanya yang kosong), pilihan kelompok untuk tiap butir, dan **Paraf guru (APD)** per butir. Tiap butir harus masuk tepat satu kelompok; bila tidak, butir itu tidak tampil di Materi siswa dan editor menolak simpan. Dengan lebih dari satu kelompok, tiap kelompok perlu nama.
 
 ## 6. Syarat kirim
-Tab Syarat kirim merangkum tiga syarat tetap (prasyarat lulus sesuai KKM, semua butir K3 dicentang, minimal satu komponen berisi hasil aktual dan status) dan memuat dua pengaturan yang bisa diubah:
+Tab Syarat kirim merangkum tiga syarat tetap (prasyarat lulus sesuai KKM, semua butir K3 dicentang, minimal satu komponen berisi hasil pemeriksaan dan status) dan memuat dua pengaturan yang bisa diubah:
 - **Isian wajib siswa** (pengaturan yang sama dengan tab Penilaian).
 - **Foto bukti wajib** per komponen pemeriksaan (`fotoWajib`).
 

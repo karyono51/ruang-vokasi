@@ -1,11 +1,11 @@
-/* ukk-aturan.js: aturan angka dan nilai butir untuk unit UKK (form Hasil aktual, Status, Catatan).
+/* ukk-aturan.js: aturan angka dan nilai butir untuk unit UKK (form Hasil pemeriksaan, Status, Catatan).
    NILAI BUTIR (1 atau 0, semua butir berbobot sama):
-     - Butir berangka: sistem membaca angka dari Hasil aktual dan menentukan status yang benar (di luar batas standar = Tidak sesuai).
+     - Butir berangka: sistem membaca angka dari Hasil pemeriksaan dan menentukan status yang benar (di luar batas standar = Tidak sesuai).
        Dapat nilai bila status pilihan siswa sama dengan status yang benar. Bila status Tidak sesuai, Catatan tindakan wajib terisi.
-     - Butir tanpa angka: dapat nilai bila Hasil aktual, Status, dan Catatan terisi semua.
-     - Butir campuran (angka dan teks): angka dinilai seperti butir berangka, dan Hasil aktual harus memuat teks selain angka dan satuan.
+     - Butir tanpa angka: dapat nilai bila Hasil pemeriksaan, Status, dan Catatan terisi semua.
+     - Butir campuran (angka dan teks): angka dinilai seperti butir berangka, dan Hasil pemeriksaan harus memuat teks selain angka dan satuan.
    NILAI UNIT = persentase butir yang dapat nilai (dibulatkan). Kompeten bila nilai >= KKM; butir kritis tidak lagi dipakai.
-   BENTUK ATURAN per butir (daftar bagian, satu angka per bagian, urut di Hasil aktual):
+   BENTUK ATURAN per butir (daftar bagian, satu angka per bagian, urut di Hasil pemeriksaan):
      {r:[a,b]} rentang | {min:x} batas minimal | {max:x} batas maksimal | {v:x,tol:%} nilai tetap dengan toleransi | {a:[x,y],tol:%} salah satu dari beberapa nilai.
      Nilai tepat di batas dianggap Sesuai. h = petunjuk isian, tk = butir campuran. Butir tanpa aturan = tanpa angka. */
 var UKK_ATURAN={
@@ -45,7 +45,7 @@ var UKK_ATURAN={
  'UKK-XI-3-6':{p:[{r:[0.05,0.09]},{r:[0.05,0.09]}],h:'IN; EX setelah disetel (mm)'}
 };
 var UKK_EPS=1e-9;
-var UKK_KURANG={hasil:'hasil aktual',status:'status',angka:'angka',teks:'teks',catatan:'catatan'};
+var UKK_KURANG={hasil:'hasil pemeriksaan',status:'status',angka:'angka',teks:'teks',catatan:'catatan'};
 /* angka dari teks: koma = desimal, titik ribuan (1.700) dibuang */
 function ukkAngka(s){
  var t=String(s==null?'':s).replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
@@ -85,7 +85,7 @@ function ukkCalc(job,checks,kkm,hs,hn){
  job.items.forEach(function(i){
   var r=ukkNilaiButir(i,checks[i.id],hs[i.id],hn[i.id]);det[i.id]=r;
   if(r.poin){y++;by[i.a||'R'].y++}else{
-   var al=r.kurang.length?'Belum lengkap: '+r.kurang.map(function(x){return UKK_KURANG[x]}).join(', '):(r.benar!==null&&checks[i.id]!==r.benar?'Status tidak cocok dengan hasil aktual dan standar':'');
+   var al=r.kurang.length?'Belum lengkap: '+r.kurang.map(function(x){return UKK_KURANG[x]}).join(', '):(r.benar!==null&&checks[i.id]!==r.benar?'Status tidak cocok dengan hasil pemeriksaan dan standar':'');
    unmet.push(Object.assign({},i,{k:false,alasan:al}));by[i.a||'R'].n++}});
  var n=job.items.length,score=n?Math.round(100*y/n):0;
  return {score:score,by:by,crit:[],unmet:unmet,kompeten:score>=kkm,butir:det}}
@@ -96,7 +96,7 @@ function ukkCalc(job,checks,kkm,hs,hn){
   return c0.apply(this,arguments)};
 })();
 /* petunjuk isian dan penanda kekurangan di form */
-function ukkHint(i){var a=UKK_ATURAN[i.id];return a&&a.h?a.h:'Hasil aktual'}
+function ukkHint(i){var a=UKK_ATURAN[i.id];return a&&a.h?a.h:'Hasil pemeriksaan'}
 function ukkNeedHtml(i,status,hasil,catatan){
  var r=ukkNilaiButir(i,status,hasil,catatan),k=r.kurang;
  return k.length?'Perlu: '+k.map(function(x){return UKK_KURANG[x]}).join(', '):''}
@@ -107,3 +107,17 @@ function ukkTampilNeed(id){
  el.textContent=(v===undefined&&!hs&&!hn)?'':ukkNeedHtml(it,v,hs,hn)}
 document.addEventListener('input',function(e){var t=e.target,id=t&&t.dataset&&(t.dataset.hs||t.dataset.hn);if(id)ukkTampilNeed(id)});
 document.addEventListener('change',function(e){var t=e.target,id=t&&t.dataset&&t.dataset.ukst;if(id)ukkTampilNeed(id)});
+
+/* Tampilan butir UKK (9 Des 2026): chip standar di bawah nama butir (HP), Catatan dilipat untuk butir berangka. */
+function ukkButirAngka(i){var a=UKK_ATURAN[i.id];return !!(a&&a.p&&a.p.length)}
+function ukkStdChip(i){return i.std?'<span class="ukk-std">Standar: '+esc(i.std)+'</span>':''}
+function ukkCatInput(i,attr,val){
+ var wajib=!ukkButirAngka(i),buka=wajib||String(val||'').trim()!=='';
+ var ph=wajib?'Wajib: temuan atau tindakan':'Temuan atau tindakan (opsional)';
+ return '<input class="ukk-cat" '+attr+' placeholder="'+ph+'"'+(buka?'':' hidden')+'>'+(buka?'':'<button type="button" class="ukk-cat-btn" data-ukcat>+ Tambah catatan</button>');
+}
+if(typeof document!=='undefined')document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-ukcat]');if(!b)return;
+ var inp=b.parentNode.querySelector('.ukk-cat');if(!inp)return;
+ inp.hidden=false;b.remove();if(!inp.disabled)inp.focus();
+});

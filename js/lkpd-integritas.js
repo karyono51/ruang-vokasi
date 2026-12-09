@@ -3,7 +3,7 @@
    - Nilai tidak cocok: nilai tersimpan dibandingkan dengan hitung ulang dari isian siswa (nilai dihitung di perangkat siswa, jadi bisa diubah lewat API).
    - Terlalu cepat atau waktu tidak tercatat, semua langkah/K3 dicentang tanpa waktu yang wajar.
    - Isian analisis sangat singkat (25 poin analisis diberikan untuk isian apa pun).
-   - Isian analisis atau hasil aktual identik dengan siswa lain pada LKPD yang sama (kemungkinan salin).
+   - Isian analisis atau hasil pemeriksaan identik dengan siswa lain pada LKPD yang sama (kemungkinan salin).
    Hanya Ujian yang diperiksa. Tanda ini petunjuk, bukan vonis: keputusan tetap pada guru lewat Nilai koreksi. */
 var LKI={f:'ALL'};
 function lkiPay(x){try{return typeof x.payload==='string'?JSON.parse(x.payload||'{}'):(x.payload||{})}catch(e){return {}}}
@@ -57,7 +57,7 @@ function lkiFlags(x,ix){
  var mk=v.filter(Boolean).length>=3?v.join('|'):'';
  ia.forEach(function(o){if(o.sid===x.sid)return;if(me.length>=30&&o.ana===me)dup.push(o.nama);if(mk&&o.akt===mk)dupA.push(o.nama)});
  if(dup.length)out.push({k:'mirip',lv:'warn',t:'Isian analisis identik dengan '+dup.slice(0,3).join(', ')+(dup.length>3?' dan '+(dup.length-3)+' lainnya':'')+'.'});
- if(dupA.length)out.push({k:'mirip',lv:'warn',t:'Seluruh hasil aktual identik dengan '+dupA.slice(0,3).join(', ')+(dupA.length>3?' dan '+(dupA.length-3)+' lainnya':'')+'.'});
+ if(dupA.length)out.push({k:'mirip',lv:'warn',t:'Seluruh hasil pemeriksaan identik dengan '+dupA.slice(0,3).join(', ')+(dupA.length>3?' dan '+(dupA.length-3)+' lainnya':'')+'.'});
  return out;
 }
 /* Sudah ditinjau guru: ada nilai koreksi yang dicatat SETELAH pengiriman oleh staf yang dikenal.

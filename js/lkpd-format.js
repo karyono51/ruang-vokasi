@@ -154,7 +154,7 @@ function tabelv2(m,t,d,calc){
 }
 function cekv2(m,d,i){
  var x=m.checks[i],foto=(m.fotoWajib||[]).indexOf(i)>-1,sv=T(d['status'+i]),ya=sv==='Baik',tdk=sv==='Perlu tindakan'||sv==='Tidak aman';
- var rinci=[];if(T(d['actual'+i]))rinci.push('Hasil aktual: '+d['actual'+i]);if(T(d['standard'+i]))rinci.push('Standar: '+d['standard'+i]);if(T(d['note'+i]))rinci.push(d['note'+i]);
+ var rinci=[];if(T(d['actual'+i]))rinci.push('Hasil pemeriksaan: '+d['actual'+i]);if(T(d['standard'+i]))rinci.push('Standar: '+d['standard'+i]);if(T(d['note'+i]))rinci.push(d['note'+i]);
  return '<div class="lkf-cek"><b>'+E(x[0])+'</b> <span class="lkf-small">'+E(x[1])+(x[2]?' (Acuan: '+E(x[2])+')':'')+'</span><div class="lkf-row">'+
   (foto?'<span>'+box(!!d['foto'+i])+' Foto bukti sudah diambil</span> &nbsp; &nbsp; ':'')+'<span>'+box(ya)+' Sesuai standar</span> &nbsp; &nbsp; <span>'+box(tdk)+' Tidak sesuai</span></div>'+
   '<p>Catatan: '+fill(rinci.join('; '),120)+'</p></div>';
@@ -221,7 +221,7 @@ function bangunV1(m,H){
   return '<div class="lkf-st"><b>'+box(!!d['step'+i])+' '+(i+1)+'. '+E(s[0])+(s[1]?' · '+E(s[1])+' menit':'')+'</b><small>'+E(s[2]||'')+'</small></div>';
  }).join('');
  h+='<h2 class="lkf-h">Hasil pemeriksaan</h2><p>Alat ukur/peralatan ukur: '+fill(d.meter,90)+'</p><p>Kondisi awal/catatan pengukuran:</p>'+garis(d.testCondition)+garis('');
- if((m.checks||[]).length)h+='<table class="lkf-t"><thead><tr><th style="width:8mm">No</th><th>Komponen</th><th>Hasil aktual</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+m.checks.map(function(x,i){
+ if((m.checks||[]).length)h+='<table class="lkf-t"><thead><tr><th style="width:8mm">No</th><th>Komponen</th><th>Hasil pemeriksaan</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+m.checks.map(function(x,i){
   var sv=T(d['status'+i]);
   return '<tr class="tinggi"><td class="k">'+(i+1)+'</td><td>'+E(x[0])+'<br><em class="lkf-small">('+E(x[1])+')</em></td><td>'+E(d['actual'+i])+'</td><td>'+E(d['standard'+i])+(x[2]?'<br><em class="lkf-small">Acuan: '+E(x[2])+'</em>':'')+'</td><td>'+E(sv==='Belum diperiksa'?'':sv)+'</td><td>'+E(d['note'+i])+'</td></tr>';
  }).join('')+'</tbody></table>';

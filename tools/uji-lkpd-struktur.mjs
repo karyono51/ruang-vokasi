@@ -293,7 +293,7 @@ buka('LKPD-FIX-TABEL');
 console.log('Syarat kirim');
 buka('LKPD-DDO-ALT-02');
 h = form('kirim');
-ok('ringkasan tiga syarat tetap: gerbang KKM 75, K3 10 butir 4 kelompok, pemeriksaan', /Prasyarat masuk lulus.*minimal 75/.test(h) && /10 butir dalam 4 kelompok/.test(h) && /minimal satu komponen berisi hasil aktual dan status/.test(h));
+ok('ringkasan tiga syarat tetap: gerbang KKM 75, K3 10 butir 4 kelompok, pemeriksaan', /Prasyarat masuk lulus.*minimal 75/.test(h) && /10 butir dalam 4 kelompok/.test(h) && /minimal satu komponen berisi hasil pemeriksaan dan status/.test(h));
 ok('isian wajib siswa: 5 pengaturan dari LKE.VAL', hit(/data-lke="val\./g, h) === 5);
 ok('foto wajib: 7 komponen, 5 tercentang (1, 3, 4, 5, 7)', hit(/data-lks-c="foto"/g, h) === 7 && hit(/data-lks-c="foto" data-i="\d" checked/g, h) === 5 && /5 dari 7 komponen wajib foto/.test(h));
 await pilih('foto', { i: 1 }, true);

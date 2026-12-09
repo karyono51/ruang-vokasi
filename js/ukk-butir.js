@@ -1,5 +1,5 @@
 /* ukk-butir.js (v90): analisis per butir UKK dan Excel nilai kelas (Admin dan Guru).
-   SUMBER DATA: rincian per butir yang disimpan saat Simpan di hasil.payload (v89): status pilihan siswa (st), hasil aktual (hs),
+   SUMBER DATA: rincian per butir yang disimpan saat Simpan di hasil.payload (v89): status pilihan siswa (st), hasil pemeriksaan (hs),
    catatan (hn), dan salinan butir saat ujian. Poin tiap butir dihitung ulang dengan ukkNilaiButir (ukk-aturan.js), jadi
    persentase "dapat nilai" sama dengan cara nilai unit dihitung. Hasil yang disimpan sebelum v89 tidak punya rincian:
    tetap masuk nilai dan statistik, tidak masuk analisis butir.
@@ -70,7 +70,7 @@ function ukbButirHtml(j){
  if(!L.length)return '';
  var u=ukbUnit(j,L),h='<section class="card"><h3>Analisis per butir</h3>';
  if(!u.valid)return h+'<p class="muted">Rincian per butir belum tersedia. Hasil yang disimpan sebelum v89 hanya punya nilai akhir; analisis butir muncul otomatis untuk hasil baru.</p></section>';
- h+='<p class="note">Dari '+u.valid+' hasil terbaru yang punya rincian'+(u.valid<u.n?' ('+(u.n-u.valid)+' hasil lama tanpa rincian tidak dihitung)':'')+'. "Dapat nilai" artinya status yang dipilih cocok dengan hasil aktual dan standar, dan isiannya lengkap.</p>';
+ h+='<p class="note">Dari '+u.valid+' hasil terbaru yang punya rincian'+(u.valid<u.n?' ('+(u.n-u.valid)+' hasil lama tanpa rincian tidak dihitung)':'')+'. "Dapat nilai" artinya status yang dipilih cocok dengan hasil pemeriksaan dan standar, dan isiannya lengkap.</p>';
  var sorted=u.items.filter(function(i){return i.n>0}).sort(function(a,b){return a.p-b.p||b.keliru-a.keliru}).slice(0,8);
  h+=sorted.map(function(i){
   var ex=[];if(i.keliru)ex.push(i.keliru+' keliru menilai');if(i.kurang)ex.push(i.kurang+' isian belum lengkap');if(i.tidak)ex.push(i.tidak+' memilih Tidak sesuai');
@@ -86,7 +86,7 @@ function ukbSheetsUnit(j,L){
  var ab=[['Kode unit','Unit','No','Komponen','Standar manual','Wajib','Wajib foto','Jumlah hasil','Dapat nilai','% Dapat nilai','Pilih Sesuai','Pilih Tidak sesuai','Keliru menilai','Isian belum lengkap','Catatan']];
  u.items.forEach(function(i){ab.push([j.id,j.judul,i.no,i.t,i.std,i.k?'Ya':'',i.f?'Ya':'',i.n,i.poin,i.n?i.p:'',i.sesuai,i.tidak,i.keliru,i.kurang,i.lama?'Butir dari versi unit sebelumnya':''])});
  out.push(['Analisis butir',ab,[10,40,5,44,44,7,10,12,11,13,12,16,14,18,30]]);
- var rb=[['Siswa','Kelas','NIS','Kode unit','Unit','Jenis','Tanggal','No','Komponen','Standar manual','Hasil aktual','Status dipilih','Status benar (sistem)','Dapat nilai','Kekurangan isian','Catatan butir']];
+ var rb=[['Siswa','Kelas','NIS','Kode unit','Unit','Jenis','Tanggal','No','Komponen','Standar manual','Hasil pemeriksaan','Status dipilih','Status benar (sistem)','Dapat nilai','Kekurangan isian','Catatan butir']];
  u.rows.slice().sort(function(a,b){return String(a.r.siswa).localeCompare(String(b.r.siswa))}).forEach(function(x){
   var r=x.r,nis=ukbNIS(r);
   x.rin.forEach(function(b){rb.push([r.siswa||'',r.kelas,nis,j.id,j.judul,typeof jenisTampil==='function'?jenisTampil(r):r.tipe,ymd(r.ts),b.it.no,b.it.t,b.it.std,b.hs,ukbStatusTeks(b.st),b.benar===null?'':ukbStatusTeks(b.benar),b.poin,b.kurang.join(', '),b.hn])});

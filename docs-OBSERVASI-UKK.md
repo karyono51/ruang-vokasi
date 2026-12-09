@@ -62,13 +62,13 @@ Untuk setiap aspek penguji memilih tombol **1-4**, lalu mengisi **nilai** sesuai
 - `service-worker.js` naik ke `tbsm-v97`; `index.html` memuat `observasi-ukk.js?v=96` dan `css/app.css?v=90`.
 
 ## Nilai unit UKK (v100): aturan angka
-`js/ukk-aturan.js` memuat aturan angka per butir (`UKK_ATURAN`, kunci = ID butir, mis. `UKK-1-0`) dan menggantikan hitungan `calc()` untuk unit UKK bila Hasil aktual dan Catatan ikut dikirim.
-- Butir berangka: sistem membaca angka dari Hasil aktual (koma = desimal, 1.700 = 1700) dan menentukan status yang benar. Dapat nilai bila status pilihan siswa sama dengan yang benar; bila Tidak sesuai, Catatan wajib terisi. Nilai tepat di batas = Sesuai.
-- Butir tanpa angka: dapat nilai bila Hasil aktual, Status, dan Catatan terisi. Butir tanpa aturan di `UKK_ATURAN` otomatis tanpa angka.
-- Butir campuran (`tk:1`): Hasil aktual harus memuat teks selain angka dan satuan.
+`js/ukk-aturan.js` memuat aturan angka per butir (`UKK_ATURAN`, kunci = ID butir, mis. `UKK-1-0`) dan menggantikan hitungan `calc()` untuk unit UKK bila Hasil pemeriksaan dan Catatan ikut dikirim.
+- Butir berangka: sistem membaca angka dari Hasil pemeriksaan (koma = desimal, 1.700 = 1700) dan menentukan status yang benar. Dapat nilai bila status pilihan siswa sama dengan yang benar; bila Tidak sesuai, Catatan wajib terisi. Nilai tepat di batas = Sesuai.
+- Butir tanpa angka: dapat nilai bila Hasil pemeriksaan, Status, dan Catatan terisi. Butir tanpa aturan di `UKK_ATURAN` otomatis tanpa angka.
+- Butir campuran (`tk:1`): Hasil pemeriksaan harus memuat teks selain angka dan satuan.
 - Nilai unit = persentase butir yang dapat nilai; Kompeten bila >= KKM (butir kritis tidak dipakai).
 - Aturan terikat ID butir (`UKK-n-k`): bila urutan butir unit diedit di editor UKK, aturan harus disesuaikan.
-- Form menampilkan petunjuk isian pada kolom Hasil aktual dan keterangan "Perlu: ..." di bawah Catatan.
+- Form menampilkan petunjuk isian pada kolom Hasil pemeriksaan dan keterangan "Perlu: ..." di bawah Catatan.
 
 ## Pembaruan: menu dan penamaan
 - Menu **Observasi UKK** dipindah ke kelompok UKK; menu **Observasi LKPD Praktik** (sebelumnya Observasi praktik siswa) dipindah ke kelompok LKPD Praktik. Pengelompokan diatur di `js/menu-dasbor.js` (opsi `post`).
@@ -94,7 +94,7 @@ Untuk setiap aspek penguji memilih tombol **1-4**, lalu mengisi **nilai** sesuai
 - Remedial: pasangan di bawah 61 mengulang unit dan observasinya; nilai unit memakai hasil terbaik, jadi hasil remedial yang lebih tinggi otomatis menggantikan yang lama.
 - Siswa dicocokkan lewat akun (ID), bila tidak ada lewat nama. Guru hanya melihat observasi miliknya, jadi rekap lengkap paling cocok dilihat admin. Unduhan Excel tersedia.
 
-Layar hasil unit UKK kini menampilkan alasan tiap butir yang belum dapat nilai ("Belum lengkap: ..." atau "Status tidak cocok dengan hasil aktual dan standar"), termasuk butir yang bertanda Wajib.
+Layar hasil unit UKK kini menampilkan alasan tiap butir yang belum dapat nilai ("Belum lengkap: ..." atau "Status tidak cocok dengan hasil pemeriksaan dan standar"), termasuk butir yang bertanda Wajib.
 
 ## Pilih rombel dulu
 - Kolom **Rombel / Kelas** kini di paling atas dan awalnya kosong (*Pilih rombel / kelas dulu*).
@@ -113,7 +113,7 @@ Layar hasil unit UKK kini menampilkan alasan tiap butir yang belum dapat nilai (
 - Unit `UKK-XI-1` (kelas XI, Honda Beat Pop, 30 menit, 10 butir) di `js/data.js`, berpasangan dengan lembar **Observasi XI-1** (`cvt11`, 20 aspek, `js/observasi-ukk.js`; pasangan bawaan di `UO_BAWAAN`, `js/ukk-observasi.js`). Muncul di menu UKK Kelas XI; Nilai Akhir UKK kelas XI memakai pasangan ini (bobot unit:observasi bawaan 40:60).
 - Beda dengan UKK-2 (kelas XII, perawatan berkala): fokus pemeriksaan dan pengukuran tiap komponen CVT, lalu butir terakhir **Keputusan kondisi komponen dan tindak lanjut** (Layak pakai atau Ganti menurut batas servis, roller dan kanvas satu set).
 - Acuan angka sama dengan UKK-2 dan LKPD XI-3 (`docs-SOAL-HOTS-CVT.md`): V-belt 18,5 mm (batas servis 17,5), roller 17,92-18,08 mm (batas 17,3) bobot 15 g, kanvas batas 2,0 mm, mangkok kopling 112,0-112,2 mm (batas 112,5), per CVT 127,5 mm (batas 124,7). **Bila manual unit di sekolah berbeda, sesuaikan angka di `UKK_ATURAN`, `data.js`, dan `observasi-ukk.js`.**
-- Aturan angka (`js/ukk-aturan.js`): butir 2, 3, 4, 7, 8 berangka (`UKK-XI-1-1`, `-2`, `-3`, `-6`, `-7`); butir 3 dan 8 campuran (angka dan kondisi pegas). Keputusan memakai batas servis, bukan rentang standar. Butir 1, 5, 6, 9, 10 tanpa angka (Hasil aktual, Status, dan Catatan terisi).
+- Aturan angka (`js/ukk-aturan.js`): butir 2, 3, 4, 7, 8 berangka (`UKK-XI-1-1`, `-2`, `-3`, `-6`, `-7`); butir 3 dan 8 campuran (angka dan kondisi pegas). Keputusan memakai batas servis, bukan rentang standar. Butir 1, 5, 6, 9, 10 tanpa angka (Hasil pemeriksaan, Status, dan Catatan terisi).
 - Kode SKKNI unit 027 ditandai usulan (perlu verifikasi), seperti UKK-X-1.
 
 ## Prasyarat praktik

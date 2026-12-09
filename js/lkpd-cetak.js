@@ -148,7 +148,7 @@ function susun(m){
  /* tabel hasil pemeriksaan: kolom No, dan keterangan komponen dalam kurung, miring, huruf lebih kecil */
  Array.prototype.forEach.call(box.querySelectorAll('table'),function(tb){
   var th=tb.querySelectorAll('thead th');
-  if(!th.length||th[0].textContent.trim()!=='Komponen'||!/Hasil aktual/i.test(tb.querySelector('thead').textContent))return;
+  if(!th.length||th[0].textContent.trim()!=='Komponen'||!/Hasil pemeriksaan/i.test(tb.querySelector('thead').textContent))return;
   var tr0=tb.querySelector('thead tr'),n=document.createElement('th');n.className='lkc-no';n.textContent='No';tr0.insertBefore(n,tr0.firstChild);
   Array.prototype.forEach.call(tb.querySelectorAll('tbody tr'),function(tr,i){
    var td=document.createElement('td');td.className='lkc-no';td.textContent=i+1;tr.insertBefore(td,tr.firstChild);

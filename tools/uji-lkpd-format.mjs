@@ -117,7 +117,7 @@ ok(/☑ A\. /.test(Ti) && /☑ C\. /.test(Ti), 'PG kompleks: pilihan terpilih be
 ok(/☑ Pakaian praktik \(wearpack\) lengkap/.test(Ti), 'K3: butir tercentang');
 ok(/Waktu aktual pertemuan 1: 120 menit/.test(Ti), 'waktu aktual terisi');
 ok(/Jawab: 24,35 mm/.test(Ti), 'jawaban latihan terisi');
-ok(/☑ Sesuai standar/.test(Ti) && /Hasil aktual: 0,02; nol bergeser/.test(Ti), 'status dan catatan pemeriksaan terisi');
+ok(/☑ Sesuai standar/.test(Ti) && /Hasil pemeriksaan: 0,02; nol bergeser/.test(Ti), 'status dan catatan pemeriksaan terisi');
 ok(/Diameter luar tidak sesuai/.test(Ti), 'jawaban analisis terisi');
 ok(!/Diameter luar tidak sesuai/.test(T) && !/✔/.test(T) && !/☑/.test(T), 'lembar kosong bersih dari isian');
 /* keamanan: HTML dari isian siswa di-escape */
@@ -128,7 +128,7 @@ const t1 = teks(bangun(v1, { vehicle: 'Beat', safe0: true, actual0: '1,2', statu
 ok(/Alokasi waktu : 90 menit/.test(t1) && /Tipe kendaraan : Beat/.test(t1), 'v1: identitas');
 ok(/Tujuan pembelajaran/.test(t1) && /1\. T1 isi 1/.test(t1) && /Alat dan bahan/.test(t1) && /☑ APD/.test(t1), 'v1: tujuan, materi, alat, K3');
 ok(/Prosedur praktik 90 menit/.test(t1) && /1\. Langkah 1 · 5 menit/.test(t1), 'v1: prosedur praktik');
-ok(/Komponen A/.test(t1) && /Hasil aktual Standar manual Status Catatan/.test(t1) && /Gejala 1 ☑ Ya ☐ Tidak/.test(t1), 'v1: tabel hasil pemeriksaan dan diagnosis');
+ok(/Komponen A/.test(t1) && /Hasil pemeriksaan Standar manual Status Catatan/.test(t1) && /Gejala 1 ☑ Ya ☐ Tidak/.test(t1), 'v1: tabel hasil pemeriksaan dan diagnosis');
 ok(/Evaluasi pengetahuan 1\. Soal\?/.test(t1) && /✔ B\./.test(t1) && /Bobot penilaian/.test(t1), 'v1: evaluasi dan bobot');
 /* footer dan gaya */
 ok(/@bottom-right\{content:"Halaman " counter\(page\) " dari " counter\(pages\)/.test(kosong) && /@bottom-left\{content:"LKPD DDPK Kelas X · Alat Ukur · SMKS Medina Bandung"/.test(kosong), 'footer: identitas lembar dan nomor halaman');

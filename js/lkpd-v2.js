@@ -66,7 +66,7 @@ function lk2Calc(m,d){
  });
  return out;
 }
-/* Isi otomatis "Hasil aktual" (m.v2.cekAuto) dari tabel: nol alat = isian nol (1 kali di awal); rata-rata/keolengan = hasil hitung tabel. */
+/* Isi otomatis "Hasil pemeriksaan" (m.v2.cekAuto) dari tabel: nol alat = isian nol (1 kali di awal); rata-rata/keolengan = hasil hitung tabel. */
 function lk2Auto(m,i,d,c){
  var A=m.v2&&m.v2.cekAuto&&m.v2.cekAuto[i];if(!A)return null;
  var t=m.v2.tabel.filter(function(x){return x.id===A.t})[0];if(!t)return null;
@@ -186,7 +186,7 @@ lkProgress=function(m,d){
  var g=lk2Gate(m,d),tp=lk2TabelPct(m,d),t=tp===null?null:Math.round(tp*100);
  return '<span class="lk-prog'+(g.lulus?' done':'')+'">Prasyarat '+(g.auto?g.nilai+'/100':g.n+'/'+g.total)+'</span>'+(t===null?'':'<span class="lk-prog'+(t===100?' done':'')+'">Tabel '+t+'%</span>')+h;
 };
-/* Syarat kirim yang belum terpenuhi, dengan nama kolomnya: K3 harus dicentang semua; Pemeriksaan dan bukti minimal satu komponen berisi hasil aktual dan status. */
+/* Syarat kirim yang belum terpenuhi, dengan nama kolomnya: K3 harus dicentang semua; Pemeriksaan dan bukti minimal satu komponen berisi hasil pemeriksaan dan status. */
 function lk2Kurang(m,d){
  var out=[],k3=[];
  m.safety.forEach(function(x,i){if(!d['safe'+i])k3.push(i+1)});
@@ -195,7 +195,7 @@ function lk2Kurang(m,d){
   var st=[],ak=[];
   m.checks.forEach(function(x,i){if(lk2Txt(d['actual'+i])==='')ak.push(x[0]);else if(!d['status'+i]||d['status'+i]==='Belum diperiksa')st.push(x[0])});
   if(st.length)out.push({tab:'kerja',t:'Pemeriksaan dan bukti: pilih Status pada \u201c'+st[0]+'\u201d'+(st.length>1?' dan '+(st.length-1)+' komponen lain':'')});
-  else out.push({tab:'kerja',t:'Pemeriksaan dan bukti: isi hasil aktual dan pilih Status minimal satu komponen, mis. \u201c'+(ak[0]||m.checks[0][0])+'\u201d'});
+  else out.push({tab:'kerja',t:'Pemeriksaan dan bukti: isi hasil pemeriksaan dan pilih Status minimal satu komponen, mis. \u201c'+(ak[0]||m.checks[0][0])+'\u201d'});
  }
  return out;
 }
@@ -278,7 +278,7 @@ function lk2TabelHtml(m,t,d,c){
 function lk2CekHtml(m,i,d,c){
  var x=m.checks[i],au=lk2Auto(m,i,d,c),tb=m.v2.cekAuto&&m.v2.cekAuto[i]?m.v2.cekAuto[i].t:'';
  return '<div class="lk2-cek"><b>'+lkEsc(x[0])+'</b><small class="note">'+lkEsc(x[1])+'</small>'+(typeof ldRowCam==='function'?ldRowCam(i):'')+
-  '<div class="formgrid"><label class="f">Hasil aktual'+(au!==null?'<small class="lk-acuan">Terisi otomatis dari tabel '+lkEsc(tb)+'</small>':'')+'<input data-lk-field="actual'+i+'" '+(au!==null?'readonly data-lk2-auto="'+i+'" value="'+lkEsc(au)+'"':'value="'+lkEsc(d['actual'+i]||'')+'"')+'></label>'+
+  '<div class="formgrid"><label class="f">Hasil pemeriksaan'+(au!==null?'<small class="lk-acuan">Terisi otomatis dari tabel '+lkEsc(tb)+'</small>':'')+'<input data-lk-field="actual'+i+'" '+(au!==null?'readonly data-lk2-auto="'+i+'" value="'+lkEsc(au)+'"':'value="'+lkEsc(d['actual'+i]||'')+'"')+'></label>'+
   '<label class="f">Standar manual<input data-lk-field="standard'+i+'" value="'+lkEsc(d['standard'+i]||'')+'">'+(x[2]?'<small class="lk-acuan">Acuan: '+lkEsc(x[2])+'</small>':'')+'</label>'+
   '<label class="f'+(LK2.tandai&&lk2Txt(d['actual'+i]||au)!==''&&(!d['status'+i]||d['status'+i]==='Belum diperiksa')?' lk2-need':'')+'">Status<select data-lk-field="status'+i+'">'+['Belum diperiksa','Baik','Perlu tindakan','Tidak aman'].map(function(o){return '<option'+(d['status'+i]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'+
   '<label class="f">Catatan<input data-lk-field="note'+i+'" value="'+lkEsc(d['note'+i]||'')+'"></label></div>'+'</div>';
@@ -426,7 +426,7 @@ function lk2Detail(z,p,m){
   return '<h4>'+lkEsc(t.judul)+'</h4><div class="tablewrap"><table><thead><tr>'+t.kol.map(function(k,j){return '<th>'+lkEsc(k.l)+'</th>'+(j===0&&t.labelBaris?'<th>'+lkEsc(t.labelBaris)+'</th>':'')}).join('')+'</tr></thead><tbody>'+
    t.baris.map(function(lb,r){return '<tr>'+t.kol.map(function(k,j){var v=(k.t==='rata'||k.t==='selisih')?lk2Fmt(calc[t.id][r][k.k],t.dec):p[lk2K(t.id,(t.nolSekali&&k.k==='nol')?0:r,k.k)];return '<td data-label="'+lkEsc(k.l)+'">'+lkEsc(v||'-')+'</td>'+(j===0&&t.labelBaris?'<td data-label="'+lkEsc(t.labelBaris)+'">'+lkEsc(lb)+'</td>':'')}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
  }).join(''));
- h+=lk2DetB('dh','Hasil pemeriksaan dan foto bukti','<div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Hasil aktual</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+m.checks.map(function(x,i){return '<tr><td data-label="Komponen">'+lkEsc(x[0])+(typeof ldDetailFoto==='function'?ldDetailFoto(z,i):'')+'</td><td data-label="Hasil aktual">'+lkEsc(p['actual'+i]||'-')+'</td><td data-label="Standar manual">'+lkEsc(p['standard'+i]||'-')+'</td><td data-label="Status">'+lkEsc(p['status'+i]||'Belum diperiksa')+'</td><td data-label="Catatan">'+lkEsc(p['note'+i]||'-')+'</td></tr>'}).join('')+'</tbody></table></div>');
+ h+=lk2DetB('dh','Hasil pemeriksaan dan foto bukti','<div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Hasil pemeriksaan</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+m.checks.map(function(x,i){return '<tr><td data-label="Komponen">'+lkEsc(x[0])+(typeof ldDetailFoto==='function'?ldDetailFoto(z,i):'')+'</td><td data-label="Hasil pemeriksaan">'+lkEsc(p['actual'+i]||'-')+'</td><td data-label="Standar manual">'+lkEsc(p['standard'+i]||'-')+'</td><td data-label="Status">'+lkEsc(p['status'+i]||'Belum diperiksa')+'</td><td data-label="Catatan">'+lkEsc(p['note'+i]||'-')+'</td></tr>'}).join('')+'</tbody></table></div>');
  h+='<h3>Waktu per kartu kegiatan</h3><p class="note">'+V.pertemuan.filter(function(q){return !q.sembunyi}).map(function(q){return lk2Kartu(V,q).map(function(c){return (c.k?'K'+c.k:(q.kartu&&q.kartu.judul&&q.kegiatan.length?'K'+q.kegiatan.join('+'):'P'+q.n))+': '+lkEsc(p[c.key]||'-')+' / '+c.menit+' menit'}).join(' · ')}).join(' · ')+'</p>';
  h+=lk2DetB('dl','Latihan membaca skala',''+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join(''));
  h+=lk2DetB('da','Analisis dan refleksi',''+V.analisis.map(function(q,i){return '<p><b>'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ana'+i]||'-')+'</span></p>'}).join('')+V.refleksi.map(function(q,i){return '<p><b>R'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ref'+i]||'-')+'</span></p>'}).join(''));

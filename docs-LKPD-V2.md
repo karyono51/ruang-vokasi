@@ -24,7 +24,7 @@ Urutan tab: Materi, Lembar Kerja, Evaluasi.
 - **Soal isian angka:** dinilai otomatis (koma atau titik, toleransi `tol`).
 - **Latihan membaca skala:** dikerjakan di Lembar Kerja pada pertemuan yang memuatnya (`pertemuan[].latihan`), gambar skala tanpa label jawaban dan soal tanpa angka bacaan; kunci data `q0` sampai `q9` tetap dan soal yang sama dipakai tab Evaluasi. Pembahasan di mode Latihan ada di bagian bawah Lembar Kerja.
 - **Koreksi nol alat:** rata-rata tabel = rata-rata bacaan dikurangi nol alat (`nol`, kosong dianggap 0), dibulatkan sesuai `dec` pada data tabel (2 desimal).
-- **Syarat kirim:** semua butir K3 dicentang, dan Pemeriksaan dan bukti punya minimal satu komponen dengan hasil aktual dan Status. Pesan menyebut kolom yang kurang.
+- **Syarat kirim:** semua butir K3 dicentang, dan Pemeriksaan dan bukti punya minimal satu komponen dengan hasil pemeriksaan dan Status. Pesan menyebut kolom yang kurang.
 - **Foto wajib:** memakai `m.fotoWajib` yang sudah ada.
 
 ## 3. Penilaian

@@ -293,4 +293,4 @@ async function hapusGanda(){
  toast(ok+' akun ganda dihapus'+(gagal?', '+gagal+' gagal di server':''));
 }
 
-/* PDF lembar UKK: tata letak sama dengan form HTML (identitas praktik, tabel Komponen, Hasil aktual, Standar, Status, Catatan, tanda tangan penguji) */
+/* PDF lembar UKK: tata letak sama dengan form HTML (identitas praktik, tabel Komponen, Hasil pemeriksaan, Standar, Status, Catatan, tanda tangan penguji) */

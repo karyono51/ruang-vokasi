@@ -271,13 +271,13 @@ function ukkPreview(){
  var f=j.form,msg=ukkKunciUntuk(j,null),c=j.cfg||{};
  var ro=function(l,v,w){return '<label class="f'+(w?' wide':'')+'">'+l+'<input value="'+esc(v)+'" readonly></label>'};
  var rows=j.items.map(function(i){
-  return '<tr class="ukk-row" data-v=""><td data-label="Komponen">'+i.no+'. '+esc(i.t)+(i.k?' <span class="pill warn">Wajib</span>':'')+(i.f?' <span class="pill warn">Foto</span>':'')+'</td>'+
-   '<td data-label="Hasil aktual"><input disabled placeholder="Nilai ukur / hasil"></td><td data-label="Standar manual">'+esc(i.std)+'</td>'+
-   '<td data-label="Status"><select disabled><option>Belum diperiksa</option></select></td><td data-label="Catatan"><input disabled></td></tr>'}).join('');
+  return '<tr class="ukk-row" data-v=""><td data-label="Komponen">'+i.no+'. '+esc(i.t)+(i.k?' <span class="pill warn">Wajib</span>':'')+(i.f?' <span class="pill warn">Foto</span>':'')+ukkStdChip(i)+'</td>'+
+   '<td data-label="Hasil pemeriksaan"><input disabled placeholder="'+esc(ukkHint(i))+'"></td><td data-label="Standar manual">'+esc(i.std)+'</td>'+
+   '<td data-label="Status"><select disabled><option>Belum diperiksa</option></select></td><td data-label="Catatan">'+ukkCatInput(i,'disabled','')+'</td></tr>'}).join('');
  return '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
   '<section class="card"><h2>Identitas praktik</h2><p class="note">Uji Kompetensi Keahlian · Tahun Pelajaran '+esc(f.tahun)+' · Kode '+esc(f.kode)+'</p><div class="formgrid">'+
   ro('Sekolah',schSatuan(j,f))+ro('Konsentrasi keahlian',f.konsentrasi)+ro('Kelas',j.kelas)+ro('Tipe kendaraan',j.unit)+ro('Alokasi waktu',j.menit+' menit')+ro('Bentuk',f.bentuk)+'</div></section>'+
-  '<section class="card"><h2>Hasil pemeriksaan</h2><p class="note">'+esc(j.judul)+'</p><div class="tablewrap"><table class="ukk"><thead><tr><th>Komponen</th><th>Hasil aktual</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+  '<section class="card"><h2>Lembar pemeriksaan</h2><p class="note">'+esc(j.judul)+'</p><div class="tablewrap"><table class="ukk"><thead><tr><th>Komponen</th><th>Hasil pemeriksaan</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 
 /* ---------- Editor terstruktur ---------- */

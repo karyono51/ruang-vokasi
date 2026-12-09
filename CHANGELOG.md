@@ -1,3 +1,16 @@
+## Lembar pemeriksaan UKK lebih ringkas di HP
+- Judul kartu "Hasil pemeriksaan" diganti **"Lembar pemeriksaan"** (form UKK siswa dan Pratinjau Kelola UKK) agar tidak dobel dengan label kolom.
+- **Chip standar** di bawah nama butir (HP); kolom Standar manual terpisah disembunyikan di HP, tetap tampil di layar lebar.
+- **Catatan dilipat** menjadi "+ Tambah catatan" untuk butir berangka; butir tanpa angka (catatan wajib) dan catatan yang sudah berisi tetap terbuka. Placeholder: "Wajib: temuan atau tindakan" / "Temuan atau tindakan (opsional)".
+- **Pratinjau** memakai petunjuk isian per butir yang sama dengan form siswa (bukan lagi "Nilai ukur / hasil"); isian nonaktif tampak redup dengan kursor terlarang.
+- **Tepi kiri berwarna** per butir: abu (belum), hijau (Sesuai), merah (Tidak sesuai).
+- Fungsi baru di `js/ukk-aturan.js`: `ukkButirAngka`, `ukkStdChip`, `ukkCatInput`. CSS di akhir `css/app.css`. Uji UKK (gerbang, editor, peran, XI-1, XI-2/3), UX, CSP lulus.
+
+## Label "Hasil aktual" diganti "Hasil pemeriksaan"
+- Berlaku di seluruh aplikasi: form UKK siswa dan Pratinjau Kelola UKK, Lembar Kerja LKPD v1 dan v2, detail nilai, analisis, cek integritas, editor LKPD, PDF lembar UKK/LKPD, dan kolom rekap Excel butir UKK. Keterangan petunjuk ("Isi hasil pemeriksaan, pilih status...") ikut disesuaikan.
+- Deteksi tabel di `js/lkpd-cetak.js` kini mencari judul kolom baru. Data tersimpan tidak berubah (kunci `actual0`, `actual1`, ... tetap), jadi isian lama tetap terbaca.
+- Tes yang memeriksa teks ikut diperbarui; uji LKPD format, struktur, v2, xi18, cetak, UKK gerbang, peran UKK, dan UKK XI-1 lulus.
+
 ## Ruang TeFa jadi halaman tersendiri (#tefa dan tefa.html)
 - **Masalah**: Ruang TeFa hanya sebuah bagian panjang di beranda (empat kartu dan kartu Business Center). Tidak punya alamat sendiri, jadi tidak bisa dibagikan atau dicari, dan beranda terlalu panjang.
 - **Aplikasi (`js/publik.js`)**: halaman baru **`#tefa`** berisi hero, "Apa itu Teaching Factory?", empat hal yang dikelola, **alur kerja enam langkah**, peran peserta didik, kartu Business Center (unit usaha), dan FAQ TeFa. Beranda kini hanya memuat ringkasan (empat kartu) dan tombol **Buka halaman Ruang TeFa**. Tombol TeFa di bilah atas dan kartu utama membuka halaman itu, bukan menggulir.

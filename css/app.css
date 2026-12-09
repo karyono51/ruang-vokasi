@@ -635,3 +635,24 @@ html,body{overflow-anchor:none}
 
 
 
+
+/* Butir UKK (9 Des 2026): tepi status, chip standar, isian nonaktif jelas, Catatan dilipat di HP */
+.ukk-row td:first-child{box-shadow:inset 4px 0 0 var(--line)}
+.ukk-row[data-v="1"] td:first-child{box-shadow:inset 4px 0 0 var(--ok,#1f9d55)}
+.ukk-row[data-v="0"] td:first-child{box-shadow:inset 4px 0 0 var(--bad,#c0392b)}
+.ukk-std{display:none}
+.tablewrap table.ukk :is(input,select):disabled{opacity:.6;cursor:not-allowed}
+.ukk-cat-btn{background:none;border:0;padding:8px 0;min-height:40px;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ukk-cat-btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:640px){
+ .tablewrap table.ukk tr{border-left:4px solid var(--line)}
+ .tablewrap table.ukk tr[data-v="1"]{border-left-color:var(--ok,#1f9d55)}
+ .tablewrap table.ukk tr[data-v="0"]{border-left-color:var(--bad,#c0392b)}
+ .ukk-row td:first-child,.ukk-row[data-v] td:first-child{box-shadow:none}
+ .tablewrap table.ukk td[data-label="Standar manual"]{display:none}
+ .tablewrap table.ukk td :is(input,select){width:100%;min-width:0}
+ .tablewrap table.ukk td[data-label="Catatan"]:has(.ukk-cat-btn)::before{display:none}
+ .tablewrap table.ukk td[data-label="Catatan"]:has(.ukk-cat-btn){padding:0}
+ .ukk-std{display:block;width:fit-content;margin-top:8px;padding:4px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700}
+}
+@media print{.ukk-cat-btn{display:none}}

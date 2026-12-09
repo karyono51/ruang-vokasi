@@ -41,7 +41,7 @@ function uji(id, judul, skkni, kunciSoal, mengandung) {
   T(w.indexOf('total praktik ' + [1, 2, 3, 4].reduce((t, k) => t + mk(k), 0) + ' menit') > -1 && [1, 2, 3, 4].every((k) => w.indexOf(' ' + mk(k)) > -1), 'angka waktu rubrik = menit langkah');
   T(V.obs.indikator.length === 8, '8 indikator');
   T(V.cekK.length === m.checks.length && V.cekK.every((k) => k >= 1 && k <= 4) && m.fotoWajib.every((i) => i < m.checks.length), 'cekK dan fotoWajib valid');
-  T(Array.isArray(V.tabel) && V.tabel.length === 0 && !V.cekAuto, 'tanpa tabel F dan tanpa cekAuto: hasil aktual diisi manual di Pemeriksaan dan bukti');
+  T(Array.isArray(V.tabel) && V.tabel.length === 0 && !V.cekAuto, 'tanpa tabel F dan tanpa cekAuto: hasil pemeriksaan diisi manual di Pemeriksaan dan bukti');
   const cov = V.k3grup.reduce((t, g) => t.concat(g.i), []).sort((x, y) => x - y);
   T(cov.length === 10 && m.safety.length === 10 && cov.every((v, i) => v === i), '10 butir K3 masing-masing satu kelompok');
   /* soal latihan */
