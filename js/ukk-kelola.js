@@ -63,13 +63,13 @@ function ukkMakeJob(d,base){
  var f=Object.assign({},(base&&base.form)||FORM_UKK,d.form||{});
  var items=(d.items||[]).map(function(i,k){var o={id:ukkKid(i,d.id,k),a:'R',no:k+1,t:String(i.t||''),std:String(i.std||''),k:!!i.k,f:!!i.f};if(i.ar!==undefined)o.ar=ukkArCek(i.ar)===''&&i.ar?i.ar:null;return o});
  return {id:d.id,kelas:d.kelas,sekolah:d.sekolah||'',judul:d.title,unit:d.unit||'',menit:Number(d.duration)||20,ukk:true,skkni:d.skkni||'',form:f,items:items,
-  cfg:{tampil:d.status==='published'&&d.active!==false&&!d.sembunyi,mode:d.mode==='ujian'?'ujian':'latihan',maxTry:Math.max(0,parseInt(d.maxTry,10)||0),buka:d.buka||'',tutup:d.tutup||'',pes:Array.isArray(d.pes)?d.pes.filter(function(x){return typeof x==='string'&&x}):[]},
+  cfg:{tampil:d.status==='published'&&d.active!==false&&!d.sembunyi,mode:d.mode==='ujian'?'ujian':'latihan',maxTry:Math.max(0,parseInt(d.maxTry,10)||0),buka:d.buka||'',tutup:d.tutup||''},
   obs:uoNorm(d.obs,d.id,d.kelas),custom:!base,dihapus:!!d.dihapus,diubah:!!base};
 }
 function ukkRebuild(){
  var docs=ukkDocs(),map={},arsip=[],order=[];
  UKK_BASE.forEach(function(j){
-  var b=Object.assign({},j);b.obs=uoNorm(null,j.id,j.kelas);b.cfg={tampil:true,mode:'latihan',maxTry:0,buka:'',tutup:'',pes:[]};map[j.id]=b;order.push(j.id)});
+  var b=Object.assign({},j);b.obs=uoNorm(null,j.id,j.kelas);b.cfg={tampil:true,mode:'latihan',maxTry:0,buka:'',tutup:''};map[j.id]=b;order.push(j.id)});
  docs.forEach(function(d){
   if(d.reset){return}
   var base=UKK_BASE.filter(function(j){return j.id===d.id})[0];
@@ -93,9 +93,10 @@ function ukkRebuild(){
 
 /* ---------- Aturan tampil untuk siswa ---------- */
 function ukkTampil(j){return !j.cfg||j.cfg.tampil!==false}
-/* Siswa yang ditunjuk (9 Des 2026): pada mode Ujian hanya akun yang ada di cfg.pes yang boleh mengerjakan. Mode Latihan tidak dibatasi. Daftar kosong = tidak ada siswa yang boleh. */
-function ukkUjianTerbatas(j){return !!(j&&j.cfg&&j.cfg.mode==='ujian')}
-function ukkDitunjuk(j,uid){var p=j&&j.cfg&&j.cfg.pes;return !!(uid&&p&&p.indexOf(String(uid))>-1)}
+/* Ujian UKK kelas XII hanya untuk siswa yang ditunjuk penguji (9 Des 2026). Penunjukan dibuat di Observasi UKK (tombol Tunjuk ujian atau pindai barcode siswa)
+   dan disimpan oleh js/ukk-tunjuk.js, bukan lagi di daftar centang unit. Kelas X dan XI tidak dibatasi. Mode Latihan tidak dibatasi. */
+function ukkUjianTerbatas(j){return !!(j&&j.cfg&&j.cfg.mode==='ujian'&&j.kelas==='XII')}
+function ukkDitunjuk(j,uid){return !!(j&&uid&&typeof uktAktif==='function'&&uktAktif(uid,j.id))}
 /* Kesempatan ujian hanya dihitung dari pengerjaan Ujian siswa sendiri (tipe Penilaian yang dikirim akunnya, bukan oleh guru) */
 /* Jumlah percobaan yang diwakili satu data hasil. Data lama = 1; data gabungan menyimpan 'coba' di dalam payload (kolom baru tidak diperlukan). */
 function ukkCoba(r){try{var d=JSON.parse(r.payload||'{}');return Math.max(1,parseInt(d.coba,10)||1)}catch(e){return 1}}
@@ -144,7 +145,7 @@ function ukkKunciUntuk(j,used,uid){
  var n=Date.now(),b=ukkT(j.cfg.buka),t=ukkT(j.cfg.tutup);
  if(b&&n<b)return 'Belum dibuka. Dibuka '+ukkFmt(j.cfg.buka);
  if(t&&n>t)return 'Sudah ditutup sejak '+ukkFmt(j.cfg.tutup);
- if(used!==null&&ukkUjianTerbatas(j)&&!ukkDitunjuk(j,uid))return 'Ujian ini hanya untuk siswa yang ditunjuk guru. Kamu belum ditunjuk.';
+ if(used!==null&&ukkUjianTerbatas(j)&&!ukkDitunjuk(j,uid))return (typeof uktSudah==='function'&&uktSudah(uid,j.id))?'Ujian ini sudah kamu kerjakan. Hubungi penguji bila perlu mengulang.':'Ujian ini hanya untuk siswa yang ditunjuk penguji. Kamu belum ditunjuk.';
  if(used!==null&&j.cfg.mode==='ujian'&&j.cfg.maxTry>0&&used>=j.cfg.maxTry)return 'Kesempatan ujian habis ('+j.cfg.maxTry+' kali).';
  return '';
 }
@@ -173,7 +174,7 @@ function ukkIdTaken(id){
 function ukkDocFromJob(j){
  return {id:j.id,jenis:'ukk',title:j.judul,kelas:j.kelas,fase:(KELAS[j.kelas]||{}).fase||'F',unit:j.unit,duration:j.menit,skkni:j.skkni||'',
   form:Object.assign({},j.form),obs:uoNorm(j.obs,j.id,j.kelas),items:j.items.map(function(i){return {t:i.t,std:i.std,k:!!i.k,f:!!i.f,kid:i.id,ar:ukkAr(i)}}),
-  status:j.cfg&&j.cfg.tampil===false?'draft':'published',active:!(j.cfg&&j.cfg.tampil===false),mode:j.cfg&&j.cfg.mode==='ujian'?'ujian':'latihan',maxTry:j.cfg?j.cfg.maxTry:0,buka:j.cfg?j.cfg.buka:'',tutup:j.cfg?j.cfg.tutup:'',pes:j.cfg&&j.cfg.pes?j.cfg.pes.slice():[]};
+  status:j.cfg&&j.cfg.tampil===false?'draft':'published',active:!(j.cfg&&j.cfg.tampil===false),mode:j.cfg&&j.cfg.mode==='ujian'?'ujian':'latihan',maxTry:j.cfg?j.cfg.maxTry:0,buka:j.cfg?j.cfg.buka:'',tutup:j.cfg?j.cfg.tutup:''};
 }
 function ukkValidateDoc(d){
  if(!/^[A-Za-z0-9_-]{2,32}$/.test(String(d.id||'')))return 'ID unit wajib 2–32 karakter: huruf, angka, _ atau -.';
@@ -207,7 +208,6 @@ function ukkValidateDoc(d){
  if(d.buka&&isNaN(ukkT(d.buka)))return 'Waktu buka tidak valid.';
  if(d.tutup&&isNaN(ukkT(d.tutup)))return 'Waktu tutup tidak valid.';
  if(d.buka&&d.tutup&&ukkT(d.tutup)<=ukkT(d.buka))return 'Waktu tutup harus setelah waktu buka.';
- if(d.pes!==undefined&&(!Array.isArray(d.pes)||d.pes.length>500||d.pes.some(function(x){return typeof x!=='string'||!x||x.length>64})))return 'Daftar siswa yang ditunjuk tidak valid (maks. 500 siswa).';
  try{if(JSON.stringify(d).length>UKK_MAXBYTES)return 'Ukuran unit terlalu besar (maks. sekitar 450 KB).'}catch(e){}
  return '';
 }
@@ -223,7 +223,7 @@ window.ukkTopBar=function(){
  var buka=UKS.tata||!!UKS.imp;
  var panel=buka?'<section class="card lks-more"><div class="row sb"><h3>Tata Kelola UKK</h3><button type="button" class="btn small" data-act="ukk-tata">Tutup</button></div><p class="note">Tampilkan atau sembunyikan semua UKK kelas ini, serta impor dan ekspor Excel.</p>'+
   '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="ukm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="ukm-hideall">Sembunyikan semua</button>'+(can('hapus')?'<button type="button" class="btn small" data-act="ukm-gabung">Gabungkan nilai terbaik</button>':'')+'</div>'+
-  (typeof ukiBar==='function'?ukiBar():'')+'</section>':'';
+  (typeof uktAdminBar==='function'?uktAdminBar():'')+(typeof ukiBar==='function'?ukiBar():'')+'</section>':'';
  return '<div class="lks-acts"><button type="button" class="btn primary small" data-act="ukm-baru">+ UKK baru</button><button type="button" class="btn small" data-act="ukb-xls-kelas">Ekspor nilai kelas (Excel)</button></div>'+
   '<div class="lks-acts"><button type="button" class="btn small" data-act="ukk-tata" aria-expanded="'+buka+'">Tata Kelola UKK</button></div>'+panel;
 };
@@ -238,7 +238,7 @@ window.ukkCardInfo=function(j){
   var avg=rs.length?Math.round(rs.reduce(function(t,r){return t+ukkNilai(r)},0)/rs.length):0;
   tags='<span class="pill '+(ukkTampil(j)?'ok':'warn')+'">'+(ukkTampil(j)?'Tampil':'Tersembunyi')+'</span><span class="pill '+(c.mode==='ujian'?'warn':'ok')+'">'+(c.mode==='ujian'?'Ujian':'Latihan')+'</span>'+
    '<span class="pill plain">'+(rs.length?rs.length+' penilaian · rata-rata '+avg:'Belum ada penilaian')+'</span>'+
-   (c.maxTry?'<span class="pill plain">'+c.maxTry+'× kesempatan</span>':'')+(c.mode==='ujian'?'<span class="pill '+((c.pes||[]).length?'plain':'warn')+'">'+((c.pes||[]).length?(c.pes.length+' siswa ditunjuk'):'Belum ada siswa ditunjuk')+'</span>':'')+(c.buka?'<span class="pill plain">Buka '+esc(ukkFmt(c.buka))+'</span>':'')+(c.tutup?'<span class="pill plain">Tutup '+esc(ukkFmt(c.tutup))+'</span>':'')+
+   (c.maxTry?'<span class="pill plain">'+c.maxTry+'× kesempatan</span>':'')+(typeof uktTagKartu==='function'?uktTagKartu(j):'')+(c.buka?'<span class="pill plain">Buka '+esc(ukkFmt(c.buka))+'</span>':'')+(c.tutup?'<span class="pill plain">Tutup '+esc(ukkFmt(c.tutup))+'</span>':'')+
    (j.custom?'<span class="pill plain">Unit sendiri</span>':'');
  }else{
   tags='<span class="pill '+(c.mode==='ujian'?'warn':'ok')+'">'+(c.mode==='ujian'?'Ujian':'Latihan')+'</span>';
@@ -280,17 +280,7 @@ function ukkHasil(j){
 }
 function ukkOpenAtur(j){
  if(UKS.set&&UKS.set.id===j.id)return;
- var c=j.cfg||{};UKS.set={id:j.id,tampil:ukkTampil(j),mode:c.mode==='ujian'?'ujian':'latihan',maxTry:c.maxTry||0,buka:c.buka||'',tutup:c.tutup||'',pes:(c.pes||[]).slice(),semua:false};
-}
-/* Daftar siswa kelas unit (sekolah aktif) untuk ditunjuk mengikuti ujian */
-function ukkPesRoster(j){return (S.users||[]).filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&u.kelas===j.kelas}).sort(function(a,b){return String(a.nama||'').localeCompare(String(b.nama||''),'id')})}
-function ukkPesHtml(j,d){
- var ro=ukkPesRoster(j),sel=d.pes||[],n=ro.filter(function(u){return sel.indexOf(u.id)>-1}).length;
- var warn=!n?'<p class=\"note\" style=\"color:var(--warn,#b45309)\"><b>Belum ada siswa yang ditunjuk.</b> Selama daftar ini kosong, tidak ada siswa yang bisa mengerjakan ujian.</p>':'';
- var rows=ro.length?ro.map(function(u){return '<label class=\"lk-check\"><input type=\"checkbox\" data-ukm-p=\"'+esc(u.id)+'\"'+(sel.indexOf(u.id)>-1?' checked':'')+'><span><b>'+esc(u.nama||'-')+'</b></span></label>'}).join(''):'<p class=\"note\">Belum ada akun siswa kelas '+esc(j.kelas)+' di sekolah ini.</p>';
- return '<div style=\"display:grid;gap:6px\"><span class=\"label\">Siswa yang ditunjuk mengikuti ujian</span><p class=\"note\">Hanya siswa yang dicentang yang bisa mulai mengerjakan ujian ini. Siswa lain melihat pesan bahwa mereka belum ditunjuk. Daftar ini tidak berlaku untuk mode Latihan.</p>'+
-  '<div class=\"row\"><span class=\"pill '+(n?'ok':'warn')+'\">'+n+' dari '+ro.length+' siswa ditunjuk</span><button type=\"button\" class=\"btn small\" data-act=\"ukm-pes-semua\">Pilih semua</button><button type=\"button\" class=\"btn small\" data-act=\"ukm-pes-kosong\">Kosongkan</button></div>'+warn+
-  '<div style=\"display:grid;gap:4px;max-height:320px;overflow:auto\">'+rows+'</div></div>';
+ var c=j.cfg||{};UKS.set={id:j.id,tampil:ukkTampil(j),mode:c.mode==='ujian'?'ujian':'latihan',maxTry:c.maxTry||0,buka:c.buka||'',tutup:c.tutup||'',semua:false};
 }
 function ukkAtur(j){
  ukkOpenAtur(j);var d=UKS.set;
@@ -298,7 +288,7 @@ function ukkAtur(j){
  var modeHtml='<div><span class="label">Mode</span><div class="seg" role="group" aria-label="Mode UKK"><button type="button" data-act="ukm-mode" data-v="latihan" aria-pressed="'+(d.mode!=='ujian')+'">Latihan</button><button type="button" data-act="ukm-mode" data-v="ujian" aria-pressed="'+(d.mode==='ujian')+'">Ujian</button></div></div><p class="note">'+(d.mode==='ujian'?'Ujian: hasil siswa tercatat sebagai Penilaian, masuk rekap nilai dan kompetensi, dan kesempatan mengerjakan bisa dibatasi.':'Latihan: siswa boleh mengulang tanpa batas. Hasil tercatat sebagai Latihan dan tidak masuk rekap nilai.')+'</p>'+ukFotoInfo(j);
  return '<section class="card" id="ukm-set" style="display:grid;gap:10px"><h3>Pengaturan: '+esc(j.judul)+'</h3>'+
   '<label class="lk-check"><input type="checkbox" data-ukm-s="tampil"'+(d.tampil?' checked':'')+'><span><b>Tampilkan ke siswa</b><small>Matikan untuk menyembunyikan unit (jadi draft). Perubahan ini langsung berlaku.</small></span></label>'+
-  modeHtml+(d.mode==='ujian'?'<label class="f">Kesempatan mengerjakan ujian (per siswa)<select data-ukm-s="maxTry">'+tries+'</select></label>'+ukkPesHtml(j,d):'')+
+  modeHtml+(d.mode==='ujian'?'<label class="f">Kesempatan mengerjakan ujian (per siswa)<select data-ukm-s="maxTry">'+tries+'</select></label>'+(typeof uktCatatanUnit==='function'?uktCatatanUnit(j):''):'')+
   '<div class="two"><label class="f">Dibuka (opsional)<input type="datetime-local" data-ukm-s="buka" value="'+esc(d.buka)+'"></label><label class="f">Ditutup (opsional)<input type="datetime-local" data-ukm-s="tutup" value="'+esc(d.tutup)+'"></label></div>'+
   '<div><button type="button" class="btn small" data-act="ukm-kosongjadwal">Kosongkan jadwal</button></div>'+
   '<label class="lk-check"><input type="checkbox" data-ukm-s="semua"'+(d.semua?' checked':'')+'><span><b>Terapkan mode dan kesempatan ke semua UKK '+esc(KELAS[j.kelas].judul)+'</b><small>Status tampil, jadwal, dan siswa yang ditunjuk tidak ikut diubah. Daftar siswa diatur per unit.</small></span></label>'+
@@ -328,7 +318,7 @@ function ukkPreview(){
   return '<tr class="ukk-row" data-v=""><td data-label="Komponen">'+i.no+'. '+esc(i.t)+(i.k?' <span class="pill warn">Wajib</span>':'')+(i.f?' <span class="pill warn">Foto</span>':'')+ukkStdChip(i)+'</td>'+
    '<td data-label="Hasil pemeriksaan"><input disabled placeholder="'+esc(ukkHint(i))+'"></td><td data-label="Standar manual">'+esc(i.std)+'</td>'+
    '<td data-label="Status"><select disabled><option>Belum diperiksa</option></select></td><td data-label="Catatan">'+ukkCatInput(i,'disabled','')+'</td></tr>'}).join('');
- return '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(c.mode==='ujian'?(' yang ditunjuk ('+((c.pes||[]).length)+' siswa)'):'')+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
+ return '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(ukkUjianTerbatas(j)?' yang ditunjuk penguji':'')+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
   '<section class="card"><h2>Identitas praktik</h2><p class="note">Uji Kompetensi Keahlian · Tahun Pelajaran '+esc(f.tahun)+' · Kode '+esc(f.kode)+'</p><div class="formgrid">'+
   ro('Sekolah',schSatuan(j,f))+ro('Konsentrasi keahlian',f.konsentrasi)+ro('Kelas',j.kelas)+ro('Tipe kendaraan',j.unit)+ro('Alokasi waktu',j.menit+' menit')+ro('Bentuk',f.bentuk)+'</div></section>'+
   '<section class="card"><h2>Lembar pemeriksaan</h2><p class="note">'+esc(j.judul)+'</p><div class="tablewrap"><table class="ukk"><thead><tr><th>Komponen</th><th>Hasil pemeriksaan</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
@@ -699,8 +689,6 @@ document.addEventListener('click',function(e){
  else if(a==='ukm-mode'&&UKS.set){UKS.set.mode=v==='ujian'?'ujian':'latihan';render()}
  else if(a==='ukm-xls'&&j){ukkXls(j)}
  else if(a==='ukm-kosongjadwal'&&UKS.set){UKS.set.buka='';UKS.set.tutup='';render()}
- else if(a==='ukm-pes-semua'&&UKS.set&&ukkJobBy(UKS.set.id)){UKS.set.pes=ukkPesRoster(ukkJobBy(UKS.set.id)).map(function(u){return u.id});render()}
- else if(a==='ukm-pes-kosong'&&UKS.set){UKS.set.pes=[];render()}
  else if(a==='ukm-batal-set'){UKS.set=null;UKS.tab='hasil';render()}
  else if(a==='ukm-simpan-set'&&UKS.set){
   var s=UKS.set;if(s.buka&&s.tutup&&ukkT(s.tutup)<=ukkT(s.buka)){toast('Waktu tutup harus setelah waktu buka');return}
@@ -709,7 +697,7 @@ document.addEventListener('click',function(e){
   target.forEach(function(x){
    var dc=ukkDocOf(x.id)||ukkDocFromJob(x),doc=Object.assign({},dc);
    doc.mode=s.mode==='ujian'?'ujian':'latihan';doc.maxTry=s.maxTry;
-   if(x.id===s.id){doc.pes=(s.pes||[]).filter(function(q){return typeof q==='string'&&q});doc.status=s.tampil?'published':'draft';doc.active=!!s.tampil;if(s.buka)doc.buka=s.buka;else delete doc.buka;if(s.tutup)doc.tutup=s.tutup;else delete doc.tutup}
+   if(x.id===s.id){delete doc.pes;doc.status=s.tampil?'published':'draft';doc.active=!!s.tampil;if(s.buka)doc.buka=s.buka;else delete doc.buka;if(s.tutup)doc.tutup=s.tutup;else delete doc.tutup}
    delete doc.reset;delete doc.dihapus;
    var e=ukkStore(doc);if(e){if(!gagal)gagal=e}else n++;
   });
@@ -731,9 +719,6 @@ document.addEventListener('click',function(e){
 },true);
 document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.dataset)return;
- if(t.dataset.ukmP!==undefined&&UKS.set){
-  var pl=(UKS.set.pes||[]).filter(function(q){return q!==t.dataset.ukmP});if(t.checked)pl.push(t.dataset.ukmP);UKS.set.pes=pl;render();return;
- }
  if(t.dataset.ukmS!==undefined&&UKS.set){
   var n=t.dataset.ukmS;UKS.set[n]=t.type==='checkbox'?t.checked:(n==='maxTry'?parseInt(t.value,10)||0:t.value);
   /* ceklis Tampilkan langsung mengubah status unit, sama seperti tombol Tampilkan/Sembunyikan */

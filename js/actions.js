@@ -10,14 +10,15 @@ function stashNote(){var ct=$('#catatan');if(ct&&V.mode==='result')V.notes[noteK
 function startExam(id,keep){
   stopTimer();
   var j=jobById(id);if(kelasBoleh().indexOf(j.kelas)<0){toast('Unit ini bukan untuk kelas kamu');return}
-  var ro=S.roster.filter(function(r){return r.kelas===j.kelas});
-  var first=isStaff()?(ro[0]?ro[0].nama:''):S.siswaName;
+  /* Staf memulai TANPA siswa terpilih (dulu siswa pertama di daftar kelas dipilih otomatis, mis. "Siswa XII"): siswa dipilih lewat Tambah siswa. */
+  var first=isStaff()?'':S.siswaName;
   V={mode:'exam',job:j,checks:{},peserta:first,catatan:'',sec:0,running:false,res:null,group:first?[first]:[],kel:false,cks:{},notes:{},items:null,rc:0,hs:{},nis:'',saved:false};
   V.cks[first]=V.checks;
   if(keep&&isStaff()){V.group=keep.group.slice();V.kel=keep.kel;V.peserta=V.group[0]||'';V.cks={};V.group.forEach(function(n){V.cks[n]={}});V.cks['*']={};V.cks[V.peserta]=V.cks[V.peserta]||{};V.checks=curChecks()}
   render();window.scrollTo(0,0);
 }
 function finishExam(){
+    if(isStaff()&&!(V.group&&V.group.length)){toast('Pilih siswa yang dinilai dulu');return}
     stopTimer();
     var ps=$('#peserta');if(ps&&!isStaff()){V.peserta=ps.value.trim();V.group=[V.peserta];V.cks[V.peserta]=V.checks}
     if(actRole()==='siswa'){S.siswaName=V.peserta;persist()}
@@ -76,6 +77,7 @@ document.addEventListener('click',function(e){
   }
   else if(a==='rtab'){stashNote();V.rc=parseInt(v,10);V.peserta=V.items[V.rc].nama;V.res.calc=V.items[V.rc].calc;V.catatan=V.notes[noteKey()]||'';render();window.scrollTo(0,0)}
   else if(a==='chk'){
+    if(isStaff()&&!(V.group&&V.group.length)){toast('Pilih siswa yang dinilai dulu lewat Tambah siswa');return}
     var val=parseInt(v,10);V.checks[b.dataset.id]=val;
     if(!V.running&&!timer&&V.sec===0)startTimer();
     var card=b.closest('.item,.ukk-row');card.dataset.v=val;

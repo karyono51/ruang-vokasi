@@ -95,7 +95,7 @@ window.startExam=function(id,keep){
  start0(id,keep);
  if(!dr||V.mode!=='exam'||!V.job||V.job.id!==id)return;
  V.t0=dr.t0;V.nis=dr.nis||'';
- V.peserta=dr.peserta||V.peserta;V.group=(dr.group&&dr.group.length)?dr.group:[V.peserta];V.kel=!!dr.kel&&isStaff();
+ V.peserta=dr.peserta||V.peserta;V.group=(dr.group&&dr.group.length)?dr.group:(V.peserta?[V.peserta]:[]);V.kel=!!dr.kel&&isStaff();
  V.cks=dr.cks||{};V.hs=dr.hs||{};V.hn=dr.hn||{};V.fo=dr.fo||{};V.notes=dr.notes||{};
  V.cks[V.kel?'*':V.peserta]=V.cks[V.kel?'*':V.peserta]||{};
  V.checks=curChecks();

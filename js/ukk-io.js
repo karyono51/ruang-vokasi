@@ -53,7 +53,7 @@ function ukiPetunjuk(){
  return [['Sheet / kolom','Aturan'],
   ['Unit','Satu baris per unit UKK. Kode unit 2–32 karakter (huruf, angka, _ atau -). Kode yang sudah ada diperbarui, kode baru ditambahkan.'],
   ['Kelas','X, XI, atau XII.'],['Alokasi (menit)','1 sampai 600.'],
-  ['Mode','Latihan atau Ujian. Kosong = Latihan.'],['Siswa ditunjuk','Tidak ada di Excel. Atur di Kelola UKK > Pengaturan. Unit mode Ujian hanya bisa dikerjakan siswa yang ditunjuk; daftar kosong = tidak ada siswa yang bisa mengerjakan. Impor tidak mengubah daftar unit lama.'],['Kesempatan','0 sampai 9 (berlaku untuk mode Ujian). 0 = tidak terbatas.'],
+  ['Mode','Latihan atau Ujian. Kosong = Latihan.'],['Siswa ditunjuk','Tidak ada di Excel. Unit kelas XII mode Ujian hanya bisa dikerjakan siswa yang ditunjuk penguji di Observasi UKK (Tunjuk ujian atau pindai barcode siswa). Kelas X dan XI tidak dibatasi.'],['Kesempatan','0 sampai 9 (berlaku untuk mode Ujian). 0 = tidak terbatas.'],
   ['Status','Terbit atau Draft. Kosong = Draft untuk unit baru, tidak diubah untuk unit lama bila kolom dikosongkan.'],
   ['Kode sekolah','DF, MEDINA, atau Semua (unit tampil di semua sekolah). Kosong: unit baru ikut sekolah yang sedang dipilih, unit lama tidak berubah.'],
   ['Kolom identitas lembar','Satuan pendidikan, Konsentrasi, Kode lembar, Tahun pelajaran, Bentuk, Nomor paket, Tempat pengesahan. Kosong = ikut bawaan atau isi unit lama.'],

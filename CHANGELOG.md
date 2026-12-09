@@ -1,10 +1,12 @@
-## Ujian UKK hanya untuk siswa yang ditunjuk
-- **Aturan**: pada unit UKK bermode **Ujian**, hanya siswa yang ditunjuk guru yang bisa mulai mengerjakan. Siswa lain melihat "Ujian ini hanya untuk siswa yang ditunjuk guru. Kamu belum ditunjuk." di kartu unit dan saat mencoba mulai. Mode **Latihan** tidak dibatasi.
-- **Mengatur**: Kelola UKK > tab Pengaturan, saat mode Ujian muncul bagian **Siswa yang ditunjuk mengikuti ujian** (daftar siswa aktif kelas unit di sekolah aktif, tombol Pilih semua dan Kosongkan, hitungan "n dari N siswa ditunjuk"). Disimpan di dokumen unit sebagai `pes` (daftar ID akun), jadi ikut sinkronisasi unit dan tidak ada perubahan skema Appwrite.
-- **Daftar kosong = tidak ada siswa yang bisa mengerjakan.** Unit Ujian yang sudah ada tetap tersimpan, tetapi siswa baru bisa mulai setelah guru menunjuk. Siswa yang sudah punya pengerjaan berjalan (draf) tetap bisa melanjutkan. Pesan jadwal (belum dibuka, sudah ditutup) tetap tampil lebih dulu, lalu pesan ditunjuk, lalu kesempatan habis.
-- **Tidak ikut diterapkan** oleh "Terapkan mode dan kesempatan ke semua UKK" (daftar diatur per unit), tidak ikut Excel (impor unit lama mempertahankan daftarnya), dan tidak terbawa saat Duplikat unit. Kartu guru menampilkan "n siswa ditunjuk" atau "Belum ada siswa ditunjuk".
-- **Batas**: dijalankan di aplikasi (klien), seperti kesempatan ujian dan prasyarat; belum ada pemeriksaan di server.
-- Berkas: `js/ukk-kelola.js`, `js/ukk-io.js` (catatan petunjuk Excel). Uji baru: `node tools/uji-ukk-ditunjuk.mjs` (26 pemeriksaan). Dokumen: `docs-UKK-DITUNJUK.md`.
+## Penunjukan ujian UKK kelas XII (per siswa, per unit) dan barcode UKK
+- **Aturan**: unit UKK bermode **Ujian** untuk **kelas XII** hanya bisa dikerjakan siswa yang ditunjuk untuk unit itu. Kelas X dan XI tidak berubah. Mode Latihan tidak dibatasi. Daftar centang siswa (`pes`) di Kelola UKK dihapus.
+- **Menunjuk**: di Observasi UKK, admin atau penguji memilih siswa (urut nama) dan unit lalu menekan **Tunjuk ujian**; bisa **Cabut**. Satu siswa bisa ditunjuk untuk beberapa unit, dan beberapa siswa berurutan.
+- **Siswa**: Beranda menampilkan "Kamu ditunjuk mengikuti Ujian UKK: [unit]" dengan tombol **Mulai ujian**. Siswa yang tidak ditunjuk tidak melihat apa pun. Penunjukan dianggap terpakai setelah siswa menyimpan hasil Penilaian unit itu; penguji bisa menunjuk ulang.
+- **Barcode**: admin menyalakan **Barcode UKK siswa** di Tata Kelola. Siswa XII lalu punya kartu barcode di Beranda. Penguji memindainya (atau barcode absensi), memilih unit, langsung masuk lembar observasi, dan notifikasi ujian muncul di Beranda siswa. Penguji internal tetap punya dua slot (Siswa A/B).
+- **Nilai siswa**: staf tidak lagi otomatis memilih siswa, jadi "Siswa XII" tidak muncul lagi.
+- **Penyimpanan hemat kuota baca**: satu dokumen `soal_sesi` per penguji (`ukt_<id akun>`) dan satu dokumen setelan per sekolah (`ukt_cfg_<kode>`), bukan per siswa. Tanpa perubahan skema Appwrite. Siswa hanya membaca perubahan (inkremental, 15 detik, hanya saat kartu barcode tampil).
+- **Batas**: dijalankan di aplikasi (klien), seperti kesempatan ujian; belum ada pemeriksaan di server.
+- Berkas: `js/ukk-tunjuk.js` (baru), `js/ukk-kelola.js`, `js/observasi-ukk.js`, `js/actions.js`, `js/views.js`, `js/uji-waktu.js`, `js/ukk-io.js`. Uji: `node tools/uji-ukk-tunjuk.mjs` (62 pemeriksaan). Dokumen: `docs-UKK-DITUNJUK.md`.
 
 ## Aturan angka Baterai (UKK-1-0) disamakan dengan standar di pratinjau
 - **Masalah**: editor Kelola UKK menampilkan aturan Baterai Rentang 12,3–12,8, padahal standar manual dan pratinjau siswa memuat 13,0–13,2 V (penuh); perlu diisi bila di bawah 12,3 V. Siswa yang mengisi 13,1 V dinilai Tidak sesuai. Peringatan "Standar manual belum memuat angka aturan ini" tidak muncul karena angka 12,3 kebetulan ada di kalimat standar.
