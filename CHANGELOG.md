@@ -1,3 +1,11 @@
+## Ujian UKK hanya untuk siswa yang ditunjuk
+- **Aturan**: pada unit UKK bermode **Ujian**, hanya siswa yang ditunjuk guru yang bisa mulai mengerjakan. Siswa lain melihat "Ujian ini hanya untuk siswa yang ditunjuk guru. Kamu belum ditunjuk." di kartu unit dan saat mencoba mulai. Mode **Latihan** tidak dibatasi.
+- **Mengatur**: Kelola UKK > tab Pengaturan, saat mode Ujian muncul bagian **Siswa yang ditunjuk mengikuti ujian** (daftar siswa aktif kelas unit di sekolah aktif, tombol Pilih semua dan Kosongkan, hitungan "n dari N siswa ditunjuk"). Disimpan di dokumen unit sebagai `pes` (daftar ID akun), jadi ikut sinkronisasi unit dan tidak ada perubahan skema Appwrite.
+- **Daftar kosong = tidak ada siswa yang bisa mengerjakan.** Unit Ujian yang sudah ada tetap tersimpan, tetapi siswa baru bisa mulai setelah guru menunjuk. Siswa yang sudah punya pengerjaan berjalan (draf) tetap bisa melanjutkan. Pesan jadwal (belum dibuka, sudah ditutup) tetap tampil lebih dulu, lalu pesan ditunjuk, lalu kesempatan habis.
+- **Tidak ikut diterapkan** oleh "Terapkan mode dan kesempatan ke semua UKK" (daftar diatur per unit), tidak ikut Excel (impor unit lama mempertahankan daftarnya), dan tidak terbawa saat Duplikat unit. Kartu guru menampilkan "n siswa ditunjuk" atau "Belum ada siswa ditunjuk".
+- **Batas**: dijalankan di aplikasi (klien), seperti kesempatan ujian dan prasyarat; belum ada pemeriksaan di server.
+- Berkas: `js/ukk-kelola.js`, `js/ukk-io.js` (catatan petunjuk Excel). Uji baru: `node tools/uji-ukk-ditunjuk.mjs` (26 pemeriksaan). Dokumen: `docs-UKK-DITUNJUK.md`.
+
 ## Aturan angka Baterai (UKK-1-0) disamakan dengan standar di pratinjau
 - **Masalah**: editor Kelola UKK menampilkan aturan Baterai Rentang 12,3–12,8, padahal standar manual dan pratinjau siswa memuat 13,0–13,2 V (penuh); perlu diisi bila di bawah 12,3 V. Siswa yang mengisi 13,1 V dinilai Tidak sesuai. Peringatan "Standar manual belum memuat angka aturan ini" tidak muncul karena angka 12,3 kebetulan ada di kalimat standar.
 - **Perbaikan**: `UKK_ATURAN['UKK-1-0']` kini 13,0–13,2; standar bawaan di `js/data.js`, teks bagian B lembar observasi (`js/observasi-ukk.js`), contoh isian editor, dan `docs-OBSERVASI-UKK.md` disamakan. `ukkArStdCocok` kini mensyaratkan kedua ujung rentang (atau titik tengahnya) ada di teks standar.
