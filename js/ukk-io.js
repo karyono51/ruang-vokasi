@@ -108,7 +108,7 @@ async function ukiParse(f){
   if(/terbit|publish|tampil/.test(st))doc.status='published';else if(/draft|sembunyi/.test(st))doc.status='draft';else if(!old)doc.status='draft';
   doc.active=doc.status==='published';
   delete doc.reset;delete doc.dihapus;delete doc.payload;
-  units[lk]={doc:doc,upd:!!aktif,line:line,rows:[]};order.push(lk);
+  units[lk]={doc:doc,upd:!!aktif,line:line,rows:[],lama:old&&old.items?old.items.slice():[],lamaId:old?old.id:'',lamaBawaan:old&&old.arBawaan?old.arBawaan:null};order.push(lk);
  });
  rb.forEach(function(r0,i){
   var r=ukiBaris(r0,'b');if(!r)return;
@@ -120,7 +120,14 @@ async function ukiParse(f){
  order.forEach(function(lk){
   var u=units[lk];
   u.rows.sort(function(a,b){var an=isNaN(a.n),bn=isNaN(b.n);if(an||bn)return a.i-b.i;return a.n-b.n||a.i-b.i});
-  u.doc.items=u.rows.filter(function(x){return x.t||x.std}).map(function(x){return {t:x.t,std:x.std,k:x.k,f:x.f}});
+  /* Aturan penilaian otomatis tidak ada di Excel: dibawa dari butir lama pada posisi yang sama (seperti aturan bawaan menurut nomor urut). */
+  var mb={};
+  u.doc.items=u.rows.filter(function(x){return x.t||x.std}).map(function(x,q){
+   var o={t:x.t,std:x.std,k:x.k,f:x.f},oi=u.lama[q];
+   if(oi){o.ar=ukkArDoc(oi,u.lamaId,q);
+    var kl=ukkKid(oi,u.lamaId,q);if(u.lamaBawaan&&u.lamaBawaan.m&&Object.prototype.hasOwnProperty.call(u.lamaBawaan.m,kl))mb[ukkKid({},u.doc.id,q)]=u.lamaBawaan.m[kl]}
+   return o});
+  if(u.lamaBawaan&&Object.keys(mb).length)u.doc.arBawaan={ts:u.lamaBawaan.ts,by:u.lamaBawaan.by,m:mb};else delete u.doc.arBawaan;
   var e=ukkValidateDoc(u.doc);
   if(e)err.push({line:u.line,msg:u.doc.id+': '+e});else ok.push({doc:u.doc,upd:u.upd});
  });

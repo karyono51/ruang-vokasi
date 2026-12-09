@@ -45,6 +45,9 @@ const ctx = {
 ctx.window = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
 vm.runInContext(penilai, ctx);
+/* ukk-kelola.js memakai aturan butir dari js/ukk-aturan.js (ukkAr, ukkArCek, UKK_ATURAN); di aplikasi berkas itu dimuat lebih dulu */
+ctx.calc = () => {}; ctx.ASPEK = { R: 1 };
+vm.runInContext(baca('js/ukk-aturan.js'), ctx, { filename: 'ukk-aturan.js' });
 vm.runInContext(kelolaSlice, ctx, { filename: 'ukk-kelola(potongan).js' });
 vm.runInContext(baca('js/ukk-gerbang.js'), ctx, { filename: 'ukk-gerbang.js' });
 vm.runInContext(baca('js/ukk-gerbang-editor.js'), ctx, { filename: 'ukk-gerbang-editor.js' });

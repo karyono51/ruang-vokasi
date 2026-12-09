@@ -5,6 +5,9 @@
      - Butir tanpa angka: dapat nilai bila Hasil pemeriksaan, Status, dan Catatan terisi semua.
      - Butir campuran (angka dan teks): angka dinilai seperti butir berangka, dan Hasil pemeriksaan harus memuat teks selain angka dan satuan.
    NILAI UNIT = persentase butir yang dapat nilai (dibulatkan). Kompeten bila nilai >= KKM; butir kritis tidak lagi dipakai.
+   SUMBER ATURAN (9 Des 2026): aturan kini disimpan di data butir (item.ar = {p:[...],h,tk}) dan diatur guru di editor Kelola UKK, tab Butir
+     pemeriksaan. item.ar === null berarti butir tanpa angka; item.ar tidak ada (undefined) = dokumen lama, aturan dibaca dari tabel bawaan
+     UKK_ATURAN menurut ID butir. Fungsi ukkAr(item) mengembalikan aturan yang berlaku.
    BENTUK ATURAN per butir (daftar bagian, satu angka per bagian, urut di Hasil pemeriksaan):
      {r:[a,b]} rentang | {min:x} batas minimal | {max:x} batas maksimal | {v:x,tol:%} nilai tetap dengan toleransi | {a:[x,y],tol:%} salah satu dari beberapa nilai.
      Nilai tepat di batas dianggap Sesuai. h = petunjuk isian, tk = butir campuran. Butir tanpa aturan = tanpa angka. */
@@ -45,6 +48,8 @@ var UKK_ATURAN={
  'UKK-XI-3-6':{p:[{r:[0.05,0.09]},{r:[0.05,0.09]}],h:'IN; EX setelah disetel (mm)'}
 };
 var UKK_EPS=1e-9;
+/* Aturan yang berlaku untuk satu butir: item.ar bila ada (null = tanpa angka), jika tidak tabel bawaan menurut ID. */
+function ukkAr(i){if(!i)return null;if(i.ar!==undefined)return i.ar&&i.ar.p&&i.ar.p.length?i.ar:null;return UKK_ATURAN[i.id]||null}
 var UKK_KURANG={hasil:'hasil pemeriksaan',status:'status',angka:'angka',teks:'teks',catatan:'catatan'};
 /* angka dari teks: koma = desimal, titik ribuan (1.700) dibuang */
 function ukkAngka(s){
@@ -62,7 +67,7 @@ function ukkBagianOk(b,x){
  return false}
 /* hasil: {poin:0|1, benar:0|1|null (status yang benar bila berangka), perlu:{hasil,status,catatan} bagian yang masih kurang} */
 function ukkNilaiButir(item,status,hasil,catatan){
- var ar=UKK_ATURAN[item.id],h=String(hasil||'').trim(),c=String(catatan||'').trim(),kurang=[];
+ var ar=ukkAr(item),h=String(hasil||'').trim(),c=String(catatan||'').trim(),kurang=[];
  var ada=status===1||status===0;
  if(!h)kurang.push('hasil');
  if(!ada)kurang.push('status');
@@ -95,8 +100,95 @@ function ukkCalc(job,checks,kkm,hs,hn){
   if(job&&job.ukk&&hs!==undefined)return ukkCalc(job,checks,kkm,hs,hn);
   return c0.apply(this,arguments)};
 })();
+/* ---- Aturan di editor (9 Des 2026): konversi antara aturan tersimpan dan isian editor, validasi, teks, dan uji coba ----
+   Aturan tersimpan  ar = {p:[bagian...], h:'petunjuk isian', tk:1|0}; bagian = {r:[a,b]} | {min:x} | {max:x} | {v:x,tol:%} | {a:[x,y],tol:%}.
+   Isian editor      ae = {p:[{j:'r'|'min'|'max'|'v'|'a', x:'', y:'', t:''}], h:'', tk:false}; angka disimpan sebagai teks (koma = desimal)
+                     agar ketikan setengah jadi ("12,") tidak hilang. ae null = butir tanpa angka. */
+var UKK_AR_MAXP=4,UKK_AR_JENIS=[['r','Rentang (dari – sampai)'],['min','Batas minimal (≥)'],['max','Batas maksimal (≤)'],['v','Nilai tetap ± toleransi %'],['a','Salah satu dari beberapa nilai']];
+function ukkNumTeks(v){var s=String(v==null?'':v).trim().replace(',','.');if(s==='')return NaN;return /^-?\d+(?:\.\d+)?$/.test(s)?Number(s):NaN}
+function ukkFmtAngka(n){return String(Math.round(n*1e6)/1e6).replace('.',',')}
+function ukkArKeForm(ar){
+ if(!ar||!ar.p||!ar.p.length)return null;
+ return {p:ar.p.map(function(b){
+  if(b.r)return {j:'r',x:ukkFmtAngka(b.r[0]),y:ukkFmtAngka(b.r[1]),t:''};
+  if(b.min!=null)return {j:'min',x:ukkFmtAngka(b.min),y:'',t:''};
+  if(b.max!=null)return {j:'max',x:ukkFmtAngka(b.max),y:'',t:''};
+  if(b.v!=null)return {j:'v',x:ukkFmtAngka(b.v),y:'',t:ukkFmtAngka(b.tol||0)};
+  if(b.a)return {j:'a',x:b.a.map(ukkFmtAngka).join('; '),y:'',t:ukkFmtAngka(b.tol||0)};
+  return {j:'r',x:'',y:'',t:''}}),h:String(ar.h||''),tk:!!ar.tk};
+}
+/* {ar, err}: ar = aturan tersimpan (null bila tanpa angka), err = pesan galat atau ''. */
+function ukkFormKeAr(ae){
+ if(!ae)return {ar:null,err:''};
+ var P=ae.p||[];if(!P.length)return {ar:null,err:'tambahkan minimal satu angka, atau pilih Tanpa angka'};
+ if(P.length>UKK_AR_MAXP)return {ar:null,err:'maksimal '+UKK_AR_MAXP+' angka per butir'};
+ var out=[];
+ for(var i=0;i<P.length;i++){
+  var b=P[i],n=P.length>1?'angka ke-'+(i+1)+': ':'',x=ukkNumTeks(b.x),y=ukkNumTeks(b.y),t=String(b.t==null?'':b.t).trim()===''?0:ukkNumTeks(b.t);
+  if(b.j==='r'){if(isNaN(x)||isNaN(y))return {ar:null,err:n+'isi batas bawah dan batas atas'};if(x>y)return {ar:null,err:n+'batas bawah tidak boleh lebih besar dari batas atas'};out.push({r:[x,y]})}
+  else if(b.j==='min'){if(isNaN(x))return {ar:null,err:n+'isi batas minimal'};out.push({min:x})}
+  else if(b.j==='max'){if(isNaN(x))return {ar:null,err:n+'isi batas maksimal'};out.push({max:x})}
+  else if(b.j==='v'){if(isNaN(x))return {ar:null,err:n+'isi nilai tetap'};if(isNaN(t)||t<0||t>100)return {ar:null,err:n+'toleransi 0–100 persen'};out.push({v:x,tol:t})}
+  else if(b.j==='a'){
+   var L=String(b.x==null?'':b.x).split(';').map(function(q){return q.trim()}).filter(Boolean).map(ukkNumTeks);
+   if(!L.length||L.some(isNaN))return {ar:null,err:n+'isi nilai yang diizinkan, pisahkan dengan titik koma'};
+   if(isNaN(t)||t<0||t>100)return {ar:null,err:n+'toleransi 0–100 persen'};out.push({a:L,tol:t})}
+  else return {ar:null,err:n+'jenis aturan tidak dikenal'};
+ }
+ var h=String(ae.h==null?'':ae.h).trim();
+ if(h.length>80)return {ar:null,err:'petunjuk isian maksimal 80 karakter'};
+ var ar={p:out};if(h)ar.h=h;if(ae.tk)ar.tk=1;
+ return {ar:ar,err:''};
+}
+/* Pemeriksaan bentuk aturan tersimpan (dipakai ukkValidateDoc). */
+function ukkArCek(ar){
+ if(ar===null||ar===undefined)return '';
+ if(typeof ar!=='object'||!Array.isArray(ar.p)||!ar.p.length||ar.p.length>UKK_AR_MAXP)return 'aturan angka tidak valid';
+ if(ar.h!==undefined&&(typeof ar.h!=='string'||ar.h.length>80))return 'petunjuk isian tidak valid';
+ var num=function(v){return typeof v==='number'&&isFinite(v)};
+ for(var i=0;i<ar.p.length;i++){
+  var b=ar.p[i];if(!b||typeof b!=='object')return 'aturan angka tidak valid';
+  if(b.r){if(!Array.isArray(b.r)||b.r.length!==2||!num(b.r[0])||!num(b.r[1])||b.r[0]>b.r[1])return 'rentang aturan tidak valid'}
+  else if(b.min!=null){if(!num(b.min))return 'batas minimal tidak valid'}
+  else if(b.max!=null){if(!num(b.max))return 'batas maksimal tidak valid'}
+  else if(b.v!=null){if(!num(b.v)||(b.tol!==undefined&&(!num(b.tol)||b.tol<0||b.tol>100)))return 'nilai tetap tidak valid'}
+  else if(b.a){if(!Array.isArray(b.a)||!b.a.length||!b.a.every(num)||(b.tol!==undefined&&(!num(b.tol)||b.tol<0||b.tol>100)))return 'daftar nilai tidak valid'}
+  else return 'aturan angka tidak valid';
+ }
+ return '';
+}
+/* Teks ringkas aturan, mis. "12,3–12,8" atau "min. 17,5". Bagian dipisah "; ". */
+function ukkArTeks(ar){
+ if(!ar||!ar.p)return '';
+ return ar.p.map(function(b){
+  if(b.r)return ukkFmtAngka(b.r[0])+'–'+ukkFmtAngka(b.r[1]);
+  if(b.min!=null)return 'min. '+ukkFmtAngka(b.min);
+  if(b.max!=null)return 'maks. '+ukkFmtAngka(b.max);
+  if(b.v!=null)return ukkFmtAngka(b.v)+(b.tol?' ± '+ukkFmtAngka(b.tol)+'%':'');
+  if(b.a)return b.a.map(ukkFmtAngka).join(' atau ')+(b.tol?' ± '+ukkFmtAngka(b.tol)+'%':'');
+  return ''}).join('; ');
+}
+/* Uji coba: {n:angka terbaca, benar:1|0|null, bagian:[1|0...], kurang:[...] } untuk satu contoh isian siswa. */
+function ukkArUji(ar,teks){
+ if(!ar)return {n:[],benar:null,bagian:[],kurang:[]};
+ var n=ukkAngka(teks),kurang=[];
+ if(!String(teks||'').trim())kurang.push('hasil');
+ else if(n.length<ar.p.length)kurang.push('angka');
+ if(ar.tk&&String(teks||'').trim()&&!ukkAdaTeks(teks))kurang.push('teks');
+ var bagian=ar.p.map(function(b,i){return n.length>i?(ukkBagianOk(b,n[i])?1:0):null});
+ var benar=n.length>=ar.p.length?(bagian.every(function(x){return x===1})?1:0):null;
+ return {n:n,benar:benar,bagian:bagian,kurang:kurang};
+}
+/* Apakah teks Standar manual memuat angka aturan? Tiap bagian cukup memuat salah satu angkanya (atau titik tengah rentang). */
+function ukkArStdCocok(ar,std){
+ if(!ar||!ar.p||!String(std||'').trim())return true;
+ var A=ukkAngka(std),ada=function(v){return A.some(function(a){return Math.abs(a-v)<=Math.max(1e-6,Math.abs(v)*1e-6)})};
+ return ar.p.every(function(b){
+  var c=b.r?[b.r[0],b.r[1],(b.r[0]+b.r[1])/2]:b.min!=null?[b.min]:b.max!=null?[b.max]:b.v!=null?[b.v]:b.a||[];
+  return c.some(ada)});
+}
 /* petunjuk isian dan penanda kekurangan di form */
-function ukkHint(i){var a=UKK_ATURAN[i.id];return a&&a.h?a.h:'Hasil pemeriksaan'}
+function ukkHint(i){var a=ukkAr(i);return a&&a.h?a.h:'Hasil pemeriksaan'}
 function ukkNeedHtml(i,status,hasil,catatan){
  var r=ukkNilaiButir(i,status,hasil,catatan),k=r.kurang;
  return k.length?'Perlu: '+k.map(function(x){return UKK_KURANG[x]}).join(', '):''}
@@ -109,7 +201,7 @@ document.addEventListener('input',function(e){var t=e.target,id=t&&t.dataset&&(t
 document.addEventListener('change',function(e){var t=e.target,id=t&&t.dataset&&t.dataset.ukst;if(id)ukkTampilNeed(id)});
 
 /* Tampilan butir UKK (9 Des 2026): chip standar di bawah nama butir (HP), Catatan dilipat untuk butir berangka. */
-function ukkButirAngka(i){var a=UKK_ATURAN[i.id];return !!(a&&a.p&&a.p.length)}
+function ukkButirAngka(i){var a=ukkAr(i);return !!(a&&a.p&&a.p.length)}
 function ukkStdChip(i){return i.std?'<span class="ukk-std">Standar: '+esc(i.std)+'</span>':''}
 function ukkCatInput(i,attr,val){
  var wajib=!ukkButirAngka(i),buka=wajib||String(val||'').trim()!=='';
