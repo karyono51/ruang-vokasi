@@ -23,7 +23,7 @@ const r=await vm.runInContext('ukiParse',ctx)({arrayBuffer:async()=>new ArrayBuf
 const d=r.ok&&r.ok[0]&&r.ok[0].doc;
 T('impor terbaca tanpa galat', r.ok&&r.ok.length===1&&!r.err.length&&d);
 if(d){
- T('impor unit yang ada: aturan butir dibawa menurut posisi (ar eksplisit)', d.items[0].ar&&d.items[0].ar.p[0].r[0]===12.3&&d.items[1].ar&&d.items[1].ar.p[0].v===0.8);
+ T('impor unit yang ada: aturan butir dibawa menurut posisi (ar eksplisit)', d.items[0].ar&&d.items[0].ar.p[0].r[0]===13&&d.items[1].ar&&d.items[1].ar.p[0].v===0.8);
  T('impor: dokumen lolos validasi dengan ar', !ctx.ukkValidateDoc(Object.assign({},d,{status:'draft'})));
 }
 console.log(ok+' lulus, '+bad+' gagal, galat: '+JSON.stringify(r.err||r.gagal||[]).slice(0,200)); process.exit(bad?1:0);

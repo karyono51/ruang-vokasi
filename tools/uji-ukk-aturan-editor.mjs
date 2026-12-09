@@ -28,7 +28,7 @@ let std = 0; for (const j of ctx.JOBS.filter((j) => j.ukk)) for (const i of j.it
 T('standar manual semua butir bawaan memuat angka aturannya', std === 0);
 
 // --- 2. sumber aturan: ar eksplisit, null, dan dokumen lama
-T('butir tanpa ar memakai tabel bawaan menurut ID', !!ctx.ukkAr({ id: 'UKK-1-0' }) && ctx.ukkAr({ id: 'UKK-1-0' }).p[0].r[0] === 12.3);
+T('butir tanpa ar memakai tabel bawaan menurut ID', !!ctx.ukkAr({ id: 'UKK-1-0' }) && ctx.ukkAr({ id: 'UKK-1-0' }).p[0].r[0] === 13);
 T('ar null = tanpa angka walau ID ada di tabel bawaan', ctx.ukkAr({ id: 'UKK-1-0', ar: null }) === null && !ctx.ukkButirAngka({ id: 'UKK-1-0', ar: null }));
 T('ar eksplisit menimpa tabel bawaan', ctx.ukkAr({ id: 'UKK-1-0', ar: { p: [{ min: 5 }] } }).p[0].min === 5);
 const itA = { id: 'n1', ar: { p: [{ r: [10, 20] }], h: 'Jarak (mm)' } };
@@ -71,9 +71,9 @@ T('standar kosong tidak diperingatkan', ctx.ukkArStdCocok({ p: [{ r: [1, 2] }] }
 // --- 5. dokumen: ukkDocFromJob, ukkMakeJob, validasi
 const base = R("jobById('UKK-1')");
 const doc = R('ukkDocFromJob')(base);
-T('dokumen dari unit bawaan membawa aturan (ar) tiap butir', doc.items[0].ar && doc.items[0].ar.p[0].r[0] === 12.3 && doc.items[3].ar === null);
+T('dokumen dari unit bawaan membawa aturan (ar) tiap butir', doc.items[0].ar && doc.items[0].ar.p[0].r[0] === 13 && doc.items[3].ar === null);
 const job = R('ukkMakeJob')(doc, base);
-T('job dari dokumen membawa ar', job.items[0].ar.p[0].r[0] === 12.3 && job.items[3].ar === null);
+T('job dari dokumen membawa ar', job.items[0].ar.p[0].r[0] === 13 && job.items[3].ar === null);
 T('butir tanpa ar di dokumen lama tidak diberi field ar', !('ar' in R('ukkMakeJob')({ id: 'UKK-1', items: [{ t: 'A', std: '1' }] }, base).items[0]));
 T('dokumen lama tanpa ar tetap memakai aturan bawaan menurut ID', R('ukkButirAngka')(R('ukkMakeJob')({ id: 'UKK-1', items: [{ t: 'Baterai', std: '12,3' }] }, base).items[0]));
 const v = (items, extra) => R('ukkValidateDoc')(Object.assign({ id: 'UKK-9', title: 'T', unit: 'U', kelas: 'XII', status: 'draft', duration: 20, items }, extra || {}));
@@ -85,10 +85,10 @@ T('validasi: arBawaan rusak ditolak', /bawaan/.test(v([{ t: 'a', kid: 'K-1' }], 
 // --- 6. editor: ukeNew, ukeBuild, penggandaan, hidrasi
 const eN = (src, mode) => { R('UKS.ed=null;UKS.id=null'); ctx.__src = src; R("ukeNew(__src,'" + mode + "')"); return R('UKS.ed'); };
 const dEd = eN(doc, 'edit');
-T('ukeNew: isian ae terisi dari aturan butir bawaan', dEd.S.items[0].ae && dEd.S.items[0].ae.p[0].x === '12,3' && dEd.S.items[0].ae.p[0].y === '12,8' && dEd.S.items[0].ae.h === 'Tegangan (V)');
+T('ukeNew: isian ae terisi dari aturan butir bawaan', dEd.S.items[0].ae && dEd.S.items[0].ae.p[0].x === '13' && dEd.S.items[0].ae.p[0].y === '13,2' && dEd.S.items[0].ae.h === 'Tegangan (V)');
 T('ukeNew: butir tanpa angka ae null', dEd.S.items[3].ae === null);
 const dDup = eN(doc, 'dup');
-T('Duplikat unit membawa aturan (dulu hilang)', dDup.S.items[0].ae && dDup.S.items[0].ae.p[0].x === '12,3' && dDup.S.items[0].kid === '');
+T('Duplikat unit membawa aturan (dulu hilang)', dDup.S.items[0].ae && dDup.S.items[0].ae.p[0].x === '13' && dDup.S.items[0].kid === '');
 T('Duplikat tidak membawa bawaan admin', dDup.S.arBawaan === undefined);
 // ubah aturan di editor lalu bangun dokumen
 const dE = dEd; dE.S.items[0].ae.p[0].x = '12'; dE.S.items[0].ae.p[0].y = '13';
@@ -143,4 +143,19 @@ ctx.can = () => false; T('tombol Jadikan bawaan tersembunyi untuk guru, tombol K
 
 // --- 9. ukeIssues memeriksa aturan
 ctx.can = () => true;
+
+// --- 9. perbaikan otomatis unit tersimpan yang tertinggal
+{
+  const b = R("jobById('UKK-1')");
+  const lama = R('ukkDocFromJob')(b);
+  lama.items[0].t = 'Baterai'; lama.items[0].ar = { p: [{ r: [12.3, 12.8] }], h: 'Tegangan (V)' }; lama.items[1].t = 'Oli mesin (nama sendiri)';
+  const h = R('ukkSelaras')(lama, b);
+  T('selaras: nama terpotong dikembalikan ke nama bawaan', h.items[0].t === 'Memeriksa tegangan baterai');
+  T('selaras: aturan lama yang bertentangan dengan standar diperbaiki', h.items[0].ar.p[0].r[0] === 13 && h.items[0].ar.p[0].r[1] === 13.2);
+  T('selaras: nama buatan guru yang bukan potongan tidak diubah', h.items[1].t === 'Oli mesin (nama sendiri)');
+  const ok1 = R('ukkDocFromJob')(b); const h2 = R('ukkSelaras')(ok1, b);
+  T('selaras: unit yang sudah benar tidak berubah (objek sama)', h2 === ok1);
+  const khusus = R('ukkDocFromJob')(b); khusus.items[0].std = 'Tegangan 12,3–12,8 V'; khusus.items[0].ar = { p: [{ r: [12.3, 12.8] }] };
+  T('selaras: aturan guru yang cocok dengan standarnya dipertahankan', R('ukkSelaras')(khusus, b).items[0].ar.p[0].r[1] === 12.8);
+}
 console.log(ok + ' lulus, ' + bad + ' gagal'); process.exit(bad ? 1 : 0);

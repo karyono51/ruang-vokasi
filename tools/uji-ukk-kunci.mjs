@@ -23,7 +23,7 @@ const job = R('ukkMakeJob')(tukar, base);
 T('setelah ditukar, butir baterai tetap ber-ID UKK-1-0', job.items[3].id === 'UKK-1-0' && /baterai/i.test(job.items[3].t));
 T('aturan angka ikut pindah (butir baterai tetap berangka)', R('ukkButirAngka')(job.items[3]) && R('ukkHint')(job.items[3]) === 'Tegangan (V)');
 T('nomor urut tetap mengikuti posisi', job.items[3].no === 4 && job.items[0].no === 1);
-const n = R('ukkNilaiButir')(job.items[3], 1, '12,5', 'baik');
+const n = R('ukkNilaiButir')(job.items[3], 1, '13,1', 'baik');
 T('penilaian butir baterai tetap benar setelah dipindah', n.poin === 1);
 // dokumen lama tanpa kid = pola lama
 const lama = { id: 'UKK-1', items: [{ t: 'A', std: '1' }, { t: 'B', std: '2' }] };

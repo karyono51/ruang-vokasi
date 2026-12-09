@@ -30,6 +30,7 @@ function ukkDocs(){return (S.lkpdModules||[]).map(function(m){
  if(x.payload&&typeof x.payload==='string'){try{p=JSON.parse(x.payload)}catch(e){}}
  if(p&&typeof p==='object'){delete p.payload;x=Object.assign({},p,x)}
  if(x.sembunyi){x.status='draft'}   /* tanda sembunyi unit bawaan dibaca sebagai draf (lihat ukkSimpanDoc) */
+ if(x.jenis==='ukk'&&typeof UKK_BASE!=='undefined')x=ukkSelaras(x,UKK_BASE.filter(function(j){return j.id===x.id})[0]);
  return x}).filter(function(x){return x.jenis==='ukk'})}
 function ukkT(s){var t=s?new Date(s).getTime():0;return isNaN(t)?0:t}
 function ukkFmt(s){var t=ukkT(s);return t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
@@ -41,6 +42,22 @@ function ukkKid(i,id,k){return i&&i.kid&&UKK_KID_RE.test(String(i.kid))?String(i
 function ukkArDoc(i,docId,k){
  if(i&&i.ar!==undefined)return ukkArCek(i.ar)===''&&i.ar?i.ar:null;
  return UKK_ATURAN[ukkKid(i,docId,k)]||null;
+}
+/* Perbaikan otomatis unit tersimpan yang menimpa unit bawaan (dibaca tiap kali, tersimpan permanen saat unit disimpan lagi):
+   1) nama komponen yang terpotong dari nama bawaan (mis. "Baterai" untuk "Memeriksa tegangan baterai") dikembalikan ke nama bawaan;
+   2) aturan angka yang tidak cocok dengan Standar butir diganti aturan bawaan bila aturan bawaan itulah yang cocok (mis. 12,3–12,8 untuk standar 13,0–13,2 V). */
+function ukkSelaras(d,base){
+ if(!d||!base||!Array.isArray(d.items)||d.reset)return d;
+ var bm={};base.items.forEach(function(b){bm[b.id]=b});
+ var ubah=false,items=d.items.map(function(i,k){
+  var b=i&&bm[ukkKid(i,d.id,k)];if(!b)return i;
+  var o=i,salin=function(){if(o===i)o=Object.assign({},i)};
+  var t=String(i.t||'').trim(),bt=String(b.t||'');
+  if(t&&t.length<bt.length&&bt.toLowerCase().indexOf(t.toLowerCase())>=0){salin();o.t=bt;ubah=true}
+  var std=String(i.std||'').trim(),ba=UKK_ATURAN[b.id]||null;
+  if(i.ar&&i.ar.p&&ba&&std&&!ukkArStdCocok(i.ar,std)&&ukkArStdCocok(ba,std)){salin();o.ar=JSON.parse(JSON.stringify(ba));ubah=true}
+  return o});
+ return ubah?Object.assign({},d,{items:items}):d;
 }
 function ukkMakeJob(d,base){
  var f=Object.assign({},(base&&base.form)||FORM_UKK,d.form||{});
@@ -495,7 +512,7 @@ function ukeAeHtml(d,i,x){
   var base='items.'+i+'.ae.p.'+j+'.';
   var sel='<label class="uke-lb">Jenis aturan<select data-uke="'+base+'j">'+UKK_AR_JENIS.map(function(o){return '<option value="'+o[0]+'"'+(b.j===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>';
   var f=function(k,lb,ph){return '<label class="uke-lb">'+lb+'<input inputmode="decimal" data-uke="'+base+k+'" value="'+esc(b[k]==null?'':b[k])+'" placeholder="'+ph+'" autocomplete="off"></label>'};
-  var inp=b.j==='r'?'<div class="two">'+f('x','Dari','12,3')+f('y','Sampai','12,8')+'</div>':
+  var inp=b.j==='r'?'<div class="two">'+f('x','Dari','13,0')+f('y','Sampai','13,2')+'</div>':
    b.j==='min'?f('x','Minimal (≥)','17,5'):b.j==='max'?f('x','Maksimal (≤)','0,3'):
    b.j==='v'?'<div class="two">'+f('x','Nilai tetap','0,8')+f('t','Toleransi (%)','5')+'</div>':
    '<div class="two">'+f('x','Nilai (pisah titik koma)','10; 20')+f('t','Toleransi (%)','0')+'</div>';

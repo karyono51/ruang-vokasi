@@ -12,7 +12,7 @@
      {r:[a,b]} rentang | {min:x} batas minimal | {max:x} batas maksimal | {v:x,tol:%} nilai tetap dengan toleransi | {a:[x,y],tol:%} salah satu dari beberapa nilai.
      Nilai tepat di batas dianggap Sesuai. h = petunjuk isian, tk = butir campuran. Butir tanpa aturan = tanpa angka. */
 var UKK_ATURAN={
- 'UKK-1-0':{p:[{r:[12.3,12.8]}],h:'Tegangan (V)'},
+ 'UKK-1-0':{p:[{r:[13.0,13.2]}],h:'Tegangan (V)'},
  'UKK-1-1':{p:[{v:0.8,tol:5}],tk:1,h:'Volume (L), level, dan kondisi oli'},
  'UKK-1-2':{p:[{v:0.12,tol:5}],tk:1,h:'Volume (L) dan kondisi oli'},
  'UKK-1-4':{p:[{v:0.51,tol:5}],tk:1,h:'Volume (L) dan level'},
@@ -179,12 +179,13 @@ function ukkArUji(ar,teks){
  var benar=n.length>=ar.p.length?(bagian.every(function(x){return x===1})?1:0):null;
  return {n:n,benar:benar,bagian:bagian,kurang:kurang};
 }
-/* Apakah teks Standar manual memuat angka aturan? Tiap bagian cukup memuat salah satu angkanya (atau titik tengah rentang). */
+/* Apakah teks Standar manual memuat angka aturan? Rentang harus memuat kedua ujungnya atau titik tengahnya; bagian lain cukup memuat salah satu angkanya. */
 function ukkArStdCocok(ar,std){
  if(!ar||!ar.p||!String(std||'').trim())return true;
  var A=ukkAngka(std),ada=function(v){return A.some(function(a){return Math.abs(a-v)<=Math.max(1e-6,Math.abs(v)*1e-6)})};
  return ar.p.every(function(b){
-  var c=b.r?[b.r[0],b.r[1],(b.r[0]+b.r[1])/2]:b.min!=null?[b.min]:b.max!=null?[b.max]:b.v!=null?[b.v]:b.a||[];
+  if(b.r)return (ada(b.r[0])&&ada(b.r[1]))||ada((b.r[0]+b.r[1])/2);
+  var c=b.min!=null?[b.min]:b.max!=null?[b.max]:b.v!=null?[b.v]:b.a||[];
   return c.some(ada)});
 }
 /* petunjuk isian dan penanda kekurangan di form */

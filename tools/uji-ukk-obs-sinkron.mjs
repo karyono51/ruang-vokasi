@@ -28,7 +28,7 @@ const it2 = r.items.map((x) => Object.assign({}, x)); const a = it2[0]; it2[0] =
 ctx.__d = doc(it2); r = R('uosRencana(__d)');
 const B = r.st.g[1].items;
 T('urutan B mengikuti lembar kerja', B[0].id === 'u8' && B[3].id === 'u5' && r.ubah && /urutan/.test(r.ringkas));
-T('petunjuk otomatis ikut butir', /tegangan baterai; standar: 12,3/.test(B[3].d));
+T('petunjuk otomatis ikut butir', /tegangan baterai; standar: Tegangan 13,0/.test(B[3].d));
 // tambah dan hapus
 const it3 = r.items.slice(0, 15).concat([{ t: 'Memeriksa tekanan ban', std: '200 kPa', kid: 'UKK-1-nx', ob: '' }]);
 it3.splice(1, 1);
