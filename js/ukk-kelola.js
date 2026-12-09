@@ -28,9 +28,13 @@ function ukkDocs(){return (S.lkpdModules||[]).map(function(m){
  return x}).filter(function(x){return x.jenis==='ukk'})}
 function ukkT(s){var t=s?new Date(s).getTime():0;return isNaN(t)?0:t}
 function ukkFmt(s){var t=ukkT(s);return t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+/* Kunci tetap butir (kid): ID butir tidak lagi ikut nomor urut, sehingga aturan angka (UKK_ATURAN) dan isian siswa
+   ikut berpindah saat butir diurutkan ulang. Butir lama tanpa kid memakai ID lama (ID unit-nomor), jadi data lama tetap cocok. */
+var UKK_KID_RE=/^[A-Za-z0-9_-]{2,48}$/;
+function ukkKid(i,id,k){return i&&i.kid&&UKK_KID_RE.test(String(i.kid))?String(i.kid):id+'-'+k}
 function ukkMakeJob(d,base){
  var f=Object.assign({},(base&&base.form)||FORM_UKK,d.form||{});
- var items=(d.items||[]).map(function(i,k){return {id:d.id+'-'+k,a:'R',no:k+1,t:String(i.t||''),std:String(i.std||''),k:!!i.k,f:!!i.f}});
+ var items=(d.items||[]).map(function(i,k){return {id:ukkKid(i,d.id,k),a:'R',no:k+1,t:String(i.t||''),std:String(i.std||''),k:!!i.k,f:!!i.f}});
  return {id:d.id,kelas:d.kelas,sekolah:d.sekolah||'',judul:d.title,unit:d.unit||'',menit:Number(d.duration)||20,ukk:true,skkni:d.skkni||'',form:f,items:items,
   cfg:{tampil:d.status==='published'&&d.active!==false&&!d.sembunyi,mode:d.mode==='ujian'?'ujian':'latihan',maxTry:Math.max(0,parseInt(d.maxTry,10)||0),buka:d.buka||'',tutup:d.tutup||''},
   obs:uoNorm(d.obs,d.id,d.kelas),custom:!base,dihapus:!!d.dihapus,diubah:!!base};
@@ -136,7 +140,7 @@ function ukkIdTaken(id){
 }
 function ukkDocFromJob(j){
  return {id:j.id,jenis:'ukk',title:j.judul,kelas:j.kelas,fase:(KELAS[j.kelas]||{}).fase||'F',unit:j.unit,duration:j.menit,skkni:j.skkni||'',
-  form:Object.assign({},j.form),obs:uoNorm(j.obs,j.id,j.kelas),items:j.items.map(function(i){return {t:i.t,std:i.std,k:!!i.k,f:!!i.f}}),
+  form:Object.assign({},j.form),obs:uoNorm(j.obs,j.id,j.kelas),items:j.items.map(function(i){return {t:i.t,std:i.std,k:!!i.k,f:!!i.f,kid:i.id}}),
   status:j.cfg&&j.cfg.tampil===false?'draft':'published',active:!(j.cfg&&j.cfg.tampil===false),mode:j.cfg&&j.cfg.mode==='ujian'?'ujian':'latihan',maxTry:j.cfg?j.cfg.maxTry:0,buka:j.cfg?j.cfg.buka:'',tutup:j.cfg?j.cfg.tutup:''};
 }
 function ukkValidateDoc(d){
@@ -157,7 +161,9 @@ function ukkValidateDoc(d){
  for(var i=0;i<items.length;i++){
   if(!String(items[i].t||'').trim())return 'Butir '+(i+1)+': nama komponen kosong.';
   if(String(items[i].t).length>200||String(items[i].std||'').length>300)return 'Butir '+(i+1)+': terlalu panjang (komponen maks. 200, standar maks. 300 karakter).';
+  if(items[i].kid!==undefined&&items[i].kid!==''&&!UKK_KID_RE.test(String(items[i].kid)))return 'Butir '+(i+1)+': kunci butir tidak valid.';
  }
+ var kd={};for(var q=0;q<items.length;q++){var kq=ukkKid(items[q],d.id,q);if(kd[kq])return 'Butir '+(q+1)+': kunci butir ganda.';kd[kq]=1}
  var f=d.form||{},bad=['satuan','konsentrasi','kode','tahun','bentuk'].filter(function(k){return String(f[k]||'').length>120})[0];
  if(bad)return 'Identitas lembar "'+bad+'" maksimal 120 karakter.';
  var mt=parseInt(d.maxTry,10)||0;if(mt<0||mt>9)return 'Kesempatan mengerjakan 0 sampai 9 kali.';
@@ -290,7 +296,7 @@ function ukeNew(src,mode){
  var f=Object.assign({},FORM_UKK,(src&&src.form)||{});
  var S0={id:mode==='edit'?src.id:ukkIdBaru(),sekolah:src?(src.sekolah||''):(schKode()||''),title:src?src.title:'',unit:src?src.unit:'',kelas:src?src.kelas:S.kelas,duration:src?src.duration:20,obs:mode==='dup'?{mode:'tanpa',lembar:''}:uoNorm(src&&src.obs,src?src.id:'',src?src.kelas:S.kelas),skkni:src?(src.skkni||''):'',
   status:src&&mode==='edit'?(src.status==='published'?'published':'draft'):'draft',active:src?src.active!==false:true,form:{satuan:f.satuan||'',konsentrasi:f.konsentrasi||'',kode:f.kode||'',tahun:f.tahun||'',bentuk:f.bentuk||'',paket:f.paket||'1',tempat:f.tempat||'Sumedang'},
-  items:src&&src.items&&src.items.length?src.items.map(function(i){return {t:i.t||'',std:i.std||'',k:!!i.k,f:!!i.f}}):[{t:'',std:'',k:false}]};
+  items:src&&src.items&&src.items.length?src.items.map(function(i,k){return {t:i.t||'',std:i.std||'',k:!!i.k,f:!!i.f,kid:mode==='dup'?'':ukkKid(i,src.id,k),ob:mode==='dup'?'':String(i.ob||'')}}):[{t:'',std:'',k:false,kid:''}]};
  if(mode==='dup')S0.title=S0.title+' (salinan)';
  var d={S:S0,tab:'info',paste:false,rec:null,focus:null,isNew:mode!=='edit',snap:JSON.stringify(S0),back:UKS.id};
  try{
@@ -330,11 +336,21 @@ function ukeIssues(d){
  });
  return I;
 }
+/* Beri kunci tetap: unit baru = ID unit-nomor (sama dengan pola lama); butir baru pada unit yang sudah ada = kunci unik baru. */
+function ukeKids(a,id,baru){
+ var pakai={},n=Date.now().toString(36);
+ a.forEach(function(i){if(i.kid&&UKK_KID_RE.test(i.kid))pakai[i.kid]=(pakai[i.kid]||0)+1});
+ return a.map(function(i,k){
+  var c=i.kid&&UKK_KID_RE.test(i.kid)&&pakai[i.kid]===1?i.kid:'';
+  if(!c){c=baru&&!pakai[id+'-'+k]?id+'-'+k:id+'-n'+n+k;while(pakai[c])c+='x';pakai[c]=1}
+  return Object.assign({},i,{kid:c});
+ });
+}
 function ukeBuild(d){
  var s=d.S,old=ukkDocOf(s.id)||(!d.isNew&&ukkJobBy(s.id)?ukkDocFromJob(ukkJobBy(s.id)):null),src=old||{};
  var doc=Object.assign({},src,{id:ukeT(s.id),jenis:'ukk',version:1,sekolah:(schNorm(s.sekolah)==='ALL'?'':schNorm(s.sekolah)),title:ukeT(s.title),unit:ukeT(s.unit),kelas:s.kelas,fase:(KELAS[s.kelas]||{}).fase||'F',duration:Number(ukeNum(s.duration)),skkni:ukeT(s.skkni),
   form:{satuan:ukeT(s.form.satuan),konsentrasi:ukeT(s.form.konsentrasi),kode:ukeT(s.form.kode),tahun:ukeT(s.form.tahun),bentuk:ukeT(s.form.bentuk),paket:ukeT(s.form.paket)||'1',tempat:ukeT(s.form.tempat)||'Sumedang'},
-  items:s.items.filter(function(i){return !ukeBlank(i)}).map(function(i){return {t:ukeT(i.t),std:ukeT(i.std),k:!!i.k,f:!!i.f}}),
+  items:ukeKids(s.items.filter(function(i){return !ukeBlank(i)}),ukeT(s.id),d.isNew).map(function(i){var o={t:ukeT(i.t),std:ukeT(i.std),k:!!i.k,f:!!i.f,kid:i.kid};if(i.ob&&/^[A-Za-z0-9_-]{1,40}$/.test(i.ob))o.ob=i.ob;return o}),
   status:s.status==='published'?'published':'draft',active:!!s.active,obs:uoNorm(s.obs,ukeT(s.id),s.kelas),maxTry:src.maxTry||0,buka:src.buka||'',tutup:src.tutup||''});
  /* pengaturan jadwal dan kesempatan dipertahankan dari panel Pengaturan */
  delete doc.reset;delete doc.dihapus;delete doc.payload;
@@ -345,11 +361,22 @@ function ukeSave(prev){
  var d=UKS.ed;if(!d)return;
  var iss=ukeIssues(d);
  if(iss.length){d.tab=iss[0].tab;ukeRe();toast(iss[0].msg+(iss.length>1?' (dan '+(iss.length-1)+' lainnya)':''));return}
- var doc=ukeBuild(d),err=ukkStore(doc);
- if(err){toast(err);return}
+ var doc=ukeBuild(d),r=typeof uosRencana==='function'?uosRencana(doc):null;
+ if(r&&r.st){doc.items=r.items.map(function(i){var o={t:i.t,std:i.std,k:i.k,f:i.f,kid:i.kid};if(i.ob)o.ob=i.ob;return o})}
+ var simpan=function(){
+  var err=ukkStore(doc);if(err){toast(err);return}
+  var info='';
+  if(r&&r.st&&r.ubah){var e2=uosTerap(r);info=e2?' · lembar observasi gagal disesuaikan: '+e2:' · '+r.nama+' disesuaikan';}
+  else if(r&&r.lewat)info=' · '+r.lewat;
+  ukeSelesai(doc,prev,info);
+ };
+ if(r&&r.st&&r.ubah)uiConfirm('Lembar observasi ikut disesuaikan\n'+r.nama+', bagian B: '+r.ringkas+'.'+(r.obs&&(r.tambah||r.hapus)?'\n'+r.obs+' observasi tersimpan memakai lembar ini; aspek yang ditambah atau dihapus mengubah pembagi nilainya saat dibuka.':'')+'\nSimpan unit dan sesuaikan lembar observasi?',{ok:'Simpan keduanya'}).then(function(y){if(y)simpan()});
+ else simpan();
+}
+function ukeSelesai(doc,prev,info){
  ukeDraftClear();UKS.ed=null;UKS.id=doc.id;UKS.tab='hasil';UKS.set=null;UKS.prev=prev?doc.id:null;
  if(doc.kelas!==S.kelas){S.kelas=doc.kelas;try{persist()}catch(e){}}
- render();window.scrollTo(0,0);toast(prev?'Unit tersimpan, membuka pratinjau':'Unit tersimpan');ukkFlush();
+ render();window.scrollTo(0,0);toast((prev?'Unit tersimpan, membuka pratinjau':'Unit tersimpan')+(info||''));ukkFlush();try{if(info&&typeof obeFlush==='function')obeFlush()}catch(e){}
 }
 function ukeClose(){
  var d=UKS.ed;ukeDraftClear();UKS.ed=null;
@@ -395,7 +422,7 @@ function ukePasteBox(d){
 function ukeTabButir(d){
  var a=d.S.items;
  return '<section class="card"><div><h3>Butir pemeriksaan</h3><p class="note">Isi tampil di kartu <b>Lembar pemeriksaan</b> siswa: nama komponen, chip standar, lalu Hasil pemeriksaan, Status, dan Catatan. Kotak hijau di tiap butir menunjukkan tampilannya di HP siswa. Satu komponen per butir beserta standar manualnya. Centang Wajib bila butir menyangkut keselamatan atau ketepatan kerja: satu butir wajib yang belum sesuai membuat hasil Belum Kompeten. Nomor otomatis mengikuti urutan.</p></div>'+
-  '<div class="lke-calc" id="uke-calc">'+ukeCalc(d)+'</div><div class="lke-list">'+
+  (typeof uosNote==='function'?uosNote(d.S):'')+'<div class="lke-calc" id="uke-calc">'+ukeCalc(d)+'</div><div class="lke-list">'+
   a.map(function(x,i){return '<div class="lke-item uke-item'+(x.k?' uke-wajib':'')+'" data-uke-i="'+i+'"><span class="lke-n">'+(i+1)+'</span><div class="lke-f"><label class="uke-lb">Komponen<input data-uke="items.'+i+'.t" placeholder="contoh: Memeriksa tekanan ban depan" value="'+esc(x.t)+'"></label>'+
    '<label class="uke-lb">Standar manual<textarea class="lke-1" rows="1" data-uke="items.'+i+'.std" placeholder="contoh: 200 kPa">'+esc(x.std)+'</textarea></label>'+
    '<div class="uke-pv" aria-live="polite">'+ukePv(d.S.id,i,x)+'</div>'+
@@ -404,7 +431,7 @@ function ukeTabButir(d){
 }
 /* Pratinjau mini per butir: sama dengan kartu Lembar pemeriksaan siswa (chip standar, petunjuk isian, aturan Catatan) */
 function ukePv(id,i,x){
- var it={id:ukeT(id)+'-'+i,std:ukeT(x.std)},ang=typeof ukkButirAngka==='function'&&ukkButirAngka(it);
+ var it={id:x.kid||(UKS.ed&&!UKS.ed.isNew?'(baru)':ukeT(id)+'-'+i),std:ukeT(x.std)},ang=typeof ukkButirAngka==='function'&&ukkButirAngka(it);
  var chip=it.std?'<span class="ukk-std">Standar: '+esc(it.std)+'</span>':'<span class="uke-pv-kosong">Standar belum diisi</span>';
  var ket=ang?'Butir berangka: dinilai dari angka Hasil pemeriksaan. Petunjuk isian: <b>'+esc(ukkHint(it))+'</b>. Catatan opsional (dilipat).':
   'Butir tanpa angka: dinilai bila Hasil pemeriksaan, Status, dan Catatan terisi. Catatan wajib (selalu terbuka).';
@@ -595,7 +622,11 @@ document.addEventListener('click',function(e){
  }
  else if(a==='status'){s.status=v;ukeRe()}
  else if(a==='add'){if(s.items.length>=UKK_MAXITEM){toast('Maksimal '+UKK_MAXITEM+' butir');return}s.items.push({t:'',std:'',k:false});d.focus='items.'+(s.items.length-1)+'.t';ukeRe()}
- else if(a==='del'){s.items.splice(i,1);if(!s.items.length)s.items.push({t:'',std:'',k:false});ukeRe()}
+ else if(a==='del'){
+  var hapus=function(){s.items.splice(i,1);if(!s.items.length)s.items.push({t:'',std:'',k:false});ukeRe()},x=s.items[i];
+  if(x&&x.kid&&typeof ukkButirAngka==='function'&&ukkButirAngka({id:x.kid}))uiConfirm('Hapus butir “'+(ukeT(x.t)||'tanpa nama')+'”?\nButir ini punya aturan angka. Aturannya ikut terhapus dan tidak kembali walau butir ditambah lagi dengan teks yang sama.',{ok:'Hapus',danger:true}).then(function(ok){if(ok)hapus()});
+  else hapus();
+ }
  else if(a==='up'){ukeMove(s.items,i,i-1);ukeRe()}
  else if(a==='down'){ukeMove(s.items,i,i+1);ukeRe()}
  else if(a==='paste-open'){d.paste=true;ukeRe();var ta=$('#uke-paste');if(ta)ta.focus()}

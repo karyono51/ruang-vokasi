@@ -1,3 +1,19 @@
+## Lembar observasi mengikuti lembar kerja UKK
+- **Baru `js/ukk-obs-sinkron.js`**: saat unit disimpan dari editor Kelola UKK dan unit terhubung ke lembar observasi (pasangan atau paket), **bagian B (Proses kerja)** lembar itu disusun ulang mengikuti butir lembar kerja: urutan sama, butir baru jadi aspek baru (ID baru dari penghitung `nid`), butir dihapus ikut dihapus, teks aspek = nama komponen, petunjuk otomatis "Siswa …; standar: …" ikut diperbarui, judul "(N item)" ikut jumlah. Bagian A, C, D tidak disentuh. Petunjuk yang ditulis sendiri oleh guru dipertahankan.
+- Pasangan butir-aspek disimpan di butir (`ob` = ID aspek). Pertama kali dipasangkan menurut teks yang sama, sisanya menurut urutan. ID aspek tetap, jadi nilai observasi lama tetap menempel pada aspek yang sama.
+- Sebelum menyimpan, dialog menampilkan ringkasan perubahan bagian B (ditambah, dihapus, urutan, teks) dan jumlah observasi tersimpan yang pembagi nilainya ikut berubah. Batal = kembali ke editor.
+- Tidak disinkronkan bila lembar observasi dipakai lebih dari satu unit (diberi tahu di pesan simpan) atau mode Tanpa observasi. Arah sinkron satu jalan: lembar kerja ke lembar observasi.
+- Tab Butir pemeriksaan menampilkan keterangan lembar observasi yang tersambung.
+- Tes baru `tools/uji-ukk-obs-sinkron.mjs` (15 pemeriksaan). Regresi penuh bersih (3754 pemeriksaan).
+
+## Kunci tetap butir UKK: urutan butir aman diubah
+- **Masalah**: ID butir dibentuk dari nomor urut (`UKK-1-0`, `UKK-1-1`, ...). Aturan angka (`UKK_ATURAN`) dan isian siswa menempel pada ID itu, jadi memindah butir dengan ↑↓ membuat aturan tertukar (mis. butir oli dinilai dengan batas tegangan baterai).
+- **Perbaikan (`js/ukk-kelola.js`)**: tiap butir kini menyimpan **kunci tetap** `kid`. `ukkMakeJob` memakai `kid` sebagai ID butir; nomor tampilan (`no`) tetap mengikuti posisi. Dokumen lama tanpa `kid` memakai ID lama (ID unit-nomor), jadi aturan, hasil, dan rekap lama tetap cocok tanpa migrasi.
+- Editor: saat dibuka, butir lama langsung diberi kid = ID lamanya; butir baru di unit yang sudah ada mendapat kunci unik baru (`ID-n…`); unit baru dan hasil Duplikat memakai pola ID unit-nomor. Kid ganda diperbaiki otomatis, `ukkValidateDoc` menolak kid ganda atau tak valid.
+- Menghapus butir yang punya aturan angka kini meminta konfirmasi. Pratinjau mini butir baru tidak lagi meminjam aturan dari nomor posisinya.
+- Hasil siswa yang sudah tersimpan aman: setiap hasil menyimpan salinan daftar butirnya sendiri.
+- Tes baru `tools/uji-ukk-kunci.mjs` (12 pemeriksaan: tukar butir baterai, aturan ikut pindah, penilaian tetap benar, dokumen lama, butir baru, kid ganda, validasi). Regresi penuh bersih (3739 pemeriksaan).
+
 ## Editor butir UKK disesuaikan dengan Lembar pemeriksaan
 - Tab **Butir pemeriksaan** di editor Kelola UKK: label **Komponen** dan **Standar manual** kini selalu terlihat (dulu hanya placeholder, hilang setelah diisi).
 - **Pratinjau mini per butir** (kotak hijau): chip "Standar: …" persis seperti di HP siswa, jenis penilaian (butir berangka + petunjuk isian, atau butir tanpa angka), dan aturan Catatan (opsional dilipat / wajib terbuka), plus pil Wajib dan Foto. Diperbarui langsung saat mengetik atau mencentang.

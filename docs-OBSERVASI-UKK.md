@@ -167,3 +167,6 @@ Unit UKK-X-1 dan UKK-XI-1 memiliki prasyarat praktik sebelum siswa memulai unit 
 - Berlaku untuk: rentang skala 1-4 di form, kesimpulan akhir observasi, rekap, PDF dan Excel, Nilai Akhir UKK (batas remedial = batas Cukup Kompeten). Disimpan di dokumen `OBSUKK-kriteria` (`jenis:'obsukk'`, `k:'kriteria'`, `kri:[a,b,c]`) pada koleksi `lkpd_modules`; tanpa perubahan skema Appwrite dan tidak tampil di daftar LKPD.
 - **Observasi lama aman**: observasi baru menyimpan salinan batas (`payload.kr`). Rentang nilai aspek observasi lama tetap memakai batas saat dibuat (tanpa `kr` = 61/75/91), sehingga nilai akhirnya tidak bergeser. Kesimpulan akhir ditampilkan dengan kriteria yang berlaku sekarang. Bila observasi lama diubah setelah kriteria berganti, aspek di luar rentang baru perlu diisi ulang (ada catatan di form).
 - Berkas: `js/observasi-ukk.js` (`OBU_KRI`, `obuKriSet`, `obuKriOk`, `obuKriTeks`), `js/observasi-editor.js`, `js/ukk-akhir.js`, `tools/uji-observasi-editor.mjs` (127 pemeriksaan).
+
+## Sinkron dari lembar kerja UKK
+Bagian B lembar observasi mengikuti butir lembar kerja unit yang tersambung setiap kali unit disimpan dari Kelola UKK (urutan, tambah, hapus, teks, petunjuk otomatis). Bagian A, C, D tetap. Tidak berlaku bila lembar dipakai lebih dari satu unit. Lihat `js/ukk-obs-sinkron.js`.
