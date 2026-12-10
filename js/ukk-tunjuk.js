@@ -298,11 +298,13 @@ function uktMuatStaf(){
  var penuh=!UKT.pernah;UKT.pernah=true;
  uktSegarkan(penuh).then(function(beda){if(beda&&S.tab==='observasi-ukk'&&OU.mode==='list'&&!document.querySelector('.ui-ov,.ukt-ov'))render()});
 }
-function uktPanel(rbOp){
+function uktPanel(rbOp,rbHtml){
  if(!uktStaf())return '';
+ rbHtml=rbHtml||'';
  uktSiap();uktMuatStaf();
  var tk=typeof obuTingkat==='function'&&rbOp?obuTingkat(rbOp):'';
- var head='<div class="row sb"><div><b>Penunjukan ujian UKK</b><div class="note">Siswa kelas XII yang ditunjuk melihat tombol Mulai ujian di Beranda mereka.</div></div><button type="button" class="btn small" data-act="ukt-segar">Segarkan</button></div>';
+ var head='<div class="row sb"><div><b>Penunjukan ujian UKK</b><div class="note">Siswa yang ditunjuk melihat tombol Mulai ujian di Berandanya.</div></div><button type="button" class="btn small" data-act="ukt-segar">Segarkan</button></div>'+rbHtml;
+ if(!rbOp)return '<section class="card ukt-card">'+head+'<p class="note">Pilih rombel / kelas untuk menunjuk siswa dan membuat observasi.</p></section>';
  if(tk&&tk!==UKT_KELAS)return '<section class="card ukt-card">'+head+'<p class="note">Rombel ini kelas '+esc(tk)+'. Penunjukan ujian hanya untuk kelas XII; ujian kelas X dan XI terbuka untuk semua siswanya.</p></section>';
  var sis=uktSiswaRombel(),sek=sis.length?uktSek(sis[0].id):String(schKode()||''),units=uktUnitList(sek),lat=uktLatihanXII(sek);
  if(UKT.ui.sis&&!sis.some(function(u){return u.id===UKT.ui.sis}))UKT.ui.sis='';
