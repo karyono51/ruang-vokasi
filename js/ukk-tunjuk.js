@@ -17,7 +17,7 @@
    penguji bisa menunjuk lagi untuk pengulangan.
    BATAS: pembatasan dijalankan di aplikasi (klien), seperti kesempatan ujian dan prasyarat. Lihat docs-UKK-DITUNJUK.md. */
 var UKT={D:[],since:'',key:'',busy:false,sync:0,tm:0,tmPoll:0,ui:{sis:'',unit:''},cam:null,pol:0};
-var UKT_JENIS='ukktunjuk',UKT_KELAS='XII',UKT_MAX=400,UKT_UMUR=14*86400000,UKT_POLL=15000,UKT_MAXCHAR=19000;
+var UKT_JENIS='ukktunjuk',UKT_KELAS='XII',UKT_MAX=400,UKT_UMUR=14*86400000,UKT_POLL=5000,UKT_MAXCHAR=19000;
 (function(){var st=document.createElement('style');st.textContent=
 '.obu-kri{display:grid;gap:6px;margin:0 0 12px}.obu-kri>b{font-size:13px;color:var(--muted,#51625a)}.obu-kri-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.obu-kri-c{display:flex;align-items:center;gap:8px;border:1px solid var(--line,#d5ddd8);border-radius:12px;padding:7px 9px;background:var(--surface,#fff);font-weight:600;font-size:13px;line-height:1.2}.obu-kri-c i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;flex:none}.obu-kri-c small{display:block;font-weight:500;opacity:.75}.obu-kri-c.k1 i{background:#b3261e}.obu-kri-c.k2 i{background:#b26a00}.obu-kri-c.k3 i{background:#2e7d32}.obu-kri-c.k4 i{background:#0b6b3a}'+
 '.obu-aksi{display:grid;gap:8px;margin:4px 0 10px}.obu-aksi .btn{width:100%;justify-content:center;padding:13px 15px;font-size:15px}.obu-rb1{margin:0 0 6px}'+
@@ -498,14 +498,17 @@ function uktPasangBeranda(){
 }
 /* Pemeriksaan ringan selama kartu barcode tampil: siswa langsung melihat penunjukan tanpa menekan Segarkan. */
 function uktPerluPoll(){
- try{return !!(Cloud.on&&S.user&&actRole()==='siswa'&&S.user.kelas===UKT_KELAS&&uktBar()&&document.querySelector('#app main.home')&&!document.hidden&&!(typeof V!=='undefined'&&V&&V.mode==='exam'))}catch(e){return false}
+ try{return !!(Cloud.on&&S.user&&actRole()==='siswa'&&S.user.kelas===UKT_KELAS&&document.querySelector('#app main.home')&&!document.hidden&&!(typeof V!=='undefined'&&V&&V.mode==='exam'))}catch(e){return false}
 }
 function uktAturPoll(){
  var perlu=uktPerluPoll();
  if(perlu&&!UKT.tmPoll){
   UKT.tmPoll=setInterval(function(){
    if(!uktPerluPoll()){clearInterval(UKT.tmPoll);UKT.tmPoll=0;return}
-   uktSegarkan(false).then(function(beda){if(beda)uktPasangBeranda()});
+   /* Hemat kuota: bila 10 menit tanpa perubahan, cek tiap 4 putaran (20 dtk). */
+   var now=Date.now();if(!UKT.lastBeda)UKT.lastBeda=now;UKT.tick=(UKT.tick||0)+1;
+   if(now-UKT.lastBeda>600000&&UKT.tick%4)return;
+   uktSegarkan(false).then(function(beda){if(beda){UKT.lastBeda=Date.now();uktPasangBeranda()}});
   },UKT_POLL);
  }else if(!perlu&&UKT.tmPoll){clearInterval(UKT.tmPoll);UKT.tmPoll=0}
 }
