@@ -420,7 +420,7 @@ document.addEventListener('keydown',function(e){
  if(typeof v0==='function')window.viewObservasiUkk=function(){
   var h=v0.apply(this,arguments);
   try{
-   if(!can('observasi')||OU.mode!=='list'||(typeof isLihat==='function'&&isLihat()))return h;
+   if(!can('observasi')||!can('kkm')||OU.mode!=='list'||(typeof isLihat==='function'&&isLihat()))return h;
    var key='data-act="obu-new">+ Observasi baru</button>',p=h.indexOf(key);if(p<0)return h;
    return h.slice(0,p+key.length)+'<button type="button" class="btn small" data-obe="daftar">Kelola lembar</button>'+h.slice(p+key.length);
   }catch(e){return h}
