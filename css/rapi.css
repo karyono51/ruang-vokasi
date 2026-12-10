@@ -1,0 +1,45 @@
+/* Lapisan perapian antarmuka. Dimuat paling akhir; warna mengikuti variabel tema yang ada.
+   Untuk membatalkan, hapus tautan css/rapi.css di index.html. */
+:root{--r:12px;--sh:none}
+body{background:var(--bg);line-height:1.6}
+
+/* Judul dan teks */
+main :is(h1,h2,h3){line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+main .note{font-size:13.5px;line-height:1.55;max-width:70ch}
+
+/* Jarak antarblok seragam */
+:root:not([data-tp-jarak=rapat]) main.stack{gap:14px}
+
+/* Tombol dan isian: mudah diketuk, tidak memicu zoom di iPhone */
+.btn{min-height:44px;font-weight:600}
+.btn.small{min-height:36px}
+input:not([type=checkbox],[type=radio],[type=range],[type=color]),select{min-height:44px}
+input,select,textarea{font-size:16px;background:var(--surface);border-color:color-mix(in srgb,var(--muted) 45%,var(--line))}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-width:20px;accent-color:var(--accent)}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Tabel nilai: angka sejajar, baris mudah diikuti */
+main table{font-variant-numeric:tabular-nums}
+main :is(th,td){padding:10px 8px;vertical-align:top}
+main tbody tr:nth-child(even){background:color-mix(in srgb,var(--ink) 4%,transparent)}
+
+/* Navigasi bawah */
+nav.bar button{min-height:44px}
+
+@media (max-width:420px){ main .card{padding:14px} }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Kelompok pintasan di Beranda */
+.pintas-judul{margin:6px 0 -4px;font-size:14px;color:var(--muted)}
+.pintas-menu .tile{width:100%;flex-direction:row;justify-content:center;padding:10px}
+.pintas-menu .ico{width:36px;height:36px;border-radius:12px}
+
+/* Header Beranda lebih ringkas. Nama sekolah sudah ada di label dan kaki halaman. */
+header.top.big{padding-bottom:16px}
+.top.big .schname{display:none}
+.top.big .bsm-wrap{margin-bottom:0}
+.top.big .hmeta{gap:6px;margin-top:8px}
+.top.big .hmeta .pill:not(.iconbtn){padding-left:11px;padding-right:11px}
+
+/* Ikon pintasan satu warna; merah dan oranye tidak dipakai untuk menu biasa */
+.tiles .tile .ico,.pintas-menu .tile .ico{background:var(--accent);color:var(--onc);box-shadow:none}
