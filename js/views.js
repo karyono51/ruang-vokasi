@@ -98,17 +98,16 @@ function viewBeranda(){
  lkRefreshModules();var mine={};(S.lkpd||[]).forEach(function(x){if(isStaff()||x.sid===S.user.id)mine[x.moduleId]=1});
  var tl=[['rekap','Rekap nilai','g1','menu']];if(can('observasi'))tl.push(['observasi','Observasi guru','g1','menu'],['observasi-siswa','Observasi LKPD Praktik','g3','menu'],['observasi-ukk','Observasi UKK','g2','menu']);if(can('observasi')&&(actRole()==='admin'||actRole()==='guru'))tl.push(['absensi','Absensi','g2','menu']);if(can('akun'))tl.push(['akun','Akun','g3','menu']);if(!isStaff())tl.push(['banksoal','Latihan soal','g1','menu']);else if(typeof actRole==='function'&&actRole()!=='siswa')tl.push(['riwayatlatihan','Riwayat latihan','g3','menu']);if(isStaff())tl.push(['akd-guru','Administrasi akademik','g1','menu']);if(actRole()==='admin')tl.push(['pkl','PKL','g2','menu'],['alumni','Alumni','g3','menu']);if(actRole()==='siswa')tl.push(['absensi','Absensi','g2','menu']);if(actRole()==='guru'||(actRole()==='siswa'&&S.user.kelas==='XII'))tl.push(['pkl','PKL','g3','menu']);tl.push(['cbtonline','CBT Online','g2','menu'],['drawer','Menu','g4','drawer']);
  var tlMenu=tl.filter(function(t){return t[3]==='drawer'});tl=tl.filter(function(t){return t[3]!=='drawer'}).sort(function(a,b){return String(a[1]).localeCompare(String(b[1]),'id',{sensitivity:'base'})}).concat(tlMenu);
- var tombol=function(t){return '<button type="button" class="tile" data-act="'+t[3]+'"'+(t[3]==='menu'?' data-v="'+t[0]+'"':'')+(t[0]==='banksoal'?' data-cepat="latihan"':'')+'><span class="ico '+t[2]+'">'+svg((ICO[t[0]==='drawer'?'menu':t[0]==='banksoal'?'latihan':t[0]==='akd-guru'?'akdTata':t[0]]||ICO.menu),26)+'</span><span>'+t[1]+'</span></button>'};
- /* Pintasan dikelompokkan. Siswa (menunya sedikit) dan Pengawas Sekolah tetap satu daftar. Menu yang belum terdaftar masuk Administrasi. */
- var GRUP=[['Pembelajaran',['observasi-siswa','pkl']],['Ujian dan nilai',['cbtonline','banksoal','riwayatlatihan','observasi-ukk','rekap']],['Administrasi',null]],pintasan;
- if(actRole()==='pengawassek'||actRole()==='siswa')pintasan='<div class="tiles n'+tl.length+'">'+tl.map(tombol).join('')+'</div>';
- else{
-  var terpakai=GRUP.reduce(function(x,g){return x.concat(g[1]||[])},['drawer']);
-  pintasan=GRUP.map(function(g){
-   var isi=tl.filter(function(t){return g[1]?g[1].indexOf(t[0])>=0:terpakai.indexOf(t[0])<0});
-   return isi.length?'<h3 class="pintas-judul">'+g[0]+'</h3><div class="tiles">'+isi.map(tombol).join('')+'</div>':'';
-  }).join('')+'<div class="pintas-menu">'+tl.filter(function(t){return t[0]==='drawer'}).map(tombol).join('')+'</div>';
- }
+ var tombol=function(t){return '<button type="button" class="tile" data-act="'+t[3]+'"'+(t[3]==='menu'?' data-v="'+t[0]+'"':'')+(t[0]==='banksoal'?' data-cepat="latihan"':'')+'><span class="ico '+t[2]+'">'+svg((ICO[t[4]]||ICO[t[0]==='drawer'?'menu':t[0]==='banksoal'?'latihan':t[0]==='akd-guru'?'akdTata':t[0]]||ICO.menu),26)+'</span><span>'+t[1]+'</span></button>'};
+ /* Pintasan = pekerjaan harian per peran, paling banyak 7 ditambah Menu. Menu lain tetap ada di tombol Menu.
+    Peran yang tidak tercantum memakai daftar bawaan di atas. */
+ var kls=(S.user&&S.user.kelas)||'',P={
+  siswa:[kls&&['lkpd:'+kls,'LKPD','kelas'],['cbtonline','CBT Online'],['banksoal','Latihan soal'],kls&&['kelas:'+kls,'UKK','observasi-ukk'],['rekap','Rekap nilai'],['absensi','Absensi'],kls==='XII'&&['pkl','PKL']],
+  guru:[['absensi','Absensi'],['observasi-siswa','Observasi LKPD'],['observasi-ukk','Observasi UKK'],['cbtonline','CBT Online'],['rekap','Rekap nilai'],['akd-guru','Akademik'],['pkl','PKL']],
+  admin:[['akun','Akun'],['akd-guru','Akademik'],['absensi','Absensi'],['cbtonline','CBT Online'],['rekap','Rekap nilai'],['pkl','PKL'],['sinkron','Cek sinkron','segarkan']]
+ };
+ if(P[actRole()])tl=P[actRole()].filter(Boolean).map(function(t){return [t[0],t[1],'g1','menu',t[2]]}).concat([['drawer','Menu','g4','drawer']]);
+ var pintasan='<div class="tiles n'+tl.length+'">'+tl.map(tombol).join('')+'</div>';
  return '<section class="strip" aria-label="Ringkasan"><div><b class="mono">'+a[0]+'</b><span>'+(isStaff()?'data nilai':'latihan')+'</span></div><div><b class="mono">'+a[1]+'</b><span>rata-rata</span></div><div><b class="mono">'+Math.round(a[2]*100)+'<small>%</small></b><span>kompeten</span></div></section>'+
   secHead('menu','Pintasan')+pintasan;
 }

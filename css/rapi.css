@@ -29,11 +29,6 @@ nav.bar button{min-height:44px}
 @media (max-width:420px){ main .card{padding:14px} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
-/* Kelompok pintasan di Beranda */
-.pintas-judul{margin:6px 0 -4px;font-size:14px;color:var(--muted)}
-.pintas-menu .tile{width:100%;flex-direction:row;justify-content:center;padding:10px}
-.pintas-menu .ico{width:36px;height:36px;border-radius:12px}
-
 /* Header Beranda lebih ringkas. Nama sekolah sudah ada di label dan kaki halaman. */
 header.top.big{padding-bottom:16px}
 .top.big .schname{display:none}
@@ -42,13 +37,12 @@ header.top.big{padding-bottom:16px}
 .top.big .hmeta .pill:not(.iconbtn){padding-left:11px;padding-right:11px}
 
 /* Ikon pintasan satu warna; merah dan oranye tidak dipakai untuk menu biasa */
-.tiles .tile .ico,.pintas-menu .tile .ico{background:var(--accent);color:var(--onc);box-shadow:none}
+.tiles .tile .ico{background:var(--accent);color:var(--onc);box-shadow:none}
 
 /* Beranda padat: empat pintasan per baris */
 main div.tiles[class]{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 main .tiles[class] .tile{padding:8px 2px;gap:5px;font-size:11.5px;line-height:1.25;border-radius:12px}
 main .tiles[class] .tile .ico{width:38px;height:38px;border-radius:11px}
 main .tiles[class] .tile .ico svg{width:21px;height:21px}
-main .pintas-judul{margin:2px 0 -8px;font-size:13px}
-main .pintas-menu .tile{min-height:44px;padding:4px}
-main .pintas-menu .ico{width:30px;height:30px}
+
+main .tiles.n7 .tile:last-child{grid-column:auto;flex-direction:column}
