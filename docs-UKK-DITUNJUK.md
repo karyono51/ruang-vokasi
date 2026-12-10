@@ -20,3 +20,6 @@ Jumlah dokumen = jumlah penguji (bukan siswa) agar kuota baca Appwrite aman. `bs
 - Maksimal 400 entri per dokumen dan 14 hari; entri lama dipangkas otomatis.
 - Penegakan di klien (seperti kesempatan ujian); belum ada pemeriksaan server.
 - Menunjuk/mencabut butuh internet.
+
+## Sinkron ke siswa
+Siswa XII di Beranda memeriksa perubahan tiap 5 detik (hanya dokumen yang berubah; 20 detik bila 10 menit tanpa perubahan). Jika kuota baca menipis, naikkan `UKT_POLL` di `js/ukk-tunjuk.js`.
