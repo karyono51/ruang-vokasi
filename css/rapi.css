@@ -43,3 +43,12 @@ header.top.big{padding-bottom:16px}
 
 /* Ikon pintasan satu warna; merah dan oranye tidak dipakai untuk menu biasa */
 .tiles .tile .ico,.pintas-menu .tile .ico{background:var(--accent);color:var(--onc);box-shadow:none}
+
+/* Beranda padat: empat pintasan per baris */
+main div.tiles[class]{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+main .tiles[class] .tile{padding:8px 2px;gap:5px;font-size:11.5px;line-height:1.25;border-radius:12px}
+main .tiles[class] .tile .ico{width:38px;height:38px;border-radius:11px}
+main .tiles[class] .tile .ico svg{width:21px;height:21px}
+main .pintas-judul{margin:2px 0 -8px;font-size:13px}
+main .pintas-menu .tile{min-height:44px;padding:4px}
+main .pintas-menu .ico{width:30px;height:30px}
