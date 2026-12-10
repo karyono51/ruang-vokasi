@@ -19,7 +19,7 @@
 var UKT={D:[],since:'',key:'',busy:false,sync:0,tm:0,tmPoll:0,ui:{sis:'',unit:''},cam:null,pol:0};
 var UKT_JENIS='ukktunjuk',UKT_KELAS='XII',UKT_MAX=400,UKT_UMUR=14*86400000,UKT_POLL=15000,UKT_MAXCHAR=19000;
 (function(){var st=document.createElement('style');st.textContent=
-'.obu-aksi{display:grid;gap:8px;margin:4px 0 10px}.obu-aksi .btn{width:100%;justify-content:center;padding:13px 15px;font-size:15px}.obu-lbm{border:2px solid #c62828;border-radius:14px;padding:10px 12px;background:#fdecea}.obu-lbm>span{color:#a61f1f;font-weight:700;font-size:13px}.obu-lbm>span b{font-weight:600}.obu-lbm select{border-color:#c62828;border-width:2px;font-weight:700;background:#fff}.obu-lbm select:focus{outline:3px solid #f2b8b5}.obu-rb1{margin:0 0 6px}'+
+'.obu-aksi{display:grid;gap:8px;margin:4px 0 10px}.obu-aksi .btn{width:100%;justify-content:center;padding:13px 15px;font-size:15px}.obu-rb1{margin:0 0 6px}'+
 '#uktscan .btn,#abscan .btn{color:#10231a;background:#fff;border-color:#fff}#uktscan .filebtn{cursor:pointer}'+
 '.ukt-card{display:grid;gap:10px}.ukt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line,#d5ddd8);padding-top:8px}.ukt-row .grow{min-width:140px}'+
 '.ukt-btns{display:flex;gap:6px;flex-wrap:wrap}.ukt-adm{display:grid;gap:6px;border:1px solid var(--line,#d5ddd8);border-radius:12px;padding:10px}'+
@@ -325,7 +325,12 @@ function uktPanel(rbOp){
 }
 
 /* ---------- Pindai barcode siswa ---------- */
-function uktSlotPenuh(){try{return typeof obuGanda==='function'&&obuGanda()&&!!OU.ds&&!!OU.ds[0]&&!!OU.ds[1]}catch(e){return false}}
+/* Slot dianggap terisi bila ada siswa terpilih atau sudah ada butir yang diisi; draf kosong (mis. Siswa B baru dibuka) boleh ditimpa. */
+function uktSlotIsi(d){
+ if(!d)return false;if(d.sel)return true;
+ try{return obuHitung(d,d.lembar).done>0}catch(e){return false}
+}
+function uktSlotPenuh(){try{return typeof obuGanda==='function'&&obuGanda()&&uktSlotIsi(OU.ds&&OU.ds[0])&&uktSlotIsi(OU.ds&&OU.ds[1])}catch(e){return false}}
 function uktProses(raw){
  var sid=uktUrai(raw);
  if(!sid)return {ok:false,msg:'Bukan barcode siswa TBSM'};
@@ -429,7 +434,7 @@ function uktBukaObs(sid,unit){
  var d=obuBaru();d.lembar=lk;d.sel=sid;d.kelas=KELAS[u.kelas]?u.kelas:d.kelas;
  try{d.nis=typeof akNis==='function'?(akNis(u)||''):''}catch(e){d.nis=''}
  if(typeof obuGanda==='function'&&obuGanda()&&OU.ds&&(OU.ds[0]||OU.ds[1])){
-  var i=OU.ds[0]?(OU.ds[1]?-1:1):0;
+  var i=!uktSlotIsi(OU.ds[0])?0:(!uktSlotIsi(OU.ds[1])?1:-1);
   if(i<0){toast('Dua observasi sedang terbuka. Simpan atau batalkan salah satu dulu.');return false}
   OU.ds[i]=d;
  }else OU.ds=[d,null];

@@ -148,6 +148,13 @@ T('scan siswa yang sama membuka slotnya lagi', (R('uktBukaObs')('s1', 'UKK-1'), 
 T('dua slot penuh: siswa ketiga ditolak', (ctx.OU.ds[0] && ctx.OU.ds[1] && R('uktSlotPenuh')() === true));
 ctx.OU.ds = null; ctx.ganda = false;
 
+// kasus laporan: Siswa A terisi, Siswa B draf kosong (dibuka lewat tab) -> scan kedua harus mengisi slot B
+ctx.OU.ds = null; ctx.ganda = true;
+R('uktBukaObs')('s1', 'UKK-1'); ctx.OU.ds[1] = ctx.obuBaru(); ctx.OU.d = ctx.OU.ds[1];
+T('slot B draf kosong tidak dianggap penuh', R('uktSlotPenuh')() === false);
+T('scan kedua mengisi slot B', R('uktBukaObs')('s2', 'UKK-1') === true && ctx.OU.ds[0].sel === 's1' && ctx.OU.ds[1].sel === 's2');
+ctx.OU.ds = null; ctx.ganda = false;
+
 // ---- panel staf ----
 ctx.OU.rb = ''; ctx.UKT.sync = Date.now();
 const pn = R('uktPanel')({ key: 'x', nama: 'XII TSM 1', kelas: 'XII' });
