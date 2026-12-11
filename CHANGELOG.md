@@ -1,3 +1,8 @@
+## 11 Des 2026: Observasi UKK XII ramping dengan nilai awal, plus SEO beranda
+- **Nilai awal** (lembar XII saja): aspek **A. Persiapan** dan **C. K3 dan lingkungan** terisi **85** (skala 3 Kompeten), aspek lain (B dan D) terisi **61** (skala 2 Cukup Kompeten). Berlaku untuk observasi baru, tombol + Siswa lain / + Job lain, dan saat lembar diganti. Observasi tersimpan tidak diubah. Lembar kelas X dan XI tetap kosong. `obuAwal`, `obuIsiAwal` di `js/observasi-ukk.js`. Uji: `node tools/uji-ukk-nilai-awal.mjs`.
+- **Tampilan ramping**: skala 1-4 dan kolom nilai satu baris, keterangan rentang kecil di bawahnya, Catatan dilipat (terbuka otomatis bila sudah terisi), petunjuk standar lebih kecil. Teks kedua pada tab siswa aktif tidak lagi hijau di atas hijau.
+- **SEO**: judul beranda "Ruang Vokasi SMK: Platform Belajar, Praktik, Asesmen", deskripsi berkata kunci, nama alternatif di data terstruktur (`tools/bangun-seo.mjs`).
+
 ## Penunjukan ujian UKK kelas XII (per siswa, per unit) dan barcode UKK
 - **Aturan**: unit UKK bermode **Ujian** untuk **kelas XII** hanya bisa dikerjakan siswa yang ditunjuk untuk unit itu. Kelas X dan XI tidak berubah. Mode Latihan tidak dibatasi. Daftar centang siswa (`pes`) di Kelola UKK dihapus.
 - **Menunjuk**: di Observasi UKK, admin atau penguji memilih siswa (urut nama) dan unit lalu menekan **Tunjuk ujian**; bisa **Cabut**. Satu siswa bisa ditunjuk untuk beberapa unit, dan beberapa siswa berurutan.

@@ -191,7 +191,22 @@ function obuLembarTampil(){
  a=a.length?a:OBU.lembar;
  var b=a.filter(function(L){return !!uoUnit(L.k,'')||obuVisible().some(function(r){return obuKey(r)===L.k})});
  return b.length?b:a}
+/* Nilai awal lembar XII (11 Des 2026): A. Persiapan dan C. K3 dan lingkungan = 85 (Kompeten), aspek lain = 61 (Cukup Kompeten).
+   Penguji tinggal mengubah aspek yang beda. Skala (1-4) dicari dari nilai menurut kriteria berlaku. Lembar kelas X dan XI tetap kosong. */
+var OBU_AWAL={AC:85,lain:61};
+function obuAwal(lk){
+ var L=obuLb(lk),o={lvl:{},nilai:{}};if(!L||L.tk!=='XII')return o;
+ L.grup.forEach(function(g){
+  var nm=String(g.g||''),ac=/^\s*[AC]\s*[.)\-:]/i.test(nm)||/persiapan|k3/i.test(nm),v=ac?OBU_AWAL.AC:OBU_AWAL.lain,l=0;
+  for(var k=1;k<=4;k++){if(obuValid(k,v)){l=k;break}}
+  if(!l)return;
+  g.items.forEach(function(i){o.lvl[i.id]=l;o.nilai[i.id]=v});
+ });
+ return o;
+}
+function obuIsiAwal(d){var a=obuAwal(d.lembar);d.lvl=a.lvl;d.nilai=a.nilai;d.cat={};return d}
 function obuBaru(){return {id:'',lembar:OU.lembar,sel:'',nama:'',nis:'',kelas:obuTingkat(obuRbPilih())||(KELAS.XII?'XII':Object.keys(KELAS)[0]),tanggal:ymd(Date.now()),penguji:(S.user&&S.user.nama)||'',v:2,nilai:{},lvl:{},cat:{},catatan:'',ttd:''}}
+function obuBaruIsi(){return obuIsiAwal(obuBaru())}
 function obuDraftDari(r){
  var p=obsPay(r),sel=(r.guruId&&S.users.some(function(u){return u.id===r.guruId}))?r.guruId:'__lain';
  return {id:r.id,lembar:obuKey(r),sel:sel,nama:sel==='__lain'?r.guru:'',nis:p.nis||'',kelas:r.kelas||Object.keys(KELAS)[0],tanggal:r.tanggal||ymd(Date.now()),penguji:p.penguji||r.pengamat||'',v:2,lama:p.v!==2,krLama:p.v===2&&(p.kr||OBU_KRI0).join()!==OBU_KRI.join(),nilai:p.v===2?p.nilai:{},lvl:p.v===2?(p.lvl||{}):{},cat:p.cat,catatan:p.catatan||'',ttd:p.ttd||''};
@@ -234,12 +249,13 @@ function obuListView(){
   '<p class="note">'+obsCatatan(admin)+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
 }
 function obuItemHtml(it,d){
- var l=d.lvl[it.id]||0,v=d.nilai[it.id],L=OBU_LVL[l],bad=!!l&&v!==undefined&&!obuValid(l,v);
- return '<div class="item obu-item" id="obi-'+it.id+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+it.no+'. '+esc(it.t)+'</b>'+(it.d?'<div class="note" style="font-style:italic;margin-top:3px">'+esc(it.d)+'</div>':'')+'</div>'+
-  '<div class="seg rate" role="group" aria-label="Skor butir '+it.no+'">'+[1,2,3,4].map(function(k){return '<button type="button" data-act="obu-set" data-id="'+it.id+'" data-v="'+k+'" aria-pressed="'+(l===k)+'" title="'+OBU_LVL[k].k+'">'+k+'</button>'}).join('')+'</div>'+
+ /* ramping (11 Des 2026): skala 1-4 dan kolom nilai satu baris, keterangan rentang di bawahnya, Catatan dilipat (terbuka bila sudah terisi) */
+ var l=d.lvl[it.id]||0,v=d.nilai[it.id],L=OBU_LVL[l],bad=!!l&&v!==undefined&&!obuValid(l,v),cat=d.cat[it.id]||'';
+ return '<div class="item obu-item" id="obi-'+it.id+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+it.no+'. '+esc(it.t)+'</b>'+(it.d?'<div class="note obu-hint">'+esc(it.d)+'</div>':'')+'</div>'+
+  '<div class="obu-baris"><div class="seg rate" role="group" aria-label="Skor butir '+it.no+'">'+[1,2,3,4].map(function(k){return '<button type="button" data-act="obu-set" data-id="'+it.id+'" data-v="'+k+'" aria-pressed="'+(l===k)+'" title="'+OBU_LVL[k].k+'">'+k+'</button>'}).join('')+'</div>'+
+  '<input class="obu-nil" type="number" inputmode="numeric" step="1" data-id="'+it.id+'" aria-label="Nilai butir '+it.no+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="'+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'"></div>'+
   '<div class="note obu-ket'+(bad?' bad':'')+'">'+esc(obuKet(l))+'</div>'+
-  '<input class="obu-nil" type="number" inputmode="numeric" step="1" data-id="'+it.id+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="Nilai '+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'">'+
-  '<input class="obu-cat" data-id="'+it.id+'" maxlength="300" placeholder="Keterangan (opsional)" value="'+esc(d.cat[it.id]||'')+'"></div>';
+  '<details class="obu-catd"'+(cat?' open':'')+'><summary>Catatan</summary><input class="obu-cat" data-id="'+it.id+'" maxlength="300" placeholder="Keterangan (opsional)" value="'+esc(cat)+'"></details></div>';
 }
 /* ---- Beberapa observasi bersamaan: sampai OBU_MAX draf, beda siswa dan/atau beda job ----
    OU.ds = daftar draf; OU.d selalu menunjuk draf aktif. Tiap draf disimpan sendiri. Berlaku untuk semua peran pengisi. */
@@ -265,7 +281,7 @@ function obuTambah(jenis){
  var pakai=OU.ds.filter(function(x){return jenis!=='job'||(x.sel===cur.sel&&x.nama===cur.nama)}).map(function(x){return x.lembar});
  var sisa=obuLembarTampil().map(function(x){return x.k}).filter(function(k){return pakai.indexOf(k)<0})[0];
  if(jenis==='job'&&!sisa){toast('Semua job sudah dibuka untuk siswa ini');return false}
- var d=obuBaru();d.lembar=sisa||cur.lembar;d.kelas=cur.kelas;d.tanggal=cur.tanggal;
+ var d=obuBaru();d.lembar=sisa||cur.lembar;obuIsiAwal(d);d.kelas=cur.kelas;d.tanggal=cur.tanggal;
  if(jenis==='job'){d.sel=cur.sel;d.nama=cur.nama;d.nis=cur.nis}
  OU.ds.push(d);OU.d=d;return true;
 }
@@ -543,7 +559,7 @@ function obuRekapXls(){
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,v=b.dataset.v;if(a.indexOf('obu-')!==0)return;
  if(!can('observasi'))return;
- if(a==='obu-new'){if(!obuRbPilih()){toast('Pilih rombel / kelas dulu');return}OU.d=obuBaru();OU.ds=[OU.d];OU.mode='form';render();window.scrollTo(0,0)}
+ if(a==='obu-new'){if(!obuRbPilih()){toast('Pilih rombel / kelas dulu');return}OU.d=obuBaruIsi();OU.ds=[OU.d];OU.mode='form';render();window.scrollTo(0,0)}
  else if(a==='obu-edit'){var r=(S.observasi||[]).find(function(x){return x.id===v});if(!r||r.tipe!=='ukk'||!obsBoleh(r))return;OU.d=obuDraftDari(r);OU.ds=[OU.d];OU.mode='form';render();window.scrollTo(0,0)}
  else if(a==='obu-view'){var r2=(S.observasi||[]).find(function(x){return x.id===v});if(!r2)return;OU.view=r2;OU.mode='view';render();window.scrollTo(0,0)}
  else if(a==='obu-back'){OU.mode='list';OU.view=null;render();window.scrollTo(0,0)}
@@ -590,7 +606,7 @@ document.addEventListener('change',function(e){
  if(t.id==='oburb'){OU.rb=t.value;OU.q='';render();return}
  if(t.id==='obulb'){OU.lembar=OBU.lb[t.value]?t.value:'vario';render();return}
  if(!OU.d||OU.mode!=='form'||!t.dataset||!t.dataset.obu)return;
- if(t.dataset.obu==='lembar'){if(OBU.lb[t.value]&&t.value!==OU.d.lembar&&obuGanda()&&!OU.d.id){OU.d.lembar=t.value;OU.d.nilai={};OU.d.lvl={};OU.d.cat={};render()}return}
+ if(t.dataset.obu==='lembar'){if(OBU.lb[t.value]&&t.value!==OU.d.lembar&&obuGanda()&&!OU.d.id){OU.d.lembar=t.value;obuIsiAwal(OU.d);render()}return}
  OU.d[t.dataset.obu]=t.value;
  if(t.dataset.obu==='nis'&&typeof nisFormat==='function'){OU.d.nis=nisFormat(t.value)||t.value.trim();t.value=OU.d.nis}
  if(t.dataset.obu==='sel'){var u=S.users.find(function(x){return x.id===t.value});if(u&&u.kelas&&KELAS[u.kelas])OU.d.kelas=u.kelas;if(u){var nn='';try{nn=typeof akNis==='function'?akNis(u):''}catch(er){}OU.d.nis=nn||''}else if(!t.value)OU.d.nis='';render()}

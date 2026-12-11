@@ -675,3 +675,19 @@ html,body{overflow-anchor:none}
 .uke-sum-v{grid-column:2;grid-row:1;font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap}
 .uke-open>.lke-f>.uke-sum{background:var(--accent-soft)}
 .uke-cek{display:flex;flex-wrap:wrap;gap:6px 16px}
+
+/* Observasi UKK ramping (11 Des 2026): padat di HP, area sentuh tetap 40 px */
+.obu-item{padding:9px 11px;gap:6px}
+.obu-item .t b{font-size:14.5px;line-height:1.35}
+.obu-hint{font-style:italic;font-size:12px;line-height:1.35;margin-top:2px}
+.obu-baris{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center}
+.obu-baris .seg{padding:3px;gap:3px}.obu-baris .seg button{min-height:40px;padding:6px 4px}
+.obu-baris .obu-nil{min-height:46px;text-align:center;padding:6px 8px}
+.obu-item .obu-ket{font-size:12.5px;margin-top:-2px}
+.obu-catd summary{font-size:12.5px;color:var(--muted);cursor:pointer;padding:4px 0;list-style:none}
+.obu-catd summary::before{content:"+ ";font-weight:700}.obu-catd[open] summary::before{content:"\2212 "}
+.obu-catd summary::-webkit-details-marker{display:none}
+.obu-catd .obu-cat{margin-top:4px}
+.obs-group{margin:6px 0 -2px}
+/* tab siswa aktif: teks kedua tidak boleh hijau di atas hijau */
+.seg.obu-slot button[aria-pressed=true] .note{color:var(--onc);opacity:.88}

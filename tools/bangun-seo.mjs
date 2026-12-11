@@ -144,7 +144,7 @@ const PENULIS = {
   '@type': 'Person', '@id': PERSON_ID, name: 'Karyono, S.T.', alternateName: ['Kang Nono', '@pakar1501'],
   jobTitle: 'Guru Teknik Bisnis Sepeda Motor', image: BASE + 'assets/kang-nono.jpg', url: BASE + 'tentang.html'
 };
-const ORG = { '@type': 'Organization', '@id': ORG_ID, name: 'Ruang Vokasi', alternateName: ['SIPAV', 'Sistem Pembelajaran dan Asesmen Vokasi'], url: BASE, logo: { '@type': 'ImageObject', url: BASE + 'assets/icon-512.png', width: 512, height: 512 }, founder: { '@id': PERSON_ID } };
+const ORG = { '@type': 'Organization', '@id': ORG_ID, name: 'Ruang Vokasi', alternateName: ['Ruang Vokasi SMK', 'SIPAV', 'Sistem Pembelajaran dan Asesmen Vokasi'], url: BASE, logo: { '@type': 'ImageObject', url: BASE + 'assets/icon-512.png', width: 512, height: 512 }, founder: { '@id': PERSON_ID } };
 const GAMBAR = { '@type': 'ImageObject', url: OG, width: 1200, height: 630 };
 /* [judul pendek (+ " | Ruang Vokasi" harus <= 60 huruf), deskripsi 110 sampai 160 huruf]. Judul h1 tetap dari PAGES di js/publik.js */
 const SEO = {
@@ -259,7 +259,7 @@ const TOPI = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12 60 26 
 const TAG = ['Digital Learning', 'Practical Learning', 'Assessment', 'Portfolio'];
 const NAMA = [['Nama produk', 'RUANG VOKASI'], ['Nama sistem', 'Sistem Pembelajaran dan Asesmen Vokasi'], ['Singkatan', 'SIPAV'], ['Sasaran', 'SMK/MAK'], ['Identitas sekolah', 'dapat dikonfigurasi masing-masing sekolah.']];
 function tentang() {
-  const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi: Platform Pembelajaran SMK', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Lengkap dengan alat bantu otomotif.';
+  const url = BASE + 'tentang.html', ttl = 'Tentang Ruang Vokasi SMK: Platform Belajar dan Asesmen', desk = 'Ruang Vokasi (SIPAV): platform digital pembelajaran, praktik, asesmen, dan kompetensi peserta didik SMK. Lengkap dengan alat bantu otomotif.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('tentang.html: judul atau deskripsi terlalu panjang (' + ttl.length + ', ' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'AboutPage', '@id': url + '#halaman', name: ttl, description: desk, url, inLanguage: 'id', dateModified: TGL2, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, about: [{ '@id': ORG_ID }, { '@id': PERSON_ID }], primaryImageOfPage: GAMBAR },
@@ -435,15 +435,15 @@ fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="
 function patchIndex() {
   const fp = path.join(root, 'index.html');
   let h = fs.readFileSync(fp, 'utf8');
-  const ttl = 'Ruang Vokasi: Platform Pembelajaran SMK';
-  const desk = 'Platform digital pembelajaran, praktik, asesmen, dan portofolio peserta didik SMK, dengan Ruang TeFa dan Business Center Otomotif.';
+  const ttl = 'Ruang Vokasi SMK: Platform Belajar, Praktik, Asesmen';
+  const desk = 'Platform belajar SMK untuk LKPD digital, praktik, UKK, ujian CBT, PKL, dan portofolio, plus Ruang TeFa dan Business Center Otomotif.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
   if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
   h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }) + '\n');
   const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h);
   const j = JSON.parse(m[1]);
   const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage', 'HighSchool'].includes(x['@type']));
-  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
+  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { alternateName: ['Ruang Vokasi SMK', 'RuangVokasi', 'Ruang Vokasi Teknik Sepeda Motor'], description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
   const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
   g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL2, author: { '@id': PERSON_ID } },
