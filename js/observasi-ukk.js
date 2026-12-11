@@ -297,6 +297,35 @@ function obuLanjut(){
  if(OU.ds&&OU.ds.length){OU.d=OU.ds[Math.min(Math.max(i,0),OU.ds.length-1)];OU.mode='form';return true}
  OU.d=null;OU.ds=null;OU.mode='list';return false;
 }
+/* ---- Scan barcode siswa: kartu barcode dari menu Absensi (js/absensi.js) mengisi siswa, NIS, dan kelas ---- */
+function obuScanBtn(d){
+ if(d.id||typeof abKamera!=='function')return '';
+ return '<button type=\"button\" class=\"btn obu-scan\" data-act=\"obu-scan\" style=\"display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px\">'+(typeof svg==='function'&&ICO.barcode?svg(ICO.barcode,20):'')+'Scan barcode siswa</button>';
+}
+function obuScanProses(raw){
+ var sid=abUrai(raw),G=function(ok,m,sl,dup){return {ok:ok,msg:m,selesai:!!sl,dup:!!dup}};
+ if(!sid)return G(false,'Bukan barcode siswa TBSM');
+ var u=S.users.filter(function(x){return x.id===sid})[0];
+ if(!u)return G(false,'Siswa tidak ada di daftar akun');
+ if(!hasRole(u,'siswa')||!schAkunOk(u))return G(false,u.nama+': bukan siswa sekolah ini');
+ if(u.aktif===false)return G(false,u.nama+': akun nonaktif');
+ var cur=OU.d;if(!cur||!OU.ds)return G(false,'Form observasi tidak aktif');
+ if(cur.sel===u.id)return G(true,u.nama+' sudah dipilih',true,true);
+ var ada=OU.ds.filter(function(x){return x!==cur&&x.sel===u.id})[0];
+ if(ada){OU.d=ada;return G(true,u.nama+' sudah ada di observasi ini, dibuka',true,true)}
+ var terisi=(cur.sel&&cur.sel!=='__lain')||String(cur.nama||'').trim(),t=cur;
+ if(terisi){
+  if(cur.id)return G(false,'Observasi yang sedang diubah tidak bisa ganti siswa');
+  if(!obuGanda()||!obuTambah('siswa'))return G(false,'Slot siswa penuh (maks '+OBU_MAX+')');
+  t=OU.d;
+ }
+ t.sel=u.id;t.nama='';
+ if(u.kelas&&KELAS[u.kelas])t.kelas=u.kelas;
+ var nn='';try{nn=typeof akNis==='function'?akNis(u):''}catch(er){}
+ t.nis=nn||'';
+ return G(true,u.nama+(nn?' · NIS '+nn:'')+' dipilih',true);
+}
+function obuScanSiswa(){abKamera({judul:'Scan barcode siswa',sub:'Observasi UKK',pesan:'Arahkan kamera ke kartu barcode siswa',kait:obuScanProses})}
 function obuFormView(){
  var d=OU.d,h=obuHitung(d,d.lembar),LB=obuLb(d.lembar);
  /* NIS yang masih kosong diisi dari akun siswa terpilih (juga untuk observasi lama atau pilihan yang dipulihkan) */
@@ -306,7 +335,7 @@ function obuFormView(){
  var kopt=Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(d.kelas===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
  var items=LB.grup.map(function(g){return '<h3 class="obs-group">'+esc(g.g)+'</h3>'+g.items.map(function(it){return obuItemHtml(it,d)}).join('')}).join('');
  return '<div class="row sb"><h2>'+(d.id?'Ubah: ':'Baru: ')+'Observasi UKK</h2><button type="button" class="btn small" data-act="obu-cancel">Batal</button></div>'+obuSlotBar()+obuInfoCard(d.lembar)+
-  '<form class="card" data-form="obs-noop">'+obuLembarPilih(d)+
+  '<form class="card" data-form="obs-noop">'+obuLembarPilih(d)+obuScanBtn(d)+
   '<label class="f">Nama siswa<select data-obu="sel">'+gopt+'</select></label>'+
   (d.sel==='__lain'?'<label class="f">Nama siswa (manual)<input data-obu="nama" maxlength="120" value="'+esc(d.nama)+'"></label>':'')+
   '<div class="two"><label class="f">NIS<input data-obu="nis" maxlength="30" value="'+esc(d.nis)+'"></label><label class="f">Kelas<select data-obu="kelas">'+kopt+'</select></label></div>'+
@@ -675,6 +704,7 @@ document.addEventListener('click',function(e){
   if(v==='siswa'||v==='job'){if(!obuTambah(v))return}
   else{var t0=OU.ds[parseInt(v,10)];if(!t0)return;OU.d=t0}
   render();window.scrollTo(0,0)}
+ else if(a==='obu-scan'&&OU.d&&OU.mode==='form')obuScanSiswa();
  else if(a==='obu-save'&&OU.d)obuSave();
  else if(a==='obu-del')obuDelete(v);
  else if(a==='obu-pdf')obuBusy(b,function(){obuPdf(v)});

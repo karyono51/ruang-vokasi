@@ -228,6 +228,8 @@ function abProses(raw){
  if(!hasRole(u,'siswa')||!schAkunOk(u))return {ok:false,msg:u.nama+': bukan siswa sekolah ini'};
  if(u.aktif===false)return {ok:false,msg:u.nama+': akun nonaktif'};
  var L=abSiswa(AB.rb);
+ /* rombel yang dipilih belum punya anggota: pindah otomatis ke rombel siswa yang dipindai */
+ if(!L.length){var rk=abRbSiswa(u);if(rk&&rk!==AB.rb){AB.rb=rk;L=abSiswa(AB.rb);var jd=document.getElementById('abjudul');if(jd)jd.textContent=AB_J[AB.j]+' · '+abOp(AB.rb).nama}}
  if(!L.some(function(x){return x.id===sid})){var rn=abNamaRombel(u);return {ok:false,msg:u.nama+' bukan anggota '+abOp(AB.rb).nama+(rn?' (rombelnya '+rn+')':'')}}
  var cur=abBaris(AB.rb,AB.tgl,AB.j)[sid];
  if(cur&&cur.s==='H')return {ok:true,dup:true,msg:u.nama+' sudah hadir '+(cur.m==='f'?'(selfie '+cur.jam+')':abJam(cur.t))};
@@ -272,14 +274,16 @@ function abGambarDari(f){
  return new Promise(function(ok,gagal){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);ok(im)};im.onerror=function(){URL.revokeObjectURL(u);gagal(new Error('gambar'))};im.src=u});
 }
 
-async function abKamera(){
+async function abKamera(opt){
+ opt=opt||{};
  if(!(await abMuat())||!abBuatDet()){abTolak();return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera butuh sambungan aman (https)');return}
  if(document.getElementById('abscan'))return;
  var ov=document.createElement('div');ov.id='abscan';ov.className='ab-scan';
+ abCam.kait=opt.kait||null;abCam.info=opt.info||'';
  ov.innerHTML='<video playsinline muted autoplay></video><div class="ab-frame" aria-hidden="true"></div>'+
-  '<div class="ab-top"><div><b>'+AB_J[AB.j]+' · '+esc(abOp(AB.rb).nama)+'</b><small>'+esc(abTglIndo(AB.tgl))+'</small></div><button type="button" class="btn small" data-ab3="x">Selesai</button></div>'+
-  '<div class="ab-bot"><div class="ab-msg" id="abmsg" role="status" aria-live="polite">Arahkan kamera ke barcode siswa</div><div class="ab-cnt" id="abcnt"></div><ul class="ab-rec" id="abrec"></ul></div>';
+  '<div class="ab-top"><div><b id="abjudul">'+(opt.judul?esc(opt.judul):AB_J[AB.j]+' · '+esc(abOp(AB.rb).nama))+'</b><small>'+(opt.sub?esc(opt.sub):esc(abTglIndo(AB.tgl)))+'</small></div><button type="button" class="btn small" data-ab3="x">Selesai</button></div>'+
+  '<div class="ab-bot"><div class="ab-msg" id="abmsg" role="status" aria-live="polite">'+esc(opt.pesan||'Arahkan kamera ke barcode siswa')+'</div><div class="ab-cnt" id="abcnt"></div><ul class="ab-rec" id="abrec"></ul></div>';
  document.body.appendChild(ov);
  var vid=ov.querySelector('video');
  ov.addEventListener('click',function(e){if(e.target.closest('[data-ab3="x"]'))abTutupKamera()});
@@ -299,7 +303,8 @@ async function abKamera(){
      var raw=codes[i].rawValue,now=Date.now();
      if(AB._last[raw]&&now-AB._last[raw]<2500)continue;
      AB._last[raw]=now;
-     var h=abProses(raw);abBip(h.ok&&!h.dup);abCatat(h);abTampilPesan(h);
+     var h=(abCam.kait||abProses)(raw);abBip(h.ok&&!h.dup);if(!abCam.kait)abCatat(h);abTampilPesan(h);
+     if(abCam.kait&&h.selesai){abCam.on=false;setTimeout(abTutupKamera,500);return}
     }
    }
   }catch(e){}
@@ -310,16 +315,17 @@ async function abKamera(){
 function abTampilPesan(h){
  var m=document.getElementById('abmsg'),r=document.getElementById('abrec');
  if(m){m.textContent=(h.ok?(h.dup?'• ':'✓ '):'✗ ')+h.msg;m.className='ab-msg '+(h.ok?(h.dup?'dup':'ok'):'bad')}
- if(r)r.innerHTML=AB.log.slice(0,4).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+esc(x.msg)+'</li>'}).join('');
+ if(r)r.innerHTML=abCam.kait?'':AB.log.slice(0,4).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+esc(x.msg)+'</li>'}).join('');
  abHitung();
 }
 function abHitung(){
  var c=document.getElementById('abcnt');if(!c)return;
+ if(abCam.kait){c.textContent=abCam.info||'';return}
  var R=abBaris(AB.rb,AB.tgl,AB.j),n=abSiswa(AB.rb),h=n.filter(function(u){return R[u.id]&&R[u.id].s==='H'}).length;
  c.textContent='Hadir '+h+' dari '+n.length+' siswa';
 }
 function abTutupKamera(){
- abCam.on=false;clearTimeout(abCam.tm);
+ abCam.on=false;clearTimeout(abCam.tm);abCam.kait=null;
  try{if(abCam.stream)abCam.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
  abCam.stream=null;
  var o=document.getElementById('abscan');if(o)o.remove();
@@ -405,9 +411,10 @@ function viewAbsensi(){
   '<div class="abs-two abs-rt"><label class="f">Rombel<select data-ab="rombel">'+kls+'</select></label><label class="f">Tanggal<input type="date" data-ab="tgl" value="'+esc(AB.tgl)+'"></label></div>'+
   '<div class="abs-day"><button type="button" class="btn small abdn" data-act="abhari" data-v="-1" aria-label="Hari sebelumnya">‹</button><b class="abs-dl">'+esc(abHariIndo(AB.tgl))+'</b><button type="button" class="btn small abdn" data-act="abhari" data-v="1" aria-label="Hari berikutnya">›</button></div>'+
   '<div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="'+(AB.j==='h')+'">Kehadiran</button><button type="button" data-act="abjenis" data-v="p" aria-pressed="'+(AB.j==='p')+'">Praktik</button></div>'+ket+
+  (!n?'<button type="button" class="btn primary" data-act="abscan" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px">'+svg(ICO.barcode,20)+'Scan barcode siswa</button>':'')+
   (abNative()?'':'<p class="note">Peramban ini tidak punya pemindai bawaan (misalnya Safari di iPhone). Pemindai cadangan dimuat saat Scan ditekan; bila belum terpasang, tandai manual dengan tombol status di bawah.</p>')+
   '</div>'+ring+log+
-  (L.length?'<div class="card abl">'+rows+'</div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik.</p></div>')+
+  (L.length?'<div class="card abl">'+rows+'</div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik, atau scan barcode siswa untuk pindah ke rombelnya.</p></div>')+
   (L.length&&abRec(AB.rb,AB.tgl,AB.j)?'<div class="row"><button type="button" class="btn danger" data-act="abhapus">Hapus sesi</button></div>':'')+
   '<details class="abhint"><summary>Cara pakai</summary><p class="note">Scan mencatat Hadir. Untuk siswa yang tidak masuk, ketuk Sakit, Izin, atau Alpa; ikon barcode membuka keterangan dan kartu barcode siswa. Ketuk angka di ringkasan untuk menyaring daftar. Data tersimpan sebagai milik akun ini (admin melihat semua).</p></details>'+
   bar+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
