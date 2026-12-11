@@ -668,7 +668,7 @@ document.addEventListener('click',function(e){
   card.dataset.s=sk;$$('.seg button',card).forEach(function(x){x.setAttribute('aria-pressed',String(parseInt(x.dataset.v,10)===sk))});
   var ket=card.querySelector('.obu-ket'),inp=card.querySelector('.obu-nil');
   if(ket){ket.textContent=obuKet(sk);ket.classList.remove('bad')}
-  if(inp){inp.disabled=false;inp.min=LV.min;inp.max=LV.max;inp.placeholder='Nilai '+LV.min+'-'+LV.max;if(!obuValid(sk,cur))inp.value='';inp.setAttribute('aria-invalid','false');inp.focus()}
+  if(inp){inp.disabled=false;inp.min=LV.min;inp.max=LV.max;inp.placeholder=LV.min+'-'+LV.max;if(!obuValid(sk,cur))inp.value='';inp.setAttribute('aria-invalid','false');inp.focus()}
   obuSync()}
  else if(a==='obu-slot'&&OU.d&&OU.ds&&obuGanda()){
   if(v==='siswa'||v==='job'){if(!obuTambah(v))return}

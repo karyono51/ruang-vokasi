@@ -1,3 +1,6 @@
+## 11 Des 2026: Kolom nilai Observasi UKK tidak terpotong di HP
+- Placeholder kolom nilai kini hanya rentang (mis. 75-90), sama dengan tampilan awal; sebelumnya setelah skala dipilih berubah jadi "Nilai 75-90" dan terpotong. Kolom dilebarkan 92 ke 104 px (`js/observasi-ukk.js`, `css/app.css`).
+
 ## 11 Des 2026: Rekap Observasi UKK: PDF kelas dan PDF individu
 - **Sebelumnya** halaman Rekap nilai Observasi UKK hanya punya Excel. Kini ada **Unduh rekap nilai (PDF)** (kelas) dan tombol **PDF individu** di tiap kartu siswa; Excel kelas tidak berubah.
 - **PDF kelas** (A4 mendatar, `obuRekapPdfKelas`): kop UKK, kelas, satu baris per siswa, kolom nilai tiap lembar yang sudah terpakai, lembar dinilai, rata-rata, kesimpulan, baris rata-rata per lembar, ringkasan jumlah siswa per kesimpulan, pengesahan penguji. Kelas besar berlanjut ke halaman berikutnya dengan judul kolom diulang.
