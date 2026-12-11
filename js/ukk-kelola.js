@@ -69,7 +69,7 @@ function ukkMakeJob(d,base){
 function ukkRebuild(){
  var docs=ukkDocs(),map={},arsip=[],order=[];
  UKK_BASE.forEach(function(j){
-  var b=Object.assign({},j);b.obs=uoNorm(null,j.id,j.kelas);b.cfg={tampil:true,mode:'latihan',maxTry:0,buka:'',tutup:''};map[j.id]=b;order.push(j.id)});
+  var b=Object.assign({},j);b.obs=uoNorm(null,j.id,j.kelas);b.cfg={tampil:true,mode:j.kelas==='XII'?'ujian':'latihan',maxTry:0,buka:'',tutup:''};map[j.id]=b;order.push(j.id)});
  docs.forEach(function(d){
   if(d.reset){return}
   var base=UKK_BASE.filter(function(j){return j.id===d.id})[0];

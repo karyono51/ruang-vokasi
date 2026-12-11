@@ -18,5 +18,6 @@ for (const j of jobs) for (const i of j.items) {
 T('semua aturan bawaan punya butir', Object.keys(A).every((k) => ids.has(k)));
 const stds = jobs.flatMap((j) => j.items.map((i) => i.std).filter(Boolean));
 for (const m of rd('js/observasi-ukk.js').matchAll(/standar: ([^"]*?)\.?"/g)) T('lembar observasi: standar ada di butir: ' + m[1], stds.some((s) => s === m[1] || m[1].startsWith(s) || s.startsWith(m[1])));
-T('baterai UKK-1-0 = 13,0–13,2', ctx.ukkArTeks(A['UKK-1-0']) === '13–13,2');
+const bat = ctx.JOBS.find((j) => j.id === 'UKK-1').items.findIndex((i) => /tegangan baterai/i.test(i.t));
+T('baterai UKK-1 punya aturan angka dan standarnya memuat angkanya', bat >= 0 && !!A['UKK-1-' + bat] && ctx.ukkArStdCocok(A['UKK-1-' + bat], ctx.JOBS.find((j) => j.id === 'UKK-1').items[bat].std));
 console.log(ok + ' lulus, ' + bad + ' gagal'); process.exit(bad ? 1 : 0);

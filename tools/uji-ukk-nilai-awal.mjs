@@ -30,7 +30,7 @@ for (const k of ['vario', 'cvt', 'rem', 'bodi']) {
 }
 const x = R("obuAwal('tegangan')"), y = R("obuAwal('cvt11')");
 T('lembar kelas X dan XI tetap kosong', !Object.keys(x.nilai).length && !Object.keys(y.nilai).length);
-/* nilai akhir bila tidak diubah: rata-rata 85 untuk 7 aspek A,C dan 61 untuk sisanya */
+/* nilai akhir bila tidak diubah: rata-rata 85 untuk 7 aspek A,C dan 61 untuk 16 aspek sisanya */
 const h = R("(function(){var d=obuIsiAwal(Object.assign(obuBaru(),{lembar:'vario'}));return obuHitung(d,'vario')})()");
-T('hitung vario bawaan: ' + h.nilai, h.n === 26 && h.sum === 7 * 85 + 19 * 61 && h.nilai === Math.round((7 * 85 + 19 * 61) / 26));
+T('hitung vario bawaan: ' + h.nilai, h.n === 23 && h.sum === 7 * 85 + 16 * 61 && h.nilai === Math.round((7 * 85 + 16 * 61) / 23));
 console.log('nilai awal UKK XII: ' + ok + ' lulus, ' + bad + ' gagal'); process.exit(bad ? 1 : 0);

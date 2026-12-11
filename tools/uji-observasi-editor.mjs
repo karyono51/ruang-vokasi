@@ -234,7 +234,7 @@ klik({ obe: 'edit', k: 'tegangan' }); klik({ obe: 'reset' }); await Promise.reso
 T('kembali ke bawaan: judul, jumlah, ID, kendaraan', lb('tegangan').judul === judul0 && lb('tegangan').flat.length === 9 && lb('tegangan').flat.map((i) => i.id).join() === 'u1,u2,u3,u4,u5,u6,u7,u8,u9' && run('OBU.meta.unit.tegangan') === unit0);
 T('dokumen reset tidak dihapus (ikut sinkron)', run("S.lkpdModules.filter(function(d){return d.k==='tegangan'})[0].reset") === true);
 T('status kembali Bawaan', run("obeStatus('tegangan')") === 'Bawaan');
-T('lembar bawaan lain utuh', ['vario', 'cvt', 'rem', 'bodi', 'cvt11'].every((k) => !!lb(k)) && lb('cvt11').flat.length === 20 && lb('vario').flat.length === 26);
+T('lembar bawaan lain utuh', ['vario', 'cvt', 'rem', 'bodi', 'cvt11'].every((k) => !!lb(k)) && lb('cvt11').flat.length === 20 && lb('vario').flat.length === 23);
 klik({ obe: 'daftar' }); await tunggu(); klik({ obe: 'edit', k: 'tegangan' });
 T('setelah reset tombol Kembalikan bawaan hilang', !/data-obe="reset"/.test(html()));
 T('nid tetap tidak turun setelah reset', st().nid >= 10, st().nid);
@@ -299,7 +299,7 @@ ctx.__simpan = run('S.lkpdModules.length');
 T('dokumen dengan tingkat tidak dikenal (XIII) diabaikan', (() => {
   ctx.__xii = { id: 'OBSUKK-vario', jenis: 'obsukk', k: 'vario', tk: 'XIII', nama: 'x', judul: 'x', g: [{ g: 'A', t: [[1, 'a', '', 'u1'], [2, 'b', '', 'u2'], [3, 'c', '', 'u3']] }] };
   run('S.lkpdModules.push(__xii)'); run('lkRefreshModules()');
-  return lb('vario').flat.length === 26;
+  return lb('vario').flat.length === 23;
 })());
 
 

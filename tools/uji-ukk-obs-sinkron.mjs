@@ -22,27 +22,27 @@ const doc = (it) => ({ id: 'UKK-1', obs: { mode: 'pasangan', lembar: 'vario' }, 
 ctx.__d = doc(items());
 let r = R('uosRencana(__d)');
 T('lembar sama: tidak ada perubahan', r && r.st && !r.ubah);
-T('pasangan awal menurut teks: butir 1 = aspek u5', r.items[0].ob === 'u5' && r.items[15].ob === 'u20');
+T('pasangan awal menurut teks: butir 1 = aspek u5', r.items[0].ob === 'u19' && r.items[12].ob === 'u16');
 // tukar urutan
 const it2 = r.items.map((x) => Object.assign({}, x)); const a = it2[0]; it2[0] = it2[3]; it2[3] = a;
 ctx.__d = doc(it2); r = R('uosRencana(__d)');
 const B = r.st.g[1].items;
-T('urutan B mengikuti lembar kerja', B[0].id === 'u8' && B[3].id === 'u5' && r.ubah && /urutan/.test(r.ringkas));
-T('petunjuk otomatis ikut butir', /tegangan baterai; standar: Tegangan 13,0/.test(B[3].d));
+T('urutan B mengikuti lembar kerja', B[0].id === 'u17' && B[3].id === 'u19' && r.ubah && /urutan/.test(r.ringkas));
+T('petunjuk otomatis ikut butir', /kebocoran shock belakang; standar: Tidak bocor/.test(B[3].d));
 // tambah dan hapus
-const it3 = r.items.slice(0, 15).concat([{ t: 'Memeriksa tekanan ban', std: '200 kPa', kid: 'UKK-1-nx', ob: '' }]);
+const it3 = r.items.slice(0, 12).concat([{ t: 'Memeriksa tekanan ban', std: '200 kPa', kid: 'UKK-1-nx', ob: '' }]);
 it3.splice(1, 1);
 ctx.__d = doc(it3); r = R('uosRencana(__d)');
 const B3 = r.st.g[1].items;
-T('jumlah aspek B = jumlah butir', B3.length === 15 && r.tambah === 1 && r.hapus === 2);
-T('aspek baru ber-ID baru, bukan ID lama', /^n\d+$/.test(B3[14].id) && B3[14].t === 'Memeriksa tekanan ban' && /200 kPa/.test(B3[14].d));
-T('judul bagian ikut jumlah', /\(15 item\)/.test(r.st.g[1].g));
+T('jumlah aspek B = jumlah butir', B3.length === 12 && r.tambah === 1 && r.hapus === 2);
+T('aspek baru ber-ID baru, bukan ID lama', /^n\d+$/.test(B3[11].id) && B3[11].t === 'Memeriksa tekanan ban' && /200 kPa/.test(B3[11].d));
+T('judul bagian ikut jumlah', /\(12 item\)/.test(r.st.g[1].g));
 T('bagian A, C, D tidak berubah', r.st.g[0].items.length === 4 && r.st.g[2].items.length === 3 && r.st.g[3].items.length === 3);
 T('butir menyimpan ID aspek pasangannya', r.items.every((i, k) => i.ob === B3[k].id));
 // terapkan dan baca lagi
 T('lembar tersimpan', R('uosTerap(__r=uosRencana(__d))') === '' || (ctx.__r = r, R('uosTerap(__r)') === ''));
 R('obeTerap()');
-T('lembar observasi terbaca dengan 15 aspek B', R("OBU.lb.vario.grup[1].items.length") === 15 && R("OBU.lb.vario.grup[1].items[0].id") === 'u8');
+T('lembar observasi terbaca dengan 12 aspek B', R("OBU.lb.vario.grup[1].items.length") === 12 && R("OBU.lb.vario.grup[1].items[0].id") === 'u17');
 // simpan ulang tanpa perubahan: stabil
 ctx.__d = doc(r.items); const r2 = R('uosRencana(__d)');
 T('simpan ulang tanpa perubahan: stabil', r2 && !r2.ubah);

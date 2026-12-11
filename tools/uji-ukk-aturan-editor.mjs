@@ -2,6 +2,7 @@
 /* Uji aturan penilaian otomatis per butir UKK di editor (ar/ae), tombol Jadikan bawaan, dan kompatibilitas dokumen lama.
    node tools/uji-ukk-aturan-editor.mjs */
 import fs from 'node:fs'; import vm from 'node:vm';
+import { pasangFixtureUkk1 } from './_fixture-ukk1-lama.mjs';
 const rd = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const kel = rd('js/ukk-kelola.js');
 const ambil = (awal, akhir) => { const a = kel.indexOf(awal), b = kel.indexOf(akhir, a + awal.length); if (a < 0 || b < 0) throw new Error('potongan tidak ada: ' + awal); return kel.slice(a, b); };
@@ -23,10 +24,11 @@ const cp = (x) => JSON.parse(JSON.stringify(x));
 // --- 1. aturan bawaan: putar balik tabel <-> isian editor
 let beda = 0, n = 0;
 for (const [k, v] of Object.entries(ctx.UKK_ATURAN)) { n++; const r = ctx.ukkFormKeAr(ctx.ukkArKeForm(v)); if (r.err || JSON.stringify(r.ar.p) !== JSON.stringify(v.p) || (r.ar.h || '') !== (v.h || '') || !!r.ar.tk !== !!v.tk || ctx.ukkArCek(r.ar)) beda++; }
-T('semua ' + n + ' aturan bawaan lolos putar balik tabel ↔ editor tanpa berubah', n >= 34 && beda === 0);
+T('semua ' + n + ' aturan bawaan lolos putar balik tabel ↔ editor tanpa berubah', n >= 30 && beda === 0);
 let std = 0; for (const j of ctx.JOBS.filter((j) => j.ukk)) for (const i of j.items) { const a = ctx.UKK_ATURAN[i.id]; if (a && !ctx.ukkArStdCocok(a, i.std)) std++; }
 T('standar manual semua butir bawaan memuat angka aturannya', std === 0);
 
+pasangFixtureUkk1(vm, ctx); /* bagian berikut menguji mekanisme editor dengan bahan tetap UKK-1 versi lama */
 // --- 2. sumber aturan: ar eksplisit, null, dan dokumen lama
 T('butir tanpa ar memakai tabel bawaan menurut ID', !!ctx.ukkAr({ id: 'UKK-1-0' }) && ctx.ukkAr({ id: 'UKK-1-0' }).p[0].r[0] === 13);
 T('ar null = tanpa angka walau ID ada di tabel bawaan', ctx.ukkAr({ id: 'UKK-1-0', ar: null }) === null && !ctx.ukkButirAngka({ id: 'UKK-1-0', ar: null }));

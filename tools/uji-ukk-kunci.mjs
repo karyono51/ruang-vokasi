@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /* Uji kunci tetap butir UKK (kid): urutan diubah tanpa menggeser aturan angka dan isian siswa.  node tools/uji-ukk-kunci.mjs */
 import fs from 'node:fs'; import vm from 'node:vm';
+import { pasangFixtureUkk1 } from './_fixture-ukk1-lama.mjs';
 const rd = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const kel = rd('js/ukk-kelola.js');
 const ambil = (awal, akhir) => { const a = kel.indexOf(awal), b = kel.indexOf(akhir, a); if (a < 0 || b < 0) throw new Error('potongan tidak ada: ' + awal); return kel.slice(a, b); };
 const ctx = { console, schNama: () => '', schEf: () => ({}), document: { addEventListener() {} }, esc: (s) => String(s),
   FORM_UKK: {}, KELAS: { XII: { fase: 'F', judul: 'XII' } }, uoNorm: (o) => o || { mode: 'tanpa' }, uoCek: () => '', UKK_MAXITEM: 30 };
 vm.createContext(ctx);
-vm.runInContext(rd('js/data.js'), ctx); vm.runInContext(rd('js/ukk-aturan.js'), ctx);
+vm.runInContext(rd('js/data.js'), ctx); vm.runInContext(rd('js/ukk-aturan.js'), ctx); pasangFixtureUkk1(vm, ctx);
 vm.runInContext(ambil('var UKK_KID_RE', 'function ukkRebuild') + ambil('function ukkDocFromJob', '/* ---------- ') .split('function ukkValidateDoc')[0], ctx);
 vm.runInContext(ambil('function ukkValidateDoc', '\n}\n') + '\n}\n', ctx);
 vm.runInContext('function ukeT(v){return String(v==null?"":v).trim()}' + ambil('function ukeKids', 'function ukeBuild'), ctx);

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* Uji impor Excel unit UKK: aturan penilaian otomatis butir (ar) tidak hilang saat unit yang ada diperbarui dari Excel.  node tools/uji-ukk-io-aturan.mjs */
 import fs from 'node:fs'; import vm from 'node:vm';
+import { pasangFixtureUkk1 } from './_fixture-ukk1-lama.mjs';
 const rd=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const ctx={console,calc(){},ASPEK:{R:1},document:{addEventListener(){},head:{appendChild(){}}},esc:s=>String(s),FORM_UKK:{},KELAS:{XII:{fase:'F',judul:'XII'}},uoNorm:o=>o||{mode:'tanpa',lembar:''},uoCek:()=>'',UKK_MAXITEM:60,
  schNorm:x=>String(x||'').toUpperCase(),schKode:()=>'DF',needX:()=>true,LKPD_MODULES:[],JOBS_ARSIP:[],S:{lkpdModules:[]},ukkDocOf:()=>null,ukkJobBy:id=>ctx.JOBS.find(j=>j.id===id)||null};
-vm.createContext(ctx);vm.runInContext(rd('js/data.js'),ctx);vm.runInContext(rd('js/ukk-aturan.js'),ctx);
+vm.createContext(ctx);vm.runInContext(rd('js/data.js'),ctx);vm.runInContext(rd('js/ukk-aturan.js'),ctx);pasangFixtureUkk1(vm,ctx);
 const kel=rd('js/ukk-kelola.js');const cut=(a,b)=>kel.slice(kel.indexOf(a),kel.indexOf(b,kel.indexOf(a)+a.length));
 vm.runInContext(cut('var UKK_KID_RE','function ukkRebuild')+cut('function ukkDocFromJob','/* ---------- ').split('function ukkValidateDoc')[0],ctx);
 vm.runInContext(cut('function ukkValidateDoc','\n}\n')+'\n}\n',ctx);

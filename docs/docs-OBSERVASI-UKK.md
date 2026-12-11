@@ -4,9 +4,9 @@ Menu **Observasi UKK** (Admin dan Guru) berisi **4 lembar** observasi praktik Uj
 
 | Lembar | Judul tugas | Aspek |
 |---|---|---|
-| Observasi 1 | Perawatan Berkala Engine Injeksi 4 Tak (Honda Vario KZR) | 26 (4+16+3+3) |
+| Observasi 1 | Perawatan Berkala Engine Injeksi 4 Tak (Honda Vario KZR) | 23 (4+13+3+3) |
 | Observasi 2 | Perawatan Berkala Sistem CVT (Honda Beat Pop) | 19 (4+9+3+3) |
-| Observasi 3 | Perawatan Berkala Sistem Rem (Honda Supra X 125 Karburator) | 23 (4+13+3+3) |
+| Observasi 3 | Perawatan Berkala Sistem Rem (Honda Supra X 125 Karburator) | 22 (4+12+3+3) |
 | Observasi 4 | Perawatan Berkala Sistem Kelistrikan Bodi (Honda Supra Fit) | 20 (4+10+3+3) |
 
 Lembar kelas lain (muncul bila rombel tingkat itu dipilih):
