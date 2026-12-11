@@ -88,7 +88,10 @@ document.addEventListener('click',function(e){
     var inp=$('#newsiswa'),nm=inp.value.trim();if(!nm){inp.focus();return}
     quickSiswa(nm,V.job.kelas);addMember(nm);toast('Siswa ditambahkan');
   }
-  else if(a==='finish'){finishExam()}
+  else if(a==='finish'){
+    /* Ujian siswa: konfirmasi dulu agar tidak selesai karena kepencet. Waktu habis tetap otomatis (tidak lewat tombol ini). */
+    if(ukUjianSiswa()&&!uiOk('finish','Selesaikan ujian sekarang?\n'+Object.keys(V.checks).length+' dari '+V.job.items.length+' butir terisi. Setelah selesai, isian tidak bisa diubah. Waktu terus berjalan.',b,{ok:'Ya, selesai',cancel:'Lanjut mengerjakan',danger:true}))return;
+    finishExam()}
   else if(a==='redo'){var j=V.job,keep={group:nameList().slice(),kel:!!V.kel};startExam(j.id,keep)}
   else if(a==='save'){saveResults(false)}
   else if(a==='csv'){
