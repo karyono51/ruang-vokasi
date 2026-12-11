@@ -272,7 +272,8 @@ function obuSlotBar(){
   var h=obuHitung(d,d.lembar),on=OU.d===d;
   return '<button type="button" role="tab" aria-selected="'+on+'" aria-pressed="'+on+'" data-act="obu-slot" data-v="'+i+'"><b>'+esc(obuNamaSlot(d,i))+'</b><span class="note">'+esc(obuLb(d.lembar).nama.split(' · ')[0])+' · '+h.done+'/'+h.n+'</span></button>'}).join('');
  var tambah=OU.ds.length<OBU_MAX?'<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="obu-slot" data-v="siswa">+ Siswa lain</button><button type="button" class="btn small" data-act="obu-slot" data-v="job">+ Job lain (siswa ini)</button></div>':'';
- return '<div class="seg obu-slot" role="tablist" aria-label="Observasi bersamaan">'+tab+'</div>'+tambah;
+ var scan=typeof abKamera==='function'?'<button type="button" class="btn small obu-scan" data-act="obu-scan" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;margin:6px 0">'+(typeof svg==='function'&&ICO.barcode?svg(ICO.barcode,18):'')+'Scan barcode siswa</button>':'';
+ return '<div class="seg obu-slot" role="tablist" aria-label="Observasi bersamaan">'+tab+'</div>'+scan+tambah;
 }
 /* draf baru: lembar yang belum dipakai didahulukan; "job" membawa siswa yang sedang dibuka */
 function obuTambah(jenis){
@@ -298,10 +299,6 @@ function obuLanjut(){
  OU.d=null;OU.ds=null;OU.mode='list';return false;
 }
 /* ---- Scan barcode siswa: kartu barcode dari menu Absensi (js/absensi.js) mengisi siswa, NIS, dan kelas ---- */
-function obuScanBtn(d){
- if(d.id||typeof abKamera!=='function')return '';
- return '<button type=\"button\" class=\"btn obu-scan\" data-act=\"obu-scan\" style=\"display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px\">'+(typeof svg==='function'&&ICO.barcode?svg(ICO.barcode,20):'')+'Scan barcode siswa</button>';
-}
 function obuScanProses(raw){
  var sid=abUrai(raw),G=function(ok,m,sl,dup){return {ok:ok,msg:m,selesai:!!sl,dup:!!dup}};
  if(!sid)return G(false,'Bukan barcode siswa TBSM');
@@ -335,7 +332,7 @@ function obuFormView(){
  var kopt=Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(d.kelas===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
  var items=LB.grup.map(function(g){return '<h3 class="obs-group">'+esc(g.g)+'</h3>'+g.items.map(function(it){return obuItemHtml(it,d)}).join('')}).join('');
  return '<div class="row sb"><h2>'+(d.id?'Ubah: ':'Baru: ')+'Observasi UKK</h2><button type="button" class="btn small" data-act="obu-cancel">Batal</button></div>'+obuSlotBar()+obuInfoCard(d.lembar)+
-  '<form class="card" data-form="obs-noop">'+obuLembarPilih(d)+obuScanBtn(d)+
+  '<form class="card" data-form="obs-noop">'+obuLembarPilih(d)+
   '<label class="f">Nama siswa<select data-obu="sel">'+gopt+'</select></label>'+
   (d.sel==='__lain'?'<label class="f">Nama siswa (manual)<input data-obu="nama" maxlength="120" value="'+esc(d.nama)+'"></label>':'')+
   '<div class="two"><label class="f">NIS<input data-obu="nis" maxlength="30" value="'+esc(d.nis)+'"></label><label class="f">Kelas<select data-obu="kelas">'+kopt+'</select></label></div>'+
