@@ -214,6 +214,7 @@ function obuDraftDari(r){
 
 /* ---- Tampilan ---- */
 function viewObservasiUkk(){
+ obuDrafPulih();
  if(OU.mode==='form'&&OU.d)return obuFormView();
  if(OU.mode==='view'&&OU.view)return obuDetailView();
  if(OU.mode==='rekap')return obuRekapView();
@@ -745,3 +746,49 @@ window.addEventListener('load',function(){
   return b0.apply(this,arguments);
  };
 });
+
+/* ---- Draf otomatis: isian form bertahan saat halaman di-refresh ----
+   Sebelumnya OU (mode, siswa, nilai per aspek) hanya ada di memori, jadi refresh membuka lagi daftar observasi dan isian hilang.
+   Kini selama form terbuka, isiannya disimpan di perangkat (localStorage tbsm-obu-draf:<id akun>, berlaku 24 jam) dan dipulihkan
+   saat tab Observasi UKK dibuka lagi. Draf dihapus otomatis setelah Simpan atau Batal. */
+var OBU_DRAF={tmr:0,ttl:24*3600*1000,pulih:''};
+function obuDrafKey(){return 'tbsm-obu-draf:'+((S.user&&S.user.id)||'')}
+function obuDrafSimpan(){
+ if(!S.user)return;
+ try{
+  var k=obuDrafKey();
+  if(OU.mode==='form'&&OU.d&&OU.ds&&OU.ds.length&&S.tab==='observasi-ukk'){
+   localStorage.setItem(k,JSON.stringify({t:Date.now(),i:Math.max(0,OU.ds.indexOf(OU.d)),ds:OU.ds,lembar:OU.lembar,rb:OU.rb,kel:OU.kel}));
+  }else if(OBU_DRAF.pulih===S.user.id&&(OU.mode!=='form'||!OU.d)){localStorage.removeItem(k)}
+ }catch(e){}
+}
+function obuDrafTunda(){clearTimeout(OBU_DRAF.tmr);OBU_DRAF.tmr=setTimeout(obuDrafSimpan,350)}
+function obuDrafPulih(){
+ if(!S.user)return;
+ if(OBU_DRAF.pulih===S.user.id)return;
+ /* akun berganti: jangan membawa form akun sebelumnya */
+ if(OBU_DRAF.pulih&&OBU_DRAF.pulih!==S.user.id){OU.mode='list';OU.d=null;OU.ds=null;OU.view=null}
+ OBU_DRAF.pulih=S.user.id;
+ if(OU.mode!=='list'||OU.d)return;
+ try{
+  var x=JSON.parse(localStorage.getItem(obuDrafKey())||'null');
+  if(!x||!Array.isArray(x.ds)||!x.ds.length||Date.now()-x.t>OBU_DRAF.ttl){localStorage.removeItem(obuDrafKey());return}
+  var ds=x.ds.filter(function(d){
+   if(!d||typeof d!=='object'||!OBU.lb[d.lembar]||!d.lvl||!d.nilai)return false;
+   if(d.id&&!(S.observasi||[]).some(function(r){return r.id===d.id&&r.tipe==='ukk'}))return false;
+   return true;
+  });
+  if(!ds.length){localStorage.removeItem(obuDrafKey());return}
+  var i=Math.min(Math.max(+x.i||0,0),ds.length-1);
+  if(!OU.rb&&x.rb)OU.rb=x.rb;
+  if(!OU.kel&&x.kel)OU.kel=x.kel;
+  if(x.lembar&&OBU.lb[x.lembar])OU.lembar=x.lembar;
+  OU.ds=ds;OU.d=ds[i];OU.mode='form';
+  setTimeout(function(){toast('Isian observasi dipulihkan')},300);
+ }catch(e){}
+}
+['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(){if(OU.mode==='form')obuDrafTunda();else if(OU.d===null&&OBU_DRAF.pulih)obuDrafTunda()},true)});
+var _renderDraf=render;
+render=function(){var r=_renderDraf.apply(this,arguments);obuDrafTunda();return r};
+window.addEventListener('pagehide',function(){clearTimeout(OBU_DRAF.tmr);obuDrafSimpan()});
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(OBU_DRAF.tmr);obuDrafSimpan()}});
