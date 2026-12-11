@@ -1,3 +1,10 @@
+## 11 Des 2026: Rekap Observasi UKK: PDF kelas dan PDF individu
+- **Sebelumnya** halaman Rekap nilai Observasi UKK hanya punya Excel. Kini ada **Unduh rekap nilai (PDF)** (kelas) dan tombol **PDF individu** di tiap kartu siswa; Excel kelas tidak berubah.
+- **PDF kelas** (A4 mendatar, `obuRekapPdfKelas`): kop UKK, kelas, satu baris per siswa, kolom nilai tiap lembar yang sudah terpakai, lembar dinilai, rata-rata, kesimpulan, baris rata-rata per lembar, ringkasan jumlah siswa per kesimpulan, pengesahan penguji. Kelas besar berlanjut ke halaman berikutnya dengan judul kolom diulang.
+- **PDF individu** (A4 tegak, `obuRekapPdfSiswa`): identitas peserta, nilai tiap lembar (tanggal, penguji, nilai, kesimpulan), rata-rata akhir, rata-rata per bagian A sampai D, catatan penguji, pengesahan. Berkas `Rekap_Observasi_UKK_<nama>.pdf`.
+- Sumber data sama dengan layar dan Excel (`obuRekapData`: observasi terbaru tiap lembar per siswa, mengikuti filter kelas). PDF per observasi (lembar lengkap) tidak berubah.
+- Uji: `node tools/uji-ukk-rekap-pdf.mjs` (11 pemeriksaan); tampilan juga diperiksa dengan jsPDF asli.
+
 ## 11 Des 2026: UKK kelas XII bawaan (UKK-1 sampai UKK-4) disamakan dengan Excel, observasi menyesuaikan
 - **Sumber**: `Unit_UKK-1..4_2026-12-11.xlsx` (hasil ekspor Kelola UKK). Isi butir bawaan di `js/data.js` kini sama persis dengan sheet Butir: UKK-1 13 butir (dulu 16; oli transmisi, saringan oli, celah klep dihapus, urutan baru dimulai dari shock), UKK-2 9 butir (urutan baru), UKK-3 12 butir (butir pedal rem belakang ganda dihapus), UKK-4 10 butir. Baterai UKK-1: standar **12,0 V**, wajib foto.
 - **Wajib foto** (`f:true`): UKK-1 butir 7, 10, 11, 12, 13; UKK-2 butir 3, 4, 6, 7; UKK-3 butir 6, 7, 8, 9; UKK-4 butir 1, 2, 4, 5. Kolom Wajib kosong semua, jadi tidak ada butir bertanda wajib.

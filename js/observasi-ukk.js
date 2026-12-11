@@ -528,13 +528,13 @@ function obuRekapView(){
    return '<div class="row sb"><span class="note">'+esc(LB.nama)+'</span>'+(x?'<span><b class="mono">'+x.nilai+'</b> <span class="pill '+obuPill(x.kat)+'">'+esc(x.kat)+'</span></span>':'<span class="muted">-</span>')+'</div>'}).join('');
   return '<article class="card job"><div class="row sb"><h3 class="grow">'+esc(o.nama)+'</h3>'+(o.n?'<span class="pill '+obuPill(o.kat)+'">'+esc(o.kat)+'</span>':'')+'</div>'+
    '<div class="meta"><span>Kelas '+esc(o.kelas)+'</span><span>NIS '+esc(o.nis||'-')+'</span></div>'+rows+
-   '<div class="row sb"><span class="note">Rata-rata ('+o.n+' dari '+OBU.lembar.length+' lembar)</span><b class="mono">'+(o.n?o.avg:'-')+'</b></div></article>';
+   '<div class="row sb"><span class="note">Rata-rata ('+o.n+' dari '+OBU.lembar.length+' lembar)</span><b class="mono">'+(o.n?o.avg:'-')+'</b></div>'+(o.n?'<div class="row obu-act"><button type="button" class="btn small" data-act="obu-rekappdf-siswa" data-v="'+esc(o.key)+'">PDF individu</button></div>':'')+'</article>';
  }).join('');
  return '<div class="row sb"><div><h2>Rekap nilai Observasi UKK</h2><p class="note">Nilai terbaru tiap lembar per siswa. Rata-rata dihitung dari lembar yang sudah dinilai.</p></div></div>'+
   '<label class="f">Kelas<select id="obukel">'+kopt+'</select></label>'+
   '<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+n+'</b></div><div class="card"><span class="label">Observasi</span><b class="mono">'+obs+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+(n?avg:'-')+'</b></div></div>'+
   '<div class="card"><span class="label">Rata-rata per lembar</span>'+per+'</div>'+
-  '<div class="row obu-act" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="obu-rekapxls"'+(n?'':' disabled')+'>Unduh rekap nilai (Excel)</button></div>'+
+  '<div class="row obu-act" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="obu-rekapxls"'+(n?'':' disabled')+'>Unduh rekap nilai (Excel)</button><button type="button" class="btn small primary" data-act="obu-rekappdf"'+(n?'':' disabled')+'>Unduh rekap nilai (PDF)</button></div>'+
   '<div class="jobs">'+(cards||'<div class="card"><p class="muted">Belum ada observasi'+(OU.kel?' untuk kelas ini':'')+'.</p></div>')+'</div>';
 }
 function obuRekapXls(){
@@ -553,6 +553,104 @@ function obuRekapXls(){
   ['Rata-rata per lembar','Rata-rata','Jumlah siswa']].concat(OBU.lembar.map(function(x,i){var xs=R.filter(function(o){return o.per[x.k]});return [nm[i],xs.length?Math.round(xs.reduce(function(t,o){return t+o.per[x.k].nilai},0)/xs.length):'',xs.length]}))
   .concat([[],['Catatan','Nilai akhir tiap observasi = jumlah nilai semua aspek / N. Rata-rata siswa = rata-rata nilai lembar yang sudah dinilai (observasi terbaru per lembar).'],['Penguji 1','Nama akun yang mengisi observasi'],['Penguji 2',m.penguji2]]);
  book([['Rekap Nilai',rek,[5,26,14,10,24,24,24,24,12,11,16]],['Daftar Observasi',dft,[5,12,26,14,10,24,44,22,14,12,14,8,16,36]],['Ringkasan',info,[40,22,14]]],'Rekap_Nilai_Observasi_UKK'+(kel?'_'+slug(kel):''));
+}
+
+/* ---- Rekap PDF: kelas dan individu ----
+   PDF kelas (A4 mendatar): satu baris per siswa, kolom nilai tiap lembar yang sudah dipakai, rata-rata, kesimpulan, lalu ringkasan dan pengesahan.
+   PDF individu (A4 tegak): identitas, nilai tiap lembar (tanggal, penguji, nilai, kesimpulan), rata-rata per bagian A-D, rata-rata akhir, catatan, pengesahan.
+   Sumber sama dengan Rekap nilai di layar dan Excel (obuRekapData: observasi terbaru tiap lembar per siswa, mengikuti filter kelas). */
+function obuLembarDipakai(R){return OBU.lembar.filter(function(LB){return R.some(function(o){return o.per[LB.k]})})}
+function obuLembarPendek(LB){var a=LB.nama.split(' · ');return a.length>1?a[0]+'\n'+a[1]:LB.nama}
+function obuRekapKop(doc,judul,m,ys){
+ var W=doc.internal.pageSize.getWidth();
+ doc.setFont('helvetica','bold').setFontSize(13).setTextColor(0).text('UJI KOMPETENSI KEAHLIAN',W/2,15,{align:'center'});
+ doc.setFontSize(12).text(judul,W/2,21,{align:'center'});
+ doc.setFont('helvetica','normal').setFontSize(10).text('TAHUN PELAJARAN '+m.tahun,W/2,27,{align:'center'});
+ doc.autoTable({startY:32,theme:'plain',styles:{fontSize:9.5,cellPadding:.8,textColor:0},columnStyles:{0:{cellWidth:44}},body:[['Satuan Pendidikan',': '+m.satuan],['Kompetensi Keahlian',': '+m.konsentrasi],['Kode',': '+m.kode]].concat(ys||[])});
+ return doc.lastAutoTable.finalY+4;
+}
+/* Pengesahan: tempat dan tanggal, Penguji 1 (nama pengisi) dan Penguji 2 (acuan Tim AHASS). Pindah halaman bila tidak muat. */
+function obuRekapSah(doc,y,m,peng1){
+ var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+ if(y+44>H-16){doc.addPage();y=20}
+ var rx=W-14-90,mid=rx+45;
+ doc.setFont('helvetica','normal').setFontSize(9).setTextColor(0).text(m.tempat+', '+obuTglPanjang(ymd(Date.now())),W-14,y+2,{align:'right'});
+ doc.setFont('helvetica','bold').setFontSize(10).text('PENGUJI',rx+45,y+9,{align:'center'});
+ doc.setFont('helvetica','normal').setFontSize(9).text('Penguji 1',rx+22,y+15,{align:'center'}).text('Penguji 2',mid+22,y+15,{align:'center'});
+ doc.line(rx+2,y+34,mid-3,y+34);doc.line(mid+3,y+34,rx+88,y+34);
+ doc.setFontSize(8.5);
+ doc.text(doc.splitTextToSize(peng1||'-',41).slice(0,2),rx+22,y+37.5,{align:'center'});
+ doc.text(doc.splitTextToSize(m.penguji2||'-',41).slice(0,2),mid+22,y+37.5,{align:'center'});
+ return y+44;
+}
+function obuRekapPdfKelas(){
+ if(!needP())return;
+ var kel=OU.kel,R=obuRekapData(kel);
+ if(!R.length){toast('Belum ada data untuk diunduh');return}
+ var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),m=uoMetaRekap(),LBs=obuLembarDipakai(R);
+ var y=obuRekapKop(doc,'REKAP NILAI OBSERVASI PRAKTIK',m,[['Kelas',': '+(kel?'Kelas '+kel:'Semua kelas')],['Jumlah siswa',': '+R.length]]);
+ var n=R.length,avg=Math.round(R.reduce(function(t,o){return t+o.avg},0)/n);
+ var body=R.map(function(o,i){return [String(i+1),o.nama,o.nis||'',o.kelas].concat(LBs.map(function(LB){return o.per[LB.k]?String(o.per[LB.k].nilai):'-'})).concat([o.n+'/'+LBs.length,o.n?String(o.avg):'-',o.n?o.kat:'-'])});
+ var foot=[[{content:'Rata-rata',colSpan:4,styles:{halign:'right'}}].concat(LBs.map(function(LB){var xs=R.filter(function(o){return o.per[LB.k]});return xs.length?String(Math.round(xs.reduce(function(t,o){return t+o.per[LB.k].nilai},0)/xs.length)):'-'})).concat(['',String(avg),obuKat(avg)])];
+ var cs={0:{cellWidth:10,halign:'center'},2:{cellWidth:30},3:{cellWidth:16,halign:'center'}};
+ LBs.forEach(function(x,i){cs[4+i]={halign:'center'}});
+ cs[4+LBs.length]={cellWidth:20,halign:'center'};cs[5+LBs.length]={cellWidth:20,halign:'center'};cs[6+LBs.length]={cellWidth:34,halign:'center'};
+ doc.autoTable({startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:1.6,lineColor:60,lineWidth:.2,textColor:0,valign:'middle'},
+  headStyles:{fillColor:235,textColor:0,fontStyle:'bold',halign:'center',valign:'middle'},footStyles:{fillColor:245,textColor:0,fontStyle:'bold',halign:'center'},showFoot:'lastPage',
+  columnStyles:cs,head:[['No','Nama siswa','NIS','Kelas'].concat(LBs.map(obuLembarPendek)).concat(['Lembar dinilai','Rata-rata','Kesimpulan'])],body:body,foot:foot});
+ y=doc.lastAutoTable.finalY+5;
+ var dist={};R.forEach(function(o){if(o.n)dist[o.kat]=(dist[o.kat]||0)+1});
+ var H=doc.internal.pageSize.getHeight();if(y+50>H-16){doc.addPage();y=20}
+ var ySum=y;
+ doc.setFont('helvetica','bold').setFontSize(9).text('Ringkasan kesimpulan (rata-rata siswa)',14,y+2);
+ doc.autoTable({startY:y+4,tableWidth:90,margin:{left:14},theme:'grid',styles:{fontSize:8.5,cellPadding:1.3,lineColor:60,lineWidth:.2,textColor:0},headStyles:{fillColor:235,textColor:0,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},
+  head:[['Kesimpulan','Siswa']],body:[4,3,2,1].map(function(l){return [OBU_LVL[l].k+' ('+OBU_LVL[l].ket+')',String(dist[OBU_LVL[l].k]||0)]})});
+ y=doc.lastAutoTable.finalY+3;
+ doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize('Nilai observasi = jumlah nilai semua aspek / jumlah aspek. Nilai siswa per lembar = observasi terbaru pada lembar itu; rata-rata dihitung dari lembar yang sudah dinilai.',W0(doc)-28-100),14,y+3);
+ doc.setTextColor(0);
+ var pg=[];R.forEach(function(o){Object.keys(o.per).forEach(function(k){var a=obsPay(o.per[k].r).penguji||o.per[k].r.pengamat||'';if(a&&pg.indexOf(a)<0)pg.push(a)})});
+ obuRekapSah(doc,ySum,m,pg.slice(0,2).join(', '));
+ obuPdfFooter(doc,m);
+ doc.save('Rekap_Nilai_Observasi_UKK_'+(kel?slug(kel):'semua_kelas')+'.pdf');
+}
+function W0(doc){return doc.internal.pageSize.getWidth()}
+/* rata-rata nilai aspek per bagian (A, B, C, D) dalam satu observasi; '-' bila belum ada nilai sah atau observasi lama */
+function obuRataBagian(r,lk){
+ var p=obsPay(r),LB=obuLb(lk),o={};
+ LB.grup.forEach(function(g){var m=/^\s*([A-D])\b/i.exec(g.g);if(!m)return;
+  var v=g.items.map(function(i){return p.nilai[i.id]}).filter(function(x){return p.v===2&&typeof x==='number'&&isFinite(x)});
+  o[m[1].toUpperCase()]=v.length?Math.round(v.reduce(function(t,x){return t+x},0)/g.items.length):'-'});
+ return o;
+}
+function obuRekapPdfSiswa(key){
+ if(!needP())return;
+ var o=obuRekapData(OU.kel).filter(function(x){return x.key===key})[0];
+ if(!o||!o.n){toast('Belum ada observasi untuk siswa ini');return}
+ var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),m=uoMeta(Object.keys(o.per)[0],''),LBs=obuLembarDipakai([o]);
+ var y=obuRekapKop(doc,'REKAP HASIL OBSERVASI PESERTA',m,[['Nama Peserta',': '+o.nama],['Nomor Peserta (NIS)',': '+(o.nis||'-')],['Kelas',': '+o.kelas]]);
+ var body=LBs.map(function(LB,i){var x=o.per[LB.k],p=obsPay(x.r);
+  return [String(i+1),LB.nama.split(' · ').slice(1).join(' · ')||LB.nama,obuTglPanjang(x.r.tanggal),p.penguji||x.r.pengamat||'-',String(x.nilai),x.kat]});
+ doc.autoTable({startY:y,theme:'grid',styles:{fontSize:9,cellPadding:1.8,lineColor:60,lineWidth:.2,textColor:0,valign:'middle'},headStyles:{fillColor:235,textColor:0,fontStyle:'bold',halign:'center'},
+  footStyles:{fillColor:245,textColor:0,fontStyle:'bold'},showFoot:'lastPage',
+  columnStyles:{0:{cellWidth:10,halign:'center'},2:{cellWidth:30},3:{cellWidth:32},4:{cellWidth:16,halign:'center'},5:{cellWidth:32,halign:'center'}},
+  head:[['No','Lembar / tugas','Tanggal','Penguji','Nilai','Kesimpulan']],body:body,
+  foot:[[{content:'Rata-rata ('+o.n+' dari '+LBs.length+' lembar)',colSpan:4,styles:{halign:'right'}},{content:String(o.avg),styles:{halign:'center'}},{content:o.kat,styles:{halign:'center'}}]]});
+ y=doc.lastAutoTable.finalY+6;
+ /* rata-rata per bagian */
+ var H=doc.internal.pageSize.getHeight();if(y+40>H-16){doc.addPage();y=20}
+ doc.setFont('helvetica','bold').setFontSize(10).setTextColor(0).text('Rata-rata nilai per bagian',14,y);
+ var bb=LBs.map(function(LB){var b=obuRataBagian(o.per[LB.k].r,LB.k);return [LB.nama.split(' · ')[0],b.A==null?'-':String(b.A),b.B==null?'-':String(b.B),b.C==null?'-':String(b.C),b.D==null?'-':String(b.D)]});
+ doc.autoTable({startY:y+3,theme:'grid',styles:{fontSize:9,cellPadding:1.6,lineColor:60,lineWidth:.2,textColor:0,halign:'center'},headStyles:{fillColor:235,textColor:0,fontStyle:'bold'},columnStyles:{0:{halign:'left',cellWidth:34}},
+  head:[['Lembar','A. Persiapan','B. Proses kerja','C. K3 dan lingkungan','D. Hasil dan waktu']],body:bb});
+ y=doc.lastAutoTable.finalY+4;
+ var cat=LBs.map(function(LB){var c=obsPay(o.per[LB.k].r).catatan;return c?LB.nama.split(' · ')[0]+': '+c:''}).filter(Boolean);
+ doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize('Rentang nilai: '+obuKriTeks(0)+'. Nilai tiap lembar = jumlah nilai semua aspek / jumlah aspek; rata-rata dihitung dari lembar yang sudah dinilai.',W0(doc)-28),14,y+2);
+ y+=10;doc.setTextColor(0);
+ if(cat.length){doc.setFontSize(9);var ln=doc.splitTextToSize('Catatan penguji — '+cat.join('; '),W0(doc)-28);doc.text(ln,14,y+2);y+=ln.length*4.5+2}
+ var pg=[];LBs.forEach(function(LB){var a=obsPay(o.per[LB.k].r).penguji||o.per[LB.k].r.pengamat||'';if(a&&pg.indexOf(a)<0)pg.push(a)});
+ obuRekapSah(doc,y+6,m,pg.slice(0,2).join(', '));
+ obuPdfFooter(doc,m);
+ doc.save('Rekap_Observasi_UKK_'+slug(o.nama)+'.pdf');
 }
 
 /* ---- Aksi ---- */
@@ -583,6 +681,8 @@ document.addEventListener('click',function(e){
  else if(a==='obu-xls'){var d1=b.closest('details.obu-exp');if(d1)d1.removeAttribute('open');obuBusy(b,obuXls)}
  else if(a==='obu-next')obuKeBelum();
  else if(a==='obu-rekap'){OU.mode='rekap';render();window.scrollTo(0,0)}
+ else if(a==='obu-rekappdf'){obuBusy(b,obuRekapPdfKelas)}
+ else if(a==='obu-rekappdf-siswa'){obuBusy(b,function(){obuRekapPdfSiswa(v)})}
  else if(a==='obu-rekapxls'){var d2=b.closest('details.obu-exp');if(d2)d2.removeAttribute('open');obuBusy(b,obuRekapXls)}
 });
 document.addEventListener('click',function(e){var o=document.querySelector('details.obu-exp[open]');if(o&&!o.contains(e.target))o.removeAttribute('open')});
