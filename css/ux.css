@@ -183,9 +183,9 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:40px;d
 span:has(>input[type=checkbox][data-act="hn-cek"]){display:inline-flex;align-items:center;gap:10px;min-height:40px}
 
 /* tab dan deretan yang bisa digeser: bayangan di tepi yang masih menyimpan isi */
-.akd-tabs[data-geser="awal"],.ptabs[data-geser="awal"],.pk-sc-strip[data-geser="awal"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
-.akd-tabs[data-geser="akhir"],.ptabs[data-geser="akhir"],.pk-sc-strip[data-geser="akhir"]{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 22px),transparent)}
-.akd-tabs[data-geser="tengah"],.ptabs[data-geser="tengah"],.pk-sc-strip[data-geser="tengah"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.akd-tabs[data-geser="awal"],.ptabs[data-geser="awal"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.akd-tabs[data-geser="akhir"],.ptabs[data-geser="akhir"]{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 22px),transparent)}
+.akd-tabs[data-geser="tengah"],.ptabs[data-geser="tengah"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 
 /* Bank soal: satu blok aksi. Aksi utama selebar layar, sisanya berpasangan dengan tinggi dan huruf seragam */
 .bs-acts{display:flex;flex-wrap:wrap;gap:8px}

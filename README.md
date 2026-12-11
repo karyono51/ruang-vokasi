@@ -91,7 +91,7 @@ js/                   92 skrip aplikasi + js/soal-lkpd/ (21 berkas soal per modu
 functions/            Appwrite Functions: akun-admin, cbt, foto-drive
 tools/                alat bantu dan uji (lihat bagian berikut)
 templates/            template impor Excel (akun, bank soal, LKPD)
-docs-*.md             dokumentasi per topik (lihat indeks)
+docs/                 dokumentasi per topik: docs/docs-*.md (lihat indeks)
 appwrite.json         skema koleksi dan izin Appwrite
 .github/workflows/    deploy GitHub Pages (periksa, rilis, audit izin, deploy)
 ```

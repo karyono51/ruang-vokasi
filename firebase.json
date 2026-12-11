@@ -7,7 +7,7 @@
       "appwrite.json",
       "README.md",
       "CHANGELOG.md",
-      "docs-*.md",
+      "docs/**",
       "neon-*.sql",
       "up.sh",
       "tools/**",

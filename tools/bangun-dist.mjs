@@ -2,7 +2,7 @@
 /* Bangun folder dist/ = hanya berkas yang memang dibutuhkan situs publik, dengan CSP terpasang di tiap halaman HTML.
    node tools/bangun-dist.mjs
    Dipakai .github/workflows/pages.yml: yang diunggah ke GitHub Pages adalah dist/, bukan seluruh repo, sehingga
-   appwrite.json (skema dan izin), functions/, tools/, *.sql, up.sh, docs-*.md, README dan CHANGELOG tidak ikut terbit.
+   appwrite.json (skema dan izin), functions/, tools/, *.sql, up.sh, docs/, README dan CHANGELOG tidak ikut terbit.
    Jalankan node tools/rilis.mjs lebih dulu (versi ?v= dan daftar cache), lalu skrip ini. */
 import fs from 'node:fs';
 import path from 'node:path';

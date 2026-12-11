@@ -8,7 +8,7 @@ Z=$(ls -t "$HOME"/storage/downloads/tbsm*.zip 2>/dev/null | head -n 1)
 if [ -z "$Z" ]; then echo "Tidak ada tbsm*.zip di Downloads."; exit 1; fi
 # Nama praktik-tbsm kini milik repo pengalih. Push ke sana menimpa pengalihan, jadi hentikan dulu (PUSH_LAMA=1 sh up.sh "..." untuk memaksa).
 case "$(git remote get-url origin 2>/dev/null)" in
-  *praktik-tbsm*) if [ -z "$PUSH_LAMA" ]; then echo "origin masih praktik-tbsm. Jalankan: git remote set-url origin https://github.com/karyono51/ruang-vokasi.git (urutan lengkap: docs-PINDAH-REPO.md)"; exit 1; fi;;
+  *praktik-tbsm*) if [ -z "$PUSH_LAMA" ]; then echo "origin masih praktik-tbsm. Jalankan: git remote set-url origin https://github.com/karyono51/ruang-vokasi.git (urutan lengkap: docs/docs-PINDAH-REPO.md)"; exit 1; fi;;
 esac
 echo "Memasang: $Z"
 # Jaga CBT_DB (CBT_DB_PAKSA=1 sh up.sh untuk memakai nilai dari zip): ambil nilainya dari js/config.js di repo SEBELUM zip dipasang, pulihkan sesudahnya.
@@ -17,7 +17,8 @@ unzip -oq "$Z" -d "$(dirname "$PWD")"
 # Repo ada di ~/tbsm. Folder ~/tbsm/tbsm adalah hasil ekstrak yang salah tempat: hentikan agar diperiksa dulu.
 if [ -e tbsm/index.html ]; then echo "Ada folder tbsm/tbsm (salah ekstrak). Periksa, hapus dengan: rm -rf tbsm , lalu jalankan lagi."; exit 1; fi
 # Berkas mati yang sudah dibuang dari proyek (zip tidak bisa menghapus): tidak dimuat index.html dan tidak dirujuk berkas lain.
-rm -f js/lkpd-v2-banner.js js/lkpd-v2-x07.js tools/uji-lkpd-banner.mjs assets/logo.jpg assets/og-pakar1501.jpg
+rm -f js/lkpd-v2-banner.js js/lkpd-v2-x07.js tools/uji-lkpd-banner.mjs assets/logo.jpg assets/og-pakar1501.jpg js/pindai.js tools/uji-pindai.mjs docs-PINDAI.md js/ukk-tunjuk.js tools/uji-ukk-tunjuk.mjs docs-UKK-DITUNJUK.md js/form-draft.js
+rm -f docs-*.md
 if [ -n "$DB_LAMA" ] && [ -z "$CBT_DB_PAKSA" ]; then
   DB_BARU=$(sed -n "s/.*CBT_DB:'\([a-z]*\)'.*/\1/p" js/config.js | head -n 1)
   if [ "$DB_BARU" != "$DB_LAMA" ]; then

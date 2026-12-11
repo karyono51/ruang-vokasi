@@ -58,4 +58,4 @@ details.lip.card>.lip-b{padding:0 16px 14px}
 @media (prefers-reduced-motion:reduce){.btn,details.lip>summary::after,details:not([class])>summary::after{transition:none}}
 @media print{details.lip,details:not([class]){break-inside:avoid}}
 /* pengecualian: tombol kecil di bilah atas/status tetap ramping */
-.top .btn,.netslot .btn,.pk-sc-mode .btn{min-height:0}
+.top .btn,.netslot .btn{min-height:0}

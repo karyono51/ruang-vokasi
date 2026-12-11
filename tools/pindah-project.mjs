@@ -13,7 +13,7 @@ const lama = (cfg.match(/APPWRITE_PROJECT\s*:\s*'([^']*)'/) || [])[1];
 if (!lama) { console.error('APPWRITE_PROJECT tidak ditemukan di js/config.js'); process.exit(1); }
 if (lama === baru) { console.log('ID sudah ' + baru + ', tidak ada yang diubah.'); process.exit(0); }
 let n = 0;
-for (const f of ['js/config.js', 'appwrite.json', 'docs-SETUP-APPWRITE.md']) {
+for (const f of ['js/config.js', 'appwrite.json', 'docs/docs-SETUP-APPWRITE.md']) {
   const p = path.join(root, f), s = fs.readFileSync(p, 'utf8');
   if (s.includes(lama)) { fs.writeFileSync(p, s.split(lama).join(baru)); n++; console.log('Diubah: ' + f); }
 }

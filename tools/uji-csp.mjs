@@ -20,7 +20,7 @@ bangun();
 const isiDist = [...walk(dist)];
 
 /* 1. yang terbit */
-const DILARANG = [/^appwrite\.json$/, /^functions\//, /^tools\//, /\.sql$/, /^up\.sh$/, /^docs-.*\.md$/, /^README\.md$/, /^CHANGELOG\.md$/, /^\.github\//, /^node_modules\//, /\.zip$/];
+const DILARANG = [/^appwrite\.json$/, /^functions\//, /^tools\//, /\.sql$/, /^up\.sh$/, /^docs\//, /^README\.md$/, /^CHANGELOG\.md$/, /^\.github\//, /^node_modules\//, /\.zip$/];
 T('dist/: tidak ada berkas internal (skema Appwrite, fungsi, alat, SQL, docs, README)', !isiDist.some((f) => DILARANG.some((re) => re.test(f))), isiDist.filter((f) => DILARANG.some((re) => re.test(f))));
 T('dist/: index.html, service-worker.js, manifest.json, 404.html ada', ['index.html', 'service-worker.js', 'manifest.json', '404.html'].every((f) => isiDist.includes(f)));
 T('dist/: .nojekyll ada', isiDist.includes('.nojekyll'));
