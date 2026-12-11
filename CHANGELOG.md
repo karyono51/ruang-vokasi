@@ -9,6 +9,10 @@
 - **Batas**: dijalankan di aplikasi (klien), seperti kesempatan ujian; belum ada pemeriksaan di server.
 - Berkas: `js/ukk-tunjuk.js` (baru), `js/ukk-kelola.js`, `js/observasi-ukk.js`, `js/actions.js`, `js/views.js`, `js/uji-waktu.js`, `js/ukk-io.js`. Uji: `node tools/uji-ukk-tunjuk.mjs` (62 pemeriksaan). Dokumen: `docs-UKK-DITUNJUK.md`.
 
+## 11 Des 2026: Barcode UKK dan penunjukan ujian UKK XII dihapus
+- Ujian UKK kelas XII kini terbuka untuk semua siswa XII (tetap mengikuti status tampil, jadwal, dan batas kesempatan).
+- Barcode absensi tidak berubah.
+
 ## Aturan angka Baterai (UKK-1-0) disamakan dengan standar di pratinjau
 - **Masalah**: editor Kelola UKK menampilkan aturan Baterai Rentang 12,3–12,8, padahal standar manual dan pratinjau siswa memuat 13,0–13,2 V (penuh); perlu diisi bila di bawah 12,3 V. Siswa yang mengisi 13,1 V dinilai Tidak sesuai. Peringatan "Standar manual belum memuat angka aturan ini" tidak muncul karena angka 12,3 kebetulan ada di kalimat standar.
 - **Perbaikan**: `UKK_ATURAN['UKK-1-0']` kini 13,0–13,2; standar bawaan di `js/data.js`, teks bagian B lembar observasi (`js/observasi-ukk.js`), contoh isian editor, dan `docs-OBSERVASI-UKK.md` disamakan. `ukkArStdCocok` kini mensyaratkan kedua ujung rentang (atau titik tengahnya) ada di teks standar.

@@ -139,6 +139,8 @@ async function bsBacaInc(k,extra){
 function bsEsLat(x){return !!x&&x.jenis==='latihan'}
 /* pisahkan dokumen soal_sesi bertanda latihan dari sesi ujian; full = sesi baru dibaca penuh (yang terhapus di server ikut hilang) */
 function bsLatPisah(full){
+ /* data lama penunjukan UKK (fitur sudah dihapus) tidak boleh muncul di daftar sesi ujian */
+ BS.D.sesi=BS.D.sesi.filter(function(x){return String(x.payload&&x.payload.jenis||x.payload||'').indexOf('ukktunjuk')<0});
  var mv=BS.D.sesi.filter(bsEsLat);BS.D.sesi=BS.D.sesi.filter(function(x){return !bsEsLat(x)});
  if(full){var kp=(BS.D.lat||[]).filter(function(x){return !x.r||x.d});BS.D.lat=mv;kp.forEach(function(x){var j=BS.D.lat.findIndex(function(y){return y.id===x.id});if(j<0)BS.D.lat.push(x);else BS.D.lat[j]=x})}
  else{BS.D.lat=BS.D.lat||[];mv.forEach(function(o){var j=BS.D.lat.findIndex(function(y){return y.id===o.id});if(j<0)BS.D.lat.push(o);else if(BS.D.lat[j].r&&!BS.D.lat[j].d)BS.D.lat[j]=o})}

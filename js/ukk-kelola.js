@@ -93,10 +93,6 @@ function ukkRebuild(){
 
 /* ---------- Aturan tampil untuk siswa ---------- */
 function ukkTampil(j){return !j.cfg||j.cfg.tampil!==false}
-/* Ujian UKK kelas XII hanya untuk siswa yang ditunjuk penguji (9 Des 2026). Penunjukan dibuat di Observasi UKK (tombol Tunjuk ujian atau pindai barcode siswa)
-   dan disimpan oleh js/ukk-tunjuk.js, bukan lagi di daftar centang unit. Kelas X dan XI tidak dibatasi. Mode Latihan tidak dibatasi. */
-function ukkUjianTerbatas(j){return !!(j&&j.cfg&&j.cfg.mode==='ujian'&&j.kelas==='XII')}
-function ukkDitunjuk(j,uid){return !!(j&&uid&&typeof uktAktif==='function'&&uktAktif(uid,j.id))}
 /* Kesempatan ujian hanya dihitung dari pengerjaan Ujian siswa sendiri (tipe Penilaian yang dikirim akunnya, bukan oleh guru) */
 /* Jumlah percobaan yang diwakili satu data hasil. Data lama = 1; data gabungan menyimpan 'coba' di dalam payload (kolom baru tidak diperlukan). */
 function ukkCoba(r){try{var d=JSON.parse(r.payload||'{}');return Math.max(1,parseInt(d.coba,10)||1)}catch(e){return 1}}
@@ -145,7 +141,6 @@ function ukkKunciUntuk(j,used,uid){
  var n=Date.now(),b=ukkT(j.cfg.buka),t=ukkT(j.cfg.tutup);
  if(b&&n<b)return 'Belum dibuka. Dibuka '+ukkFmt(j.cfg.buka);
  if(t&&n>t)return 'Sudah ditutup sejak '+ukkFmt(j.cfg.tutup);
- if(used!==null&&ukkUjianTerbatas(j)&&!ukkDitunjuk(j,uid))return (typeof uktSudah==='function'&&uktSudah(uid,j.id))?'Ujian ini sudah kamu kerjakan. Hubungi penguji bila perlu mengulang.':'Ujian ini hanya untuk siswa yang ditunjuk penguji. Kamu belum ditunjuk.';
  if(used!==null&&j.cfg.mode==='ujian'&&j.cfg.maxTry>0&&used>=j.cfg.maxTry)return 'Kesempatan ujian habis ('+j.cfg.maxTry+' kali).';
  return '';
 }
@@ -223,7 +218,7 @@ window.ukkTopBar=function(){
  var buka=UKS.tata||!!UKS.imp;
  var panel=buka?'<section class="card lks-more"><div class="row sb"><h3>Tata Kelola UKK</h3><button type="button" class="btn small" data-act="ukk-tata">Tutup</button></div><p class="note">Tampilkan atau sembunyikan semua UKK kelas ini, serta impor dan ekspor Excel.</p>'+
   '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="ukm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="ukm-hideall">Sembunyikan semua</button>'+(can('hapus')?'<button type="button" class="btn small" data-act="ukm-gabung">Gabungkan nilai terbaik</button>':'')+'</div>'+
-  (typeof uktAdminBar==='function'?uktAdminBar():'')+(typeof ukiBar==='function'?ukiBar():'')+'</section>':'';
+  (typeof ukiBar==='function'?ukiBar():'')+'</section>':'';
  return '<div class="lks-acts"><button type="button" class="btn primary small" data-act="ukm-baru">+ UKK baru</button><button type="button" class="btn small" data-act="ukb-xls-kelas">Ekspor nilai kelas (Excel)</button></div>'+
   '<div class="lks-acts"><button type="button" class="btn small" data-act="ukk-tata" aria-expanded="'+buka+'">Tata Kelola UKK</button></div>'+panel;
 };
@@ -238,7 +233,7 @@ window.ukkCardInfo=function(j){
   var avg=rs.length?Math.round(rs.reduce(function(t,r){return t+ukkNilai(r)},0)/rs.length):0;
   tags='<span class="pill '+(ukkTampil(j)?'ok':'warn')+'">'+(ukkTampil(j)?'Tampil':'Tersembunyi')+'</span><span class="pill '+(c.mode==='ujian'?'warn':'ok')+'">'+(c.mode==='ujian'?'Ujian':'Latihan')+'</span>'+
    '<span class="pill plain">'+(rs.length?rs.length+' penilaian · rata-rata '+avg:'Belum ada penilaian')+'</span>'+
-   (c.maxTry?'<span class="pill plain">'+c.maxTry+'× kesempatan</span>':'')+(typeof uktTagKartu==='function'?uktTagKartu(j):'')+(c.buka?'<span class="pill plain">Buka '+esc(ukkFmt(c.buka))+'</span>':'')+(c.tutup?'<span class="pill plain">Tutup '+esc(ukkFmt(c.tutup))+'</span>':'')+
+   (c.maxTry?'<span class="pill plain">'+c.maxTry+'× kesempatan</span>':'')+(c.buka?'<span class="pill plain">Buka '+esc(ukkFmt(c.buka))+'</span>':'')+(c.tutup?'<span class="pill plain">Tutup '+esc(ukkFmt(c.tutup))+'</span>':'')+
    (j.custom?'<span class="pill plain">Unit sendiri</span>':'');
  }else{
   tags='<span class="pill '+(c.mode==='ujian'?'warn':'ok')+'">'+(c.mode==='ujian'?'Ujian':'Latihan')+'</span>';
@@ -288,10 +283,10 @@ function ukkAtur(j){
  var modeHtml='<div><span class="label">Mode</span><div class="seg" role="group" aria-label="Mode UKK"><button type="button" data-act="ukm-mode" data-v="latihan" aria-pressed="'+(d.mode!=='ujian')+'">Latihan</button><button type="button" data-act="ukm-mode" data-v="ujian" aria-pressed="'+(d.mode==='ujian')+'">Ujian</button></div></div><p class="note">'+(d.mode==='ujian'?'Ujian: hasil siswa tercatat sebagai Penilaian, masuk rekap nilai dan kompetensi, dan kesempatan mengerjakan bisa dibatasi.':'Latihan: siswa boleh mengulang tanpa batas. Hasil tercatat sebagai Latihan dan tidak masuk rekap nilai.')+'</p>'+ukFotoInfo(j);
  return '<section class="card" id="ukm-set" style="display:grid;gap:10px"><h3>Pengaturan: '+esc(j.judul)+'</h3>'+
   '<label class="lk-check"><input type="checkbox" data-ukm-s="tampil"'+(d.tampil?' checked':'')+'><span><b>Tampilkan ke siswa</b><small>Matikan untuk menyembunyikan unit (jadi draft). Perubahan ini langsung berlaku.</small></span></label>'+
-  modeHtml+(d.mode==='ujian'?'<label class="f">Kesempatan mengerjakan ujian (per siswa)<select data-ukm-s="maxTry">'+tries+'</select></label>'+(typeof uktCatatanUnit==='function'?uktCatatanUnit(j):''):'')+
+  modeHtml+(d.mode==='ujian'?'<label class="f">Kesempatan mengerjakan ujian (per siswa)<select data-ukm-s="maxTry">'+tries+'</select></label>':'')+
   '<div class="two"><label class="f">Dibuka (opsional)<input type="datetime-local" data-ukm-s="buka" value="'+esc(d.buka)+'"></label><label class="f">Ditutup (opsional)<input type="datetime-local" data-ukm-s="tutup" value="'+esc(d.tutup)+'"></label></div>'+
   '<div><button type="button" class="btn small" data-act="ukm-kosongjadwal">Kosongkan jadwal</button></div>'+
-  '<label class="lk-check"><input type="checkbox" data-ukm-s="semua"'+(d.semua?' checked':'')+'><span><b>Terapkan mode dan kesempatan ke semua UKK '+esc(KELAS[j.kelas].judul)+'</b><small>Status tampil, jadwal, dan siswa yang ditunjuk tidak ikut diubah. Daftar siswa diatur per unit.</small></span></label>'+
+  '<label class="lk-check"><input type="checkbox" data-ukm-s="semua"'+(d.semua?' checked':'')+'><span><b>Terapkan mode dan kesempatan ke semua UKK '+esc(KELAS[j.kelas].judul)+'</b><small>Status tampil dan jadwal tidak ikut diubah.</small></span></label>'+
   '<p class="note">Waktu mengerjakan tetap '+j.menit+' menit. Waktu berjalan otomatis, tidak bisa dijeda, dan hasil dihitung otomatis saat waktu habis.</p>'+
   '<div class="row"><button type="button" class="btn" data-act="ukm-batal-set">Batal</button><button type="button" class="btn primary grow" data-act="ukm-simpan-set">Simpan pengaturan</button></div></section>';
 }
@@ -318,7 +313,7 @@ function ukkPreview(){
   return '<tr class="ukk-row" data-v=""><td data-label="Komponen">'+i.no+'. '+esc(i.t)+(i.k?' <span class="pill warn">Wajib</span>':'')+(i.f?' <span class="pill warn">Foto</span>':'')+ukkStdChip(i)+'</td>'+
    '<td data-label="Hasil pemeriksaan"><input disabled placeholder="'+esc(ukkHint(i))+'"></td><td data-label="Standar manual">'+esc(i.std)+'</td>'+
    '<td data-label="Status"><select disabled><option>Belum diperiksa</option></select></td><td data-label="Catatan">'+ukkCatInput(i,'disabled','')+'</td></tr>'}).join('');
- return '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(ukkUjianTerbatas(j)?' yang ditunjuk penguji':'')+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
+ return '<div class="card uks-pv"><b>Pratinjau tampilan siswa</b> · pengisian dinonaktifkan, tidak ada yang tersimpan. '+(msg?'Saat ini siswa melihat: <b>'+esc(msg)+'</b>':'Unit ini terbuka untuk siswa'+(c.maxTry?' (kesempatan '+c.maxTry+' kali)':'')+(c.tutup?', ditutup '+esc(ukkFmt(c.tutup)):'')+'.')+'</div>'+
   '<section class="card"><h2>Identitas praktik</h2><p class="note">Uji Kompetensi Keahlian · Tahun Pelajaran '+esc(f.tahun)+' · Kode '+esc(f.kode)+'</p><div class="formgrid">'+
   ro('Sekolah',schSatuan(j,f))+ro('Konsentrasi keahlian',f.konsentrasi)+ro('Kelas',j.kelas)+ro('Tipe kendaraan',j.unit)+ro('Alokasi waktu',j.menit+' menit')+ro('Bentuk',f.bentuk)+'</div></section>'+
   '<section class="card"><h2>Lembar pemeriksaan</h2><p class="note">'+esc(j.judul)+'</p><div class="tablewrap"><table class="ukk"><thead><tr><th>Komponen</th><th>Hasil pemeriksaan</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
