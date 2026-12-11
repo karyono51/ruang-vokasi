@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uji browser: Penguji Internal UKK dapat mengobservasi 2 siswa dan 2 lembar sekaligus (js/observasi-ukk.js asli, tanpa jaringan).
+"""Uji browser: penguji dapat mengobservasi beberapa siswa dan job sekaligus (js/observasi-ukk.js asli, tanpa jaringan).
 Butuh Playwright. Jalankan: python3 tools/uji-observasi-ganda.py"""
 import sys,pathlib
 from playwright.sync_api import sync_playwright
@@ -23,14 +23,14 @@ def jalan(peran):
         pg.evaluate(STUB,peran)
         for f in ['ukk-observasi.js','observasi-ukk.js']:pg.add_script_tag(content=rd(f))
         pg.evaluate("()=>{OU.rb='x';window.obuRbPilih=()=>({key:'x'});}")
-        pg.evaluate("()=>{OU.d=obuBaru();OU.ds=[OU.d,null];OU.mode='form';render()}")
+        pg.evaluate("()=>{OU.d=obuBaru();OU.ds=[OU.d];OU.mode='form';render()}")
         o={'bar':pg.evaluate("()=>!!document.querySelector('.obu-slot')"),'lembarSel':pg.evaluate("()=>!!document.querySelector('select[data-obu=lembar]')")}
         if peran=='pengujiin':
             # draf A: Andi, lembar pertama; isi satu aspek dan simpan nama
             pg.evaluate("()=>{OU.d.sel='s1';OU.d.nis='111';render()}")
             lb0=pg.evaluate("()=>OU.d.lembar")
             # tambah draf B (lembar lain), pilih Budi
-            pg.evaluate("()=>document.querySelector('.obu-slot button[data-v=\"1\"]').click()")
+            pg.evaluate("()=>document.querySelector('[data-act=obu-slot][data-v=siswa]').click()")
             pg.evaluate("()=>{OU.d.sel='s2';render()}")
             o['lembarB']=pg.evaluate("()=>OU.d.lembar");o['lembarA']=lb0
             o['dua']=pg.evaluate("()=>OU.ds[0]&&OU.ds[1]&&OU.ds[0]!==OU.ds[1]")
@@ -42,9 +42,15 @@ def jalan(peran):
             # kembali ke A: data A utuh
             pg.evaluate("()=>document.querySelector('.obu-slot button[data-v=\"0\"]').click()")
             o['aUtuh']=pg.evaluate("()=>OU.d.sel==='s1'&&OU.d.nis==='111'&&OU.d===OU.ds[0]")
+            klik=lambda v:pg.evaluate("(v)=>document.querySelector('[data-act=obu-slot][data-v='+v+']').click()",v)
+            klik('job')
+            o['job']=pg.evaluate("()=>OU.d.sel==='s1'&&OU.d.nis==='111'&&OU.d.lembar!==OU.ds[0].lembar&&OU.ds.length===3")
+            klik('siswa')
+            o['maks']=pg.evaluate("()=>OU.ds.length===4&&!document.querySelector('[data-v=siswa]')")
+            pg.evaluate("()=>{OU.ds.splice(2,2);OU.d=OU.ds[0];render()}")
             # simpan lengkap draf A: isi semua aspek
             pg.evaluate("()=>{var LB=obuLb(OU.d.lembar);LB.flat.forEach(function(i){OU.d.lvl[i.id]=3;OU.d.nilai[i.id]=80});obuSave()}")
-            o['setelahSimpanA']=pg.evaluate("()=>({mode:OU.mode,sel:OU.d&&OU.d.sel,n:S.observasi.length,aktifB:OU.d===OU.ds[1]})")
+            o['setelahSimpanA']=pg.evaluate("()=>({mode:OU.mode,sel:OU.d&&OU.d.sel,n:S.observasi.length,aktifB:OU.d===OU.ds[0]&&OU.ds.length===1})")
             # simpan B
             pg.evaluate("()=>{var LB=obuLb(OU.d.lembar);LB.flat.forEach(function(i){OU.d.lvl[i.id]=4;OU.d.nilai[i.id]=95});obuSave()}")
             o['akhir']=pg.evaluate("()=>({mode:OU.mode,n:S.observasi.length,nama:S.observasi.map(r=>r.guru),lb:S.observasi.map(r=>JSON.parse(r.payload).lembar),pr:S.observasi.map(r=>JSON.parse(r.payload).pr)})")
@@ -58,6 +64,8 @@ T('draf A tetap utuh saat pindah tab',o['aUtuh'])
 T('simpan A lanjut ke B',o['setelahSimpanA']=={'mode':'form','sel':'s2','n':1,'aktifB':True})
 a=o['akhir']
 T('simpan B kembali ke daftar; dua observasi tersimpan, siswa dan lembar berbeda',a['mode']=='list' and a['n']==2 and sorted(a['nama'])==['Andi','Budi'] and a['lb'][0]!=a['lb'][1] and a['pr']==['internal','internal'])
+T('job lain untuk siswa yang sama',o['job'])
+T('maksimal 4 tab',o['maks'])
 o2,e2=jalan('guru');print('guru',o2,e2)
-T('guru: tanpa bilah dan tanpa pilih lembar (tetap satu observasi)',not o2['bar'] and not o2['lembarSel'] and not e2)
+T('guru juga mendapat bilah dan pilih lembar',o2['bar'] and o2['lembarSel'] and not e2)
 print('Uji observasi ganda:','gagal' if gagal else 'lulus');sys.exit(1 if gagal else 0)

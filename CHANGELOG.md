@@ -9,6 +9,9 @@
 - **Batas**: dijalankan di aplikasi (klien), seperti kesempatan ujian; belum ada pemeriksaan di server.
 - Berkas: `js/ukk-tunjuk.js` (baru), `js/ukk-kelola.js`, `js/observasi-ukk.js`, `js/actions.js`, `js/views.js`, `js/uji-waktu.js`, `js/ukk-io.js`. Uji: `node tools/uji-ukk-tunjuk.mjs` (62 pemeriksaan). Dokumen: `docs-UKK-DITUNJUK.md`.
 
+## 11 Des 2026: Observasi UKK beberapa siswa dan job
+- Semua pengisi dapat membuka sampai 4 observasi bersamaan: + Siswa lain atau + Job lain (siswa ini).
+
 ## 11 Des 2026: Barcode UKK dan penunjukan ujian UKK XII dihapus
 - Ujian UKK kelas XII kini terbuka untuk semua siswa XII (tetap mengikuti status tampil, jadwal, dan batas kesempatan).
 - Barcode absensi tidak berubah.
