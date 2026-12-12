@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import type { Bengkel, DataPeta, Status } from './tipe';
 
-const WARNA: Record<Status, string> = { hadir: '#0B6B3A', luar: '#C4121F', izin: '#1D5FA8', sakit: '#7A3E9D', belum: '#A85A00' };
-const LABEL: Record<Status, string> = { hadir: 'Hadir', luar: 'Di luar lokasi', izin: 'Izin', sakit: 'Sakit', belum: 'Belum absen' };
+const WARNA: Record<Status, string> = { hadir: '#0B6B3A', luar: '#C4121F', izin: '#1D5FA8', sakit: '#7A3E9D', belum: '#A85A00', libur: '#8A968F' };
+const LABEL: Record<Status, string> = { hadir: 'Hadir', luar: 'Di luar lokasi', izin: 'Izin', sakit: 'Sakit', belum: 'Belum absen', libur: 'Libur' };
 type Titik = [number, number];
 const titik = (o: { lat: number | null; lng: number | null }): Titik | null => (o.lat != null && o.lng != null ? [o.lat, o.lng] : null);
 const warnaBengkel = (b: Bengkel) => !b.siswa.length ? '#8A968F' : WARNA[b.siswa.some(s => s.status === 'luar') ? 'luar' : b.siswa.some(s => s.status === 'belum') ? 'belum' : 'hadir'];

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-export type Baris = { id: string; nama: string; kelas: string; tempat: string; mulai: string; selesai: string; catat: Record<string, string> };
+export type Baris = { id: string; nama: string; kelas: string; tempat: string; mulai: string; selesai: string; hari: string; catat: Record<string, string> };
 export type DataRekap = { hariIni: string; siswa: Baris[] };
 const WARNA: Record<string, string> = { H: '#0B6B3A', L: '#C4121F', I: '#1D5FA8', S: '#7A3E9D', A: '#A85A00' };
 
@@ -10,11 +10,11 @@ export default function Rekap({ hariIni, siswa }: DataRekap) {
   const hari = Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => {
     const tgl = `${bulan}-${String(i + 1).padStart(2, '0')}`;
     const w = new Date(y, m - 1, i + 1).getDay();
-    return { n: i + 1, tgl, libur: w === 0 || w === 6 };
+    return { n: i + 1, tgl, w };
   });
   // Alpa: hari kerja dalam masa PKL, sampai hari ini, tanpa catatan (sama dengan tab Rekap)
   const kode = (s: Baris, h: (typeof hari)[number]) => s.catat[h.tgl] ??
-    (!h.libur && s.mulai && h.tgl >= s.mulai && h.tgl <= hariIni && (!s.selesai || h.tgl <= s.selesai) ? 'A' : '');
+    (s.hari.includes(String(h.w)) && s.mulai && h.tgl >= s.mulai && h.tgl <= hariIni && (!s.selesai || h.tgl <= s.selesai) ? 'A' : '');
   const daftarKelas = [...new Set(siswa.map(s => s.kelas))].sort();
   const baris = siswa.filter(s => !kelas || s.kelas === kelas).map(s => {
     const k = hari.map(h => kode(s, h));
@@ -39,13 +39,13 @@ export default function Rekap({ hariIni, siswa }: DataRekap) {
       </div>
       {baris.length === 0 ? <p className="note">Belum ada siswa yang ditempatkan.</p> : <>
         <div className="pp-gulir"><table>
-          <thead><tr><th>Siswa</th>{hari.map(h => <th key={h.n} className={h.libur ? 'libur' : ''}>{h.n}</th>)}</tr></thead>
+          <thead><tr><th>Siswa</th>{hari.map(h => <th key={h.n} className={h.w === 0 ? 'libur' : ''}>{h.n}</th>)}</tr></thead>
           <tbody>{baris.map(b => <tr key={b.s.id}>
             <th>{b.s.nama}<small>H {b.H}, I {b.I}, S {b.S}, A {b.A}</small></th>
-            {b.k.map((c, i) => <td key={i} className={hari[i].libur ? 'libur' : ''} style={{ color: WARNA[c] }}>{c}</td>)}
+            {b.k.map((c, i) => <td key={i} className={b.s.hari.includes(String(hari[i].w)) ? '' : 'libur'} style={{ color: WARNA[c] }}>{c}</td>)}
           </tr>)}</tbody>
         </table></div>
-        <p className="note">H hadir, L hadir di luar lokasi, I izin, S sakit, A tanpa keterangan. Hari libur nasional belum dikurangi.</p>
+        <p className="note">H hadir, L hadir di luar lokasi, I izin, S sakit, A tanpa keterangan. Kotak abu-abu: bengkel libur. Libur nasional belum dikurangi.</p>
         <button type="button" className="btn small" onClick={unduh}>Unduh Excel bulan ini</button>
       </>}
     </div>
