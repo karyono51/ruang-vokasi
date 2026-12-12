@@ -124,7 +124,7 @@ const S={user:{id:'s1',nama:'Ahmad',kelas:'X'},users:[]};let peran='siswa';
 const SET=(ids,aktif)=>({id:'sk1',rb:'rb1',rn:'X TSM 1',ids,aktif,jamMasuk:'07:00'});
 let sets=[SET(['s1','s2'],true)];
 const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8Array,setTimeout,clearTimeout,encodeURIComponent,isNaN,
- S,PK:{D:{},loaded:false},PKC:{},pkPut:noop,pkList:k=>k==='selfiekelas'?sets:k==='absenkelas'?((ctx.PK.D||{}).absenkelas||[]):[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
+ S,PK:{D:{},loaded:false},PKC:{},pkAkunUmum:n=>/^siswa(\s+(x|xi|xii|\d{1,2}))?$/i.test(String(n||'').trim()),pkNisSiswa:u=>(u&&u.nis)||'',pkBandingNis:(a,b)=>String(a.kelas||'').localeCompare(String(b.kelas||''))||(String(a.nis||'')&&!String(b.nis||'')?-1:!String(a.nis||'')&&String(b.nis||'')?1:String(a.nis||'').localeCompare(String(b.nis||''))||String(a.nama).localeCompare(String(b.nama))),pkPut:noop,pkList:k=>k==='selfiekelas'?sets:k==='absenkelas'?((ctx.PK.D||{}).absenkelas||[]):[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
  Cloud:{on:false},actRole:()=>peran,esc:s=>String(s),secHead:(i,t)=>'<h2>'+t+'</h2>',svg:()=>'',ICO:{},toast:noop,uid:()=>'x1',render:noop,
  viewBeranda:()=>'<section class="strip">NILAI</section><section class="tiles">PINTASAN</section>',viewAbsensi:()=>'<div>ABSEN</div>',
  location:{href:'https://k.github.io/ruang-vokasi/index.html?s=medina#masuk'},window:{crypto:globalThis.crypto},crypto:globalThis.crypto,
@@ -430,6 +430,15 @@ console.log('Lembar guru ringkas');
  T('rekap: siswa dengan link berlaku punya Salin dan WA langsung di barisnya (tanpa menggulir)',/data-act="aks-salin" data-v="tk1"/.test(h)&&/data-act="aks-wa" data-v="tk1"/.test(h),null);
  T('rekap: link kedaluwarsa atau belum ada tetap tombol Link (buat baru)',/data-act="aks-link" data-v="b"/.test(h)&&/data-act="aks-link" data-v="c"/.test(h)&&!/data-v="tk2"/.test(h),null);
  X.state.tautan=[];
+ /* kelas utuh: kolom awal No, NIS, Nama Lengkap, Kelas; semua siswa tampil (juga yang belum absen); akun contoh Siswa XII tidak ikut; urut NIS */
+ ctx.pkUser=id=>({a:{nama:'Citra',kelas:'XII',nis:'2402'},b:{nama:'Budi',kelas:'XII',nis:'2401'},c:{nama:'Siswa XII',kelas:'XII',nis:'2526.2526'},d:{nama:'Dedi',kelas:'XII',nis:''}})[id];
+ sets[0].ids=['a','b','c','d'];ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c','d']}];X.renderStaf();h=ov.innerHTML;
+ T('rekap dan daftar hadir: kolom awal No, NIS, Nama Lengkap, Kelas',(h.match(/<th>No<\/th><th>NIS<\/th><th>Nama Lengkap<\/th><th>Kelas<\/th>/g)||[]).length===2,null);
+ T('akun Siswa XII tidak ikut rekap',!/Siswa XII/.test(h)&&!/2526\.2526/.test(h),null);
+ const nm=[...h.matchAll(/<tr><td>\d+<\/td><td>([^<]*)<\/td><td>(Budi|Citra|Dedi)<\/td>/g)].map(m=>m[2]);
+ T('urut NIS (2401 Budi, 2402 Citra, tanpa NIS Dedi di bawah)',nm.slice(0,3).join()==='Budi,Citra,Dedi',nm);
+ T('daftar hadir kelas: yang belum absen tetap tampil dengan status Belum absen',/<td>Budi<\/td><td>XII<\/td><td>Belum absen<\/td>/.test(h)&&/<td>Citra<\/td><td>XII<\/td><td>Hadir<\/td>/.test(h),null);
+ ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});sets[0].ids=['a','b','c'];ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];
  X.state.buka={belum:true,set:true,link:true};X.renderStaf();h=ov.innerHTML;
  T('dibuka: daftar belum absen satu baris, pengaturan dan link tampil',/Siswa B, Siswa C/.test(h)&&/data-aksf="lat"/.test(h)&&/Buat link kelas/.test(h),null);
  X.state.buka={};X.state.msg='gagal';X.renderStaf();

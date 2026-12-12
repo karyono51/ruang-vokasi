@@ -35,12 +35,16 @@ function pkoKode(){return (typeof schKode==='function'&&schKode()||'semua').toLo
 
 /* ---------- Daftar yang tampil (mengikuti saringan tab) ---------- */
 function pkoAbsenHari(){
- var d=PK.ft||pkToday(),F=PK.flt.absen||{},A=pkList('absen').filter(function(x){return x.tanggal===d&&!x.uji});
- return pkList('tugas').filter(function(g){return g.status==='aktif'&&(!F.tempat||g.tempatId===F.tempat)&&(!F.kelas||pkKl(g)===F.kelas)&&(!F.siswa||g.sid===F.siswa)}).sort(pkoUrutTN).map(function(g){
+ var d=PK.ft||pkToday(),F=PK.flt.absen||{},A=pkList('absen').filter(function(x){return x.tanggal===d&&!x.uji}),akt={};
+ pkList('tugas').filter(function(g){return g.status==='aktif'}).forEach(function(g){akt[g.sid]=g});
+ /* seluruh siswa kelas (termasuk yang belum ditempatkan atau belum absen), tanpa akun contoh "Siswa", urut NIS */
+ var G=pkRosterSiswa().map(function(u){return akt[u.id]||{sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true}});
+ Object.keys(akt).forEach(function(k){if(!pkRosterSiswa().some(function(u){return u.id===k})&&!pkAkunUmum(pkNm(akt[k])))G.push(akt[k])});
+ return G.filter(function(g){return (!F.tempat||g.tempatId===F.tempat)&&(!F.kelas||pkKl(g)===F.kelas)&&(!F.siswa||g.sid===F.siswa)}).map(function(g){
   var mine=A.filter(function(x){return x.sid===g.sid}),pick=function(tp){return mine.filter(function(x){return x.tipe===tp})[0]||null},m=pick('masuk'),p=pick('pulang'),iz=pick('izin'),sk=pick('sakit');
   var st=iz?'Izin':sk?'Sakit':m?'Hadir':'Belum absen',lok=m?(m.lokasi==='ya'?'Di lokasi':m.lokasi==='tidak'?'Di luar lokasi'+(m.jarak!=null?' ±'+m.jarak+' m':''):'Tidak diketahui'):'';
-  return {g:g,d:d,masuk:m?m.jam||'':'',pulang:p?p.jam||'':'',status:st,lokasi:lok,cat:[m,iz,sk].filter(Boolean).map(function(x){return x.cat||''}).filter(Boolean).join('; ')};
- });
+  return {g:g,d:d,nis:pkNisSiswa(pkUser(g.sid)),nama:pkNm(g),kelas:pkKl(g),masuk:m?m.jam||'':'',pulang:p?p.jam||'':'',status:st,lokasi:lok,cat:[m,iz,sk].filter(Boolean).map(function(x){return x.cat||''}).filter(Boolean).join('; ')};
+ }).sort(pkBandingNis);
 }
 function pkoList(tab){
  if(tab==='tempat')return pkSaring('tempat',pkList('tempat').sort(pkUrutNama)).list;
@@ -80,11 +84,11 @@ function pkoTabel(tab){
    body:L.map(function(g,i){return [i+1,pkNm(g),pkKl(g),pkTempatNama(g.tempatId),pkoGuruNama(g)||'-',g.instruktur||'-',pkTgl(g.mulai)+' s.d. '+pkTgl(g.selesai),pkoStatusTeks(g.status)]}),cols:{0:{cellWidth:9,halign:'center'},2:{cellWidth:16}},ttd:['Koordinator PKL','Kepala Sekolah']};
  }else if(tab==='absen'){
   var d=PK.ft||tg;
-  S('Absensi '+d,['Tanggal','Siswa','Kelas','Tempat PKL','Masuk','Pulang','Status','Lokasi masuk','Keterangan'],L.map(function(r){return [r.d,pkNm(r.g),pkKl(r.g),pkTempatNama(r.g.tempatId),r.masuk,r.pulang,r.status,r.lokasi,r.cat]}),[12,28,10,30,8,8,12,22,36]);
+  S('Absensi '+d,['No','NIS','Nama Lengkap','Kelas','Tanggal','Tempat PKL','Masuk','Pulang','Status','Lokasi masuk','Keterangan'],L.map(function(r,i){return [i+1,r.nis,r.nama,r.kelas,r.d,r.g.stub?'':pkTempatNama(r.g.tempatId),r.masuk,r.pulang,r.status,r.lokasi,r.cat]}),[5,14,28,10,12,30,8,8,12,22,36]);
   var raw=pkSaring('absen',pkList('absen').filter(function(x){return x.tanggal===d&&!x.uji}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))})).list;
   S('Catatan absen',['Tanggal','Jam','Siswa','Kelas','Jenis','Tempat PKL','Lokasi','Jarak (m)','Selfie','Catatan'],raw.map(function(a){return [a.tanggal,a.jam||'',a.nama||pkNm(a),a.kelas||pkKl(a),PK_TIPE[a.tipe]||a.tipe,pkTempatNama(a.tempatId),a.lokasi==='ya'?'Di lokasi':a.lokasi==='tidak'?'Di luar lokasi':'Tidak diketahui',a.jarak==null?'':a.jarak,(a.foto||a.fotoAda)?'Ada':'Tidak',a.cat||'']}),[12,8,28,10,10,30,16,10,8,36]);
-  T.p={judul:'DAFTAR HADIR PESERTA DIDIK PKL - '+pkTglHari(d).toUpperCase(),file:'Daftar-Hadir-PKL-'+kd+'-'+d,land:true,head:['No','Siswa','Kelas','Tempat PKL','Masuk','Pulang','Status','Lokasi masuk','Keterangan'],
-   body:L.map(function(r,i){return [i+1,pkNm(r.g),pkKl(r.g),pkTempatNama(r.g.tempatId),r.masuk||'-',r.pulang||'-',r.status,r.lokasi||'-',r.cat||'']}),cols:{0:{cellWidth:9,halign:'center'},4:{cellWidth:14,halign:'center'},5:{cellWidth:14,halign:'center'}},ttd:['Guru Pembimbing','Koordinator PKL']};
+  T.p={judul:'DAFTAR HADIR PESERTA DIDIK PKL - '+pkTglHari(d).toUpperCase(),file:'Daftar-Hadir-PKL-'+kd+'-'+d,land:true,head:['No','NIS','Nama Lengkap','Kelas','Tempat PKL','Masuk','Pulang','Status','Lokasi masuk','Keterangan'],
+   body:L.map(function(r,i){return [i+1,r.nis||'-',r.nama,r.kelas,r.g.stub?'-':pkTempatNama(r.g.tempatId),r.masuk||'-',r.pulang||'-',r.status,r.lokasi||'-',r.cat||'']}),cols:{0:{cellWidth:9,halign:'center'},1:{cellWidth:24,halign:'center'},3:{cellWidth:14,halign:'center'},5:{cellWidth:14,halign:'center'},6:{cellWidth:14,halign:'center'}},ttd:['Guru Pembimbing','Koordinator PKL']};
   T.file=['absensi-pkl-'+kd+'-'+d];
  }else if(tab==='jurnal'){
   S('Jurnal',['Tanggal','Siswa','Kelas','Tempat PKL','Unit kerja','Uraian kegiatan','Catatan','Diketahui oleh','Diberi catatan oleh'],L.map(function(j){var t=pkTugasSiswa(j.sid);return [j.tanggal,j.nama||pkNm(j),j.kelas||pkKl(j),pkTempatNama(j.tempatId||(t&&t.tempatId)),j.unit||'',j.uraian||'',j.cat||'',{instruktur:'Instruktur',guru:'Guru pembimbing',keduanya:'Instruktur dan guru'}[j.verif]||'',j.diberi||'']}),[12,28,10,30,24,60,40,20,22]);
@@ -103,10 +107,10 @@ function pkoTabel(tab){
    body:L.map(function(g,i){var n=PK_CEK.filter(function(x){return pkoCekItem(g.sid,x[0])}).length;return [i+1,pkNm(g),pkTempatNama(g.tempatId)].concat(PK_CEK.map(function(x){return pkoCekItem(g.sid,x[0])?'v':'-'}),[n+'/'+PK_CEK.length])}),
    cols:(function(){var c={0:{cellWidth:8,halign:'center'}};for(var i=3;i<15;i++)c[i]={halign:'center',cellWidth:i===14?12:15};return c})(),fs:7,ttd:['Koordinator PKL','Kepala Sekolah'],cat:'v = sudah terpenuhi, - = belum.'};
  }else if(tab==='rekap'){
-  S('Rekap',['Siswa','Kelas','Tempat PKL','Hadir','Izin','Sakit','Tanpa keterangan','Masuk di luar lokasi','Jurnal','Kelengkapan','Nilai akhir','Guru pembimbing'],L.map(function(x){return [pkNm(x.g),pkKl(x.g),pkTempatNama(x.g.tempatId),x.r.hadir,x.r.izin,x.r.sakit,x.r.alpa,x.r.luar,x.jurnal,x.cek+'/'+PK_CEK.length,x.nilai==null?'':x.nilai,x.guru]}),[28,10,30,8,8,8,12,14,8,12,10,24]);
-  T.p={judul:'REKAP KEHADIRAN DAN NILAI PESERTA DIDIK PKL',file:'Rekap-PKL-'+kd+'-'+tg,land:true,head:['No','Siswa','Kelas','Tempat PKL','Hadir','Izin','Sakit','T.ket','Luar lokasi','Jurnal','Kelengkapan','Nilai'],
-   body:L.map(function(x,i){return [i+1,pkNm(x.g),pkKl(x.g),pkTempatNama(x.g.tempatId),x.r.hadir,x.r.izin,x.r.sakit,x.r.alpa,x.r.luar,x.jurnal,x.cek+'/'+PK_CEK.length,x.nilai==null?'-':x.nilai]}),
-   cols:{0:{cellWidth:9,halign:'center'},4:{halign:'center'},5:{halign:'center'},6:{halign:'center'},7:{halign:'center'},8:{halign:'center'},9:{halign:'center'},10:{halign:'center'},11:{halign:'center'}},ttd:['Guru Pembimbing','Koordinator PKL'],cat:'Tanpa keterangan (T.ket) = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan).'};
+  S('Rekap',['No','NIS','Nama Lengkap','Kelas','Tempat PKL','Hadir','Izin','Sakit','Tanpa keterangan','Masuk di luar lokasi','Jurnal','Kelengkapan','Nilai akhir','Guru pembimbing'],L.map(function(x,i){return [i+1,x.nis,x.nama,x.kelas,x.g.stub?'':pkTempatNama(x.g.tempatId),x.r.hadir,x.r.izin,x.r.sakit,x.r.alpa,x.r.luar,x.jurnal,x.cek+'/'+PK_CEK.length,x.nilai==null?'':x.nilai,x.guru]}),[5,14,28,10,30,8,8,8,12,14,8,12,10,24]);
+  T.p={judul:'REKAP KEHADIRAN DAN NILAI PESERTA DIDIK PKL',file:'Rekap-PKL-'+kd+'-'+tg,land:true,head:['No','NIS','Nama Lengkap','Kelas','Tempat PKL','Hadir','Izin','Sakit','T.ket','Luar lokasi','Jurnal','Kelengkapan','Nilai'],
+   body:L.map(function(x,i){return [i+1,x.nis||'-',x.nama,x.kelas,x.g.stub?'-':pkTempatNama(x.g.tempatId),x.r.hadir,x.r.izin,x.r.sakit,x.r.alpa,x.r.luar,x.jurnal,x.cek+'/'+PK_CEK.length,x.nilai==null?'-':x.nilai]}),
+   cols:{0:{cellWidth:9,halign:'center'},1:{cellWidth:24,halign:'center'},3:{halign:'center'},5:{halign:'center'},6:{halign:'center'},7:{halign:'center'},8:{halign:'center'},9:{halign:'center'},10:{halign:'center'},11:{halign:'center'},12:{halign:'center'}},ttd:['Guru Pembimbing','Koordinator PKL'],cat:'Tanpa keterangan (T.ket) = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan).'};
  }
  return T;
 }
