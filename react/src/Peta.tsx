@@ -6,7 +6,7 @@ const WARNA: Record<Status, string> = { hadir: '#0B6B3A', luar: '#C4121F', izin:
 const LABEL: Record<Status, string> = { hadir: 'Hadir', luar: 'Di luar lokasi', izin: 'Izin', sakit: 'Sakit', belum: 'Belum absen' };
 type Titik = [number, number];
 const titik = (o: { lat: number | null; lng: number | null }): Titik | null => (o.lat != null && o.lng != null ? [o.lat, o.lng] : null);
-const warnaBengkel = (b: Bengkel) => WARNA[b.siswa.some(s => s.status === 'luar') ? 'luar' : b.siswa.some(s => s.status === 'belum') ? 'belum' : 'hadir'];
+const warnaBengkel = (b: Bengkel) => !b.siswa.length ? '#8A968F' : WARNA[b.siswa.some(s => s.status === 'luar') ? 'luar' : b.siswa.some(s => s.status === 'belum') ? 'belum' : 'hadir'];
 
 function Kamera({ semua, fokus }: { semua: Bengkel[]; fokus?: Bengkel }) {
   const map = useMap();
@@ -36,6 +36,7 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
   const [guru, setGuru] = useState('');
   const [pilih, setPilih] = useState('');
   const [saring, setSaring] = useState<Status | ''>('');
+  const [kosong, setKosong] = useState(false);
   const unik = (a: string[]) => [...new Set(a.filter(Boolean))].sort();
   const daftarKelas = unik(bengkel.flatMap(b => b.siswa.map(s => s.kelas)));
   const daftarGuru = unik(bengkel.flatMap(b => b.pembimbing.split(', ')));
@@ -44,7 +45,8 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
     .filter(b => !guru || b.pembimbing.split(', ').includes(guru))
     .map(b => ({ ...b, siswa: b.siswa.filter(s => !kelas || s.kelas === kelas) }))
     .filter(b => !kelas || b.siswa.length), [bengkel, kelas, guru]);
-  const tampil = saring ? dasar.map(b => ({ ...b, siswa: b.siswa.filter(s => s.status === saring) })).filter(b => b.siswa.length) : dasar;
+  const tampil = saring ? dasar.map(b => ({ ...b, siswa: b.siswa.filter(s => s.status === saring) })).filter(b => b.siswa.length) : dasar.filter(b => kosong || b.siswa.length);
+  const nKosong = dasar.filter(b => !b.siswa.length).length;
   const fokus = tampil.find(b => b.id === pilih);
   const hitung = (s: Status) => dasar.reduce((n, b) => n + b.siswa.filter(x => x.status === s).length, 0);
   const tanpaTitik = tampil.filter(b => !titik(b)).length;
@@ -83,7 +85,7 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
       {tampil.map(b => (
         <details key={b.id} open={pilih === b.id}>
           <summary onClick={e => { e.preventDefault(); setPilih(pilih === b.id ? '' : b.id); }}>
-            <i style={{ background: warnaBengkel(b) }} /><span>{b.nama}</span><b>{b.siswa.filter(s => s.status === 'hadir').length}/{b.siswa.length}</b>
+            <i style={{ background: warnaBengkel(b) }} /><span>{b.nama}{!titik(b) && <small> (belum ada titik)</small>}</span><b>{b.siswa.filter(s => s.status === 'hadir').length}/{b.siswa.length}</b>
           </summary>
           {b.siswa.map(s => (
             <div key={s.id} className="pp-siswa">
@@ -91,6 +93,8 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
               <span style={{ color: 'var(--ink)' }}><i style={{ background: WARNA[s.status] }} />{LABEL[s.status]} {s.masuk}{s.pulang && ' – ' + s.pulang}</span>
             </div>))}
         </details>))}
+      {!saring && nKosong > 0 && <div className="pp-status"><button type="button" onClick={() => setKosong(!kosong)}>
+        {kosong ? 'Sembunyikan' : 'Tampilkan'} {nKosong} bengkel tanpa siswa</button></div>}
     </div>
   );
 }
