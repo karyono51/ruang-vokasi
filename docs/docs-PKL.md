@@ -67,8 +67,14 @@ Aturan impor (semua jenis; Guru/Admin; `.xlsx`, `.xls`, `.csv`; maksimal 500 bar
 - **Perlu deploy ulang fungsi `foto-drive`** (folder `functions/foto-drive`, atau `foto-drive.tar.gz`): menambah `upload` dengan `kind:'pks'` (hanya guru/admin, hanya PDF, cek byte awal `%PDF-`, batas 6.000.000 karakter base64) dan aksi `getpks` (hanya guru/admin; dokumen `pkl` harus memuat `pksFile` yang sama). Tanpa deploy ulang, fitur lain tetap jalan; unggah surat gagal dengan pesan yang menyebut pembaruan fungsi, dan tempat tidak tersimpan sampai PDF dilepas atau fungsi diperbarui.
 - Batas yang perlu diketahui: pemeriksaan zona dilakukan **di aplikasi siswa**, jadi lokasi palsu (aplikasi mock GPS) tidak bisa dicegah; selfie dan jarak tetap tersimpan sebagai bukti.
 
+## Absen tanpa ganda dan penanda selisih jam (12 Des 2026)
+- **ID tetap**: tiap absen PKL berID `p_<YYYYMMDD><m|p|i|s><id siswa>` (Masuk, Pulang, Izin, Sakit), sama dengan absen selfie kelas. Appwrite menolak ID yang sama (409), jadi kirim ulang, dua perangkat, atau dua tab tidak membuat catatan ganda. Saat 409, catatan di server dipertahankan, salinan di perangkat dibuang, dan siswa melihat "sudah tercatat sebelumnya". Catatan lama ber-ID acak tetap dibaca seperti biasa.
+- **Penanda selisih jam** (hanya terlihat guru/admin di tab Absensi): membandingkan jam server (`$createdAt`) dengan jam HP saat siswa menekan Kirim. *Jam HP maju* (lebih dari 5 menit mendahului server; offline tidak bisa menyebabkannya) dan *Terkirim terlambat* (lebih dari 15 menit; offline atau jam HP dimundurkan). Tanggal yang berbeda tetap bertanda *Periksa tanggal*. Excel absensi memuat kolom *Selisih jam server (mnt)* (positif = server menerima lebih lambat).
+- Penanda adalah petunjuk, bukan vonis: absen yang dikirim dari antrean offline wajar bertanda *Terkirim terlambat*.
+
 ## Batasan yang perlu diketahui
-- Jam absen berasal dari jam perangkat siswa dan lokasi dari GPS perangkat; keduanya bisa dimanipulasi. Selfie dan status lokasi membantu pemeriksaan guru, bukan bukti mutlak.
+- Jam absen berasal dari jam perangkat siswa dan lokasi dari GPS perangkat; keduanya bisa dimanipulasi. Selfie, status lokasi, dan penanda selisih jam server membantu pemeriksaan guru, bukan bukti mutlak.
+- ID tetap mencegah ganda yang tidak disengaja, bukan siswa yang menulis langsung ke database lewat konsol peramban (koleksi `pkl_catat` membolehkan pengguna login membuat dokumen).
 - Belum ada cetak naskah perjanjian kerja sama; datanya (nomor, masa berlaku) tersedia di Excel.
 - Impor tidak tersedia untuk Absensi dan Jurnal (lihat alasan di atas) dan belum ada cetak PDF per siswa untuk absensi bulanan; rekap kehadiran tersedia di PDF Rekap dan Daftar hadir harian.
 - Nilai tidak ditampilkan ke siswa.

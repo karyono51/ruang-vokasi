@@ -181,6 +181,47 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('ID tetap tanpa konflik: dibuat normal di pkl_catat', b3.log.create.length === 1 && b3.log.create[0].id === 'k_20261126ms1' && z.PK.D.absenkelas.includes(baru) && baru.r === 1 && !baru.dup, b3.log.create);
   }
 
+  console.log('Absen PKL: ID tetap per siswa+tanggal+jenis (409) dan penanda selisih jam server');
+  {
+    const b4 = boot({ peran: 'siswa', cloud: true }), w = b4.ctx;
+    T('pkAbsId: masuk, pulang, izin, sakit memakai huruf m/p/i/s', w.pkAbsId('s1', '2026-11-26', 'masuk') === 'p_20261126ms1' && w.pkAbsId('s1', '2026-11-26', 'pulang') === 'p_20261126ps1' && w.pkAbsId('s1', '2026-11-26', 'izin') === 'p_20261126is1' && w.pkAbsId('s1', '2026-11-26', 'sakit') === 'p_20261126ss1');
+    T('pkAbsId: id siswa tidak sah atau tanggal rusak jatuh ke ID acak (tidak menolak absen)', /^loc/.test(w.pkAbsId('s 1/x', '2026-11-26', 'masuk')) && /^loc/.test(w.pkAbsId('s1', '26-11-2026', 'masuk')) && /^loc/.test(w.pkAbsId('s1', '2026-11-26', 'lain')));
+    T('pkAbsId: panjang maks 36 untuk id siswa 25 karakter', w.pkAbsId('a'.repeat(25), '2026-11-26', 'masuk').length === 36);
+    T('absen PKL yang dikirim memakai ID tetap (bukan acak)', c.id === 'p_20261126ms1', c.id);
+
+    const b5 = boot({ peran: 'siswa', cloud: true }), y = b5.ctx; y.PK.D.absen = [];
+    b5.ctx.Cloud.db.createDocument = async () => { throw { code: 409, message: 'exists' }; };
+    const o = { id: 'p_20261126ps1', sid: 's1', tanggal: '2026-11-26', tipe: 'pulang', jam: '16:00' };
+    const ok = await y.pkPut('absen', o);
+    T('absen PKL ID tetap + 409: tidak menimpa catatan di server (tanpa update)', ok === true && b5.log.update.length === 0, b5.log.update);
+    T('absen PKL ID tetap + 409: salinan lokal dibuang dan o.dup diberi tanda', o.dup === 1 && !y.PK.D.absen.includes(o), y.PK.D.absen);
+    const lama = { id: 'xold9', sid: 's1', tanggal: '2026-11-26', tipe: 'masuk', jam: '06:50' };
+    await y.pkPut('absen', lama);
+    T('absen PKL ID acak lama + 409: perilaku lama dipertahankan (diperbarui, tidak dibuang)', b5.log.update.length === 1 && b5.log.update[0].id === 'xold9' && y.PK.D.absen.includes(lama) && !lama.dup, b5.log.update);
+
+    const b6 = boot({ peran: 'siswa', cloud: true }), z = b6.ctx;
+    z.PK.D.tempat.push(tempat({ lat: '', lng: '' })); z.PK.D.tugas.push(tugas()); z.PK.gps = null;
+    b6.ctx.Cloud.db.createDocument = async () => { throw { code: 409, message: 'exists' }; };
+    z.PK.f = { fotoLangsung: true, fotoTgl: z.pkToday(), tipe: 'masuk', foto: 'data:image/jpeg;base64,QQ==', cat: 'ok' }; z.pkAbsenKirim(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+    T('kirim absen yang sudah ada di server: siswa diberi tahu sudah tercatat, bukan sukses palsu', b6.log.toast.some((m) => /sudah tercatat sebelumnya/.test(m)) && !b6.log.toast.some((m) => /^Absen masuk tercatat/.test(m)), b6.log.toast);
+
+    const b7 = boot({ peran: 'siswa', cloud: true }), f = b7.ctx; f.PK.D.absen = [];
+    const kirim = [];
+    b7.ctx.Cloud.db.createDocument = async (db, col, id) => { kirim.push(id); if (id === 'p_20261126ms1') throw { code: 409, message: 'exists' }; };
+    f.PK.D.absen.push({ id: 'p_20261126ms1', sid: 's1', tanggal: '2026-11-26', tipe: 'masuk', jam: '06:50', r: 0, d: 1 }, { id: 'p_20261126ps1', sid: 's1', tanggal: '2026-11-26', tipe: 'pulang', jam: '16:00', r: 0, d: 1 });
+    await f.pkFlush();
+    T('pkFlush: duplikat dibuang di tengah antrean tidak membuat catatan sesudahnya terlewat', kirim.join() === 'p_20261126ms1,p_20261126ps1' && f.PK.D.absen.length === 1 && f.PK.D.absen[0].id === 'p_20261126ps1' && f.PK.D.absen[0].r === 1, { kirim, a: f.PK.D.absen });
+
+    const g = boot({ peran: 'guru' }).ctx, dasar = Date.parse('2026-11-26T01:00:00Z'), iso = new Date(dasar).toISOString();
+    const A = (mnt, extra = {}) => ({ id: 'q', tanggal: '2026-11-26', dibuat: iso, ts: dasar - mnt * 60000, ...extra });
+    T('selisih menit: server menerima 20 menit sesudah absen = +20', g.pkSelisihMnt(A(20)) === 20 && g.pkSelisihMnt(A(-10)) === -10 && g.pkSelisihMnt({ tanggal: 'x' }) === null && g.pkSelisihMnt({ dibuat: iso }) === null);
+    T('selisih kecil (dalam toleransi) tidak ditandai: +3, -3, +15, -5', ['3', '-3', '15', '-5'].every((m) => g.pkTandaAbsen(A(+m)) === ''));
+    T('terlambat >15 menit ditandai "Terkirim terlambat" dengan lamanya', /Terkirim terlambat/.test(g.pkTandaAbsen(A(16))) && /±2 j 5 mnt/.test(g.pkTandaAbsen(A(125))), g.pkTandaAbsen(A(125)));
+    T('jam HP maju >5 menit ditandai "Jam HP maju" (offline tidak bisa menyebabkannya)', /Jam HP maju/.test(g.pkTandaAbsen(A(-6))) && /±30 mnt/.test(g.pkTandaAbsen(A(-30))), g.pkTandaAbsen(A(-30)));
+    T('tanggal berbeda tetap memakai penanda lama "Periksa tanggal" (tidak ganda)', /Periksa tanggal/.test(g.pkTandaAbsen(A(20, { tanggal: '2026-11-25' }))) && !/Terkirim terlambat/.test(g.pkTandaAbsen(A(20, { tanggal: '2026-11-25' }))));
+    T('absen belum terkirim (tanpa waktu server) dan data uji tidak diberi penanda selisih', g.pkTandaAbsen({ id: 'q', tanggal: '2026-11-26', ts: 1 }) === '' && /uji coba/.test(g.pkTandaAbsen(A(99, { uji: 1 }))));
+  }
+
   console.log('Kepala Sekolah hanya melihat');
   b = boot({ peran: 'kepsek' }); x = b.ctx; x.PK.D.tempat.push(tempat());
   b.klik('pkl-new', { k: 'tempat' }); T('kepsek: tambah data diblokir', x.PK.mode === 'list' && b.log.toast.some((m) => /hanya dapat melihat/.test(m)));

@@ -1,3 +1,10 @@
+## 12 Des 2026: Absen PKL: ID tetap anti-ganda dan penanda selisih jam server
+- **Sebelumnya** absen PKL memakai ID acak dan pemeriksaan "sudah absen" hanya membaca data di perangkat, jadi kirim ulang, dua perangkat, atau dua tab bisa menghasilkan catatan ganda. Kini absen PKL memakai **ID tetap** `p_<YYYYMMDD><m|p|i|s><id siswa>` (pola yang sama dengan absen selfie kelas `k_...`): Appwrite menolak yang kedua (409). `pkRemote` memperlakukan 409 pada ID tetap sebagai "sudah tercatat": catatan server dipertahankan (tanpa update), salinan lokal dibuang, dan siswa melihat pesan "sudah tercatat sebelumnya", bukan sukses palsu (`js/pkl.js`: `pkAbsId`, `pkRemote`, `pkAbsenKirim`). Catatan lama ber-ID acak tidak berubah perilakunya.
+- **Antrean**: `pkFlush` kini berjalan pada salinan daftar, supaya catatan ganda yang dibuang di tengah antrean tidak membuat catatan berikutnya terlewat.
+- **Penanda selisih jam** di lembar guru (`pkTandaAbsen`): selisih menit antara jam server (`$createdAt`) dan jam HP siswa saat Kirim (`ts`, bebas zona waktu). **Jam HP maju** bila lebih dari 5 menit mendahului server (offline tidak bisa menyebabkannya); **Terkirim terlambat** bila lebih dari 15 menit (offline, atau jam HP dimundurkan). Penanda "Periksa tanggal" yang lama tetap dipakai bila tanggalnya berbeda. Excel absensi (workbook lengkap dan tab Absensi) mendapat kolom **Selisih jam server (mnt)**.
+- Batas: ini mencegah ganda tidak sengaja, bukan siswa yang sengaja menulis lewat konsol peramban (ID acak masih bisa dibuat); selisih jam adalah petunjuk bagi guru, bukan bukti.
+- Uji: `node tools/uji-pkl.mjs` (201 lulus, 15 pemeriksaan baru), `uji-pkl-io`, `uji-pkl-xls`, `uji-pkl-bertahap`, `uji-absen-selfie` tetap lulus.
+
 ## 11 Des 2026: Kolom nilai Observasi UKK tidak terpotong di HP
 - Placeholder kolom nilai kini hanya rentang (mis. 75-90), sama dengan tampilan awal; sebelumnya setelah skala dipilih berubah jadi "Nilai 75-90" dan terpotong. Kolom dilebarkan 92 ke 104 px (`js/observasi-ukk.js`, `css/app.css`).
 
