@@ -220,4 +220,6 @@ async function boot(){
   else{await seed();var sid=localStorage.getItem(SES),u=S.users.find(function(x){return x.id===sid&&x.aktif!==false});if(u)enter(u)}
  }catch(e){A.err=e.message||String(e)}
  schTerap();render();
+ /* masuk dari halaman utama tetapi profil ditolak: tampilkan alasannya */
+ if(A.err&&!S.user&&typeof toast==='function')toast(A.err);
 }

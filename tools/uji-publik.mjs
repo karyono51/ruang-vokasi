@@ -143,7 +143,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   const idj = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(idx)[1])['@graph'].find((x) => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
   ok(idj.length === T.PAGES.length && idj.length === 17 && idj.every((x, i) => x.position === i + 1 && x.url.endsWith(T.PAGES[i][0])), 'ItemList beranda: 17 panduan sama dengan PAGES, posisi berurutan');
   ok(!/Lewat 200|NaN|undefined/.test(a + g + q + k), 'halaman baru tanpa NaN atau undefined');
-  ok((smap.match(/<loc>/g) || []).length === 23 && (smap.match(/<lastmod>2026-12-08<\/lastmod>/g) || []).length === 4 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 19 && !smap.includes('404.html'), 'sitemap: 23 alamat (beranda, Ruang TeFa, Business Center, tentang, 17 panduan, 2 sekolah); 4 halaman yang berubah bertanggal 2026-12-08, sisanya tetap; tanpa 404'); }
+  ok((smap.match(/<loc>/g) || []).length === 22 && (smap.match(/<lastmod>2026-12-08<\/lastmod>/g) || []).length === 3 && (smap.match(/<lastmod>2026-12-06<\/lastmod>/g) || []).length === 19 && !smap.includes('404.html'), 'sitemap: 22 alamat (beranda pindah ke akar situs; Ruang TeFa, Business Center, tentang, 17 panduan, 2 sekolah); 3 halaman yang berubah bertanggal 2026-12-08, sisanya tetap; tanpa 404'); }
 { /* beranda, tentang, 404 */
   const hd = (x) => x.split('</head>')[0];
   const tI = /<title>(.*?)<\/title>/.exec(idx)[1].replace(/&amp;/g, '&'), dI = /name="description" content="(.*?)"/.exec(idx)[1];
