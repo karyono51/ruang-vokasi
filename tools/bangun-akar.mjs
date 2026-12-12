@@ -1,0 +1,9 @@
+/* Menulis halaman depan akar situs dari index.html aplikasi: node tools/bangun-akar.mjs <folder karyono51.github.io> */
+import fs from 'node:fs';
+import { sisipCsp } from './csp.mjs';
+const tujuan = process.argv[2], U = 'https://karyono51.github.io/';
+let h = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/ruang-vokasi/">').replaceAll('"' + U + 'ruang-vokasi/"', '"' + U + '"');
+fs.writeFileSync(tujuan + '/index.html', sisipCsp(h, 'index.html'));
+fs.writeFileSync(tujuan + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${U}</loc></url></urlset>\n`);
+fs.writeFileSync(tujuan + '/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${U}sitemap.xml\nSitemap: ${U}ruang-vokasi/sitemap.xml\n`);
