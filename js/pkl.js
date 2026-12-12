@@ -640,7 +640,7 @@ function pkJurnalBaris(j,staff){
 }
 
 /* ---------- Tampilan guru dan admin ---------- */
-var PK_TABS=[['tempat','Tempat PKL'],['tugas','Penempatan'],['absen','Absensi'],['jurnal','Jurnal'],['kunjungan','Monitoring'],['nilai','Nilai'],['cek','Kelengkapan'],['rekap','Rekap']];
+var PK_TABS=[['tempat','Tempat PKL'],['tugas','Penempatan'],['absen','Absensi'],['peta','Peta'],['jurnal','Jurnal'],['kunjungan','Monitoring'],['nilai','Nilai'],['cek','Kelengkapan'],['rekap','Rekap']];
 /* Judul dan menu mengikuti tampilan Administrasi Akademik (kelas akd-*). Urutan tab = urutan tahap PKL. */
 var PK_IKON={tempat:'<path d="M12 21s-6.5-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.4-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
  tugas:'<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M16 11l2 2 3.500-4"/>',
@@ -650,6 +650,7 @@ var PK_IKON={tempat:'<path d="M12 21s-6.5-5.600-6.500-11a6.500 6.500 0 0 1 13 0c
  nilai:'<path d="m12 4 2.400 5 5.400.700-4 3.800 1 5.400-4.800-2.700L7.200 19l1-5.400-4-3.800 5.400-.700z"/>',
  cek:'<path d="M4 7l1.700 1.700L9 5.500M4 16l1.700 1.700L9 14.500M12 7h8M12 16h8"/>',
  rekap:'<path d="M5 20V10M12 20V4M19 20v-7"/>',saya:'<circle cx="12" cy="8" r="3.500"/><path d="M5 20c0-3.900 3.100-7 7-7s7 3.100 7 7"/>'};
+PK_IKON.peta='<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>';
 PK_IKON.setelan='<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>';
 function pkTabs(){return PK_TABS.concat(actRole()==='admin'?[['setelan','Pengaturan']]:[])}
 function pkIkon(k,n){return typeof svg==='function'?svg(PK_IKON[k],n):''}
@@ -673,7 +674,7 @@ function pkRingkas(){
 }
 function pkStaffView(){
  if(PK.tab==='setelan'&&actRole()!=='admin')PK.tab='tempat';
- var f={tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
+ var f={tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(pkTabTampak);
  return pkMenuHtml()+f()+pkRingkas();
 }
@@ -1056,4 +1057,31 @@ function pklFotoTerima(file,inp){
  var hdr=PK.f.tipe==='masuk'||PK.f.tipe==='pulang';
  if(hdr&&Math.abs(Date.now()-(file.lastModified||0))>600000){PK.f.foto='';PK.msg='Foto lama tidak bisa dipakai. Ambil selfie langsung dari kamera.';if(inp)inp.value='';render();return}
  pkCompress(file,function(u){if(!u){PK.msg='Foto gagal diproses. Coba lagi.';render();return}PK.f.foto=u;PK.f.fotoTgl=pkToday();PK.f.fotoLangsung=hdr;PK.msg='';render()});
+}
+
+/* ---------- Peta Pantau PKL (React-TS, sumber di react/src; dimuat hanya saat tab dibuka) ---------- */
+/* Disusun dari data yang sudah dimuat: tidak menambah read Appwrite. Guru hanya bengkel bimbingannya. */
+function pkPetaData(){
+ var d=PK.ft||pkToday(),sy=pkTempatSaya(),A={},T={};
+ var angka=function(x){return x===''||x==null||isNaN(+x)?null:+x};
+ pkList('absen').forEach(function(a){if(a.tanggal===d&&!a.uji)(A[a.sid]=A[a.sid]||{})[a.tipe]=a});
+ (sy||pkList('tempat')).forEach(function(t){T[t.id]={id:t.id,nama:t.nama||'',pembimbing:[],lat:angka(t.lat),lng:angka(t.lng),radius:+t.radius||200,siswa:[]}});
+ pkList('tugas').forEach(function(g){
+  var b=T[g.tempatId];if(!b||g.status!=='aktif'||(sy&&g.guruId!==S.user.id))return;
+  var x=A[g.sid]||{},m=x.masuk,gu=g.guruId&&pkUser(g.guruId),nm=(gu&&gu.nama)||g.guruNama||'';
+  if(nm&&b.pembimbing.indexOf(nm)<0)b.pembimbing.push(nm);
+  b.siswa.push({id:g.sid,nama:pkNm(g),kelas:pkKl(g),status:x.izin?'izin':x.sakit?'sakit':m?(m.lokasi==='tidak'?'luar':'hadir'):'belum',
+   masuk:m?m.jam||'':'',pulang:x.pulang?x.pulang.jam||'':'',lat:m?angka(m.lat):null,lng:m?angka(m.lng):null});
+ });
+ return {tanggal:d,bengkel:Object.keys(T).map(function(k){var b=T[k];b.pembimbing=b.pembimbing.join(', ');return b}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id')})};
+}
+function pkPetaPasang(){
+ var slot=document.getElementById('pk-peta');if(!slot)return;
+ if(!PK._petaEl){PK._petaEl=document.createElement('div');PK._petaEl.textContent='Memuat peta…'}
+ slot.appendChild(PK._petaEl);
+ muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta.render(PK._petaEl,pkPetaData())},function(e){PK._petaEl.textContent=e.message});
+}
+function pkTabPeta(){
+ setTimeout(pkPetaPasang,0);
+ return '<div class="card"><b>Peta pantau</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(PK.ft||pkToday())+'"></label><div id="pk-peta"></div></div>';
 }
