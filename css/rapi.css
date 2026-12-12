@@ -103,3 +103,6 @@ main .tiles.n7 .tile:last-child{grid-column:auto;flex-direction:column}
 .obr-leg{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}
 .obr-bg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.obr-bg i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .obr-bg i b{font-variant-numeric:tabular-nums}.obr-bg i[data-s="1"] b{color:var(--bad)}.obr-bg i[data-s="2"] b{color:var(--warn)}.obr-bg i[data-s="3"] b,.obr-bg i[data-s="4"] b{color:var(--ok)}
+/* Rekap nilai UKK: tabel satu kelas utuh (No, NIS, Nama Lengkap, Kelas, nilai tiap lembar) */
+.obr-st{min-width:640px}.obr-st td{white-space:nowrap}.obr-st th.obr-tx,.obr-st td.obr-tx{text-align:left}.obr-st td.obr-tx{font-weight:400}
+.obr-st tbody th{font-weight:600;white-space:normal;min-width:140px}.obr-st tr.obr-kosong{opacity:.8}

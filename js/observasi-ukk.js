@@ -523,9 +523,9 @@ function obuXls(){
  var sheets=[];
  OBU.lembar.forEach(function(LB){
   var L=all.filter(function(r){return obuKey(r)===LB.k});if(!L.length)return;
-  var F=LB.flat,head=['No','Tanggal','Nama siswa','NIS','Kelas','Penguji'].concat(F.map(function(i){return i.no+'. '+i.t})).concat(['Jumlah nilai','Nilai','Hasil','Catatan']);
+  var F=LB.flat,head=['No','NIS','Nama Lengkap','Kelas','Tanggal','Penguji'].concat(F.map(function(i){return i.no+'. '+i.t})).concat(['Jumlah nilai','Nilai','Hasil','Catatan']);
   var aoa=[head].concat(L.map(function(r,i){var p=obsPay(r),h=obuHitung(p,LB.k);
-   return [i+1,r.tanggal,r.guru,p.nis||'',r.kelas,p.penguji||r.pengamat||''].concat(F.map(function(it){var v=p.nilai[it.id];return h.v2?(obuValid((p.lvl||{})[it.id],v,p.kr||OBU_KRI0)?v:''):(v===1?'K':v===0?'BK':'')})).concat([h.v2?h.sum:'',r.skor,obuKat(r.skor),p.catatan||''])}));
+   return [i+1,p.nis||'',r.guru,r.kelas,r.tanggal,p.penguji||r.pengamat||''].concat(F.map(function(it){var v=p.nilai[it.id];return h.v2?(obuValid((p.lvl||{})[it.id],v,p.kr||OBU_KRI0)?v:''):(v===1?'K':v===0?'BK':'')})).concat([h.v2?h.sum:'',r.skor,obuKat(r.skor),p.catatan||''])}));
   sheets.push([LB.nama.replace(/[\\\/?*\[\]:\u00b7]/g,'').replace(/\s+/g,' ').slice(0,31),aoa,head.map(function(x,i){return i===2?24:i<6?14:i<6+F.length?10:i===6+F.length+3?36:14})]);
  });
  if(!sheets.length)return;
@@ -535,16 +535,38 @@ function obuXls(){
 /* ---- Rekap nilai ---- */
 /* Satu baris per siswa; nilai tiap lembar diambil dari observasi terbaru pada lembar itu. Rata-rata dari lembar yang sudah dinilai. */
 function obuRekapSumber(kel){var op=obuRbPilih(),t=obuTingkat(op);return obuVisible().filter(function(r){return (!kel||r.kelas===kel)&&(!op||!kel||t!==kel||obuDalamRb(r,op))})}
-function obuRekapData(kel){
+/* Daftar siswa satu kelas (dari akun siswa aktif) agar rekap tampil utuh, juga yang belum ada nilainya */
+function obuRoster(kel){
+ var op=obuRbPilih(),t=obuTingkat(op),L=[];
+ try{
+  if(op&&kel&&t===kel&&typeof abSiswa==='function')L=abSiswa(op.key);
+  else if(typeof abSiswaAll==='function')L=abSiswaAll().filter(function(u){return !kel||u.kelas===kel});
+ }catch(e){L=[]}
+ return L.filter(function(u){return !obuAkunUmum(u.nama)})}
+function obuNisUrut(a,b){
+ var x=String(a.nis||'').replace(/\D/g,''),y=String(b.nis||'').replace(/\D/g,'');
+ if(x&&!y)return -1;if(!x&&y)return 1;
+ if(x!==y)return x.length-y.length||(x<y?-1:1);
+ return String(a.nama).localeCompare(String(b.nama),'id')}
+var OBU_BELUM='Belum dinilai';
+/* akun contoh bernama "siswa" tidak ikut rekap kelas */
+function obuAkunUmum(nama){return String(nama||'').trim().toLowerCase()==='siswa'}
+function obuRekapData(kel,utuh){
  var M={},arr=[];
- obuRekapSumber(kel).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts}).forEach(function(r){
+ if(utuh)obuRoster(kel).forEach(function(u){
+  var o={key:u.id,nama:u.nama,nis:(typeof akNis==='function'?akNis(u):'')||'',kelas:u.kelas||kel||'',per:{}};
+  M[u.id]=o;arr.push(o);
+  var nk=String(u.nama).trim().toLowerCase()+'|'+o.kelas;if(!M[nk])M[nk]=o;
+ });
+ obuRekapSumber(kel).filter(function(r){return !utuh||!obuAkunUmum(r.guru)}).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts}).forEach(function(r){
   var key=r.guruId||(String(r.guru).trim().toLowerCase()+'|'+r.kelas),p=obsPay(r),lk=obuKey(r),o=M[key];
   if(!o){o=M[key]={key:key,nama:r.guru,nis:'',kelas:r.kelas,per:{}};arr.push(o)}
   if(p.nis)o.nis=p.nis;o.kelas=r.kelas;o.per[lk]={r:r,nilai:+r.skor||0,kat:obuKat(r.skor)};
  });
- arr.forEach(function(o){var ks=Object.keys(o.per);o.n=ks.length;o.avg=o.n?Math.round(ks.reduce(function(t,k){return t+o.per[k].nilai},0)/o.n):0;o.kat=obuKat(o.avg)});
- return arr.sort(function(a,b){return String(a.kelas).localeCompare(String(b.kelas))||String(a.nama).localeCompare(String(b.nama))});
+ arr.forEach(function(o){var ks=Object.keys(o.per);o.n=ks.length;o.avg=o.n?Math.round(ks.reduce(function(t,k){return t+o.per[k].nilai},0)/o.n):0;o.kat=o.n?obuKat(o.avg):OBU_BELUM});
+ return arr.sort(function(a,b){return utuh?(kel?obuNisUrut(a,b):(String(a.kelas).localeCompare(String(b.kelas))||obuNisUrut(a,b))):(String(a.kelas).localeCompare(String(b.kelas))||String(a.nama).localeCompare(String(b.nama)))});
 }
+function obuAvgKelas(R){var d=R.filter(function(o){return o.n});return d.length?Math.round(d.reduce(function(t,o){return t+o.avg},0)/d.length):0}
 function obuPendingBar(){var n=0;try{n=(Cloud.on&&typeof ckTotal==='function')?ckTotal():0}catch(e){}
  return n?'<div class="obr-warn" role="status"><span>'+n+' data belum terkirim ke server</span><button type="button" class="btn small" data-act="menu" data-v="sinkron">Cek sinkronisasi</button></div>':''}
 /* Rincian per bagian (12 Des 2026): A. Persiapan, B. Proses Kerja, C. K3 dan Lingkungan, D. Hasil dan Waktu. Nilai bagian = rata-rata nilai aspek pada bagian itu (obuRataBagian). */
@@ -563,20 +585,20 @@ function obuBagChip(o,LB){
  var c=OBU_BAG.filter(function(b){return g[b[0]]!==undefined}).map(function(b){var v=g[b[0]];return '<i data-s="'+(typeof v==='number'?obuLv(obuKat(v)):0)+'" title="'+b[1]+'">'+b[0]+' <b>'+v+'</b></i>'}).join('');
  return c?'<span class="obr-bg">'+c+'</span>':''}
 function obuBagXls(R){
- var LBs=obuLembarDipakai(R),h=['No','Nama siswa','NIS','Kelas'],w=[5,26,14,10];
+ var LBs=obuLembarDipakai(R),h=['No','NIS','Nama Lengkap','Kelas'],w=[5,14,26,10];
  LBs.forEach(function(LB){OBU_BAG.forEach(function(b){h.push(obuLbSingkat(LB)+' - '+b[0]+' '+b[1]);w.push(15)})});
- var rows=[h].concat(R.map(function(o,i){var r=[i+1,o.nama,o.nis,o.kelas];LBs.forEach(function(LB){var g=obuBagSiswa(o,LB)||{};OBU_BAG.forEach(function(b){r.push(typeof g[b[0]]==='number'?g[b[0]]:'')})});return r}));
- var f=['','Rata-rata kelas','',''];LBs.forEach(function(LB){var g=obuBagKelas(R,[LB]);OBU_BAG.forEach(function(b){f.push(g[b[0]]==null?'':g[b[0]])})});rows.push(f);
+ var rows=[h].concat(R.map(function(o,i){var r=[i+1,o.nis,o.nama,o.kelas];LBs.forEach(function(LB){var g=obuBagSiswa(o,LB)||{};OBU_BAG.forEach(function(b){r.push(typeof g[b[0]]==='number'?g[b[0]]:'')})});return r}));
+ var f=['','','Rata-rata kelas',''];LBs.forEach(function(LB){var g=obuBagKelas(R,[LB]);OBU_BAG.forEach(function(b){f.push(g[b[0]]==null?'':g[b[0]])})});rows.push(f);
  return [rows,w]}
 function obuRekapPdfBagian(doc,R,LBs,m){
  for(var c=0;c<LBs.length;c+=4){
   var G=LBs.slice(c,c+4);doc.addPage();
   var y=obuRekapKop(doc,'RINCIAN NILAI PER BAGIAN',m,[['Kelas',': '+(OU.kel?'Kelas '+OU.kel:'Semua kelas')],['Jumlah siswa',': '+R.length]]);
-  var h1=[{content:'No',rowSpan:2},{content:'Nama siswa',rowSpan:2},{content:'Kelas',rowSpan:2}].concat(G.map(function(LB){return {content:obuLembarPendek(LB),colSpan:4}})),h2=[];
+  var h1=[{content:'No',rowSpan:2},{content:'NIS',rowSpan:2},{content:'Nama Lengkap',rowSpan:2},{content:'Kelas',rowSpan:2}].concat(G.map(function(LB){return {content:obuLembarPendek(LB),colSpan:4}})),h2=[];
   G.forEach(function(){OBU_BAG.forEach(function(b){h2.push(b[0])})});
-  var body=R.map(function(o,i){var r=[String(i+1),o.nama,o.kelas];G.forEach(function(LB){var g=obuBagSiswa(o,LB)||{};OBU_BAG.forEach(function(b){r.push(typeof g[b[0]]==='number'?String(g[b[0]]):'-')})});return r});
-  var ft=[{content:'Rata-rata kelas',colSpan:3,styles:{halign:'right'}}];G.forEach(function(LB){var g=obuBagKelas(R,[LB]);OBU_BAG.forEach(function(b){ft.push(g[b[0]]==null?'-':String(g[b[0]]))})});
-  var cs={0:{cellWidth:9,halign:'center'},2:{cellWidth:15,halign:'center'}};for(var i=0;i<G.length*4;i++)cs[3+i]={halign:'center',cellWidth:14};
+  var body=R.map(function(o,i){var r=[String(i+1),o.nis||'',o.nama,o.kelas];G.forEach(function(LB){var g=obuBagSiswa(o,LB)||{};OBU_BAG.forEach(function(b){r.push(typeof g[b[0]]==='number'?String(g[b[0]]):'-')})});return r});
+  var ft=[{content:'Rata-rata kelas',colSpan:4,styles:{halign:'right'}}];G.forEach(function(LB){var g=obuBagKelas(R,[LB]);OBU_BAG.forEach(function(b){ft.push(g[b[0]]==null?'-':String(g[b[0]]))})});
+  var cs={0:{cellWidth:9,halign:'center'},1:{cellWidth:22,halign:'center'},3:{cellWidth:15,halign:'center'}};for(var i=0;i<G.length*4;i++)cs[4+i]={halign:'center',cellWidth:14};
   doc.autoTable({startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:1.5,lineColor:60,lineWidth:.2,textColor:0,valign:'middle'},headStyles:{fillColor:235,textColor:0,fontStyle:'bold',halign:'center',valign:'middle'},footStyles:{fillColor:245,textColor:0,fontStyle:'bold',halign:'center'},showFoot:'lastPage',columnStyles:cs,head:[h1,h2],body:body,foot:[ft]});
   var y2=doc.lastAutoTable.finalY+4;
   doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize(OBU_BAG.map(function(b){return b[0]+' = '+b[1]}).join('; ')+'. Nilai bagian = rata-rata nilai aspek pada bagian itu (observasi terbaru tiap lembar); "-" = belum dinilai atau lembar tidak memuat bagian itu.',W0(doc)-28),14,y2);doc.setTextColor(0);
@@ -586,48 +608,49 @@ function obuLv(kat){for(var l=1;l<5;l++)if(OBU_LVL[l]&&OBU_LVL[l].k===kat)return
 function obuLbSingkat(LB){var a=LB.nama.split(' \u00b7 ');return a.length>1?a.slice(1).join(' \u00b7 '):LB.nama}
 /* Rekap nilai (12 Des 2026): kelas otomatis mengikuti rombel terpilih, hanya lembar dan siswa yang sudah bernilai ditampilkan, ada saring kesimpulan dan urutan */
 function obuRekapView(){
- var R=obuRekapData(OU.kel),n=R.length,obs=R.reduce(function(t,o){return t+o.n},0),avg=n?Math.round(R.reduce(function(t,o){return t+o.avg},0)/n):0;
+ var R=obuRekapData(OU.kel,true),n=R.length,nd=R.filter(function(o){return o.n}).length,obs=R.reduce(function(t,o){return t+o.n},0),avg=obuAvgKelas(R);
  var op=obuRbPilih(),rbNama=op&&OU.kel&&obuTingkat(op)===OU.kel?op.nama:'',cnt={};
  R.forEach(function(o){cnt[o.kat]=(cnt[o.kat]||0)+1});if(OU.rk&&!cnt[OU.rk])OU.rk='';
  var kopt='<option value="">Semua kelas</option>'+Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(OU.kel===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
- var sopt=[['','Nama A-Z'],['tinggi','Nilai tertinggi'],['rendah','Nilai terendah']].map(function(x){return '<option value="'+x[0]+'"'+(OU.rs===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('');
- var chips=n?'<div class="obr-chips" role="group" aria-label="Saring kesimpulan"><button type="button" class="obr-chip" data-act="obu-rk" data-v="" aria-pressed="'+!OU.rk+'">Semua <b>'+n+'</b></button>'+[4,3,2,1].map(function(l){return OBU_LVL[l].k}).filter(function(k){return cnt[k]}).map(function(k){return '<button type="button" class="obr-chip" data-act="obu-rk" data-v="'+esc(k)+'" aria-pressed="'+(OU.rk===k)+'">'+esc(k)+' <b>'+cnt[k]+'</b></button>'}).join('')+'</div>':'';
+ var sopt=[['','Urut NIS'],['tinggi','Nilai tertinggi'],['rendah','Nilai terendah']].map(function(x){return '<option value="'+x[0]+'"'+(OU.rs===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('');
+ var urut=[4,3,2,1].map(function(l){return OBU_LVL[l].k}).concat([OBU_BELUM]);
+ var chips=n?'<div class="obr-chips" role="group" aria-label="Saring kesimpulan"><button type="button" class="obr-chip" data-act="obu-rk" data-v="" aria-pressed="'+!OU.rk+'">Semua <b>'+n+'</b></button>'+urut.filter(function(k){return cnt[k]}).map(function(k){return '<button type="button" class="obr-chip" data-act="obu-rk" data-v="'+esc(k)+'" aria-pressed="'+(OU.rk===k)+'">'+esc(k)+' <b>'+cnt[k]+'</b></button>'}).join('')+'</div>':'';
  var V=R.filter(function(o){return !OU.rk||o.kat===OU.rk});
- if(OU.rs==='tinggi')V.sort(function(a,b){return b.avg-a.avg||String(a.nama).localeCompare(String(b.nama))});
- else if(OU.rs==='rendah')V.sort(function(a,b){return a.avg-b.avg||String(a.nama).localeCompare(String(b.nama))});
- var per=obuLembarDipakai(R).map(function(LB){var xs=R.filter(function(o){return o.per[LB.k]}),a=Math.round(xs.reduce(function(t,o){return t+o.per[LB.k].nilai},0)/xs.length);
+ if(OU.rs==='tinggi')V.sort(function(a,b){return (b.n?1:0)-(a.n?1:0)||b.avg-a.avg||obuNisUrut(a,b)});
+ else if(OU.rs==='rendah')V.sort(function(a,b){return (b.n?1:0)-(a.n?1:0)||a.avg-b.avg||obuNisUrut(a,b)});
+ var LBs=obuLembarDipakai(R);
+ var per=LBs.map(function(LB){var xs=R.filter(function(o){return o.per[LB.k]}),a=Math.round(xs.reduce(function(t,o){return t+o.per[LB.k].nilai},0)/xs.length);
   return '<div class="obr-l"><span class="n">'+esc(obuLbSingkat(LB))+'<small>'+esc(LB.nama.split(' \u00b7 ')[0])+'</small></span><span class="v">'+a+'<small>'+xs.length+' siswa</small></span><span class="obr-bar"><i data-s="'+obuLv(obuKat(a))+'" style="width:'+Math.max(2,Math.min(100,a))+'%"></i></span></div>'}).join('');
- var cards=V.map(function(o){
-  var rows=OBU.lembar.filter(function(LB){return o.per[LB.k]}).map(function(LB){var x=o.per[LB.k];
-   return '<div class="obr-r"><span class="n">'+esc(obuLbSingkat(LB))+'<small>'+esc(LB.nama.split(' \u00b7 ')[0])+' \u00b7 '+esc(obsTgl(x.r.tanggal))+'</small></span><span class="obr-v"><b class="mono">'+x.nilai+'</b><span class="pill '+obuPill(x.kat)+'">'+esc(x.kat)+'</span></span>'+obuBagChip(o,LB)+'</div>'}).join('');
-  return '<article class="card obr-sc"><div class="obr-top"><div><h3>'+esc(o.nama)+'</h3><div class="note">Kelas '+esc(o.kelas)+' \u00b7 NIS '+esc(o.nis||'-')+'</div></div><div class="obr-avg"><b class="mono">'+o.avg+'</b><span class="pill '+obuPill(o.kat)+'">'+esc(o.kat)+'</span></div></div>'+
-   '<div class="obr-rows">'+rows+'</div><div class="obr-foot"><span class="note">Rata-rata dari '+o.n+' lembar</span><button type="button" class="btn small" data-act="obu-rekappdf-siswa" data-v="'+esc(o.key)+'">PDF individu</button></div></article>';
- }).join('');
- return '<div class="obr-head"><h2>Rekap nilai</h2><p class="note">Nilai terbaru tiap lembar per siswa'+(rbNama?' \u00b7 Rombel <b>'+esc(rbNama)+'</b>':'')+'. Hanya lembar yang sudah dinilai yang ditampilkan.</p></div>'+
+ var th='<th scope="col">No</th><th scope="col" class="obr-tx">NIS</th><th scope="col" class="obr-tx">Nama Lengkap</th><th scope="col">Kelas</th>'+LBs.map(function(LB){return '<th scope="col">'+esc(obuLbSingkat(LB))+'</th>'}).join('')+'<th scope="col">Rata-rata</th><th scope="col">Kesimpulan</th><th scope="col">PDF</th>';
+ var tr=V.map(function(o,i){
+  return '<tr'+(o.n?'':' class="obr-kosong"')+'><td>'+(i+1)+'</td><td class="obr-tx mono">'+esc(o.nis||'-')+'</td><th scope="row" class="obr-tx">'+esc(o.nama)+'</th><td>'+esc(o.kelas)+'</td>'+
+   LBs.map(function(LB){var x=o.per[LB.k];return x?'<td data-s="'+obuLv(x.kat)+'">'+x.nilai+'</td>':'<td class="obr-na">-</td>'}).join('')+
+   (o.n?'<td data-s="'+obuLv(o.kat)+'"><b>'+o.avg+'</b></td><td><span class="pill '+obuPill(o.kat)+'">'+esc(o.kat)+'</span></td><td><button type="button" class="btn small" data-act="obu-rekappdf-siswa" data-v="'+esc(o.key)+'">PDF</button></td>':'<td class="obr-na">-</td><td class="obr-na">Belum dinilai</td><td class="obr-na">-</td>')+'</tr>'}).join('');
+ var tabel=V.length?'<div class="card"><div class="obr-tw"><table class="obr-bt obr-st"><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div></div>':'<div class="card"><p class="muted">Tidak ada siswa dengan kesimpulan ini.</p></div>';
+ return '<div class="obr-head"><h2>Rekap nilai</h2><p class="note">Seluruh siswa kelas'+(rbNama?' \u00b7 Rombel <b>'+esc(rbNama)+'</b>':'')+' ditampilkan, termasuk yang belum ada nilainya (tanda -). Nilai terbaru tiap lembar per siswa.</p></div>'+
   '<div class="obr-filter"><label class="f">Kelas<select id="obukel">'+kopt+'</select></label><label class="f">Urutkan<select id="obusort">'+sopt+'</select></label></div>'+
-  (n?'<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+n+'</b></div><div class="card"><span class="label">Observasi</span><b class="mono">'+obs+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div></div>'+
-  '<div class="card"><span class="label">Rata-rata per lembar</span><div class="obr-lb">'+per+'</div></div>'+'<div class="card"><span class="label">Rincian per bagian</span>'+obuBagHtml(R,obuLembarDipakai(R))+'</div>'+
-  '<div class="obr-dl"><button type="button" class="btn small primary" data-act="obu-rekapxls">Unduh rekap nilai (Excel)</button><button type="button" class="btn small primary" data-act="obu-rekappdf">Unduh rekap nilai (PDF)</button></div>'+chips+
-  '<div class="jobs">'+(cards||'<div class="card"><p class="muted">Tidak ada siswa dengan kesimpulan ini.</p></div>')+'</div>'
-  :'<div class="card"><p class="muted">Belum ada observasi yang dinilai'+(OU.kel?' untuk Kelas '+esc(OU.kel):'')+'. Pilih \u201cSemua kelas\u201d atau buat observasi baru.</p></div>');
+  (n?'<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+n+'</b></div><div class="card"><span class="label">Sudah dinilai</span><b class="mono">'+nd+'</b></div><div class="card"><span class="label">Observasi</span><b class="mono">'+obs+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+(nd?avg:'-')+'</b></div></div>'+
+  (LBs.length?'<div class="card"><span class="label">Rata-rata per lembar</span><div class="obr-lb">'+per+'</div></div>'+'<div class="card"><span class="label">Rincian per bagian</span>'+obuBagHtml(R,LBs)+'</div>':'')+
+  '<div class="obr-dl"><button type="button" class="btn small primary" data-act="obu-rekapxls">Unduh rekap nilai (Excel)</button><button type="button" class="btn small primary" data-act="obu-rekappdf">Unduh rekap nilai (PDF)</button></div>'+chips+tabel
+  :'<div class="card"><p class="muted">Belum ada siswa'+(OU.kel?' di Kelas '+esc(OU.kel):'')+'. Pilih \u201cSemua kelas\u201d atau periksa daftar akun siswa.</p></div>');
 }
 function obuRekapXls(){
- if(!needX())return;var kel=OU.kel,R=obuRekapData(kel),L=obuRekapSumber(kel).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts});
- if(!L.length){toast('Belum ada data untuk diunduh');return}
+ if(!needX())return;var kel=OU.kel,R=obuRekapData(kel,true),L=obuRekapSumber(kel).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts});
+ if(!R.length){toast('Belum ada siswa untuk diunduh');return}
  var m=uoMetaRekap(),nm=OBU.lembar.map(function(x){return x.nama.replace(' · ',' - ')});
- var rek=[['No','Nama siswa','NIS','Kelas'].concat(nm).concat(['Lembar dinilai','Rata-rata','Kesimpulan'])].concat(R.map(function(o,i){
-  return [i+1,o.nama,o.nis,o.kelas].concat(OBU.lembar.map(function(x){return o.per[x.k]?o.per[x.k].nilai:''})).concat([o.n,o.n?o.avg:'',o.n?o.kat:''])}));
- var dft=[['No','Tanggal','Nama siswa','NIS','Kelas','Lembar','Judul tugas','Penguji 1','Penguji 2','Jumlah nilai','Jumlah aspek (N)','Nilai','Kesimpulan','Catatan']].concat(L.map(function(r,i){
+ var rek=[['No','NIS','Nama Lengkap','Kelas'].concat(nm).concat(['Lembar dinilai','Rata-rata','Kesimpulan'])].concat(R.map(function(o,i){
+  return [i+1,o.nis,o.nama,o.kelas].concat(OBU.lembar.map(function(x){return o.per[x.k]?o.per[x.k].nilai:''})).concat([o.n,o.n?o.avg:'',o.n?o.kat:''])}));
+ var dft=[['No','NIS','Nama Lengkap','Kelas','Tanggal','Lembar','Judul tugas','Penguji 1','Penguji 2','Jumlah nilai','Jumlah aspek (N)','Nilai','Kesimpulan','Catatan']].concat(L.map(function(r,i){
   var p=obsPay(r),lk=obuKey(r),h=obuHitung(p,lk);
-  return [i+1,r.tanggal,r.guru,p.nis||'',r.kelas,obuLb(lk).nama.replace(' · ',' - '),uoMeta(lk,uoSek(r.guruId)).judul,p.penguji||r.pengamat||'',m.penguji2,h.v2?h.sum:'',h.n,r.skor,obuKat(r.skor),p.catatan||'']}));
+  return [i+1,p.nis||'',r.guru,r.kelas,r.tanggal,obuLb(lk).nama.replace(' · ',' - '),uoMeta(lk,uoSek(r.guruId)).judul,p.penguji||r.pengamat||'',m.penguji2,h.v2?h.sum:'',h.n,r.skor,obuKat(r.skor),p.catatan||'']}));
  var dist={};R.forEach(function(o){if(o.n)dist[o.kat]=(dist[o.kat]||0)+1});
- var n=R.length,avg=n?Math.round(R.reduce(function(t,o){return t+o.avg},0)/n):0;
- var info=[['Rekap Nilai Observasi UKK'],['Tahun pelajaran',m.tahun],['Satuan pendidikan',m.satuan],['Kompetensi keahlian',m.konsentrasi],['Kode',m.kode],['Kelas',kel||'Semua kelas'],['Jumlah siswa',n],['Jumlah observasi',L.length],['Rata-rata nilai siswa',n?avg:''],[],
-  ['Kesimpulan (berdasarkan rata-rata siswa)','Jumlah siswa'],['Sangat Kompeten ('+OBU_LVL[4].ket+')',dist['Sangat Kompeten']||0],['Kompeten ('+OBU_LVL[3].ket+')',dist['Kompeten']||0],['Cukup Kompeten ('+OBU_LVL[2].ket+')',dist['Cukup Kompeten']||0],['Belum Kompeten ('+OBU_LVL[1].ket+')',dist['Belum Kompeten']||0],[],
+ var n=R.length,nd=R.filter(function(o){return o.n}).length,avg=obuAvgKelas(R);
+ var info=[['Rekap Nilai Observasi UKK'],['Tahun pelajaran',m.tahun],['Satuan pendidikan',m.satuan],['Kompetensi keahlian',m.konsentrasi],['Kode',m.kode],['Kelas',kel||'Semua kelas'],['Jumlah siswa',n],['Sudah dinilai',nd],['Belum dinilai',n-nd],['Jumlah observasi',L.length],['Rata-rata nilai siswa',nd?avg:''],[],
+  ['Kesimpulan (berdasarkan rata-rata siswa)','Jumlah siswa'],['Sangat Kompeten ('+OBU_LVL[4].ket+')',dist['Sangat Kompeten']||0],['Kompeten ('+OBU_LVL[3].ket+')',dist['Kompeten']||0],['Cukup Kompeten ('+OBU_LVL[2].ket+')',dist['Cukup Kompeten']||0],['Belum Kompeten ('+OBU_LVL[1].ket+')',dist['Belum Kompeten']||0],['Belum dinilai',n-nd],[],
   ['Rata-rata per lembar','Rata-rata','Jumlah siswa']].concat(OBU.lembar.map(function(x,i){var xs=R.filter(function(o){return o.per[x.k]});return [nm[i],xs.length?Math.round(xs.reduce(function(t,o){return t+o.per[x.k].nilai},0)/xs.length):'',xs.length]}))
   .concat([[],['Catatan','Nilai akhir tiap observasi = jumlah nilai semua aspek / N. Rata-rata siswa = rata-rata nilai lembar yang sudah dinilai (observasi terbaru per lembar).'],['Penguji 1','Nama akun yang mengisi observasi'],['Penguji 2',m.penguji2]]);
  var bg=obuBagXls(R);
- book([['Rekap Nilai',rek,[5,26,14,10,24,24,24,24,12,11,16]],['Rincian Bagian',bg[0],bg[1]],['Daftar Observasi',dft,[5,12,26,14,10,24,44,22,14,12,14,8,16,36]],['Ringkasan',info,[40,22,14]]],'Rekap_Nilai_Observasi_UKK'+(kel?'_'+slug(kel):''));
+ book([['Rekap Nilai',rek,[5,14,26,10,24,24,24,24,12,11,16]],['Rincian Bagian',bg[0],bg[1]],['Daftar Observasi',dft,[5,14,26,10,12,24,44,22,14,12,14,8,16,36]],['Ringkasan',info,[40,22,14]]],'Rekap_Nilai_Observasi_UKK'+(kel?'_'+slug(kel):''));
 }
 
 /* ---- Rekap PDF: kelas dan individu ----
@@ -660,28 +683,28 @@ function obuRekapSah(doc,y,m,peng1){
 }
 function obuRekapPdfKelas(){
  if(!needP())return;
- var kel=OU.kel,R=obuRekapData(kel);
- if(!R.length){toast('Belum ada data untuk diunduh');return}
+ var kel=OU.kel,R=obuRekapData(kel,true);
+ if(!R.length){toast('Belum ada siswa untuk diunduh');return}
  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),m=uoMetaRekap(),LBs=obuLembarDipakai(R);
  var y=obuRekapKop(doc,'REKAP NILAI OBSERVASI PRAKTIK',m,[['Kelas',': '+(kel?'Kelas '+kel:'Semua kelas')],['Jumlah siswa',': '+R.length]]);
- var n=R.length,avg=Math.round(R.reduce(function(t,o){return t+o.avg},0)/n);
- var body=R.map(function(o,i){return [String(i+1),o.nama,o.nis||'',o.kelas].concat(LBs.map(function(LB){return o.per[LB.k]?String(o.per[LB.k].nilai):'-'})).concat([o.n+'/'+LBs.length,o.n?String(o.avg):'-',o.n?o.kat:'-'])});
+ var n=R.length,avg=obuAvgKelas(R);
+ var body=R.map(function(o,i){return [String(i+1),o.nis||'',o.nama,o.kelas].concat(LBs.map(function(LB){return o.per[LB.k]?String(o.per[LB.k].nilai):'-'})).concat([o.n+'/'+LBs.length,o.n?String(o.avg):'-',o.n?o.kat:'-'])});
  var foot=[[{content:'Rata-rata',colSpan:4,styles:{halign:'right'}}].concat(LBs.map(function(LB){var xs=R.filter(function(o){return o.per[LB.k]});return xs.length?String(Math.round(xs.reduce(function(t,o){return t+o.per[LB.k].nilai},0)/xs.length)):'-'})).concat(['',String(avg),obuKat(avg)])];
- var cs={0:{cellWidth:10,halign:'center'},2:{cellWidth:30},3:{cellWidth:16,halign:'center'}};
+ var cs={0:{cellWidth:10,halign:'center'},1:{cellWidth:24,halign:'center'},3:{cellWidth:16,halign:'center'}};
  LBs.forEach(function(x,i){cs[4+i]={halign:'center'}});
  cs[4+LBs.length]={cellWidth:20,halign:'center'};cs[5+LBs.length]={cellWidth:20,halign:'center'};cs[6+LBs.length]={cellWidth:34,halign:'center'};
  doc.autoTable({startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:1.6,lineColor:60,lineWidth:.2,textColor:0,valign:'middle'},
   headStyles:{fillColor:235,textColor:0,fontStyle:'bold',halign:'center',valign:'middle'},footStyles:{fillColor:245,textColor:0,fontStyle:'bold',halign:'center'},showFoot:'lastPage',
-  columnStyles:cs,head:[['No','Nama siswa','NIS','Kelas'].concat(LBs.map(obuLembarPendek)).concat(['Lembar dinilai','Rata-rata','Kesimpulan'])],body:body,foot:foot});
+  columnStyles:cs,head:[['No','NIS','Nama Lengkap','Kelas'].concat(LBs.map(obuLembarPendek)).concat(['Lembar dinilai','Rata-rata','Kesimpulan'])],body:body,foot:foot});
  y=doc.lastAutoTable.finalY+5;
  var dist={};R.forEach(function(o){if(o.n)dist[o.kat]=(dist[o.kat]||0)+1});
  var H=doc.internal.pageSize.getHeight();if(y+50>H-16){doc.addPage();y=20}
  var ySum=y;
  doc.setFont('helvetica','bold').setFontSize(9).text('Ringkasan kesimpulan (rata-rata siswa)',14,y+2);
  doc.autoTable({startY:y+4,tableWidth:90,margin:{left:14},theme:'grid',styles:{fontSize:8.5,cellPadding:1.3,lineColor:60,lineWidth:.2,textColor:0},headStyles:{fillColor:235,textColor:0,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},
-  head:[['Kesimpulan','Siswa']],body:[4,3,2,1].map(function(l){return [OBU_LVL[l].k+' ('+OBU_LVL[l].ket+')',String(dist[OBU_LVL[l].k]||0)]})});
+  head:[['Kesimpulan','Siswa']],body:[4,3,2,1].map(function(l){return [OBU_LVL[l].k+' ('+OBU_LVL[l].ket+')',String(dist[OBU_LVL[l].k]||0)]}).concat([['Belum dinilai',String(R.filter(function(o){return !o.n}).length)]])});
  y=doc.lastAutoTable.finalY+3;
- doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize('Nilai observasi = jumlah nilai semua aspek / jumlah aspek. Nilai siswa per lembar = observasi terbaru pada lembar itu; rata-rata dihitung dari lembar yang sudah dinilai.',W0(doc)-28-100),14,y+3);
+ doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize('Nilai observasi = jumlah nilai semua aspek / jumlah aspek. Nilai siswa per lembar = observasi terbaru pada lembar itu; rata-rata dihitung dari lembar yang sudah dinilai. Tanda - = belum dinilai; seluruh siswa kelas dicantumkan.',W0(doc)-28-100),14,y+3);
  doc.setTextColor(0);
  var pg=[];R.forEach(function(o){Object.keys(o.per).forEach(function(k){var a=obsPay(o.per[k].r).penguji||o.per[k].r.pengamat||'';if(a&&pg.indexOf(a)<0)pg.push(a)})});
  obuRekapSah(doc,ySum,m,pg.slice(0,2).join(', '));
