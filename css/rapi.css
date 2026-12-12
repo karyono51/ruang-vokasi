@@ -71,3 +71,26 @@ main .tiles.n7 .tile:last-child{grid-column:auto;flex-direction:column}
 .obr-v{display:flex;align-items:center;gap:6px;white-space:nowrap}.obr-v>b{min-width:2ch;text-align:right}
 .obr-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}.obr-foot .btn{min-height:42px}
 @media(max-width:360px){.obr-dl,.obr-filter{grid-template-columns:1fr}}
+
+/* Rekap nilai Observasi UKK (12 Des 2026) */
+.obr-head{display:grid;gap:4px;margin:2px 0 12px}.obr-head h2{margin:0}
+.obr-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.obr-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.obr-chips::-webkit-scrollbar{display:none}
+.obr-chip{flex:none;display:inline-flex;gap:6px;align-items:center;min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.obr-chip[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--onc)}
+.obr-lb{display:grid;gap:12px;margin-top:8px}
+.obr-l{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:start}
+.obr-l .n,.obr-r .n{font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}.obr-l .n small,.obr-r .n small{display:block;color:var(--muted);font-size:12px}
+.obr-l .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.obr-l .v small{font-weight:500;color:var(--muted);margin-left:6px;font-size:12px}
+.obr-bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.obr-bar i{display:block;height:100%;border-radius:inherit;background:var(--ok)}
+.obr-bar i[data-s="1"]{background:var(--bad)}.obr-bar i[data-s="2"]{background:var(--warn)}
+.obr-dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.obr-dl .btn{min-height:44px;justify-content:center}
+.obr-sc{display:grid;gap:10px}
+.obr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.obr-top h3{margin:0 0 2px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.obr-avg{flex:none;display:grid;gap:4px;justify-items:end}.obr-avg>b{font-size:28px;line-height:1}
+.obr-rows{border-top:1px solid var(--line)}
+.obr-r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.obr-v{display:flex;align-items:center;gap:6px;white-space:nowrap}.obr-v>b{min-width:2ch;text-align:right}
+.obr-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}.obr-foot .btn{min-height:42px}
+@media(max-width:360px){.obr-dl,.obr-filter{grid-template-columns:1fr}}
+.obr-warn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--warn);border-radius:12px;background:var(--surface);font-size:13.5px}.obr-warn .btn{min-height:42px}

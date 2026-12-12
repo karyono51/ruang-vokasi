@@ -28,7 +28,7 @@
   return ob0.apply(this,arguments);
  };
 
- var OK=/^(beranda|observasi-ukk|nilai-akhir-ukk|acuan)$/;
+ var OK=/^(beranda|observasi-ukk|nilai-akhir-ukk|acuan|sinkron)$/;
  function pg(){try{return !!S.user&&(actRole()==='penguji'||actRole()==='pengujiin')}catch(e){return false}}
  /* Rombel / Kelas awal penguji = Kelas XII (rombel tingkat XII pertama bila ada Administrasi Akademik). Hanya sekali per akun
     per sesi halaman, jadi penguji tetap boleh memilih rombel lain. */
