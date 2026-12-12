@@ -113,6 +113,7 @@ async function ckPeriksa(){
 function viewSinkron(){
  if(!ckUser())return '<div class="card"><p class="muted">Masuk dulu untuk membuka halaman ini.</p></div>';
  var staff=ckStaff(),on=navigator.onLine!==false,p=Cloud.on?pendingList():{},tot=ckTotal();
+ if(p.lkpd_modules&&typeof lkpdKirimBoleh==='function'&&!lkpdKirimBoleh())delete p.lkpd_modules;
  if(!staff)p=Object.keys(p).reduce(function(m,c){m[c]=p[c].filter(function(o){return !o.sid||o.sid===S.user.id});return m},{});
  var bu=ckBsUnsent();Object.keys(bu).forEach(function(c){p[c]=bu[c]});
  var h='<h2>Cek sinkronisasi</h2>';
