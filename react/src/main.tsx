@@ -1,7 +1,10 @@
+import type React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import leafletCss from 'leaflet/dist/leaflet.css?inline';
 import css from './peta.css?inline';
 import Peta from './Peta';
+import Rekap, { type DataRekap } from './Rekap';
+import Tempatkan, { type DataTempatkan } from './Tempatkan';
 import type { DataPeta } from './tipe';
 
 const akar = new WeakMap<Element, Root>();
@@ -9,10 +12,13 @@ const style = document.createElement('style');
 style.textContent = leafletCss + css;
 document.head.appendChild(style);
 
+function pasang(el: Element, isi: React.ReactNode) {
+  let r = akar.get(el);
+  if (!r) akar.set(el, (r = createRoot(el)));
+  r.render(isi);
+}
 (window as unknown as { PklPeta: object }).PklPeta = {
-  render(el: Element, data: DataPeta) {
-    let r = akar.get(el);
-    if (!r) akar.set(el, (r = createRoot(el)));
-    r.render(<Peta {...data} />);
-  },
+  render: (el: Element, d: DataPeta) => pasang(el, <Peta {...d} />),
+  rekap: (el: Element, d: DataRekap) => pasang(el, <Rekap {...d} />),
+  tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

@@ -696,7 +696,7 @@ function pkTabTempat(){
 }
 function pkTabTugas(){
  var G0=pkList('tugas').sort(function(a,b){return pkTempatNama(a.tempatId).localeCompare(pkTempatNama(b.tempatId),'id')||pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('tugas',G0),G=Z.list,bel=pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)});
- return '<div class="card"><b>Penempatan siswa ('+G.length+(Z.aktif?' dari '+G0.length:'')+')</b>'+pkTambah('tugas','Penempatan baru')+(typeof pkoBar==='function'?pkoBar('tugas'):'')+Z.bar+
+ return '<div class="card"><b>Penempatan siswa ('+G.length+(Z.aktif?' dari '+G0.length:'')+')</b>'+pkTambah('tugas','Penempatan baru')+(isLihat()?'':pkReact('tempatkan','pk-cepat'))+(typeof pkoBar==='function'?pkoBar('tugas'):'')+Z.bar+
   (bel.length?'<details><summary class="note">'+bel.length+' siswa belum ditempatkan</summary><div class="note">'+bel.map(function(u){return esc(u.nama)+(u.kelas?' ('+esc(u.kelas)+')':'')}).join(', ')+'</div></details>':'')+
   (G.length?G.map(function(g){var gu=g.guruId&&pkUser(g.guruId);return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="note"><b>'+esc(pkNm(g))+'</b>'+(pkKl(g)?' ('+esc(pkKl(g))+')':'')+' · '+esc(pkTempatNama(g.tempatId))+'<br>Pembimbing: '+esc(gu?gu.nama:(g.guruNama||'-'))+(g.instruktur?' · Instruktur: '+esc(g.instruktur):'')+'<br>'+esc(g.mulai||'-')+' s.d. '+esc(g.selesai||'-')+' '+pkPill(g.status==='aktif'?'ok':'plain',g.status||'aktif')+'</div>'+pkAksi('tugas',g.id)+'</div>'}).join(''):'<div class="note">'+(G0.length?'Tidak ada penempatan yang cocok dengan saringan.':'Belum ada penempatan.')+'</div>')+'</div>';
 }
@@ -782,7 +782,7 @@ function pkRekapBaris(){
 }
 function pkTabRekap(){
  var R0=pkRekapBaris(),Z=pkSaring('rekap',R0,function(x){return x.g}),R=Z.list;
- return '<div class="card"><b>Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':'')+'</b><div class="row"><button type="button" class="btn small primary" data-act="pkl-xls">Unduh Excel</button></div>'+(typeof pkoBar==='function'?pkoBar('rekap'):'')+Z.bar+
+ return '<div class="card"><b>Kehadiran bulanan</b>'+pkReact('rekap','pk-bulanan')+'</div><div class="card"><b>Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':'')+'</b><div class="row"><button type="button" class="btn small primary" data-act="pkl-xls">Unduh Excel</button></div>'+(typeof pkoBar==='function'?pkoBar('rekap'):'')+Z.bar+
   '<div class="note">Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS. Tanpa keterangan = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).</div>'+
   '<div class="akd-twrap"><table class="akd-tbl akd-tbl-l"><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Tempat</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>T.ket</th><th>Di luar lokasi</th><th>Jurnal</th><th>Kelengkapan</th><th>Nilai</th><th>PDF</th></tr></thead><tbody>'+
   (R.length?R.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.nis||'-')+'</td><td>'+esc(x.nama)+'</td><td>'+esc(x.kelas)+'</td><td>'+(x.g.stub?'-':esc(pkTempatNama(x.g.tempatId)))+'</td><td>'+x.r.hadir+'</td><td>'+x.r.izin+'</td><td>'+x.r.sakit+'</td><td>'+x.r.alpa+'</td><td>'+x.r.luar+'</td><td>'+x.jurnal+'</td><td>'+x.cek+'/'+PK_CEK.length+'</td><td>'+(x.nilai==null?'-':x.nilai)+'</td><td>'+(x.g.stub?'-':'<button type="button" class="btn small" data-act="pkl-pdf-nilai" data-v="'+esc(x.g.sid)+'">Nilai</button> <button type="button" class="btn small" data-act="pkl-pdf-jurnal" data-v="'+esc(x.g.sid)+'">Jurnal</button>')+'</td></tr>'}).join(''):'<tr><td colspan="14">Belum ada siswa.</td></tr>')+'</tbody></table></div></div>';
@@ -1084,4 +1084,45 @@ function pkPetaPasang(){
 function pkTabPeta(){
  setTimeout(pkPetaPasang,0);
  return '<div class="card"><b>Peta pantau</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(PK.ft||pkToday())+'"></label><div id="pk-peta"></div></div>';
+}
+
+/* ---------- Kehadiran bulanan dan Penempatan cepat (React-TS, berkas yang sama dengan Peta) ---------- */
+var PK_REACT={};
+function pkReact(metode,id){
+ setTimeout(function(){
+  var slot=document.getElementById(id);if(!slot)return;
+  var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));slot.appendChild(el);
+  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():pkCepatData())},function(e){el.textContent=e.message});
+ },0);
+ return '<div id="'+id+'"></div>';
+}
+function pkBulananData(){
+ var sy=pkTempatSaya(),A={};
+ pkList('absen').forEach(function(a){
+  if(a.uji)return;var c={masuk:a.lokasi==='tidak'?'L':'H',izin:'I',sakit:'S'}[a.tipe];if(!c)return;
+  var x=A[a.sid]=A[a.sid]||{};if(c==='I'||c==='S'||!x[a.tanggal])x[a.tanggal]=c;
+ });
+ var T=pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&!pkAkunUmum(pkNm(g))&&(!sy||g.guruId===S.user.id)});
+ return {hariIni:pkToday(),siswa:T.map(function(g){return {id:g.id,nama:pkNm(g),kelas:pkKl(g),tempat:pkTempatNama(g.tempatId),mulai:g.mulai||'',selesai:g.selesai||'',catat:A[g.sid]||{}}}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id')})};
+}
+function pkCepatData(){
+ return {hariIni:pkToday(),
+  siswa:pkRosterSiswa().filter(function(u){return !pkTugasSiswa(u.id)}).sort(pkBandingNis).map(function(u){return {id:u.id,nama:u.nama,kelas:u.kelas||''}}),
+  bengkel:pkList('tempat').sort(pkUrutNama).map(function(t){return {id:t.id,nama:t.nama,sisa:+t.kuota?Math.max(0,+t.kuota-pkTerisi(t.id,'')):null}}),
+  guru:pkGuruAll().map(function(u){return {id:u.id,nama:u.nama}}),simpan:pkCepatSimpan};
+}
+async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
+ if(!isStaff()||isLihat())return 'Peran ini tidak dapat menempatkan siswa.';
+ var tp=pkById('tempat',tempatId);
+ if(!tp||!mulai||!selesai)return 'Pilih bengkel, tanggal mulai, dan tanggal selesai.';
+ if(selesai<mulai)return 'Tanggal selesai lebih awal dari mulai.';
+ var baru=ids.filter(function(sid){return !pkAktifTugas(sid,'')});
+ if(+tp.kuota&&pkTerisi(tp.id,'')+baru.length>+tp.kuota)return 'Melebihi kuota bengkel ('+tp.kuota+').';
+ var gu=guruId&&pkUser(guruId),tunda=0;
+ for(var i=0;i<baru.length;i++){
+  var ok=await pkPut('tugas',{id:uid(),sid:baru[i],tempatId:tp.id,guruId:guruId,guruNama:gu?gu.nama:'',instruktur:tp.instruktur||'',mulai:mulai,selesai:selesai,status:'aktif'});
+  if(!ok)tunda++;
+ }
+ render();
+ return baru.length+' siswa ditempatkan di '+tp.nama+(tunda?' ('+tunda+' menunggu kirim).':'.');
 }
