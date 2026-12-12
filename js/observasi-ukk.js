@@ -609,7 +609,8 @@ function obuRekapPdfBagian(doc,R,LBs,m){
   var cs={0:{cellWidth:9,halign:'center'},1:{cellWidth:22,halign:'center'},2:{cellWidth:44},3:{cellWidth:15,halign:'center'}};for(var i=0;i<G.length*4;i++)cs[4+i]={halign:'center',cellWidth:11};
   doc.autoTable({startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:1.5,lineColor:60,lineWidth:.2,textColor:0,valign:'middle'},headStyles:{fillColor:235,textColor:0,fontStyle:'bold',halign:'center',valign:'middle'},footStyles:{fillColor:245,textColor:0,fontStyle:'bold',halign:'center'},showFoot:'lastPage',columnStyles:cs,head:[h1,h2],body:body,foot:[ft]});
   var y2=doc.lastAutoTable.finalY+4;
-  doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize(OBU_BAG.map(function(b){return b[0]+' = '+b[1]}).join('; ')+'. Nilai bagian = rata-rata nilai aspek pada bagian itu (observasi terbaru tiap lembar); "-" = belum dinilai atau lembar tidak memuat bagian itu.',W0(doc)-28),14,y2);doc.setTextColor(0);
+  var H2=doc.internal.pageSize.getHeight();if(y2+18>H2-12){doc.addPage();y2=20}
+  obuKet(doc,['Bagian: '+OBU_BAG.map(function(b){return b[0]+' = '+b[1]}).join('; ')+'.','Nilai bagian = rata-rata nilai aspek pada bagian itu (observasi terbaru tiap lembar).','Tanda "-" = belum dinilai atau lembar tidak memuat bagian itu.'],14,y2+1,W0(doc)-28);
  }
 }
 function obuLv(kat){for(var l=1;l<5;l++)if(OBU_LVL[l]&&OBU_LVL[l].k===kat)return l;return 1}
@@ -676,6 +677,13 @@ function obuRekapKop(doc,judul,m,ys){
  return doc.lastAutoTable.finalY+4;
 }
 /* Pengesahan: tempat dan tanggal, Penguji 1 (nama pengisi) dan Penguji 2 (acuan Tim AHASS). Pindah halaman bila tidak muat. */
+/* Keterangan kaki PDF: judul tebal + butir bernomor, tiap butir satu baris (lanjutan menjorok) */
+function obuKet(doc,baris,x,y,w){
+ var lh=3.7;
+ doc.setFont('helvetica','bold').setFontSize(8).setTextColor(60).text('Keterangan:',x,y);
+ doc.setFont('helvetica','normal');y+=lh+0.5;
+ baris.forEach(function(t,i){doc.splitTextToSize((i+1)+'. '+t,w).forEach(function(ln,j){doc.text(j?'    '+ln:ln,x,y);y+=lh})});
+ doc.setTextColor(0);return y}
 function obuRekapSah(doc,y,m,peng1){
  var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
  if(y+44>H-16){doc.addPage();y=20}
@@ -712,7 +720,7 @@ function obuRekapPdfKelas(){
  doc.autoTable({startY:y+4,tableWidth:90,margin:{left:14},theme:'grid',styles:{fontSize:8.5,cellPadding:1.3,lineColor:60,lineWidth:.2,textColor:0},headStyles:{fillColor:235,textColor:0,fontStyle:'bold'},columnStyles:{1:{halign:'center',cellWidth:20}},
   head:[['Kesimpulan','Siswa']],body:[4,3,2,1].map(function(l){return [OBU_LVL[l].k+' ('+OBU_LVL[l].ket+')',String(dist[OBU_LVL[l].k]||0)]}).concat([['Belum dinilai',String(R.filter(function(o){return !o.n}).length)]])});
  y=doc.lastAutoTable.finalY+3;
- doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize('Nilai observasi = jumlah nilai semua aspek / jumlah aspek. Nilai siswa per lembar = observasi terbaru pada lembar itu; rata-rata dihitung dari lembar yang sudah dinilai. Tanda - = belum dinilai; seluruh siswa kelas dicantumkan.',W0(doc)-28-100),14,y+3);
+ obuKet(doc,['Nilai observasi = jumlah nilai semua aspek dibagi jumlah aspek.','Nilai per lembar = observasi terbaru pada lembar tersebut.','Rata-rata = rata-rata dari lembar yang sudah dinilai.','Tanda "-" = belum dinilai.'],14,y+3,W0(doc)-28-100);
  doc.setTextColor(0);
  var pg=[];R.forEach(function(o){Object.keys(o.per).forEach(function(k){var a=obsPay(o.per[k].r).penguji||o.per[k].r.pengamat||'';if(a&&pg.indexOf(a)<0)pg.push(a)})});
  obuRekapSah(doc,ySum,m,pg.slice(0,2).join(', '));

@@ -62,5 +62,6 @@ const tb2 = tabel.filter((a) => a.head && a.head[0][2] === 'Nama Lengkap').pop()
 T('PDF kelas utuh: 3 baris, kolom awal No NIS Nama Lengkap Kelas, yang kosong bertanda -', saved.length === nPdf + 1 && tb2.body.length === 3 && tb2.head[0].slice(0, 4).join() === 'No,NIS,Nama Lengkap,Kelas' && tb2.body[2][2] === 'Citra' && tb2.body[2][4] === '-');
 const sd = R("(function(){var f=obuSudahDinilai('vario');return [f({id:'1',nama:'Ani',kelas:'XII'}),f({id:'3',nama:'Citra',kelas:'XII'})]})()");
 T('PDF bagian: kolom Nama Lengkap diberi lebar tetap (tidak terpotong per huruf)', tabel.some((a) => a.columnStyles && a.columnStyles[2] && a.columnStyles[2].cellWidth >= 40 && a.head && a.head.length === 2));
+T('keterangan kaki PDF: judul Keterangan dan butir bernomor', teks.filter((x) => x === 'Keterangan:').length >= 2 && teks.some((x) => x.indexOf('1. Nilai observasi = jumlah nilai semua aspek dibagi') === 0) && teks.some((x) => x.indexOf('1. Bagian: A = ') === 0));
 T('daftar form: siswa yang sudah dinilai di lembar itu terdeteksi, yang belum tidak', sd[0] === true && sd[1] === false);
 console.log(ok + ' lulus, ' + bad + ' gagal'); process.exit(bad ? 1 : 0);
