@@ -323,17 +323,25 @@ function obuScanProses(raw){
  return G(true,u.nama+(nn?' · NIS '+nn:'')+' dipilih',true);
 }
 function obuScanSiswa(){abKamera({judul:'Scan barcode siswa',sub:'Observasi UKK',pesan:'Arahkan kamera ke kartu barcode siswa',kait:obuScanProses})}
+/* true bila siswa sudah punya observasi (nilai) pada lembar itu; observasi yang sedang diubah (idAbaikan) tidak dihitung */
+function obuSudahDinilai(lk,idAbaikan){
+ var A=obuVisible().filter(function(r){return obuKey(r)===lk&&r.id!==idAbaikan}),id={},nm={};
+ A.forEach(function(r){if(r.guruId)id[r.guruId]=1;else nm[String(r.guru).trim().toLowerCase()+'|'+r.kelas]=1});
+ return function(u){return !!id[u.id]||!!nm[String(u.nama).trim().toLowerCase()+'|'+u.kelas]};
+}
 function obuFormView(){
  var d=OU.d,h=obuHitung(d,d.lembar),LB=obuLb(d.lembar);
  /* NIS yang masih kosong diisi dari akun siswa terpilih (juga untuk observasi lama atau pilihan yang dipulihkan) */
  if(!d.nis&&d.sel){var su=S.users.find(function(x){return x.id===d.sel});if(su&&typeof akNis==='function')d.nis=akNis(su)}
- var sis=obsOrang('siswa').filter(function(u){return u.kelas===d.kelas||u.id===d.sel});
- var gopt='<option value="">'+(sis.length?'Pilih siswa Kelas '+esc(d.kelas):'Belum ada siswa Kelas '+esc(d.kelas))+'</option>'+sis.map(function(u){return '<option value="'+esc(u.id)+'"'+(d.sel===u.id?' selected':'')+'>'+esc(u.nama)+(u.kelas&&u.kelas!==d.kelas?' ('+esc(u.kelas)+')':'')+'</option>'}).join('')+'<option value="__lain"'+(d.sel==='__lain'?' selected':'')+'>Lainnya (ketik nama)</option>';
+ var sisSemua=obsOrang('siswa').filter(function(u){return u.kelas===d.kelas||u.id===d.sel}),sudah=obuSudahDinilai(d.lembar,d.id);
+ /* siswa yang sudah punya nilai pada lembar/job ini tidak ditampilkan (yang sedang dipilih tetap ada) */
+ var sis=sisSemua.filter(function(u){return u.id===d.sel||!sudah(u)}),tersembunyi=sisSemua.length-sis.length;
+ var gopt='<option value="">'+(sis.length?'Pilih siswa Kelas '+esc(d.kelas):(tersembunyi?'Semua siswa Kelas '+esc(d.kelas)+' sudah dinilai':'Belum ada siswa Kelas '+esc(d.kelas)))+'</option>'+sis.map(function(u){return '<option value="'+esc(u.id)+'"'+(d.sel===u.id?' selected':'')+'>'+esc(u.nama)+(u.kelas&&u.kelas!==d.kelas?' ('+esc(u.kelas)+')':'')+'</option>'}).join('')+'<option value="__lain"'+(d.sel==='__lain'?' selected':'')+'>Lainnya (ketik nama)</option>';
  var kopt=Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(d.kelas===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
  var items=LB.grup.map(function(g){return '<h3 class="obs-group">'+esc(g.g)+'</h3>'+g.items.map(function(it){return obuItemHtml(it,d)}).join('')}).join('');
  return '<div class="row sb"><h2>'+(d.id?'Ubah: ':'Baru: ')+'Observasi UKK</h2><button type="button" class="btn small" data-act="obu-cancel">Batal</button></div>'+obuSlotBar()+obuInfoCard(d.lembar)+
   '<form class="card" data-form="obs-noop">'+obuLembarPilih(d)+
-  '<label class="f">Nama siswa<select data-obu="sel">'+gopt+'</select></label>'+
+  '<label class="f">Nama siswa<select data-obu="sel">'+gopt+'</select>'+(tersembunyi?'<span class="note">'+tersembunyi+' siswa yang sudah punya nilai di lembar ini tidak ditampilkan.</span>':'')+'</label>'+
   (d.sel==='__lain'?'<label class="f">Nama siswa (manual)<input data-obu="nama" maxlength="120" value="'+esc(d.nama)+'"></label>':'')+
   '<div class="two"><label class="f">NIS<input data-obu="nis" maxlength="30" value="'+esc(d.nis)+'"></label><label class="f">Kelas<select data-obu="kelas">'+kopt+'</select></label></div>'+
   '<div class="two"><label class="f">Tanggal<input type="date" data-obu="tanggal" value="'+esc(d.tanggal)+'"></label><label class="f">Penguji<input data-obu="penguji" maxlength="120" value="'+esc(d.penguji)+'"></label></div></form>'+
