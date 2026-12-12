@@ -557,8 +557,8 @@ function obuNisUrut(a,b){
  if(x!==y)return x.length-y.length||(x<y?-1:1);
  return String(a.nama).localeCompare(String(b.nama),'id')}
 var OBU_BELUM='Belum dinilai';
-/* akun contoh bernama "siswa" tidak ikut rekap kelas */
-function obuAkunUmum(nama){return String(nama||'').trim().toLowerCase()==='siswa'}
+/* akun contoh bernama "Siswa" (juga "Siswa XII", "Siswa 1") tidak ikut rekap kelas */
+function obuAkunUmum(nama){return /^siswa(\s+(x|xi|xii|\d{1,2}))?$/i.test(String(nama||'').trim().replace(/\s+/g,' '))}
 function obuRekapData(kel,utuh){
  var M={},arr=[];
  if(utuh)obuRoster(kel).forEach(function(u){
@@ -606,7 +606,7 @@ function obuRekapPdfBagian(doc,R,LBs,m){
   G.forEach(function(){OBU_BAG.forEach(function(b){h2.push(b[0])})});
   var body=R.map(function(o,i){var r=[String(i+1),o.nis||'',o.nama,o.kelas];G.forEach(function(LB){var g=obuBagSiswa(o,LB)||{};OBU_BAG.forEach(function(b){r.push(typeof g[b[0]]==='number'?String(g[b[0]]):'-')})});return r});
   var ft=[{content:'Rata-rata kelas',colSpan:4,styles:{halign:'right'}}];G.forEach(function(LB){var g=obuBagKelas(R,[LB]);OBU_BAG.forEach(function(b){ft.push(g[b[0]]==null?'-':String(g[b[0]]))})});
-  var cs={0:{cellWidth:9,halign:'center'},1:{cellWidth:22,halign:'center'},3:{cellWidth:15,halign:'center'}};for(var i=0;i<G.length*4;i++)cs[4+i]={halign:'center',cellWidth:14};
+  var cs={0:{cellWidth:9,halign:'center'},1:{cellWidth:22,halign:'center'},2:{cellWidth:44},3:{cellWidth:15,halign:'center'}};for(var i=0;i<G.length*4;i++)cs[4+i]={halign:'center',cellWidth:11};
   doc.autoTable({startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:1.5,lineColor:60,lineWidth:.2,textColor:0,valign:'middle'},headStyles:{fillColor:235,textColor:0,fontStyle:'bold',halign:'center',valign:'middle'},footStyles:{fillColor:245,textColor:0,fontStyle:'bold',halign:'center'},showFoot:'lastPage',columnStyles:cs,head:[h1,h2],body:body,foot:[ft]});
   var y2=doc.lastAutoTable.finalY+4;
   doc.setFont('helvetica','normal').setFontSize(8).setTextColor(90).text(doc.splitTextToSize(OBU_BAG.map(function(b){return b[0]+' = '+b[1]}).join('; ')+'. Nilai bagian = rata-rata nilai aspek pada bagian itu (observasi terbaru tiap lembar); "-" = belum dinilai atau lembar tidak memuat bagian itu.',W0(doc)-28),14,y2);doc.setTextColor(0);

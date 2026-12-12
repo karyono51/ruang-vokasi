@@ -52,14 +52,15 @@ const n0 = saved.length; R('obuRekapPdfSiswa("tidak-ada")');
 T('siswa tak dikenal: pesan, tanpa PDF', saved.length === n0 && toasts.length === 2);
 T('tombol kelas dan tombol individu ada di tampilan rekap', /data-act="obu-rekappdf"/.test(R('obuRekapView()')) && /data-act="obu-rekappdf-siswa"/.test(R('obuRekapView()')));
 /* kelas utuh: siswa tanpa nilai ikut tampil, akun bernama "siswa" tidak, urut NIS */
-const peta = [{ id: '3', nama: 'Citra', kelas: 'XII', username: '' }, { id: '2', nama: 'Budi', kelas: 'XII', username: '26102' }, { id: '1', nama: 'Ani', kelas: 'XII', username: '26101' }, { id: '9', nama: 'Siswa', kelas: 'XII', username: '26109' }, { id: '8', nama: 'Dedi', kelas: 'XI', username: '26108' }];
+const peta = [{ id: '3', nama: 'Citra', kelas: 'XII', username: '' }, { id: '2', nama: 'Budi', kelas: 'XII', username: '26102' }, { id: '1', nama: 'Ani', kelas: 'XII', username: '26101' }, { id: '9', nama: 'Siswa XII', kelas: 'XII', username: '2526.2526' }, { id: '7', nama: 'Siswa', kelas: 'XII', username: '26107' }, { id: '8', nama: 'Dedi', kelas: 'XI', username: '26108' }];
 ctx.abSiswaAll = () => peta; ctx.akNis = (u) => u.username;
 const U = JSON.parse(R("JSON.stringify(obuRekapData('XII',true).map(function(o){return [o.nis,o.nama,o.kelas,o.n,o.kat]}))"));
-T('kelas utuh: 3 siswa (tanpa akun siswa dan kelas lain), urut NIS, yang belum dinilai di bawah', U.length === 3 && U[0][1] === 'Ani' && U[1][1] === 'Budi' && U[2][1] === 'Citra');
+T('kelas utuh: 3 siswa (tanpa akun Siswa/Siswa XII dan kelas lain), urut NIS, yang belum dinilai di bawah', U.length === 3 && U[0][1] === 'Ani' && U[1][1] === 'Budi' && U[2][1] === 'Citra');
 T('kelas utuh: siswa tanpa nilai bertanda Belum dinilai', U[2][3] === 0 && U[2][4] === 'Belum dinilai');
 const nPdf = saved.length; R('obuRekapPdfKelas()');
 const tb2 = tabel.filter((a) => a.head && a.head[0][2] === 'Nama Lengkap').pop();
 T('PDF kelas utuh: 3 baris, kolom awal No NIS Nama Lengkap Kelas, yang kosong bertanda -', saved.length === nPdf + 1 && tb2.body.length === 3 && tb2.head[0].slice(0, 4).join() === 'No,NIS,Nama Lengkap,Kelas' && tb2.body[2][2] === 'Citra' && tb2.body[2][4] === '-');
 const sd = R("(function(){var f=obuSudahDinilai('vario');return [f({id:'1',nama:'Ani',kelas:'XII'}),f({id:'3',nama:'Citra',kelas:'XII'})]})()");
+T('PDF bagian: kolom Nama Lengkap diberi lebar tetap (tidak terpotong per huruf)', tabel.some((a) => a.columnStyles && a.columnStyles[2] && a.columnStyles[2].cellWidth >= 40 && a.head && a.head.length === 2));
 T('daftar form: siswa yang sudah dinilai di lembar itu terdeteksi, yang belum tidak', sd[0] === true && sd[1] === false);
 console.log(ok + ' lulus, ' + bad + ' gagal'); process.exit(bad ? 1 : 0);
