@@ -8,16 +8,18 @@ type Titik = [number, number];
 const titik = (o: { lat: number | null; lng: number | null }): Titik | null => (o.lat != null && o.lng != null ? [o.lat, o.lng] : null);
 const warnaBengkel = (b: Bengkel) => !b.siswa.length ? '#8A968F' : WARNA[b.siswa.some(s => s.status === 'luar') ? 'luar' : b.siswa.some(s => s.status === 'belum') ? 'belum' : 'hadir'];
 
-function Kamera({ semua, fokus }: { semua: Bengkel[]; fokus?: Bengkel }) {
+function Kamera({ semua, fokus, ulang }: { semua: Bengkel[]; fokus?: Bengkel; ulang: number }) {
   const map = useMap();
-  const kunci = semua.map(b => b.id).join() + '|' + (fokus?.id ?? '');
+  const kunci = semua.map(b => b.id).join() + '|' + (fokus?.id ?? '') + '|' + ulang;
   useEffect(() => {
     const pas = () => {
       map.invalidateSize();
       const p = (fokus ? [fokus] : semua).map(titik).filter((x): x is Titik => !!x);
-      if (p.length) map.fitBounds(p, { padding: [32, 32], maxZoom: 16 });
+      if (p.length === 1) map.setView(p[0], 16, { animate: false });
+      else if (p.length) map.fitBounds(p, { padding: [32, 32], maxZoom: 16, animate: false });
     };
     pas();
+    const nanti = setTimeout(pas, 300); // tunggu tata letak aplikasi selesai
     // peta dilepas-pasang saat aplikasi menggambar ulang layar
     let lebar = map.getContainer().clientWidth;
     const ro = new ResizeObserver(() => {
@@ -26,7 +28,7 @@ function Kamera({ semua, fokus }: { semua: Bengkel[]; fokus?: Bengkel }) {
       lebar = w;
     });
     ro.observe(map.getContainer());
-    return () => ro.disconnect();
+    return () => { clearTimeout(nanti); ro.disconnect(); };
   }, [map, kunci]);
   return null;
 }
@@ -37,6 +39,7 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
   const [pilih, setPilih] = useState('');
   const [saring, setSaring] = useState<Status | ''>('');
   const [kosong, setKosong] = useState(false);
+  const [ulang, setUlang] = useState(0);
   const unik = (a: string[]) => [...new Set(a.filter(Boolean))].sort();
   const daftarKelas = unik(bengkel.flatMap(b => b.siswa.map(s => s.kelas)));
   const daftarGuru = unik(bengkel.flatMap(b => b.pembimbing.split(', ')));
@@ -67,7 +70,7 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
       </div>
       <MapContainer className="pp-map" center={[-6.9175, 107.6191]} zoom={12} scrollWheelZoom={false}>
         <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap" />
-        <Kamera semua={tampil} fokus={fokus} />
+        <Kamera semua={tampil} fokus={fokus} ulang={ulang} />
         {tampil.map(b => titik(b) && (
           <Circle key={b.id} center={titik(b)!} radius={b.radius} pathOptions={{ color: warnaBengkel(b), weight: 3 }}
             eventHandlers={{ click: () => setPilih(b.id) }}>
@@ -80,6 +83,7 @@ export default function Peta({ tanggal, bengkel }: DataPeta) {
             <Tooltip>{s.nama} {s.masuk}</Tooltip>
           </CircleMarker>)))}
       </MapContainer>
+      <div className="pp-status"><button type="button" onClick={() => setUlang(ulang + 1)}>Pusatkan ke bengkel</button></div>
       {tanpaTitik > 0 && <p className="note">{tanpaTitik} bengkel belum punya koordinat, jadi hanya tampil di daftar.</p>}
       {tampil.length === 0 && <p className="note">Tidak ada penempatan yang cocok pada {tanggal}.</p>}
       {tampil.map(b => (
