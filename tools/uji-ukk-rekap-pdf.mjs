@@ -37,11 +37,11 @@ T('tanpa data: ada pesan dan tidak ada PDF', toasts.length === 1 && !saved.lengt
 isi('Ani', '1', 'vario', 80, '2026-12-01'); isi('Ani', '1', 'cvt', 90, '2026-12-02'); isi('Budi', '2', 'vario', 70, '2026-12-01');
 R('obuRekapPdfKelas()');
 T('PDF kelas tersimpan, A4 mendatar, nama berkas per kelas', saved.length === 1 && saved[0].n === 'Rekap_Nilai_Observasi_UKK_xii.pdf' && saved[0].o === 'landscape');
-const tb = tabel.filter((a) => a.head && a.head[0][1] === 'Nama siswa')[0];
+const tb = tabel.filter((a) => a.head && a.head[0][2] === 'Nama Lengkap')[0];
 T('PDF kelas: hanya lembar yang terpakai jadi kolom (2 lembar)', tb && tb.head[0].length === 4 + 2 + 3);
-T('PDF kelas: satu baris per siswa, nilai dan rata-rata benar', tb && tb.body.length === 2 && tb.body[0][1] === 'Ani' && tb.body[0][4] === '80' && tb.body[0][5] === '90' && tb.body[0][7] === '85' && tb.body[1][5] === '-');
+T('PDF kelas: satu baris per siswa, nilai dan rata-rata benar', tb && tb.body.length === 2 && tb.body[0][2] === 'Ani' && tb.body[0][4] === '80' && tb.body[0][5] === '90' && tb.body[0][7] === '85' && tb.body[1][5] === '-');
 T('PDF kelas: ada baris rata-rata per lembar', tb && tb.foot && tb.foot[0].length >= 5);
-T('PDF kelas: ringkasan kesimpulan 4 baris', tabel.some((a) => a.head && a.head[0][0] === 'Kesimpulan' && a.body.length === 4));
+T('PDF kelas: ringkasan kesimpulan 4 baris + Belum dinilai', tabel.some((a) => a.head && a.head[0][0] === 'Kesimpulan' && a.body.length === 5));
 const key = R("obuRekapData('XII')[0].key");
 R('obuRekapPdfSiswa("' + key + '")');
 T('PDF individu tersimpan, A4 tegak, nama berkas dari nama siswa', saved.length === 2 && saved[1].n === 'Rekap_Observasi_UKK_ani.pdf' && saved[1].o === undefined);
@@ -51,4 +51,15 @@ T('PDF individu: rata-rata per bagian A-D', tabel.some((a) => a.head && a.head[0
 const n0 = saved.length; R('obuRekapPdfSiswa("tidak-ada")');
 T('siswa tak dikenal: pesan, tanpa PDF', saved.length === n0 && toasts.length === 2);
 T('tombol kelas dan tombol individu ada di tampilan rekap', /data-act="obu-rekappdf"/.test(R('obuRekapView()')) && /data-act="obu-rekappdf-siswa"/.test(R('obuRekapView()')));
+/* kelas utuh: siswa tanpa nilai ikut tampil, akun bernama "siswa" tidak, urut NIS */
+const peta = [{ id: '3', nama: 'Citra', kelas: 'XII', username: '' }, { id: '2', nama: 'Budi', kelas: 'XII', username: '26102' }, { id: '1', nama: 'Ani', kelas: 'XII', username: '26101' }, { id: '9', nama: 'Siswa', kelas: 'XII', username: '26109' }, { id: '8', nama: 'Dedi', kelas: 'XI', username: '26108' }];
+ctx.abSiswaAll = () => peta; ctx.akNis = (u) => u.username;
+const U = JSON.parse(R("JSON.stringify(obuRekapData('XII',true).map(function(o){return [o.nis,o.nama,o.kelas,o.n,o.kat]}))"));
+T('kelas utuh: 3 siswa (tanpa akun siswa dan kelas lain), urut NIS, yang belum dinilai di bawah', U.length === 3 && U[0][1] === 'Ani' && U[1][1] === 'Budi' && U[2][1] === 'Citra');
+T('kelas utuh: siswa tanpa nilai bertanda Belum dinilai', U[2][3] === 0 && U[2][4] === 'Belum dinilai');
+const nPdf = saved.length; R('obuRekapPdfKelas()');
+const tb2 = tabel.filter((a) => a.head && a.head[0][2] === 'Nama Lengkap').pop();
+T('PDF kelas utuh: 3 baris, kolom awal No NIS Nama Lengkap Kelas, yang kosong bertanda -', saved.length === nPdf + 1 && tb2.body.length === 3 && tb2.head[0].slice(0, 4).join() === 'No,NIS,Nama Lengkap,Kelas' && tb2.body[2][2] === 'Citra' && tb2.body[2][4] === '-');
+const sd = R("(function(){var f=obuSudahDinilai('vario');return [f({id:'1',nama:'Ani',kelas:'XII'}),f({id:'3',nama:'Citra',kelas:'XII'})]})()");
+T('daftar form: siswa yang sudah dinilai di lembar itu terdeteksi, yang belum tidak', sd[0] === true && sd[1] === false);
 console.log(ok + ' lulus, ' + bad + ' gagal'); process.exit(bad ? 1 : 0);
