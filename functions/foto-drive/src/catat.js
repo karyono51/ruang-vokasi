@@ -31,6 +31,8 @@ export async function catat(callerId, body, key, h) {
 
   const d = body.data || {}, jenis = String(d.jenis || ''), tanggal = String(d.tanggal || '');
   if (!JENIS.includes(jenis) || !/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) throw new Fail('Data tidak valid.', 400);
+  /* HP dipakai bergantian: antrean akun lain tidak boleh berpindah ke pemanggil */
+  if (d.sid && d.sid !== akun.$id) throw new Fail('Catatan ini milik akun lain. Kirim lewat akun pemiliknya.', 403);
   let p;
   try { p = JSON.parse(d.payload || '{}'); } catch (e) { throw new Fail('Data tidak valid.', 400); }
   const hariIni = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); /* WIB */

@@ -8,7 +8,10 @@ const h = { Fail,
   kirim: async (m, p, a, b) => { const k = b && b.documentId || p.split('/').pop(); if (m === 'DELETE') delete docs[k]; else { docs[k] = b.data; if (b.permissions) izin[k] = b.permissions; } } };
 let gagal = 0;
 const cek = (n, ok) => { console.log((ok ? '  ok   ' : '  GAGAL ') + n); if (!ok) gagal++; };
-const kirim = (i, jenis, p, x = {}) => catat('u1', { id: i, data: { jenis, tanggal: hari, sid: 'orang-lain', payload: JSON.stringify(p) }, ...x }, 'k', h).then(() => 200, (e) => e.status);
+const kirim = (i, jenis, p, x = {}) => catat('u1', { id: i, data: { jenis, tanggal: hari, sid: x.sid || 's1', payload: JSON.stringify(p) }, ...x }, 'k', h).then(() => 200, (e) => e.status);
+cek('antrean akun lain ditolak, tidak berpindah pemilik', await kirim('j9', 'jurnal', {}, { sid: 's2' }) === 403 && !docs.j9);
+cek('absen selfie kelas diterima', await kirim('k_' + hari.replace(/-/g, '') + 'ms1', 'absenkelas', { tipe: 'masuk' }) === 200);
+cek('refleksi diterima', await kirim('rfabc123', 'refleksi', { skala: 3 }) === 200);
 cek('absen sendiri diterima', await kirim(id('s1'), 'absen', { tipe: 'masuk' }) === 200);
 cek('pemilik diambil dari akun, bukan kiriman', docs[id('s1')].sid === 's1' && docs[id('s1')].nama === 'Ani');
 cek('siswa hanya diberi izin baca', izin[id('s1')].join() === 'read("user:u1")');
