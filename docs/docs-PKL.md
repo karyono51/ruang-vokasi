@@ -90,3 +90,7 @@ Aturan impor (semua jenis; Guru/Admin; `.xlsx`, `.xls`, `.csv`; maksimal 500 bar
 - **Koreksi absen** (tab Absensi, guru/admin): disimpan di `pkl_nilai` jenis `koreksi`, satu per siswa per tanggal, menggantikan absen hari itu di rekap guru. **Layar siswa belum menampilkan koreksi.**
 - **Shift malam:** pulang sebelum 18 jam sejak masuk dicatat pada tanggal masuk.
 - **Pengingat jurnal:** spanduk, notifikasi selagi aplikasi terbuka, dan berkas kalender (.ics).
+
+## Penulisan absen lewat server
+
+Siswa menulis pkl_catat hanya lewat aksi `catat` di foto-drive (scope users.read, documents.read, documents.write). Koleksi pkl_catat tidak boleh memberi create("users"). GPS dan jam tetap berasal dari HP siswa.

@@ -1,4 +1,5 @@
 import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
+import { catat } from './catat.js';
 import { laporanOrtu, laporanBulan, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
    Runtime Node.js 18+. Execute access: Any (aksi 'laporan', 'bulan', dan 'laporan-foto' terbuka untuk tamu dengan token; semua aksi lain menolak bila tidak login). Scopes: users.read, documents.read.
@@ -147,6 +148,12 @@ async function hapusDok(path, headers) {
   if (!r.ok && r.status !== 404) throw new Fail('Appwrite menolak penghapusan (' + r.status + ').', 502);
 }
 
+async function kirim(method, path, headers, body) {
+  const base = String(process.env.APPWRITE_ENDPOINT || process.env.APPWRITE_FUNCTION_API_ENDPOINT || '').replace(/\/$/, '');
+  const r = await fetch(base + path, { method, headers: { 'X-Appwrite-Project': process.env.APPWRITE_FUNCTION_PROJECT_ID || '', 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+  if (!r.ok && !(method === 'DELETE' && r.status === 404)) throw new Fail(r.status === 409 ? 'Sudah tercatat.' : 'Appwrite menolak penyimpanan (' + r.status + ').', r.status === 409 ? 409 : 502);
+}
+
 async function get(callerId, body, auth, asUser) {
   const fileId = String(body.fileId || ''), lkpdId = String(body.lkpdId || '');
   if (!ID_RE.test(fileId) || !lkpdId || lkpdId.length > 64) throw new Fail('Permintaan tidak valid.', 400);
@@ -260,6 +267,7 @@ export default async ({ req, res, error }) => {
     if (body.action === 'bulan') return res.json(await laporanBulan(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
+    if (body.action === 'catat') return res.json(await catat(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
     if (body.action === 'upload') return res.json(await upload(callerId, body, req.headers['x-appwrite-key']));
     if (body.action === 'getsoal') return res.json(await getSoal(body));
     if (body.action === 'ping') return res.json(await ping());

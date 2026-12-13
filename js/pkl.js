@@ -87,6 +87,12 @@ function pkPump(){
   })(j[0],j[1],j[2]);
  }
 }
+/* Tulisan siswa ke pkl_catat lewat Function (aksi 'catat'). false = Function lama, pakai jalur langsung. */
+async function pkLewatServer(p){
+ if(isStaff()||typeof ldCall!=='function')return false;
+ try{await ldCall(p);return true}
+ catch(e){if(/Aksi tidak dikenal|could not be found/.test(e.message||''))return false;if(e.status===409)e.code=409;throw e}
+}
 async function pkRemote(k,o){
  if(!Cloud.on||!Cloud.db)return true;
  var col=PKC[k];
@@ -95,8 +101,9 @@ async function pkRemote(k,o){
   /* siswa mengubah jurnal dari salinan lama (juga dari antrean offline): catatan guru di server dipertahankan */
   if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await Cloud.db.getDocument(CFG.DB,col,o.id));['cat','verif','diberi'].forEach(function(x){if(s[x])o[x]=s[x]})}
   var data=pkPack(k,o);
+  var kirim=async function(){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:o.id,data:data}))await Cloud.db.createDocument(CFG.DB,col,o.id,data)};
   if(!o.r){
-   try{await Cloud.db.createDocument(CFG.DB,col,o.id,data)}
+   try{await kirim()}
    catch(e){
     if(e&&e.code===409){
      /* absen selfie kelas (k_...) dan absen PKL (p_...) memakai ID tetap per siswa+tanggal+jenis (<k|p>_YYYYMMDD<m|p|i|s><sid>): 409 berarti sudah ada catatan jenis itu.
@@ -105,7 +112,7 @@ async function pkRemote(k,o){
      await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
     }else throw e}
    o.r=1;
-  }else await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
+  }else if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:o.id,data:data}))await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
   o.d=0;delete o.err;pkSaveLocal();return true;
  }catch(e){o.err=(e&&e.message)||'gagal';pkSaveLocal();return false}
 }
@@ -167,7 +174,7 @@ async function pkDel(k,id){
  if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
  var a=PK.D[k],i=a.findIndex(function(x){return x.id===id});if(i<0)return;
  var o=a[i];a.splice(i,1);pkSaveLocal();
- if(Cloud.on&&o.r){var ok=await Cloud.remove(PKC[k],id);if(!ok){a.push(o);pkSaveLocal()}}
+ if(Cloud.on&&o.r){var ok=false;try{ok=PKC[k]==='pkl_catat'&&await pkLewatServer({action:'catat',id:id,hapus:1})||await Cloud.remove(PKC[k],id)}catch(e){toast(e.message)}if(!ok){a.push(o);pkSaveLocal()}}
 }
 
 /* ---------- Orang dan tempat ---------- */

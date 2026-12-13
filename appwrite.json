@@ -1593,7 +1593,6 @@
       "enabled": true,
       "documentSecurity": true,
       "$permissions": [
-        "create(\"users\")",
         "read(\"label:guru\")",
         "read(\"label:admin\")",
         "update(\"label:guru\")",

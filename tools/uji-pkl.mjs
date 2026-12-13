@@ -232,7 +232,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   console.log('Selfie ke Drive (foto-drive)');
   {
     const calls = [];
-    const ld = async (p) => { calls.push(p); if (p.action === 'upload') return { ok: true, fileId: 'FILEIDABC123' }; if (p.action === 'getpkl') return { ok: true, data: 'data:image/jpeg;base64,ZZZ' }; throw new Error('?'); };
+    const ld = async (p) => { calls.push(p); if (p.action === 'upload') return { ok: true, fileId: 'FILEIDABC123' }; if (p.action === 'getpkl') return { ok: true, data: 'data:image/jpeg;base64,ZZZ' }; throw new Error('Aksi tidak dikenal.'); };
     let d = boot({ peran: 'siswa', cloud: true, ctx: { ldCall: ld } }); let x = d.ctx;
     x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas());
     x.PK.f = { fotoLangsung: true, fotoTgl: x.pkToday(), tipe: 'masuk', foto: 'data:image/jpeg;base64,QQ==', cat: '' }; x.PK.gps = { lat: -6.9175, lng: 107.6191, acc: 20 }; x.pkAbsenKirim(); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
@@ -252,6 +252,12 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     let aktif = 0, maks = 0; x.ldCall = async () => { aktif++; maks = Math.max(maks, aktif); await new Promise((r) => setImmediate(r)); aktif--; return { ok: true, data: 'data:image/jpeg;base64,A' }; };
     bnyk.forEach((a) => x.pkFotoSrc(a)); for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
     T('pengambilan foto dari Drive dibatasi 3 sekaligus', maks > 0 && maks <= 3, maks);
+    {
+      const lewat = [], e = boot({ peran: 'siswa', cloud: true, ctx: { ldCall: async (p) => { lewat.push(p); return { ok: true }; } } }), y = e.ctx;
+      y.PK.D.tempat.push(tempat()); y.PK.D.tugas.push(tugas());
+      y.PK.f = { tipe: 'izin', foto: '', cat: 'acara keluarga' }; y.PK.gps = null; y.pkAbsenKirim(); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
+      T('absen siswa dikirim lewat aksi catat, bukan ditulis langsung', lewat.some((p) => p.action === 'catat') && e.log.create.length === 0 && y.PK.D.absen[0].r === 1, lewat);
+    }
     // fungsi belum dipasang: selfie tetap di payload
     d = boot({ peran: 'siswa', cloud: true, ctx: { ldCall: async () => { const e = new Error('Function with the requested ID could not be found'); e.code = 404; throw e; } } }); x = d.ctx;
     x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas());
@@ -487,7 +493,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   const P = (id) => K[id].$permissions.map((p) => p.replace(/\\"/g, '"'));
   T('appwrite.json: koleksi pkl, pkl_catat, pkl_nilai ada', !!K.pkl && !!K.pkl_catat && !!K.pkl_nilai);
   T('pkl: semua pengguna boleh baca, hanya guru/admin menulis', P('pkl').includes('read("users")') && !P('pkl').some((p) => /^(create|update|delete)\("users"\)/.test(p)) && P('pkl').includes('create("label:guru")'));
-  T('pkl_catat: siswa boleh membuat; document security aktif; baca hanya guru/admin', K.pkl_catat.documentSecurity === true && P('pkl_catat').includes('create("users")') && !P('pkl_catat').includes('read("users")') && P('pkl_catat').includes('read("label:guru")'));
+  T('pkl_catat: siswa tidak membuat langsung; document security aktif; baca hanya guru/admin', K.pkl_catat.documentSecurity === true && !P('pkl_catat').includes('create("users")') && !P('pkl_catat').includes('read("users")') && P('pkl_catat').includes('read("label:guru")'));
   T('pkl_nilai: tidak ada izin untuk siswa (users)', !P('pkl_nilai').some((p) => /"users"/.test(p)) && K.pkl_nilai.documentSecurity === false);
   const kol = (id) => K[id].attributes.map((a) => a.key).join();
   T('ketiga koleksi punya kolom jenis, sekolah, nama, ts, oleh, sid, tanggal, payload', ['pkl', 'pkl_catat', 'pkl_nilai'].every((id) => kol(id) === 'jenis,sekolah,nama,ts,oleh,sid,tanggal,payload'));
