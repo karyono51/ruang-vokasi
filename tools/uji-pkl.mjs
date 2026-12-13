@@ -302,7 +302,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     d.klik('pkl-pdf-nilai', { v: 's1' }); T('siswa tidak bisa mencetak daftar nilai', saved.length === s0 + 1);
     T('tombol PDF jurnal ada di tampilan siswa', /pkl-pdf-jurnal/.test(x.viewPkl()));
     d = boot({ peran: 'guru', ctx: pdfCtx }); x = d.ctx; x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas()); x.PK.D.nilai.push({ id: 'n1', sid: 's1', nama: 'Ani', tp1: 80, r: 1 });
-    x.PK.tab = 'nilai'; const vn = x.viewPkl(); x.PK.tab = 'rekap'; const vr = x.viewPkl();
+    x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl();
     T('tombol PDF ada di tab Nilai (per siswa dan semua) dan tab Rekap (Nilai, Jurnal)', /pkl-pdf-nilai" data-v="s1"/.test(vn) && /PDF semua nilai/.test(vn) && /pkl-pdf-nilai" data-v="s1">Nilai/.test(vr) && /pkl-pdf-jurnal" data-v="s1">Jurnal/.test(vr));
     d = boot({ peran: 'guru' }); d.ctx.PK.D.nilai.push({ id: 'n1', sid: 's1', tp1: 80 }); d.klik('pkl-pdf-nilai', { v: 's1' });
     T('pustaka PDF belum termuat: pesan, tanpa galat', d.log.toast.some((m) => /Pustaka PDF/.test(m)));

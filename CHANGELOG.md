@@ -1,3 +1,9 @@
+## 13 Des 2026: Nilai dan Jurnal ke React
+- Daftar di `react/src/Nilai.tsx` dan `react/src/Jurnal.tsx` (tampilan guru).
+
+## 13 Des 2026: Monitoring ke React
+- Daftar monitoring kini di `react/src/Kunjungan.tsx`.
+
 ## 13 Des 2026: Penempatan ke React, saringan rombel dan Pilih semua
 - Daftar penempatan kini di `react/src/Tugas.tsx`. Penempatan cepat mendapat saringan rombel dan tombol Pilih semua.
 
