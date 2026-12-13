@@ -10,7 +10,9 @@
 var PKC={tempat:'pkl',tugas:'pkl',absen:'pkl_catat',jurnal:'pkl_catat',kunjungan:'pkl_nilai',nilai:'pkl_nilai',cek:'pkl_nilai',koreksi:'pkl_nilai',setelan:'pkl'};
 var PKKEY='tbsm-pkl',PKFOTO=40000;
 var PKD={cache:{},loading:{},failed:{},q:[],run:0,off:false,tm:0};
-var PK={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[]},loaded:false,loading:false,err:[],tab:'tempat',mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
+/* tab PKL diingat selama sesi peramban, agar muat ulang tidak kembali ke Tempat PKL */
+function pkTabTersimpan(){try{return sessionStorage.getItem('pkTab')||'tempat'}catch(e){return 'tempat'}}
+var PK={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
 ICO.pkl='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>';
 var PK_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var PK_CEK=[['pembekalan','Pembekalan PKL selesai'],['pks','Naskah perjanjian kerja sama ditandatangani'],['jaminan','Jaminan kesehatan dan keselamatan kerja tercantum di naskah'],
@@ -756,6 +758,7 @@ function pkRingkas(){
 }
 function pkStaffView(){
  if(PK.tab==='setelan'&&actRole()!=='admin')PK.tab='tempat';
+ try{sessionStorage.setItem('pkTab',PK.tab)}catch(e){}
  var f={tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(pkTabTampak);
  return pkMenuHtml()+f()+pkRingkas();

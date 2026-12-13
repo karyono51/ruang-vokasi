@@ -1,3 +1,6 @@
+## 13 Des 2026: Tab PKL tidak kembali ke awal saat dimuat ulang
+- Tab PKL terakhir disimpan di `sessionStorage`.
+
 ## 13 Des 2026: Absensi ke React
 - Daftar hadir harian dan catatan absen guru kini di `react/src/Absen.tsx`.
 
