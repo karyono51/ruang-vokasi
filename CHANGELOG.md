@@ -1,3 +1,6 @@
+## 13 Des 2026: Kelengkapan dan Rekap ke React, Simpan/Batal di bawah formulir
+- `react/src/Cek.tsx` dan `react/src/RekapSiswa.tsx`. Tombol Simpan/Batal formulir PKL kini di bawah.
+
 ## 13 Des 2026: Nilai dan Jurnal ke React
 - Daftar di `react/src/Nilai.tsx` dan `react/src/Jurnal.tsx` (tampilan guru).
 

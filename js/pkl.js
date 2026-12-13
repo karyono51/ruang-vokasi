@@ -415,11 +415,11 @@ function pkAksiAtas(aksi,label){
 }
 function pkFormView(){
  var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
- var h='<div class="card"><b>'+esc(PK_JUDUL[k]||k)+(f.id?' · ubah':' · baru')+'</b>'+pkAksiAtas('pkl-save','Simpan');
+ var h='<div class="card"><b>'+esc(PK_JUDUL[k]||k)+(f.id?' · ubah':' · baru')+'</b>';
  if(k==='jurnalcat'&&f.uraian)h+='<div class="note">'+esc(f.tanggal)+' · '+esc(f.unit||'')+' · '+esc(f.uraian)+'</div>';
  h+=F.map(function(fl){return pkField(fl,f[fl.k],f)+(k==='tempat'&&fl.k==='lng'?pkLokTools():'')+(k==='tempat'&&fl.k==='pksSelesai'?pkSuratTools(f):'')}).join('');
  if(k==='nilai')h+='<div class="note" id="pk-na">'+pkNilaiTeks(f)+'</div>';
- return h+'</div>';
+ return h+pkAksiAtas('pkl-save','Simpan')+'</div>';
 }
 function pkNilaiTeks(f){var v=pkNilaiAkhir(f);return v==null?'Nilai akhir: isi minimal satu TP (rata-rata keempat TP).':'Nilai akhir (rata-rata TP yang terisi): <b>'+v+'</b> · '+pkPredikat(v)}
 
@@ -888,12 +888,16 @@ function pkTabNilai(){
   pkReact('nilai','pk-nilai')+'</div>';
 }
 function pkCekOf(sid){return pkById('cek','cek_'+sid)}
+function pkCekData(){
+ var L=PK._cek||{G:[],kosong:''};
+ return {kosong:L.kosong,daftar:PK_CEK.map(function(x){return [x[0],x[1]]}),siswa:L.G.map(function(g){var c=pkCekOf(g.sid)||{items:{}};
+  return {sid:g.sid,nama:pkNm(g),tempat:pkTempatNama(g.tempatId),items:PK_CEK.map(function(x){return !!(c.items&&c.items[x[0]])})};
+ })};
+}
 function pkTabCek(){
  var G0=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(function(a,b){return pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('cek',G0),G=Z.list;
- return '<div class="card"><b>Kelengkapan PKL per siswa</b><div class="note">Centang saat dokumen atau tahapan sudah terpenuhi. Tersimpan otomatis.</div>'+(typeof pkoBar==='function'?pkoBar('cek'):'')+Z.bar+(G.length?G.map(function(g){
-  var c=pkCekOf(g.sid)||{items:{}},n=PK_CEK.filter(function(x){return c.items&&c.items[x[0]]}).length;
-  return '<details style="padding:6px 0;border-top:1px solid var(--line)"><summary><b>'+esc(pkNm(g))+'</b> <span class="note">'+esc(pkTempatNama(g.tempatId))+'</span> '+pkPill(n===PK_CEK.length?'ok':'plain',n+'/'+PK_CEK.length)+'</summary>'+
-   PK_CEK.map(function(x){return '<label class="row" style="gap:8px;padding:4px 0"><input type="checkbox" data-pkcek="'+esc(g.sid)+'" data-i="'+x[0]+'"'+(c.items&&c.items[x[0]]?' checked':'')+'><span class="note">'+esc(x[1])+'</span></label>'}).join('')+'</details>'}).join(''):'<div class="note">'+(G0.length?'Tidak ada siswa yang cocok dengan saringan.':'Belum ada penempatan.')+'</div>')+'</div>';
+ PK._cek={G:G,kosong:G0.length?'Tidak ada siswa yang cocok dengan saringan.':'Belum ada penempatan.'};
+ return '<div class="card"><b>Kelengkapan PKL per siswa</b><div class="note">Centang saat dokumen atau tahapan sudah terpenuhi. Tersimpan otomatis.</div>'+(typeof pkoBar==='function'?pkoBar('cek'):'')+Z.bar+pkReact('cek','pk-cek')+'</div>';
 }
 function pkRekapBaris(){
  var T=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}),ada={};
@@ -906,12 +910,16 @@ function pkRekapBaris(){
   return {g:g,r:r,nis:pkNisSiswa(pkUser(g.sid)),nama:pkNm(g),kelas:pkKl(g),nilai:n?pkNilaiAkhir(n):null,jurnal:pkList('jurnal').filter(function(x){return x.sid===g.sid}).length,cek:nc,guru:gu?gu.nama:(g.guruNama||'')};
  }).sort(pkBandingNis);
 }
+function pkRekapData(){
+ return {baris:(PK._rekap||[]).map(function(x){return {sid:x.g.sid,nis:String(x.nis||'-'),nama:x.nama||'',kelas:x.kelas||'',tempat:x.g.stub?'-':pkTempatNama(x.g.tempatId),stub:!!x.g.stub,
+  angka:[x.r.hadir,x.r.izin,x.r.sakit,x.r.alpa,x.r.luar,x.jurnal,x.cek+'/'+PK_CEK.length,x.nilai==null?'-':x.nilai]}})};
+}
 function pkTabRekap(){
  var R0=pkRekapBaris(),Z=pkSaring('rekap',R0,function(x){return x.g}),R=Z.list;
+ PK._rekap=R;
  return '<div class="card"><b>Kehadiran bulanan</b>'+pkReact('rekap','pk-bulanan')+'</div><div class="card"><b>Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':'')+'</b><div class="row"><button type="button" class="btn small primary" data-act="pkl-xls">Unduh Excel</button></div>'+(typeof pkoBar==='function'?pkoBar('rekap'):'')+Z.bar+
   '<div class="note">Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS. Tanpa keterangan = hari kerja bengkel sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).</div>'+
-  '<div class="akd-twrap"><table class="akd-tbl akd-tbl-l"><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Tempat</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>T.ket</th><th>Di luar lokasi</th><th>Jurnal</th><th>Kelengkapan</th><th>Nilai</th><th>PDF</th></tr></thead><tbody>'+
-  (R.length?R.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.nis||'-')+'</td><td>'+esc(x.nama)+'</td><td>'+esc(x.kelas)+'</td><td>'+(x.g.stub?'-':esc(pkTempatNama(x.g.tempatId)))+'</td><td>'+x.r.hadir+'</td><td>'+x.r.izin+'</td><td>'+x.r.sakit+'</td><td>'+x.r.alpa+'</td><td>'+x.r.luar+'</td><td>'+x.jurnal+'</td><td>'+x.cek+'/'+PK_CEK.length+'</td><td>'+(x.nilai==null?'-':x.nilai)+'</td><td>'+(x.g.stub?'-':'<button type="button" class="btn small" data-act="pkl-pdf-nilai" data-v="'+esc(x.g.sid)+'">Nilai</button> <button type="button" class="btn small" data-act="pkl-pdf-jurnal" data-v="'+esc(x.g.sid)+'">Jurnal</button>')+'</td></tr>'}).join(''):'<tr><td colspan="14">Belum ada siswa.</td></tr>')+'</tbody></table></div></div>';
+  pkReact('rekapsiswa','pk-rekapsiswa')+'</div>';
 }
 function pkXls(){
  if(typeof XLSX==='undefined'){toast('Pustaka Excel belum termuat.');return}
@@ -1227,7 +1235,7 @@ function pkReact(metode,id){
  setTimeout(function(){
   var slot=document.getElementById(id);if(!slot)return;
   var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));slot.appendChild(el);
-  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():pkCepatData())},function(e){el.textContent=e.message});
+  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='rekapsiswa'?pkRekapData():pkCepatData())},function(e){el.textContent=e.message});
  },0);
  return '<div id="'+id+'"></div>';
 }

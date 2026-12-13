@@ -134,7 +134,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-20', tempatId: tb.id, guruId: 'g1', mode: 'luring', temuan: 'Sesuai' }; x.pkSimpan(); await Promise.resolve(); await Promise.resolve();
   T('kunjungan tersimpan dan jadi kunjungan terakhir (6 hari lalu)', x.PK.D.kunjungan.length === 1 && x.pkKunjunganAkhir(tb.id).tanggal === '2026-11-20' && x.pkHariSejak('2026-11-20') === 6);
   for (const tab of ['tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap']) { x.PK.tab = tab; const v = x.viewPkl(); T('tampilan guru tab ' + tab + ' tampil tanpa galat', typeof v === 'string' && /pkl-tab/.test(v) && v.length > 400); }
-  x.PK.tab = 'rekap'; T('rekap memuat siswa, tempat, nilai 100, kelengkapan 1/11', /Ani/.test(x.viewPkl()) && />100</.test(x.viewPkl()) && /1\/11/.test(x.viewPkl()));
+  x.PK.tab = 'rekap'; T('rekap memuat siswa, tempat, nilai 100, kelengkapan 1/11', !!x.viewPkl() && /"Ani"/.test(JSON.stringify(x.pkRekapData())) && x.pkRekapData().baris.some((b) => b.angka.includes(100) && b.angka.includes('1/11')));
   x.PK.tab = 'tempat'; T('tempat berkuota penuh, perjanjian, dan perlu monitoring tampil', !!x.viewPkl() && /Perjanjian/.test(JSON.stringify(x.pkTempatData())) && /CV Bintang/.test(JSON.stringify(x.pkTempatData())));
   b.klik('pkl-new', { k: 'tugas' }); T('klik + Penempatan membuka form', x.PK.mode === 'form' && x.PK.fk === 'tugas');
   const fv = x.viewPkl(); T('form penempatan: pilihan siswa, tempat, guru', /Ani/.test(fv) && /CV Bintang/.test(fv) && /Pak Guru/.test(fv) && /pkl-save/.test(fv));
@@ -302,8 +302,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     d.klik('pkl-pdf-nilai', { v: 's1' }); T('siswa tidak bisa mencetak daftar nilai', saved.length === s0 + 1);
     T('tombol PDF jurnal ada di tampilan siswa', /pkl-pdf-jurnal/.test(x.viewPkl()));
     d = boot({ peran: 'guru', ctx: pdfCtx }); x = d.ctx; x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas()); x.PK.D.nilai.push({ id: 'n1', sid: 's1', nama: 'Ani', tp1: 80, r: 1 });
-    x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl();
-    T('tombol PDF ada di tab Nilai (per siswa dan semua) dan tab Rekap (Nilai, Jurnal)', /pkl-pdf-nilai" data-v="s1"/.test(vn) && /PDF semua nilai/.test(vn) && /pkl-pdf-nilai" data-v="s1">Nilai/.test(vr) && /pkl-pdf-jurnal" data-v="s1">Jurnal/.test(vr));
+    x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl(), rk = x.pkRekapData().baris;
+    T('tombol PDF ada di tab Nilai (per siswa dan semua) dan tab Rekap (Nilai, Jurnal)', /pkl-pdf-nilai" data-v="s1"/.test(vn) && /PDF semua nilai/.test(vn) && vr.includes('id="pk-rekapsiswa"') && rk.some((b) => b.sid === 's1' && !b.stub));
     d = boot({ peran: 'guru' }); d.ctx.PK.D.nilai.push({ id: 'n1', sid: 's1', tp1: 80 }); d.klik('pkl-pdf-nilai', { v: 's1' });
     T('pustaka PDF belum termuat: pesan, tanpa galat', d.log.toast.some((m) => /Pustaka PDF/.test(m)));
   }
@@ -464,8 +464,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const v = x.viewPkl();
     T('judul PKL gaya Akademik di paling atas: nama tab, sekolah, dan menu tab', v.indexOf('<div class="pk-judul">') === 0 && /akd-crumb">Praktik Kerja Lapangan<.*<h2>Tempat PKL</.test(v) && /SMKS Medina Bandung/.test(v) && /akd-tabs pk-tabs/.test(v), v.slice(0, 300));
     b.klik('pkl-new', { k: 'tempat' }); x.PK.msg = 'Lengkapi: Nama dunia kerja';
-    const f = x.viewPkl(), iS = f.indexOf('data-act="pkl-save"'), iF = f.indexOf('<label class="f">'), iE = f.indexOf('Lengkapi: Nama');
-    T('formulir: Simpan dan Batal di atas semua isian, pesan galat tepat di bawahnya, tidak ada tombol Simpan ganda di bawah', iS > -1 && iS < iF && iE > iS && iE < iF && f.split('data-act="pkl-save"').length === 2, [iS, iE, iF]);
+    const f = x.viewPkl(), iS = f.indexOf('data-act="pkl-save"'), iF = f.lastIndexOf('<label class="f">'), iE = f.indexOf('Lengkapi: Nama');
+    T('formulir: Simpan dan Batal di bawah semua isian, pesan galat tepat di bawahnya, hanya satu tombol Simpan', iS > -1 && iS > iF && iE > iS && f.split('data-act="pkl-save"').length === 2, [iS, iE, iF]);
     b.klik('pkl-cancel');
     const bs = boot({ peran: 'siswa', ctx: { schNama: () => 'SMKS Medina Bandung' } }), xs = bs.ctx;
     xs.PK.D.tempat.push(tempat()); xs.PK.D.tugas.push(tugas()); xs.PK.msg = ''; xs.PK.mode = 'absen'; xs.PK.f = { fotoLangsung: true, fotoTgl: xs.pkToday(), tipe: 'masuk', foto: '', cat: '' };

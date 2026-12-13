@@ -8,6 +8,8 @@ import Tugas, { type DataTugas } from './Tugas';
 import Kunjungan, { type DataKunjungan } from './Kunjungan';
 import Nilai, { type DataNilai } from './Nilai';
 import Jurnal, { type DataJurnal } from './Jurnal';
+import Cek, { type DataCek } from './Cek';
+import RekapSiswa, { type DataRekapSiswa } from './RekapSiswa';
 import Rekap, { type DataRekap } from './Rekap';
 import Tempatkan, { type DataTempatkan } from './Tempatkan';
 import type { DataPeta } from './tipe';
@@ -29,6 +31,8 @@ function pasang(el: Element, isi: React.ReactNode) {
   kunjungan: (el: Element, d: DataKunjungan) => pasang(el, <Kunjungan {...d} />),
   nilai: (el: Element, d: DataNilai) => pasang(el, <Nilai {...d} />),
   jurnal: (el: Element, d: DataJurnal) => pasang(el, <Jurnal {...d} />),
+  cek: (el: Element, d: DataCek) => pasang(el, <Cek {...d} />),
+  rekapsiswa: (el: Element, d: DataRekapSiswa) => pasang(el, <RekapSiswa {...d} />),
   rekap: (el: Element, d: DataRekap) => pasang(el, <Rekap {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };
