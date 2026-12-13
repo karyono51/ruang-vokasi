@@ -470,7 +470,8 @@ function pkLokGps(){
 /* "-6.9175, 107.6191" atau tautan Google Maps lengkap (…@-6.9,107.6,17z, …!3d-6.9!4d107.6, ?q=-6.9,107.6) di kolom Lintang dipecah otomatis ke Lintang dan Bujur.
    Tautan pendek (maps.app.goo.gl) tidak bisa dibaca dari peramban: pkLokPendek memberi tahu agar koordinatnya disalin dari Maps. */
 function pkLokTempel(v){
- var t=String(v||'').trim(),m=null;
+ var t=String(v||'').replace(/[()]/g,'').trim(),m=null,h=/https?:\/\/\S+/i.exec(t);
+ if(h)t=h[0];
  if(/^https?:\/\//i.test(t)){
   var u=t;try{u=decodeURIComponent(t)}catch(e){}
   m=/!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/.exec(u)||/@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/.exec(u)||/[?&](?:q|ll|query|center|destination)=(-?\d{1,2}(?:\.\d+)?)[,+](-?\d{1,3}(?:\.\d+)?)/.exec(u);
@@ -479,15 +480,21 @@ function pkLokTempel(v){
  var la=+m[1].replace(',','.'),ln=+m[2].replace(',','.');
  return Math.abs(la)<=90&&Math.abs(ln)<=180?[la,ln]:null;
 }
-function pkLokPendek(v){return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(v||'').trim())}
+function pkLokPendek(v){return /https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(v||''))}
+/* tautan pendek dibaca lewat fungsi foto-drive */
+function pkLokBuka(v){
+ if(typeof Cloud==='undefined'||!Cloud.on||typeof ldCall!=='function')return Promise.reject(new Error('Tautan pendek butuh koneksi ke server. Salin angka koordinatnya.'));
+ return ldCall({action:'peta',url:String(v).trim()}).then(function(r){return [r.lat,r.lng]},function(e){throw /Aksi tidak dikenal/.test(e.message)?new Error('Fungsi foto-drive belum diperbarui. Deploy ulang dulu.'):e});
+}
 /* isian cepat koordinat di daftar Tempat PKL: simpan langsung tanpa membuka formulir */
 function pkKoordSimpan(id){
  if(isLihat()){toast('Peran ini hanya dapat melihat data.');return}
  var o=pkById('tempat',id),v=(PK.kq&&PK.kq[id])||'';if(!o)return;
  var tp=pkLokTempel(v);
- if(!tp){toast(pkLokPendek(v)?'Tautan pendek tidak bisa dibaca di sini. Buka tautannya di Google Maps, lalu salin koordinatnya (tekan lama pada titik).':'Koordinat tidak terbaca. Tempel angka seperti -6.9175, 107.6191 atau tautan Google Maps lengkap.');return}
+ if(!tp&&pkLokPendek(v)){toast('Membaca tautan…');return pkLokBuka(v).then(function(p){PK.kq[id]=p.join(', ');return pkKoordSimpan(id)},function(e){toast(e.message)})}
+ if(!tp){toast('Koordinat tidak terbaca. Tempel angka seperti -6.9175, 107.6191 atau tautan Google Maps lengkap.');return}
  o.lat=+tp[0].toFixed(6);o.lng=+tp[1].toFixed(6);delete PK.kq[id];
- return pkPut('tempat',o).then(function(){toast('Koordinat '+(o.nama||'tempat')+' tersimpan.');render()});
+ return pkPut('tempat',o).then(function(ok){toast('Koordinat '+(o.nama||'tempat')+(ok?' tersimpan.':' baru tersimpan di HP ini, belum terkirim: '+(o.err||'gagal')));render()});
 }
 function pkLeaflet(cb){
  if(typeof window!=='undefined'&&window.L&&window.L.map)return cb(true);
@@ -1070,6 +1077,8 @@ function pkFormBuka(k,id){
  var sk=k;PK.fk=k;PK.msg='';PK.lokMsg='';
  var rec=id?pkById(k==='jurnalcat'?'jurnal':k,id):null;
  PK.f=rec?Object.assign({},rec):Object.assign({},pkDefault(k));
+ /* 0,0 = belum diisi: kosongkan agar tempelan tidak menyambung ke angka 0 */
+ if(k==='tempat'&&+PK.f.lat===0&&+PK.f.lng===0){PK.f.lat='';PK.f.lng=''}
  PK.mode='form';render();
 }
 function pkSimpan(){
@@ -1092,7 +1101,14 @@ function pkSimpan(){
   var tp2=pkById('tempat',o.tempatId);if(tp2&&tp2.kuota&&o.status==='aktif'){var terisi=pkList('tugas').filter(function(x){return x.tempatId===o.tempatId&&x.status==='aktif'&&x.id!==o.id}).length;if(terisi>=+tp2.kuota){PK.msg='Kuota tempat ini ('+tp2.kuota+') sudah penuh.';return render()}}
  }
  if(k==='tempat'&&!o.dibuatOleh&&!pkById('tempat',o.id)&&me&&me.id)o.dibuatOleh=me.id;
- if(k==='tempat'){['lat','lng'].forEach(function(x){if(o[x]!==''&&o[x]!=null){var n=+String(o[x]).replace(',','.');if(isNaN(n)){PK.msg='Koordinat harus berupa angka.';o.__bad=1}else o[x]=n}else delete o[x]});if(o.__bad)return render();
+ if(k==='tempat'){
+  /* tempelan di salah satu kolom (pasangan angka atau tautan) dipecah saat simpan */
+  var teks=[o.lat,o.lng].map(function(x){return String(x==null?'':x).trim()}),bukan=teks.filter(function(x){return x&&isNaN(+x.replace(',','.'))})[0];
+  if(bukan){var ps=pkLokTempel(bukan);if(ps){o.lat=ps[0];o.lng=ps[1]}else if(pkLokPendek(bukan)){var fm=PK.f;PK.msg='Membaca tautan…';render();
+    return pkLokBuka(bukan).then(function(p){if(PK.f!==fm||PK.mode!=='form')return;fm.lat=p[0];fm.lng=p[1];pkSimpan()},function(e){if(PK.f===fm){PK.msg=e.message;render()}})}
+   else{PK.msg='Koordinat tidak terbaca. Contoh: -6.9175, 107.6191';return render()}}
+  if(+o.lat===0&&+o.lng===0){o.lat='';o.lng=''}
+  ['lat','lng'].forEach(function(x){if(o[x]!==''&&o[x]!=null){var n=+String(o[x]).replace(',','.');if(isNaN(n)){PK.msg='Koordinat harus berupa angka.';o.__bad=1}else o[x]=n}else delete o[x]});if(o.__bad)return render();
   if(o.kuota!==''&&o.kuota!=null)o.kuota=+o.kuota;else delete o.kuota;o.radius=+o.radius||200}
  if(k==='jurnal'||k==='jurnalcat'){
   if(k==='jurnal'){o.sid=o.sid||me.id;if(!isStaff()){o.nama=me.nama;o.kelas=me.kelas||''}var t3=pkTugasSiswa(o.sid);o.tempatId=o.tempatId||(t3&&t3.tempatId)||''}

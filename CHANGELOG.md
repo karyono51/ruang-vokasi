@@ -1,3 +1,9 @@
+## 13 Des 2026: Tautan pendek Google Maps
+- Aksi `peta` di foto-drive (perlu deploy ulang fungsi). Guru/admin bisa menempel `maps.app.goo.gl`.
+
+## 13 Des 2026: Koordinat tempel tidak tersimpan
+- Koordinat 0,0 dikosongkan di formulir; tempelan dipecah saat Simpan; pesan khusus tautan pendek; gagal kirim tidak lagi disebut tersimpan.
+
 ## 13 Des 2026: Tab PKL tidak kembali ke awal saat dimuat ulang
 - Tab PKL terakhir disimpan di `sessionStorage`.
 

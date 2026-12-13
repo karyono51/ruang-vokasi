@@ -25,7 +25,7 @@ assert.ok(c.pkLokPendek('https://maps.app.goo.gl/abc123') && !c.pkLokPendek('-6.
 
 // isian cepat
 PK.kq.t1 = 'https://maps.app.goo.gl/abc';
-await c.pkKoordSimpan('t1');
+await await c.pkKoordSimpan('t1');
 assert.ok(!disimpan.length && /Tautan pendek/.test(pesan.pop()), 'tautan pendek: tidak disimpan, ada petunjuk');
 PK.kq.t1 = 'ngawur'; await c.pkKoordSimpan('t1');
 assert.ok(!disimpan.length && /tidak terbaca/.test(pesan.pop()), 'teks ngawur ditolak');
