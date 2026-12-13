@@ -1,3 +1,9 @@
+## 13 Des 2026: Penempatan ke React, saringan rombel dan Pilih semua
+- Daftar penempatan kini di `react/src/Tugas.tsx`. Penempatan cepat mendapat saringan rombel dan tombol Pilih semua.
+
+## 13 Des 2026: Unggah PDF surat perjanjian
+- Formulir Tempat PKL: guru/admin bisa memilih berkas PDF (maks 4 MB) untuk surat perjanjian; tekan Simpan setelah terunggah. Function tidak berubah (`upload` kind `pks` sudah ada).
+
 ## 13 Des 2026: Daftar Tempat PKL pindah ke React + TypeScript
 - Baris daftar tempat kini di `react/src/Tempat.tsx` (bagian migrasi bertahap modul PKL). Saringan, spanduk, dan tombol tambah masih di `js/pkl.js`; tampilan dan tombol tidak berubah.
 

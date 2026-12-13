@@ -11,6 +11,12 @@ export default function Tempatkan({ hariIni, siswa, bengkel, guru, simpan }: Dat
   const [f, setF] = useState({ tempat: '', guru: '', mulai: hariIni, selesai: '' });
   const [pesan, setPesan] = useState('');
   const [sibuk, setSibuk] = useState(false);
+  const [kelas, setKelas] = useState('');
+  const daftarKelas = [...new Set(siswa.map(s => s.kelas))].sort();
+  const aktif = daftarKelas.includes(kelas) ? kelas : '';
+  const tampil = siswa.filter(s => !aktif || s.kelas === aktif);
+  const semua = tampil.length > 0 && tampil.every(s => pilih.includes(s.id));
+  const pilihSemua = () => { const ids = tampil.map(s => s.id); setPilih(semua ? pilih.filter(x => !ids.includes(x)) : [...new Set([...pilih, ...ids])]); };
   const dipilih = pilih.filter(id => siswa.some(s => s.id === id));
   const ubah = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const kirim = async () => {
@@ -28,8 +34,11 @@ export default function Tempatkan({ hariIni, siswa, bengkel, guru, simpan }: Dat
         {guru.map(g => <option key={g.id} value={g.id}>{g.nama}</option>)}</select></label>
       <label className="f">Mulai PKL<input type="date" value={f.mulai} onChange={ubah('mulai')} /></label>
       <label className="f">Selesai PKL<input type="date" value={f.selesai} onChange={ubah('selesai')} /></label>
+      {daftarKelas.length > 1 && <label className="f">Rombel<select value={aktif} onChange={e => setKelas(e.target.value)}>
+        <option value="">Semua rombel</option>{daftarKelas.map(k => <option key={k} value={k}>{k || '(tanpa rombel)'}</option>)}</select></label>}
+      {tampil.length > 0 && <button type="button" className="btn small" onClick={pilihSemua}>{semua ? 'Batalkan pilihan' : `Pilih semua (${tampil.length})`}</button>}
       <div className="pp-daftar">
-        {siswa.map(s => <label key={s.id}><input type="checkbox" checked={pilih.includes(s.id)}
+        {tampil.map(s => <label key={s.id}><input type="checkbox" checked={pilih.includes(s.id)}
           onChange={e => setPilih(e.target.checked ? [...pilih, s.id] : pilih.filter(x => x !== s.id))} />{s.nama} <small>{s.kelas}</small></label>)}
         {siswa.length === 0 && <p className="note">Semua siswa sudah ditempatkan.</p>}
       </div>

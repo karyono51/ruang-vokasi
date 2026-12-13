@@ -541,11 +541,30 @@ function pkPeta(){
 
 /* ---------- Surat perjanjian (PDF) ----------
    Pemindai kamera sudah dihapus dari aplikasi. Surat yang sudah terlanjur terlampir (pksFile: 'drive:<fileId>' atau data lokal) tetap
-   bisa dibuka dan dilepas; surat baru tidak bisa dibuat lagi dari aplikasi. */
+   bisa dibuka dan dilepas; surat baru diunggah sebagai berkas PDF dari HP (guru/admin). */
 function pkSuratTools(f){
- if(!f.pksFile)return '';
- return '<div class="pk-lok"><div class="note"><b>Surat perjanjian (PDF)</b><br>Surat perjanjian sudah terlampir'+(f.pksHal?' ('+f.pksHal+' halaman)':'')+'.</div><div class="row" style="gap:8px;flex-wrap:wrap">'+
-  '<button type="button" class="btn small" data-act="pkl-surat-buka">Buka PDF</button><button type="button" class="btn small danger" data-act="pkl-surat-hapus">Lepas</button></div></div>';
+ var ada=!!f.pksFile,boleh=!isLihat();
+ if(!ada&&!boleh)return '';
+ return '<div class="pk-lok"><div class="note"><b>Surat perjanjian (PDF)</b><br>'+(ada?'Surat perjanjian sudah terlampir'+(f.pksHal?' ('+f.pksHal+' halaman)':'')+'.':'Belum ada surat. Pilih berkas PDF dari HP (maksimal 4 MB).')+'</div>'+
+  (ada?'<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="pkl-surat-buka">Buka PDF</button>'+(boleh?'<button type="button" class="btn small danger" data-act="pkl-surat-hapus">Lepas</button>':'')+'</div>':'')+
+  (boleh?'<label class="f">'+(ada?'Ganti berkas':'Unggah PDF')+'<input type="file" accept="application/pdf,.pdf" data-pksurat></label>':'')+'</div>';
+}
+function pkSuratUnggah(file){
+ var f=PK.f;
+ if(!file||!f||isLihat())return;
+ if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return toast('Pilih berkas PDF.');
+ if(file.size>4*1024*1024)return toast('PDF terlalu besar (maksimal 4 MB).');
+ if(typeof ldCall!=='function')return toast('Unggah memerlukan koneksi ke server.');
+ var r=new FileReader();
+ r.onload=function(){
+  var data='data:application/pdf;base64,'+String(r.result).split(',')[1];
+  toast('Mengunggah surat…');
+  ldCall({action:'upload',kind:'pks',data:data,nama:'PKS_'+(f.nama||'tempat')}).then(function(x){
+   if(PK.f!==f)return toast('Formulir sudah ditutup. Unggah ulang suratnya.');
+   f.pksFile='drive:'+x.fileId;f.pksHal='';render();toast('Surat terunggah. Ketuk Simpan.');
+  }).catch(function(e){toast((e&&e.message)||'Unggah gagal.')});
+ };
+ r.readAsDataURL(file);
 }
 function pkBukaPdf(dataUrl,nama){
  var a=String(dataUrl).split(','),b=atob(a[1]||''),u=new Uint8Array(b.length),i;
@@ -770,11 +789,19 @@ function pkTabTempat(){
  PK._tempat={T:T,kosong:T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':(sy?'Anda belum membimbing bengkel mana pun.':'Belum ada tempat PKL.')};
  return '<div class="card"><b>'+(sy?'Bengkel bimbingan saya':'Daftar tempat PKL')+' ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+(sy?'<div class="note">Hanya bengkel tempat siswa bimbingan Anda.</div>':'')+pkTambah('tempat','Tempat PKL baru')+(typeof pkxBar==='function'?pkxBar():'')+pkKoordBanner(T0)+Z.bar+pkReact('tempat','pk-tempat')+'</div>';
 }
+function pkTugasData(){
+ var L=PK._tugas||{G:[],kosong:''};
+ return {kosong:L.kosong,tugas:L.G.map(function(g){var gu=g.guruId&&pkUser(g.guruId);
+  return {id:g.id,nama:pkNm(g)||'',kelas:pkKl(g)||'',tempat:pkTempatNama(g.tempatId),pembimbing:gu?gu.nama:(g.guruNama||'-'),instruktur:g.instruktur||'',
+   periode:(g.mulai||'-')+' s.d. '+(g.selesai||'-'),status:g.status||'aktif',aksi:pkAksi('tugas',g.id)};
+ })};
+}
 function pkTabTugas(){
  var G0=pkList('tugas').sort(function(a,b){return pkTempatNama(a.tempatId).localeCompare(pkTempatNama(b.tempatId),'id')||pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('tugas',G0),G=Z.list,bel=pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)});
+ PK._tugas={G:G,kosong:G0.length?'Tidak ada penempatan yang cocok dengan saringan.':'Belum ada penempatan.'};
  return '<div class="card"><b>Penempatan siswa ('+G.length+(Z.aktif?' dari '+G0.length:'')+')</b>'+pkTambah('tugas','Penempatan baru')+(isLihat()?'':pkReact('tempatkan','pk-cepat'))+(typeof pkoBar==='function'?pkoBar('tugas'):'')+Z.bar+
   (bel.length?'<details><summary class="note">'+bel.length+' siswa belum ditempatkan</summary><div class="note">'+bel.map(function(u){return esc(u.nama)+(u.kelas?' ('+esc(u.kelas)+')':'')}).join(', ')+'</div></details>':'')+
-  (G.length?G.map(function(g){var gu=g.guruId&&pkUser(g.guruId);return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="note"><b>'+esc(pkNm(g))+'</b>'+(pkKl(g)?' ('+esc(pkKl(g))+')':'')+' · '+esc(pkTempatNama(g.tempatId))+'<br>Pembimbing: '+esc(gu?gu.nama:(g.guruNama||'-'))+(g.instruktur?' · Instruktur: '+esc(g.instruktur):'')+'<br>'+esc(g.mulai||'-')+' s.d. '+esc(g.selesai||'-')+' '+pkPill(g.status==='aktif'?'ok':'plain',g.status||'aktif')+'</div>'+pkAksi('tugas',g.id)+'</div>'}).join(''):'<div class="note">'+(G0.length?'Tidak ada penempatan yang cocok dengan saringan.':'Belum ada penempatan.')+'</div>')+'</div>';
+  pkReact('tugas','pk-tugas')+'</div>';
 }
 /* Daftar hadir satu kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
 function pkTabelHarian(){
@@ -1091,6 +1118,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-pkd')==='daftar')PK.tOpen=!!d.open},true);
 document.addEventListener('change',function(e){
+ if(e.target&&e.target.dataset&&e.target.dataset.pksurat!==undefined){pkSuratUnggah(e.target.files&&e.target.files[0]);return}
  var t=e.target;if(!t||!t.dataset||!S.user)return;
  if(t.dataset.pkset!==undefined){var sp={};sp[t.dataset.pkset]=t.value;pkSetSimpan(sp);return}
  if(t.dataset.pksetf!==undefined){var sf={};sf[t.dataset.pksetf]=t.checked?1:0;pkSetSimpan({foto:sf});return}
@@ -1178,7 +1206,7 @@ function pkReact(metode,id){
  setTimeout(function(){
   var slot=document.getElementById(id);if(!slot)return;
   var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));slot.appendChild(el);
-  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():pkCepatData())},function(e){el.textContent=e.message});
+  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():pkCepatData())},function(e){el.textContent=e.message});
  },0);
  return '<div id="'+id+'"></div>';
 }

@@ -88,7 +88,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   T('Absensi dan Jurnal: hanya ekspor dan PDF (tanpa impor/template)', ['absen', 'jurnal'].every((t) => jj(tombol(tampil(t), t)) === jj({ imp: false, tpl: false, xls: true, pdf: true })));
   T('Rekap: Excel tabel ini + PDF, tombol Unduh Excel lama tetap ada', (() => { const v = tampil('rekap'); return jj(tombol(v, 'rekap')) === jj({ imp: false, tpl: false, xls: true, pdf: true }) && /Excel tabel ini/.test(v) && /data-act="pkl-xls"/.test(v); })());
   T('Tempat PKL: impor/template/ekspor lama + tombol PDF', (() => { const v = tampil('tempat'); return /data-pkximp/.test(v) && /pkl-xls-tempat/.test(v) && jj(tombol(v, 'tempat')) === jj({ imp: false, tpl: false, xls: false, pdf: true }); })());
-  T('tombol berada setelah tombol tambah dan sebelum daftar', (() => { const v = tampil('tugas'); return v.indexOf('Penempatan baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('Budi'); })());
+  T('tombol berada setelah tombol tambah dan sebelum daftar', (() => { const v = tampil('tugas'); return v.indexOf('Penempatan baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('id="pk-tugas"'); })());
   T('catatan Jurnal menyebut Excel/PDF memuat semua yang tampil', /Excel dan PDF memuat semua/.test(tampil('jurnal')));
   b = await siap({ peran: 'kepsek', me: { id: 'k1', nama: 'Kepsek', peran: 'kepsek', sekolah: 'MEDINA' } }); x = b.ctx;
   T('kepsek: hanya ekspor dan PDF di semua tab', ['tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap'].every((t) => { x.PK.tab = t; const o = tombol(x.viewPkl(), t); return !o.imp && !o.tpl && o.xls && o.pdf; }));

@@ -4,6 +4,7 @@ import leafletCss from 'leaflet/dist/leaflet.css?inline';
 import css from './peta.css?inline';
 import Peta from './Peta';
 import Tempat, { type DataTempat } from './Tempat';
+import Tugas, { type DataTugas } from './Tugas';
 import Rekap, { type DataRekap } from './Rekap';
 import Tempatkan, { type DataTempatkan } from './Tempatkan';
 import type { DataPeta } from './tipe';
@@ -21,6 +22,7 @@ function pasang(el: Element, isi: React.ReactNode) {
 (window as unknown as { PklPeta: object }).PklPeta = {
   render: (el: Element, d: DataPeta) => pasang(el, <Peta {...d} />),
   tempat: (el: Element, d: DataTempat) => pasang(el, <Tempat {...d} />),
+  tugas: (el: Element, d: DataTugas) => pasang(el, <Tugas {...d} />),
   rekap: (el: Element, d: DataRekap) => pasang(el, <Rekap {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

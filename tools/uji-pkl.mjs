@@ -427,7 +427,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('tab Penempatan: baris saringan tempat, kelas, guru, status dengan jumlah di keterangan', /data-pkfilter="tugas:tempat"/.test(t0) && /data-pkfilter="tugas:status"/.test(t0) && /data-judul="Saring: Tempat PKL"/.test(t0) && /data-ket="1 penempatan"/.test(t0), t0.match(/data-pkfilter[^>]*>/g));
     b.hs.change.forEach((fx) => fx({ target: { tagName: 'SELECT', value: 'selesai', dataset: { pkfilter: 'tugas:status' } } }));
     const t1 = x.viewPkl();
-    T('saringan status: hanya yang cocok tampil, judul memuat "n dari total", ada tombol setel ulang', x.PK.flt.tugas.status === 'selesai' && /Penempatan siswa \(1 dari 2\)/.test(t1) && /Menampilkan 1 dari 2 penempatan/.test(t1) && /pkl-flt-reset/.test(t1) && /Budi/.test(t1.replace(/<select[\s\S]*?<\/select>/g, '')) && !/<b>Ani<\/b>/.test(t1), x.PK.flt);
+    T('saringan status: hanya yang cocok tampil, judul memuat "n dari total", ada tombol setel ulang', x.PK.flt.tugas.status === 'selesai' && /Penempatan siswa \(1 dari 2\)/.test(t1) && /Menampilkan 1 dari 2 penempatan/.test(t1) && /pkl-flt-reset/.test(t1) && x.pkTugasData().tugas.map((g) => g.nama).join() === 'Budi', x.PK.flt);
     b.klik('pkl-flt-reset', { v: 'tugas' });
     T('setel ulang mengosongkan saringan tab itu', Object.keys(x.PK.flt.tugas).length === 0);
     x.PK.flt.tugas = { tempat: 'tidak-ada' }; const t2 = x.viewPkl();
@@ -546,8 +546,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const ld = async (p) => { calls.push(p); if (p.action === 'getpks') return { ok: true, data: 'data:application/pdf;base64,JVBERi0=' }; throw new Error('?'); };
     const d = boot({ peran: 'guru', cloud: true, ctx: { ldCall: ld } }), y = d.ctx;
     y.PK.fk = 'tempat'; y.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6.9', lng: '107.6', radius: '' };
-    T('formulir tempat tanpa surat: tidak ada tombol pindai dan tidak ada blok surat', !/pkl-scan/.test(y.pkFormView()) && !/Pindai/.test(y.pkFormView()) && !/Surat perjanjian \(PDF\)/.test(y.pkFormView()));
-    T('fungsi pemindai sudah tidak ada', typeof y.pkScan === 'undefined' && typeof y.pkPindaiMandiri === 'undefined' && typeof y.pkSuratUnggah === 'undefined' && typeof y.pdFilter === 'undefined');
+    T('formulir tempat tanpa surat: ada unggah PDF, tanpa tombol pindai', /data-pksurat/.test(y.pkFormView()) && !/pkl-scan|Pindai/.test(y.pkFormView()) && !/pkl-surat-buka/.test(y.pkFormView()));
+    T('fungsi pemindai sudah tidak ada', typeof y.pkScan === 'undefined' && typeof y.pkPindaiMandiri === 'undefined' && typeof y.pdFilter === 'undefined');
     y.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6.9', lng: '107.6', radius: '', pksFile: 'drive:PKSFILE12345', pksHal: 3 };
     T('surat lama masih terlampir: tampil dengan Buka PDF dan Lepas', /3 halaman/.test(y.pkFormView()) && /pkl-surat-buka/.test(y.pkFormView()) && /pkl-surat-hapus/.test(y.pkFormView()));
     const t = { id: 'T1', nama: 'CV Bintang', pksFile: 'drive:PKSFILE12345' }; let dibuka = null; y.pkBukaPdf = (u) => { dibuka = u; };
