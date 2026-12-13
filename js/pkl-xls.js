@@ -31,7 +31,9 @@ var PKX_KOL=[
  {k:'lat',h:'Lintang',a:['lat','latitude']},
  {k:'lng',h:'Bujur',a:['lng','long','lon','longitude']},
  {k:'radius',h:'Radius (m)',a:['radiusabsen','radiusabsenm']},
- {k:'cat',h:'Catatan',a:['keterangan'],ml:1}
+ {k:'cat',h:'Catatan',a:['keterangan'],ml:1},
+ {k:'hari',h:'Hari kerja',a:['hari','harikerjabengkel']},
+ {k:'libur',h:'Libur bengkel',a:['libur','tanggalliburbengkel'],ml:1}
 ];
 /* Kolom informasi: ikut di berkas ekspor, diabaikan saat impor */
 var PKX_INFO=['Siswa aktif','Status PKS','Monitoring terakhir'];
@@ -100,6 +102,9 @@ function pkxParse(raw,ada){
    if(c.k==='negeri'){
     s=pkxTeks(v).toLowerCase();
     if(/luar/.test(s))p.negeri='luar';else if(/dalam/.test(s))p.negeri='dalam';else gagal='Lokasi harus "Dalam negeri" atau "Luar negeri": '+pkxTeks(v);
+   }else if(c.k==='hari'){
+    s=pkxNorm(v);var h=PK_HARI.filter(function(x){return x[0]===s||pkxNorm(x[1])===s})[0];
+    if(h)p.hari=h[0];else gagal='Hari kerja tidak dikenali: '+pkxTeks(v);
    }else if(c.k==='kuota'){
     n=pkxAngka(v);
     if(n==null||n<0||n>1000||n!==Math.floor(n))gagal='Kuota harus bilangan bulat 0 sampai 1000: '+pkxTeks(v);else p.kuota=n;
@@ -126,7 +131,7 @@ function pkxParse(raw,ada){
   if(!ex&&!p.kota){var L=byNama[pkxNorm(nama)]||[];if(L.length===1)ex=L[0]}
   if(!ex)return ok.push({line:line,baru:true,rec:null,p:p});
   var beda=Object.keys(p).filter(function(k){
-   var cur=ex[k];if(k==='negeri'&&!cur)cur='dalam';if(k==='radius'&&!cur)cur=200;
+   var cur=ex[k];if(k==='negeri'&&!cur)cur='dalam';if(k==='radius'&&!cur)cur=200;if(k==='hari'&&!cur)cur='12345';
    return String(cur==null?'':cur)!==String(p[k]);
   });
   if(!beda.length)return same++;
@@ -194,6 +199,7 @@ function pkxBaris(t){
  return PKX_KOL.map(function(c){
   var v=t[c.k];
   if(c.k==='negeri')return v==='luar'?'Luar negeri':'Dalam negeri';
+  if(c.k==='hari')return (PK_HARI.filter(function(x){return x[0]===(v||'12345')})[0]||PK_HARI[0])[1];
   return v==null?'':v;
  });
 }
@@ -230,7 +236,7 @@ function pkxEkspor(){
 }
 function pkxTemplate(){
  if(!needX())return;
- var contoh=['(CONTOH) PT Mitra Otomotif Sejahtera','Bengkel dan servis sepeda motor','Jl. Soekarno-Hatta No. 100','Bandung','Dalam negeri','022-1234567','Bapak Andi (HRD)','Bapak Dedi','081234567890',5,'08.00-16.00','012/PKS/2026','045/MITRA/2026','2026-07-01','2027-06-30','Uang saku dan makan siang',-6.9175,107.6191,200,''];
+ var contoh=['(CONTOH) PT Mitra Otomotif Sejahtera','Bengkel dan servis sepeda motor','Jl. Soekarno-Hatta No. 100','Bandung','Dalam negeri','022-1234567','Bapak Andi (HRD)','Bapak Dedi','081234567890',5,'08.00-16.00','012/PKS/2026','045/MITRA/2026','2026-07-01','2027-06-30','Uang saku dan makan siang',-6.9175,107.6191,200,'','',''];
  pkxTulis({data:[pkxJudul(),contoh],lebar:pkxLebar(false)},'Template_Impor_Tempat_PKL.xlsx');
 }
 

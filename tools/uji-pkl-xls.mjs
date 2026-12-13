@@ -167,9 +167,9 @@ async function siap(opt = {}, data = []) {
   const f = b.log.files[0], ws = f.wb.Sheets['Tempat PKL'].aoa;
   T('nama berkas: tempat-pkl-<sekolah>-<tanggal>.xlsx', f.name === 'tempat-pkl-medina-2026-11-26.xlsx', f.name);
   T('lembar Tempat PKL dan Petunjuk', f.wb.SheetNames.join() === 'Tempat PKL,Petunjuk' && f.wb.Sheets['Petunjuk'].aoa[0].join() === 'Kolom,Aturan');
-  T('judul: 20 kolom data lalu 3 kolom informasi', ws[0].length === 23 && ws[0][0] === 'Nama dunia kerja' && ws[0][19] === 'Catatan' && ws[0].slice(20).join() === 'Siswa aktif,Status PKS,Monitoring terakhir', ws[0]);
+  T('judul: 22 kolom data lalu 3 kolom informasi', ws[0].length === 25 && ws[0][0] === 'Nama dunia kerja' && ws[0][19] === 'Catatan' && ws[0].slice(22).join() === 'Siswa aktif,Status PKS,Monitoring terakhir', ws[0]);
   T('baris diurutkan nama: CV Bintang lebih dulu; Lokasi berlabel; koordinat angka', ws[1][0] === 'CV Bintang' && ws[1][4] === 'Luar negeri' && ws[2][0] === 'PT Maju Motor' && ws[2][4] === 'Dalam negeri' && ws[2][16] === -6.9175 && ws[2][17] === 107.6191);
-  T('kolom informasi: siswa aktif 1, status PKS, monitoring terakhir', ws[2][20] === 1 && /Perjanjian berlaku/.test(ws[2][21]) && ws[2][22] === '2026-11-20' && ws[1][20] === 0);
+  T('kolom informasi: siswa aktif 1, status PKS, monitoring terakhir', ws[2][22] === 1 && /Perjanjian berlaku/.test(ws[2][23]) && ws[2][24] === '2026-11-20' && ws[1][22] === 0);
   T('tanggal PKS ditulis sebagai teks yyyy-mm-dd (aman dibuka ulang)', ws[2][14] === '2027-12-31' && typeof ws[2][14] === 'string');
   b.log.conf.length = 0; b.log.info.length = 0;
   await x.pkxImpor(berkasWb(f.wb));
@@ -185,7 +185,7 @@ async function siap(opt = {}, data = []) {
   console.log('Template');
   b = await siap({}, []); x = b.ctx; b.klik('pkl-tpl-tempat');
   const tf = b.log.files[0], tw = tf.wb.Sheets['Tempat PKL'].aoa;
-  T('nama berkas Template_Impor_Tempat_PKL.xlsx, judul sama dengan ekspor, satu baris contoh', tf.name === 'Template_Impor_Tempat_PKL.xlsx' && tw.length === 2 && tw[0].length === 20 && tw[0].join() === x.pkxJudul().join() && /^\(CONTOH\)/.test(tw[1][0]) && tw[1].length === 20);
+  T('nama berkas Template_Impor_Tempat_PKL.xlsx, judul sama dengan ekspor, satu baris contoh', tf.name === 'Template_Impor_Tempat_PKL.xlsx' && tw.length === 2 && tw[0].length === 22 && tw[0].join() === x.pkxJudul().join() && /^\(CONTOH\)/.test(tw[1][0]) && tw[1].length === 22);
   T('contoh realistis: tanggal teks, koordinat angka, kuota angka', tw[1][13] === '2026-07-01' && typeof tw[1][16] === 'number' && tw[1][9] === 5);
   T('lembar Petunjuk memuat aturan kolom dan baris (CONTOH)', tf.wb.Sheets['Petunjuk'].aoa.length >= 10 && tf.wb.Sheets['Petunjuk'].aoa.some((r) => /CONTOH/.test(r[0] + r[1])));
   await x.pkxImpor(berkasWb(tf.wb));

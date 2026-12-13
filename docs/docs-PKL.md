@@ -18,7 +18,7 @@ Menu **PKL** untuk Siswa, Guru, Admin (Kepala Sekolah hanya melihat). Mengacu pa
 - **Kelengkapan** per siswa (11 butir): pembekalan, naskah kerja sama, jaminan K3, persetujuan orang tua, program TP-ATP, penyerahan, orientasi, laporan, presentasi, asesmen instruktur, sertifikat.
 - **Cetak PDF** (jsPDF, butuh pustaka PDF termuat): **Daftar Nilai PKL** per siswa atau semua siswa (satu halaman per siswa; format Lampiran 5: identitas, TP dengan skor dan deskripsi, nilai akhir, catatan, kehadiran, tanda tangan guru pembimbing dan pembimbing dunia kerja) dari tab Nilai dan Rekap; **Jurnal PKL** (Lampiran 2: hari/tanggal, unit kerja, uraian, catatan) dari tab Rekap. Siswa dapat mencetak jurnalnya sendiri dari menu PKL.
 - **Rekap** per siswa dan **unduh Excel** (Tempat PKL, Penempatan, Absensi, Rekap kehadiran, Jurnal, Kunjungan, Nilai, Kelengkapan).
-- "Tanpa keterangan" = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, sakit (perkiraan; hari libur belum dikurangi).
+- "Tanpa keterangan" = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, sakit (hari kerja mengikuti tiap bengkel; tanggal libur di Pengaturan dan formulir tempat tidak dihitung).
 
 ## Excel dan PDF per tab (Guru/Admin; Kepala Sekolah hanya ekspor dan cetak)
 Tombol ada di bawah judul tiap tab (`js/pkl-xls.js` untuk Tempat PKL, `js/pkl-io.js` untuk tab lain, `js/pkl-pdf.js` untuk PDF). Ekspor dan PDF mengikuti **saringan yang aktif** di tab (yang tampil = yang diekspor/dicetak); keterangan saringan tercantum di PDF. Siswa tidak melihat tombol ini.
@@ -83,3 +83,10 @@ Aturan impor (semua jenis; Guru/Admin; `.xlsx`, `.xls`, `.csv`; maksimal 500 bar
 - Semua dropdown PKL membuka lembar pilihan aplikasi (`js/bank-pilihan.js`). Kotak Cari muncul otomatis bila pilihan 8 atau lebih, dan selalu pada pilihan Siswa.
 - Pilihan bertanda abu-abu dan nonaktif tidak bisa dipilih: siswa yang sudah punya penempatan aktif, dan tempat yang kuotanya penuh. Aturan yang sama tetap diperiksa saat Simpan.
 - Menambah pilihan baru: buat daftar opsi lewat `pkO(nilai, teks, keterangan, nonaktif)` dan `pkG(judul, opsi)`, lalu pasang di `pkSchema` (isian) atau tambahkan atribut di `PK_SARING`, `PK_SL`, dan `pkAttr` (saringan).
+
+## Tambahan Desember 2026
+- **Peta** (React-TS, `react/src`, hasil build `js/pkl-peta-react.js`), **Kehadiran bulanan** (tab Rekap), **Penempatan cepat** (tab Penempatan). Ubah sumber lalu `npm ci && npm run build` di folder `react`.
+- **Hari kerja** per bengkel; **libur** sekolah (Pengaturan, Admin) dan libur bengkel (formulir tempat).
+- **Koreksi absen** (tab Absensi, guru/admin): disimpan di `pkl_nilai` jenis `koreksi`, satu per siswa per tanggal, menggantikan absen hari itu di rekap guru. **Layar siswa belum menampilkan koreksi.**
+- **Shift malam:** pulang sebelum 18 jam sejak masuk dicatat pada tanggal masuk.
+- **Pengingat jurnal:** spanduk, notifikasi selagi aplikasi terbuka, dan berkas kalender (.ics).
