@@ -87,14 +87,20 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   b2.ctx.PK.f = { fotoLangsung: true, fotoTgl: b2.ctx.pkToday(), tipe: 'pulang', foto: 'x', cat: '' }; b2.ctx.PK.D.tugas.push(tugas({ id: 'g2x', sid: 's2', nama: 'Budi' })); b2.ctx.pkAbsenKirim();
   T('pulang tanpa masuk ditolak', /masuk hari ini belum/.test(b2.ctx.PK.msg), b2.ctx.PK.msg);
   const vs = x.viewPkl();
-  T('tampilan siswa: tempat, tombol absen selfie, riwayat, jurnal', /PT Maju Motor/.test(vs) && /pkl-absen/.test(vs) && /Riwayat absen/.test(vs) && /Jurnal kegiatan/.test(vs) && /Di lokasi/.test(vs));
+  const dsw = x.pkSiswaData(), srcSiswa = baca('react/src/Siswa.tsx');
+  T('tampilan siswa (React): slot ada; data memuat tempat, absen hari ini, riwayat; komponen memuat tombol absen selfie, riwayat, jurnal',
+    /id="pk-siswa"/.test(vs) && dsw.tempat && dsw.tempat.nama === 'PT Maju Motor' && dsw.hariIni && dsw.riwayat.some((r) => r.lokasi && r.lokasi[1] === 'Di lokasi')
+    && /data-act="pkl-absen"/.test(srcSiswa) && /Riwayat absen/.test(srcSiswa) && /Jurnal kegiatan/.test(srcSiswa), dsw);
   T('daftar tempat PKL disembunyikan setelah siswa ditempatkan (bawaan)', !/Daftar tempat PKL/.test(vs));
   x.PK.D.setelan[0].daftar = 'selalu'; T('daftar tempat tampil bila pengaturan Selalu', /Daftar tempat PKL/.test(x.viewPkl()));
   x.PK.D.setelan[0].daftar = 'tidak'; T('daftar tempat tersembunyi bila pengaturan Disembunyikan', !/Daftar tempat PKL/.test(x.viewPkl()));
   x.PK.D.setelan[0].daftar = 'belum';
   T('tampilan siswa tidak memuat menu kelola (Penempatan, Nilai, Kelengkapan)', !/pkl-tab/.test(vs));
   x.PK.mode = 'absen'; const va = x.viewPkl();
-  T('form absen: pilihan Masuk/Pulang/Izin/Sakit, input kamera depan, lokasi', /pkl-tipe/.test(va) && /capture="user"/.test(va) && /Muat ulang lokasi/.test(va) && /Sakit/.test(va));
+  const dfa = x.pkAbsenFormData(), srcAbsen = baca('react/src/AbsenForm.tsx');
+  T('form absen (React): slot ada; pilihan Masuk/Pulang/Izin/Sakit, input kamera depan, tombol muat ulang lokasi',
+    /id="pk-absenform"/.test(va) && dfa.jenis.map((j) => j.k).join() === 'masuk,pulang,izin,sakit' && dfa.jenis.some((j) => j.l === 'Sakit')
+    && /capture="user"/.test(srcAbsen) && /data-act="pkl-gps"/.test(srcAbsen) && /Muat ulang lokasi/.test(srcAbsen), dfa);
   x.PK.mode = 'list'; x.PK.fk = 'jurnal'; x.PK.f = { tanggal: '2026-11-26', unit: 'Servis berkala', uraian: 'Ganti oli dan filter' };
   T('formulir jurnal memuat tombol foto kegiatan wajib', /pkl-fotoj/.test(x.pkFormView() + JSON.stringify(x.PK.formulir)) && /Foto kegiatan \*/.test(JSON.stringify(x.PK.formulir)));
   x.pkSimpan();
@@ -300,7 +306,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const s0 = saved.length; d.klik('pkl-pdf-jurnal', { v: 's2' }); T('siswa tidak bisa mencetak jurnal siswa lain', saved.length === s0);
     d.klik('pkl-pdf-jurnal', { v: 's1' }); T('siswa bisa mencetak jurnal sendiri', saved.length === s0 + 1);
     d.klik('pkl-pdf-nilai', { v: 's1' }); T('siswa tidak bisa mencetak daftar nilai', saved.length === s0 + 1);
-    T('tombol PDF jurnal ada di tampilan siswa', /pkl-pdf-jurnal/.test(x.viewPkl()));
+    T('tombol PDF jurnal ada di tampilan siswa (komponen) dan data jurnal siswa terisi', /data-act="pkl-pdf-jurnal"/.test(baca('react/src/Siswa.tsx')) && x.pkSiswaData().jurnal.length > 0);
     d = boot({ peran: 'guru', ctx: pdfCtx }); x = d.ctx; x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas()); x.PK.D.nilai.push({ id: 'n1', sid: 's1', nama: 'Ani', tp1: 80, r: 1 });
     x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl(), rk = x.pkRekapData().baris;
     T('tombol PDF ada di tab Nilai (per siswa dan semua) dan tab Rekap (Nilai, Jurnal)', /pkl-pdf-nilai" data-v="s1"/.test(vn) && /PDF semua nilai/.test(vn) && vr.includes('id="pk-rekapsiswa"') && rk.some((b) => b.sid === 's1' && !b.stub));
@@ -472,7 +478,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const bs = boot({ peran: 'siswa', ctx: { schNama: () => 'SMKS Medina Bandung' } }), xs = bs.ctx;
     xs.PK.D.tempat.push(tempat()); xs.PK.D.tugas.push(tugas()); xs.PK.msg = ''; xs.PK.mode = 'absen'; xs.PK.f = { fotoLangsung: true, fotoTgl: xs.pkToday(), tipe: 'masuk', foto: '', cat: '' };
     const a = xs.viewPkl();
-    T('form absen: Kirim absen di atas, sebelum pilihan jenis dan selfie', a.indexOf('pkl-absen-kirim') > -1 && a.indexOf('pkl-absen-kirim') < a.indexOf('pkl-tipe') && a.split('pkl-absen-kirim').length === 2);
+    const sa = baca('react/src/AbsenForm.tsx');
+    T('form absen: Kirim absen di atas, sebelum pilihan jenis dan selfie (komponen), satu tombol Kirim', /id="pk-absenform"/.test(a) && sa.indexOf('pkl-absen-kirim') > -1 && sa.indexOf('pkl-absen-kirim') < sa.indexOf('pkl-tipe') && sa.split('pkl-absen-kirim').length === 2);
     const ui = baca('js/ui.js'), css = baca('css/app.css');
     T('bar atas memuat basmalah lengkap dan gayanya ada', /class="bsm" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<\/p>/.test(ui) && /\.bsm\{/.test(css));
   }

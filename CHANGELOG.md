@@ -1,3 +1,9 @@
+## 13 Des 2026: Layar siswa PKL ke React, penjelasan Hadir 0, siswa contoh
+- `react/src/Siswa.tsx` dan `AbsenForm.tsx` menggambar layar siswa dan formulir absen; bundel terpisah `js/pkl-siswa-react.js` (tanpa Leaflet, dimuat malas dan masuk cache offline). Kamera, GPS, validasi, dan antrean offline tetap di `js/pkl.js`. `npm run build` kini membangun kedua bundel.
+- Kartu Hadir 0 padahal riwayat ada: absen sebelum Mulai PKL (atau setelah Selesai) memang tidak dihitung. Kini riwayat menandainya "Di luar periode PKL, tidak dihitung", dan di bawah kartu ada keterangan "Dihitung sejak ...". Data uji admin juga bertanda.
+- Siswa contoh ("Siswa", "Siswa XII") tidak lagi muncul di peta pantau dan daftar belum absen untuk guru; admin tetap melihatnya. Rekap tetap tanpa akun contoh.
+- Layar yang sudah tergambar dipasang kembali segera saat render ulang, jadi daftar tidak berkedip dan gulir tidak melompat.
+
 ## 13 Des 2026: Semua formulir PKL ke React
 - `react/src/Formulir.tsx` merender kolom semua formulir PKL (guru, admin, siswa).
 
