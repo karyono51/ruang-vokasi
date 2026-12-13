@@ -1,3 +1,10 @@
+## 13 Des 2026: Antrean PKL hanya dikirim pemiliknya, label "Menunggu catatan" hilang setelah catatan terisi
+- **Antrean**: catatan baru yang belum terkirim kini ditandai pemiliknya (`pm`, akun pembuat) di `pkPut`. `pkFlush` melewati catatan yang `pm`-nya bukan akun yang sedang masuk (`pkBukanMilik`), jadi guru, admin, atau siswa lain di HP yang sama tidak mengirimnya; catatan tetap antre sampai siswanya masuk lagi. Sebelumnya guru yang masuk di HP siswa bisa mengirim jurnal atau absen siswa lewat jalur langsung dengan pemilik akun guru.
+- **Catatan lama tanpa `pm`** (antrean yang dibuat sebelum versi ini): akun **guru** tidak mengirim catatan siswa, kecuali koreksi `kr_` buatan staf. Admin tidak dibatasi (data uji).
+- `pm` tidak ikut ke server (dikeluarkan dari `pkPack`). Catatan yang sudah terkirim lalu diubah guru (Beri catatan) tetap terkirim seperti biasa.
+- **Label jurnal** (`pkJurnalBaris`): "Menunggu catatan" di tampilan guru hilang begitu kolom Catatan terisi, tanpa harus memilih "Diketahui oleh". Label "Diketahui oleh ..." tetap muncul bila dipilih.
+- Uji: `node tools/uji-pkl-antrean.mjs` (baru); seluruh rangkaian 96 uji lolos. Function `foto-drive` tidak berubah, tidak perlu deploy ulang.
+
 ## 12 Des 2026: Absen PKL: ID tetap anti-ganda dan penanda selisih jam server
 - **Sebelumnya** absen PKL memakai ID acak dan pemeriksaan "sudah absen" hanya membaca data di perangkat, jadi kirim ulang, dua perangkat, atau dua tab bisa menghasilkan catatan ganda. Kini absen PKL memakai **ID tetap** `p_<YYYYMMDD><m|p|i|s><id siswa>` (pola yang sama dengan absen selfie kelas `k_...`): Appwrite menolak yang kedua (409). `pkRemote` memperlakukan 409 pada ID tetap sebagai "sudah tercatat": catatan server dipertahankan (tanpa update), salinan lokal dibuang, dan siswa melihat pesan "sudah tercatat sebelumnya", bukan sukses palsu (`js/pkl.js`: `pkAbsId`, `pkRemote`, `pkAbsenKirim`). Catatan lama ber-ID acak tidak berubah perilakunya.
 - **Antrean**: `pkFlush` kini berjalan pada salinan daftar, supaya catatan ganda yang dibuang di tengah antrean tidak membuat catatan berikutnya terlewat.

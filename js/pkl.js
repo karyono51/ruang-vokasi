@@ -48,7 +48,7 @@ function pkLoadLocal(){
  try{var j=JSON.parse(localStorage.getItem(PKKEY)||'null');if(j)Object.keys(PK.D).forEach(function(k){if(Array.isArray(j[k]))PK.D[k]=j[k]})}catch(e){}
 }
 function pkPack(k,o){
- var rest={};Object.keys(o).forEach(function(x){if(['r','d','err','fotoAda','dibuat'].indexOf(x)<0)rest[x]=o[x]});
+ var rest={};Object.keys(o).forEach(function(x){if(['r','d','err','fotoAda','dibuat','pm'].indexOf(x)<0)rest[x]=o[x]});
  return {jenis:k,sekolah:String(o.sekolah||'').slice(0,8),nama:k==='tugas'?'':String(o.nama||o.judul||'').slice(0,200),ts:o.ts||Date.now(),oleh:String((S.user&&S.user.id)||'').slice(0,64),
   sid:String(o.sid||'').slice(0,64),tanggal:String(o.tanggal||'').slice(0,10),payload:JSON.stringify(rest)};
 }
@@ -116,8 +116,14 @@ async function pkRemote(k,o){
   o.d=0;delete o.err;pkSaveLocal();return true;
  }catch(e){o.err=(e&&e.message)||'gagal';pkSaveLocal();return false}
 }
+/* Antrean hanya dikirim oleh pemilik catatan. Catatan lama tanpa pm: guru tidak mengirim catatan siswa (kecuali koreksi kr_ buatan staf). */
+function pkBukanMilik(o){
+ var me=S.user&&S.user.id;if(!me||o.r)return false;
+ if(o.pm)return o.pm!==String(me);
+ return actRole()==='guru'&&!!o.sid&&o.sid!==String(me)&&!/^kr_/.test(String(o.id));
+}
 async function pkFlush(){
- for(var k in PK.D){var L=PK.D[k].slice();for(var i=0;i<L.length;i++){var o=L[i];if(!o.r||o.d)await pkRemote(k,o)}}
+ for(var k in PK.D){var L=PK.D[k].slice();for(var i=0;i<L.length;i++){var o=L[i];if(pkBukanMilik(o))continue;if(!o.r||o.d)await pkRemote(k,o)}}
 }
 var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc';
 function pkIncBaca(){try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch(e){return null}}
@@ -165,6 +171,8 @@ async function pkLoad(){
 }
 function pkPut(k,o){
  o.ts=Date.now();o.sekolah=o.sekolah||(typeof schKode==='function'?schKode():'')||'';o.d=1;
+ /* catatan baru yang belum terkirim ditandai milik akun yang membuatnya (pm): akun lain di HP yang sama tidak boleh mengirimnya */
+ if(!o.r&&!o.pm&&S.user&&S.user.id)o.pm=String(S.user.id);
  var a=PK.D[k],i=a.findIndex(function(x){return x.id===o.id});if(i<0)a.push(o);else a[i]=o;
  pkSaveLocal();
  if(!Cloud.on){o.r=1;o.d=0;pkSaveLocal();return Promise.resolve(true)}
@@ -671,7 +679,7 @@ function pkAbsenBaris(a){
 function pkThumb(a){var src=pkFotoSrc(a);return src?'<img class="pk-th" data-act="pkl-zoom" data-v="'+esc(a.id)+'" src="'+src+'" alt="Foto">':((a.foto||a.fotoAda)?'<div class="pk-th pk-kosong">foto</div>':'')}
 function pkJurnalBaris(j,staff){
  return '<div style="padding:6px 0;border-top:1px solid var(--line)"><div class="pk-row">'+pkThumb(j)+'<div class="note" style="flex:1"><b>'+esc(j.tanggal)+'</b> · '+esc(j.unit||'')+(staff&&j.nama?' · '+esc(j.nama):'')+'<br>'+esc(j.uraian||'')+
-  (j.cat?'<br><i>Catatan: '+esc(j.cat)+'</i>':'')+(j.verif?'<br>'+pkPill('ok','Diketahui: '+({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif)):(staff?'<br>'+pkPill('warn','Menunggu catatan'):''))+(j.r?'':' '+pkPill('warn','Belum terkirim'))+'</div></div>'+
+  (j.cat?'<br><i>Catatan: '+esc(j.cat)+'</i>':'')+(j.verif?'<br>'+pkPill('ok','Diketahui: '+({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif)):(staff&&!j.cat?'<br>'+pkPill('warn','Menunggu catatan'):''))+(j.r?'':' '+pkPill('warn','Belum terkirim'))+'</div></div>'+
   (staff?'<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="pkl-edit" data-k="jurnalcat" data-v="'+esc(j.id)+'">Beri catatan</button><button type="button" class="btn small danger" data-act="pkl-del" data-k="jurnal" data-v="'+esc(j.id)+'">Hapus</button></div>':
    (!j.verif&&Date.now()-j.ts<7*86400000?'<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="pkl-edit" data-k="jurnal" data-v="'+esc(j.id)+'">Ubah</button></div>':''))+'</div>';
 }
