@@ -546,20 +546,24 @@ function aksRenderStaf(){
   '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-simpan">'+(s?'Simpan pengaturan':'Aktifkan untuk rombel ini')+'</button>'+(s?'<button type="button" class="btn" data-act="aks-nonaktif">'+(s.aktif===false?'Aktifkan lagi':'Nonaktifkan')+'</button>':'')+'</div>';
  if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;o.scrollTop=sc;return}
  h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
- var ids=aksIdsRekap(s.ids||[]),recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),R=aksRekap(ids,recs,AKS.bulan);
+ var asli=aksIdsRekap(s.ids||[]),angg=aksIdsRekap((op&&op.ids)||[]);
+ /* siswa contoh: tampil hanya untuk admin, dihitung terpisah agar absen uji tidak menambah hari kelas (alpa) siswa asli */
+ var semua=(s.ids||[]).concat((op&&op.ids)||[]),contoh=actRole()==='admin'?semua.filter(function(id,i){return semua.indexOf(id)===i&&!aksIdsRekap([id]).length}):[];
+ var ids=asli.concat(contoh),recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),R=aksRekap(asli,recs.filter(function(x){return asli.indexOf(x.sid)>-1}),AKS.bulan);
+ if(contoh.length)Object.assign(R.per,aksRekap(contoh,recs.filter(function(x){return contoh.indexOf(x.sid)>-1}),AKS.bulan).per);
  /* peringatan bila daftar siswa tersimpan tidak sama dengan anggota rombel, atau ada absen hari ini dari siswa rombel ini yang tidak ada di daftar (hasilnya tidak muncul di rekap) */
- var angg=(op&&op.ids)||[],baru=angg.filter(function(i){return ids.indexOf(i)<0}).length,keluar=ids.filter(function(i){return angg.indexOf(i)<0}).length;
- var luar={};pkList('absenkelas').forEach(function(x){if(x.rb===rb&&x.tanggal===AKS.tgl&&ids.indexOf(x.sid)<0)luar[x.sid]=x.nama||x.sid});
+ var baru=angg.filter(function(i){return asli.indexOf(i)<0}).length,keluar=asli.filter(function(i){return angg.indexOf(i)<0}).length;
+ var luar={};pkList('absenkelas').forEach(function(x){if(x.rb===rb&&x.tanggal===AKS.tgl&&ids.indexOf(x.sid)<0&&aksIdsRekap([x.sid]).length)luar[x.sid]=x.nama||x.sid});
  var nl=Object.keys(luar).length;
  if(baru||keluar||nl){h+='<div class="card"><b class="aks-err">Perlu diperiksa</b>'+
-  (baru||keluar?'<div class="note">Daftar siswa tersimpan ('+ids.length+') berbeda dari anggota rombel saat ini ('+angg.length+'): '+baru+' siswa baru, '+keluar+' tidak lagi di rombel.</div>':'')+
+  (baru||keluar?'<div class="note">Daftar siswa tersimpan ('+asli.length+') berbeda dari anggota rombel saat ini ('+angg.length+'): '+baru+' siswa baru, '+keluar+' tidak lagi di rombel.</div>':'')+
   (nl?'<div class="note">'+nl+' siswa absen pada tanggal ini tetapi tidak ada di daftar sehingga tidak terhitung: '+Object.keys(luar).slice(0,6).map(function(k){return esc(luar[k])}).join(', ')+(nl>6?', dll.':'')+'.</div>':'')+
   '<button type="button" class="btn small" data-act="aks-simpan">Perbarui daftar siswa</button></div>'}
  var urut=aksUrutNis(ids);
  /* link ortu yang masih berlaku: di baris siswa muncul Salin dan WA, tanpa perlu menggulir ke bagian Link report */
  var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});
  /* rekap */
- h+='<div class="card"><div class="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" value="'+esc(AKS.bulan)+'" aria-label="Bulan"></div><div class="note">'+R.hari+' hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>'+
+ var bln='<div class="card"><div class="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" value="'+esc(AKS.bulan)+'" aria-label="Bulan"></div><div class="note">'+R.hari+' hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>'+
   '<div class="aks-tab"><table><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th></th></tr></thead><tbody>'+
   urut.map(function(id,i){var p=R.per[id],lk=Lk.filter(function(x){return x.sid===id})[0],I=aksInfo(id);return '<tr><td>'+(i+1)+'</td><td>'+esc(I.nis||'-')+'</td><td>'+esc(I.nama)+'</td><td>'+esc(I.kelas)+'</td><td>'+p.H+'</td><td>'+p.T+'</td><td>'+p.I+'</td><td>'+p.S+'</td><td>'+p.A+'</td><td>'+(lk?'<button type="button" class="link" data-act="aks-salin" data-v="'+esc(lk.id)+'">Salin</button> <button type="button" class="link" data-act="aks-wa" data-v="'+esc(lk.id)+'">WA</button>':'<button type="button" class="link" data-act="aks-link" data-v="'+esc(id)+'" title="Buat link ortu" aria-label="Buat link ortu untuk '+esc(aksNamaSiswa(id))+'">Link</button>')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
  /* harian: hanya siswa yang sudah absen; yang belum cukup satu baris nama */
@@ -571,9 +575,10 @@ function aksRenderStaf(){
     A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){var src=pkFotoSrc(a);return '<img class="aks-th" data-aksimg="'+esc(a.id)+'" data-act="aks-zoom" data-v="'+esc(a.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(id))+'">'}).join('')+'</div>'};
  var cek=urut.filter(function(id){return hr.some(function(x){return x.sid===id&&aksTandaWaktu(x)})}).length;
  var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),blm=urut.filter(function(id){return sdh.indexOf(id)<0});
- h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+urut.length+' siswa sudah absen.'+(cek?' <b class="aks-err">'+cek+' perlu dicek (jam/tanggal tidak cocok dengan server).</b>':'')+'</div>'+aksTabelHari(urut,hr)+
+ h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+urut.length+' siswa sudah absen.'+(contoh.length?' Termasuk siswa contoh (hanya terlihat oleh admin).':'')+(cek?' <b class="aks-err">'+cek+' perlu dicek (jam/tanggal tidak cocok dengan server).</b>':'')+'</div>'+aksTabelHari(urut,hr)+
   sdh.map(baris).join('')+
   (blm.length?'<button type="button" class="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded="'+(AKS.buka.belum?'true':'false')+'"><span>Belum absen ('+blm.length+')</span><span class="aks-ch" aria-hidden="true">'+(AKS.buka.belum?'▴':'▾')+'</span></button>'+(AKS.buka.belum?'<div class="note aks-lb">'+blm.map(function(id){return esc(aksNamaSiswa(id))}).join(', ')+'</div>':''):'')+'</div>';
+ h+=bln;
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
  h+=aksKartuGanda(recs);
