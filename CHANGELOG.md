@@ -1,3 +1,10 @@
+## 13 Des 2026: Selfie dan foto absen/jurnal harus unggahan akun pemiliknya
+- **Sebelumnya** Function `catat` menerima penanda foto `drive:<id>` apa pun, jadi siswa yang sengaja menulis lewat konsol bisa menempelkan selfie temannya (atau berkas lain di folder Drive) ke absennya. Kini catatan baru dengan foto `drive:<id>` diperiksa ke Drive: berkas harus punya `appProperties.uid` = akun pemanggil (dicatat saat unggah), bukan berkas soal/surat (`kind`), dan tidak di tempat sampah. Ditolak 403 bila bukan; 400 bila berkas tidak ada; 502 bila Drive tidak bisa diperiksa (antrean mengulang nanti).
+- Mengubah jurnal yang sudah menyimpan foto yang sama tidak memeriksa ulang. Absen izin/sakit tanpa foto tidak terpengaruh. Foto berbentuk data URL (Function unggah belum dipasang) tidak diperiksa.
+- **Perlu deploy ulang Function `foto-drive`** (`foto-drive.tar.gz`); tanpa itu pemeriksaan ini belum berlaku. Tidak ada scope atau variabel baru.
+- Batas: ini membuktikan selfie diunggah akun itu, bukan bahwa wajahnya milik siswa tersebut; GPS dan jam tetap dari HP siswa.
+- Uji: `node tools/uji-pkl-catat.mjs` (9 pemeriksaan baru).
+
 ## 13 Des 2026: Antrean PKL hanya dikirim pemiliknya, label "Menunggu catatan" hilang setelah catatan terisi
 - **Antrean**: catatan baru yang belum terkirim kini ditandai pemiliknya (`pm`, akun pembuat) di `pkPut`. `pkFlush` melewati catatan yang `pm`-nya bukan akun yang sedang masuk (`pkBukanMilik`), jadi guru, admin, atau siswa lain di HP yang sama tidak mengirimnya; catatan tetap antre sampai siswanya masuk lagi. Sebelumnya guru yang masuk di HP siswa bisa mengirim jurnal atau absen siswa lewat jalur langsung dengan pemilik akun guru.
 - **Catatan lama tanpa `pm`** (antrean yang dibuat sebelum versi ini): akun **guru** tidak mengirim catatan siswa, kecuali koreksi `kr_` buatan staf. Admin tidak dibatasi (data uji).

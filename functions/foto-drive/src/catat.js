@@ -45,6 +45,18 @@ export async function catat(callerId, body, key, h) {
   }
   if (lama && lama.jenis !== jenis) throw new Fail('Jenis catatan tidak cocok.', 400);
 
+  /* selfie/foto harus berkas yang diunggah pemanggil sendiri (appProperties.uid dicatat saat unggah); foto orang lain atau berkas soal/surat ditolak */
+  if (typeof p.foto === 'string' && p.foto.startsWith('drive:')) {
+    const fid = p.foto.slice(6);
+    if (!/^[A-Za-z0-9_-]{10,100}$/.test(fid)) throw new Fail('Foto tidak valid.', 400);
+    if (!(lama && (() => { try { return JSON.parse(lama.payload || '{}').foto === p.foto; } catch (e) { return false; } })())) {
+      const r = await h.gfetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fid) + '?fields=appProperties,trashed', {}, await h.accessToken());
+      if (r.status === 404) throw new Fail('Foto tidak ditemukan di Drive. Ambil ulang fotonya.', 400);
+      if (!r.ok) throw new Fail('Foto tidak bisa diperiksa (' + r.status + ').', 502);
+      const m = await r.json().catch(() => ({})), ap = m.appProperties || {};
+      if (m.trashed || ap.uid !== callerId || ap.kind) throw new Fail('Foto ini bukan unggahan akun Anda.', 403);
+    }
+  }
   /* isian milik guru tidak boleh datang dari siswa */
   delete p.verif; delete p.diberi;
   if (jenis === 'jurnal') {
