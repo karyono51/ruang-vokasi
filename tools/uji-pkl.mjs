@@ -135,7 +135,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   T('kunjungan tersimpan dan jadi kunjungan terakhir (6 hari lalu)', x.PK.D.kunjungan.length === 1 && x.pkKunjunganAkhir(tb.id).tanggal === '2026-11-20' && x.pkHariSejak('2026-11-20') === 6);
   for (const tab of ['tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap']) { x.PK.tab = tab; const v = x.viewPkl(); T('tampilan guru tab ' + tab + ' tampil tanpa galat', typeof v === 'string' && /pkl-tab/.test(v) && v.length > 400); }
   x.PK.tab = 'rekap'; T('rekap memuat siswa, tempat, nilai 100, kelengkapan 1/11', /Ani/.test(x.viewPkl()) && />100</.test(x.viewPkl()) && /1\/11/.test(x.viewPkl()));
-  x.PK.tab = 'tempat'; T('tempat berkuota penuh, perjanjian, dan perlu monitoring tampil', /Perjanjian/.test(x.viewPkl()) && /CV Bintang/.test(x.viewPkl()));
+  x.PK.tab = 'tempat'; T('tempat berkuota penuh, perjanjian, dan perlu monitoring tampil', !!x.viewPkl() && /Perjanjian/.test(JSON.stringify(x.pkTempatData())) && /CV Bintang/.test(JSON.stringify(x.pkTempatData())));
   b.klik('pkl-new', { k: 'tugas' }); T('klik + Penempatan membuka form', x.PK.mode === 'form' && x.PK.fk === 'tugas');
   const fv = x.viewPkl(); T('form penempatan: pilihan siswa, tempat, guru', /Ani/.test(fv) && /CV Bintang/.test(fv) && /Pak Guru/.test(fv) && /pkl-save/.test(fv));
   b.klik('pkl-cancel'); T('batal kembali ke daftar', x.PK.mode === 'list');
@@ -432,9 +432,9 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('setel ulang mengosongkan saringan tab itu', Object.keys(x.PK.flt.tugas).length === 0);
     x.PK.flt.tugas = { tempat: 'tidak-ada' }; const t2 = x.viewPkl();
     T('saringan yang nilainya sudah tidak ada otomatis dikosongkan (tidak menampilkan daftar kosong)', x.PK.flt.tugas.tempat === '' && /Penempatan siswa \(2\)/.test(t2), x.PK.flt.tugas);
-    x.PK.tab = 'tempat'; x.PK.flt.tempat = { kota: 'bandung' }; const tt = x.viewPkl();
+    x.PK.tab = 'tempat'; x.PK.flt.tempat = { kota: 'bandung' }; const tt = x.viewPkl() + JSON.stringify(x.pkTempatData());
     T('tab Tempat: kota disatukan tanpa beda huruf besar-kecil (Bandung = bandung), tersaring 2 dari 3', /Bengkel bimbingan saya \(2 dari 3\)/.test(tt) && /data-ket="2 tempat"/.test(tt) && !/CV Bintang/.test(tt.replace(/<select[\s\S]*?<\/select>/g, '')), tt.match(/Bengkel bimbingan saya \([^)]*\)/));
-    x.PK.flt.tempat = { monitor: 'perlu' }; const tm = x.viewPkl();
+    x.PK.flt.tempat = { monitor: 'perlu' }; const tm = x.viewPkl() + JSON.stringify(x.pkTempatData());
     T('tab Tempat: saringan Monitoring memakai aturan 30 hari yang sama dengan ringkasan', /Bengkel bimbingan saya \(1 dari 3\)/.test(tm) && /CV Bintang/.test(tm), tm.match(/Bengkel bimbingan saya \([^)]*\)/));
     x.PK.flt.tempat = {};
     x.PK.tab = 'nilai'; x.PK.flt.nilai = {};
@@ -554,21 +554,21 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     y.pkSuratBuka(t); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
     T('surat dibuka lewat getpks dengan docId tempat dan fileId', calls.some((c) => c.action === 'getpks' && c.docId === 'T1' && c.fileId === 'PKSFILE12345') && /^data:application\/pdf/.test(dibuka || ''), calls);
     y.PK.tab = 'tempat'; y.PK.D.tempat.push(tempat({ pksFile: 'drive:Q' }));
-    T('daftar tempat guru: tombol Surat perjanjian (PDF) untuk surat lama', /pkl-surat-lihat/.test(y.viewPkl()));
-    T('daftar tempat guru: tempat tanpa koordinat diberi peringatan', /Koordinat belum diisi/.test((() => { const g2 = boot({ peran: 'guru' }).ctx; g2.PK.D.tempat.push(tempat({ lat: '', lng: '' })); return g2.viewPkl(); })()));
+    T('daftar tempat guru: tombol Surat perjanjian (PDF) untuk surat lama', y.viewPkl().includes('id="pk-tempat"') && y.pkTempatData().tempat.some((t) => t.surat));
+    T('daftar tempat guru: tempat tanpa koordinat diberi peringatan', (() => { const g2 = boot({ peran: 'guru' }).ctx; g2.PK.D.tempat.push(tempat({ lat: '', lng: '' })); g2.viewPkl(); return g2.pkTempatData().tempat.some((t) => !t.koord); })());
     // Guru hanya melihat bengkel bimbingannya; admin melihat semua
     const tg = (o) => ({ id: 'tg_' + o.sid + o.tempatId, status: 'aktif', sekolah: 'MEDINA', r: 1, d: 0, ...o });
     const gu = boot({ peran: 'guru' }).ctx;
     gu.PK.D.tempat.push(tempat({ id: 'bA', nama: 'Bengkel Bimbingan', dibuatOleh: 'a1' }), tempat({ id: 'bB', nama: 'Bengkel Orang Lain', dibuatOleh: 'a1' }), tempat({ id: 'bC', nama: 'Bengkel Tambahan Saya', dibuatOleh: 'g1' }), tempat({ id: 'bD', nama: 'Bengkel Batal', dibuatOleh: 'a1' }));
     gu.PK.D.tugas.push(tg({ sid: 's1', tempatId: 'bA', guruId: 'g1' }), tg({ sid: 's2', tempatId: 'bB', guruId: 'x9' }), tg({ sid: 's2', tempatId: 'bD', guruId: 'g1', status: 'dibatalkan' }));
-    gu.PK.tab = 'tempat'; const vg = gu.viewPkl();
+    gu.PK.tab = 'tempat'; const vg = gu.viewPkl() + JSON.stringify(gu.pkTempatData());
     T('guru: tab Tempat hanya memuat bengkel yang dibimbing dan yang ia tambahkan sendiri', /Bengkel bimbingan saya \(2\)/.test(vg) && /Bengkel Bimbingan/.test(vg) && /Bengkel Tambahan Saya/.test(vg) && !/Bengkel Orang Lain/.test(vg) && !/Bengkel Batal/.test(vg), vg.match(/Bengkel [A-Za-z ]+/g));
     const ad = boot({ peran: 'admin', me: USERS[3] }).ctx;
     ad.PK.D.tempat.push(tempat({ id: 'bA', nama: 'Bengkel Bimbingan', dibuatOleh: 'a1' }), tempat({ id: 'bB', nama: 'Bengkel Orang Lain', dibuatOleh: 'a1' }));
-    ad.PK.tab = 'tempat'; const va = ad.viewPkl();
+    ad.PK.tab = 'tempat'; const va = ad.viewPkl() + JSON.stringify(ad.pkTempatData());
     T('admin: tab Tempat tetap memuat semua tempat PKL', /Daftar tempat PKL \(2\)/.test(va) && /Bengkel Orang Lain/.test(va), va.match(/Daftar tempat PKL \([^)]*\)/));
     const g0 = boot({ peran: 'guru' }).ctx; g0.PK.D.tempat.push(tempat({ id: 'bB', nama: 'Bengkel Orang Lain', dibuatOleh: 'a1' })); g0.PK.tab = 'tempat';
-    T('guru tanpa bimbingan: pesan kosong khusus', /Anda belum membimbing bengkel mana pun/.test(g0.viewPkl()));
+    T('guru tanpa bimbingan: pesan kosong khusus', g0.viewPkl() && /Anda belum membimbing bengkel mana pun/.test(g0.pkTempatData().kosong));
   }
 
 

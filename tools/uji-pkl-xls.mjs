@@ -139,7 +139,7 @@ async function siap(opt = {}, data = []) {
   b = await siap({}, [tempat()]); x = b.ctx; x.PK.tab = 'tempat';
   let v = x.viewPkl();
   T('guru: tombol Impor Excel (input berkas), Template, Ekspor Excel tampil di tab Tempat PKL', /data-pkximp/.test(v) && /accept="\.xlsx,\.xls,\.csv"/.test(v) && /pkl-tpl-tempat/.test(v) && /pkl-xls-tempat/.test(v) && /Impor Excel/.test(v));
-  T('tombol berada di bawah "+ Tempat PKL baru" dan di atas saringan/daftar', v.indexOf('Tempat PKL baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('PT Maju Motor'));
+  T('tombol berada di bawah "+ Tempat PKL baru" dan di atas saringan/daftar', v.indexOf('Tempat PKL baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('id="pk-tempat"'));
   b = await siap({ peran: 'kepsek', me: { id: 'k1', nama: 'Kepsek', peran: 'kepsek', sekolah: 'MEDINA' } }, [tempat()]); x = b.ctx; x.PK.tab = 'tempat'; v = x.viewPkl();
   T('kepsek: hanya Ekspor Excel; tanpa Impor dan Template', /pkl-xls-tempat/.test(v) && !/data-pkximp/.test(v) && !/pkl-tpl-tempat/.test(v));
   await x.pkxImpor(berkas([{ Nama: 'PT Sisipan' }]));
@@ -150,7 +150,7 @@ async function siap(opt = {}, data = []) {
   T('siswa: tampilan tidak memuat tombol impor/ekspor', !/pkl-xls-tempat|data-pkximp|pkl-tpl-tempat/.test(x.viewPkl()));
   await x.pkxImpor(berkas([{ Nama: 'PT Sisipan' }])); T('siswa: impor diblokir', x.PK.D.tempat.length === 1);
   b = await siap({ peran: 'admin', me: { id: 'a1', nama: 'Admin', peran: 'admin', sekolah: 'ALL' } }, []); x = b.ctx; x.PK.tab = 'tempat';
-  T('admin: tombol impor tampil juga saat daftar masih kosong', /data-pkximp/.test(x.viewPkl()) && /Belum ada tempat PKL/.test(x.viewPkl()));
+  T('admin: tombol impor tampil juga saat daftar masih kosong', /data-pkximp/.test(x.viewPkl()) && /Belum ada tempat PKL/.test(x.pkTempatData().kosong));
 
   console.log('Peristiwa');
   b = await siap({}, [tempat()]); x = b.ctx;

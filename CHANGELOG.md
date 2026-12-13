@@ -1,3 +1,6 @@
+## 13 Des 2026: Daftar Tempat PKL pindah ke React + TypeScript
+- Baris daftar tempat kini di `react/src/Tempat.tsx` (bagian migrasi bertahap modul PKL). Saringan, spanduk, dan tombol tambah masih di `js/pkl.js`; tampilan dan tombol tidak berubah.
+
 ## 13 Des 2026: Melengkapi koordinat Tempat PKL lebih cepat
 - **Tempel tautan Google Maps lengkap**: kolom Lintang (formulir Tempat PKL), isian cepat, dan pemilih lokasi Absen selfie kelas kini membaca angka (`-6.9175, 107.6191`) **dan** tautan Maps lengkap (`!3d..!4d..` lebih diutamakan daripada `@lat,lng`, juga `?q=`, `ll=`, `query=`). Tautan pendek `maps.app.goo.gl` tidak bisa dibaca dari peramban; aplikasi memberi petunjuk agar koordinatnya disalin dari Maps (`pkLokTempel`, `pkLokPendek`).
 - **Daftar Tempat PKL** (staf selain kepsek/pengawas): spanduk "N dari M tempat belum berkoordinat" dengan tombol **Tampilkan yang belum**, saringan baru **Koordinat** (belum/sudah), dan kolom **isian cepat** di tiap tempat yang belum berkoordinat (tempel lalu Simpan, tanpa membuka formulir). Ketikan tidak hilang bila layar dirender ulang. Tersimpan lewat jalur biasa `pkPut('tempat')`.
