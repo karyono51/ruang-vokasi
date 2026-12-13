@@ -1,3 +1,9 @@
+## 13 Des 2026: Melengkapi koordinat Tempat PKL lebih cepat
+- **Tempel tautan Google Maps lengkap**: kolom Lintang (formulir Tempat PKL), isian cepat, dan pemilih lokasi Absen selfie kelas kini membaca angka (`-6.9175, 107.6191`) **dan** tautan Maps lengkap (`!3d..!4d..` lebih diutamakan daripada `@lat,lng`, juga `?q=`, `ll=`, `query=`). Tautan pendek `maps.app.goo.gl` tidak bisa dibaca dari peramban; aplikasi memberi petunjuk agar koordinatnya disalin dari Maps (`pkLokTempel`, `pkLokPendek`).
+- **Daftar Tempat PKL** (staf selain kepsek/pengawas): spanduk "N dari M tempat belum berkoordinat" dengan tombol **Tampilkan yang belum**, saringan baru **Koordinat** (belum/sudah), dan kolom **isian cepat** di tiap tempat yang belum berkoordinat (tempel lalu Simpan, tanpa membuka formulir). Ketikan tidak hilang bila layar dirender ulang. Tersimpan lewat jalur biasa `pkPut('tempat')`.
+- **Saringan jurnal** "Belum diberi catatan" kini juga menganggap jurnal yang sudah ada catatan guru sebagai sudah diberi catatan (selaras dengan label), dan namanya jadi "Sudah diberi catatan".
+- Uji: `node tools/uji-pkl-koord.mjs` (baru); 97 uji lolos. Function tidak berubah.
+
 ## 13 Des 2026: Selfie dan foto absen/jurnal harus unggahan akun pemiliknya
 - **Sebelumnya** Function `catat` menerima penanda foto `drive:<id>` apa pun, jadi siswa yang sengaja menulis lewat konsol bisa menempelkan selfie temannya (atau berkas lain di folder Drive) ke absennya. Kini catatan baru dengan foto `drive:<id>` diperiksa ke Drive: berkas harus punya `appProperties.uid` = akun pemanggil (dicatat saat unggah), bukan berkas soal/surat (`kind`), dan tidak di tempat sampah. Ditolak 403 bila bukan; 400 bila berkas tidak ada; 502 bila Drive tidak bisa diperiksa (antrean mengulang nanti).
 - Mengubah jurnal yang sudah menyimpan foto yang sama tidak memeriksa ulang. Absen izin/sakit tanpa foto tidak terpengaruh. Foto berbentuk data URL (Function unggah belum dipasang) tidak diperiksa.

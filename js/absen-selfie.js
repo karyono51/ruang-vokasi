@@ -610,6 +610,8 @@ function aksIsiFoto(){
    Pola sama dengan pemilih lokasi PKL (pkLeaflet, Leaflet + OpenStreetMap dimuat dari CDN hanya saat tombol diketuk). Tambahan: radius bisa digeser
    dan lingkarannya langsung tampil di peta, jadi zona absen terlihat sebelum disimpan. Hasilnya hanya mengisi form; tombol Simpan tetap yang menyimpan. */
 function aksTempel(v){
+ /* angka atau tautan Google Maps lengkap: pembacanya sama dengan Tempat PKL (pkLokTempel di js/pkl.js) */
+ if(typeof pkLokTempel==='function'){var pr=pkLokTempel(v);if(pr)return pr}
  var m=/^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(String(v||''));if(!m)return null;
  var la=+m[1].replace(',','.'),ln=+m[2].replace(',','.');
  return Math.abs(la)<=90&&Math.abs(ln)<=180?[la,ln]:null;

@@ -356,12 +356,12 @@ function pkField(fl,val,f){
 /* ---------- Saringan (select) per tab ----------
    Tiap tab daftar punya baris saringan dari satu tabel (PK_SARING). Pilihannya diambil dari data tab itu sendiri, dengan jumlah data di keterangannya,
    dan saringan yang nilainya sudah tidak ada otomatis dikosongkan. Keadaan disimpan di PK.flt[tab][atribut]. */
-var PK_SARING={tempat:['kota','bidang','pks','monitor'],tugas:['tempat','kelas','guru','status'],absen:['tempat','kelas','siswa','tipe'],jurnal:['tempat','kelas','siswa','verif'],
+var PK_SARING={tempat:['kota','bidang','pks','monitor','koord'],tugas:['tempat','kelas','guru','status'],absen:['tempat','kelas','siswa','tipe'],jurnal:['tempat','kelas','siswa','verif'],
  kunjungan:['tempat','guru','mode'],nilai:['kelas','tempat','siswa'],cek:['tempat','kelas','siswa'],rekap:['tempat','kelas','guru'],daftar:['kota','bidang']};
 var PK_SL={tempat:['Tempat PKL','Semua tempat'],kelas:['Kelas','Semua kelas'],siswa:['Siswa','Semua siswa'],guru:['Guru pembimbing','Semua guru'],status:['Status','Semua status'],tipe:['Jenis absen','Semua jenis'],
- verif:['Catatan','Semua jurnal'],mode:['Cara','Semua cara'],kota:['Kota','Semua kota'],bidang:['Bidang usaha','Semua bidang'],pks:['Perjanjian','Semua status'],monitor:['Monitoring','Semua tempat']};
+ verif:['Catatan','Semua jurnal'],mode:['Cara','Semua cara'],kota:['Kota','Semua kota'],bidang:['Bidang usaha','Semua bidang'],pks:['Perjanjian','Semua status'],monitor:['Monitoring','Semua tempat'],koord:['Koordinat','Semua tempat']};
 var PK_SATUAN={tempat:'tempat',tugas:'penempatan',absen:'catatan',jurnal:'jurnal',kunjungan:'monitoring',nilai:'nilai',cek:'siswa',rekap:'siswa',daftar:'tempat'};
-var PK_TETAP={status:{aktif:'Aktif',selesai:'Selesai',dibatalkan:'Dibatalkan'},tipe:PK_TIPE,verif:{belum:'Belum diberi catatan',sudah:'Sudah diketahui'},mode:{luring:'Kunjungan langsung',daring:'Daring'},monitor:{perlu:'Perlu monitoring',aman:'Tidak perlu'}};
+var PK_TETAP={status:{aktif:'Aktif',selesai:'Selesai',dibatalkan:'Dibatalkan'},tipe:PK_TIPE,verif:{belum:'Belum diberi catatan',sudah:'Sudah diberi catatan'},mode:{luring:'Kunjungan langsung',daring:'Daring'},monitor:{perlu:'Perlu monitoring',aman:'Tidak perlu'},koord:{belum:'Belum berkoordinat',ada:'Sudah berkoordinat'}};
 function pkAttr(a,o){
  if(a==='tempat')return o.tempatId||'';
  if(a==='kelas')return pkKl(o)||'';
@@ -369,7 +369,8 @@ function pkAttr(a,o){
  if(a==='guru')return o.guruId||'';
  if(a==='status')return o.status||'aktif';
  if(a==='tipe')return o.tipe||'';
- if(a==='verif')return o.verif?'sudah':'belum';
+ if(a==='verif')return (o.verif||o.cat)?'sudah':'belum';
+ if(a==='koord')return pkTempatBerkoordinat(o)?'ada':'belum';
  if(a==='mode')return o.mode==='daring'?'daring':'luring';
  if(a==='kota'||a==='bidang')return String(o[a]||'').trim().toLowerCase();
  if(a==='pks')return pkPksStatus(o)[1];
@@ -464,11 +465,27 @@ function pkLokGps(){
  navigator.geolocation.getCurrentPosition(function(p){pkLokIsi(p.coords.latitude,p.coords.longitude,'Lokasi terisi (akurasi ±'+Math.round(p.coords.accuracy)+' m). Pastikan Anda sedang berada di tempat PKL.')},
   function(){PK.lokMsg='Lokasi tidak tersedia. Aktifkan izin lokasi, atau pilih di peta.';render()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
-/* "-6.9175, 107.6191" (salinan dari Google Maps) di kolom Lintang dipecah otomatis ke Lintang dan Bujur */
+/* "-6.9175, 107.6191" atau tautan Google Maps lengkap (…@-6.9,107.6,17z, …!3d-6.9!4d107.6, ?q=-6.9,107.6) di kolom Lintang dipecah otomatis ke Lintang dan Bujur.
+   Tautan pendek (maps.app.goo.gl) tidak bisa dibaca dari peramban: pkLokPendek memberi tahu agar koordinatnya disalin dari Maps. */
 function pkLokTempel(v){
- var m=/^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(String(v||''));if(!m)return null;
+ var t=String(v||'').trim(),m=null;
+ if(/^https?:\/\//i.test(t)){
+  var u=t;try{u=decodeURIComponent(t)}catch(e){}
+  m=/!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/.exec(u)||/@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/.exec(u)||/[?&](?:q|ll|query|center|destination)=(-?\d{1,2}(?:\.\d+)?)[,+](-?\d{1,3}(?:\.\d+)?)/.exec(u);
+ }else m=/^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(t);
+ if(!m)return null;
  var la=+m[1].replace(',','.'),ln=+m[2].replace(',','.');
  return Math.abs(la)<=90&&Math.abs(ln)<=180?[la,ln]:null;
+}
+function pkLokPendek(v){return /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(v||'').trim())}
+/* isian cepat koordinat di daftar Tempat PKL: simpan langsung tanpa membuka formulir */
+function pkKoordSimpan(id){
+ if(isLihat()){toast('Peran ini hanya dapat melihat data.');return}
+ var o=pkById('tempat',id),v=(PK.kq&&PK.kq[id])||'';if(!o)return;
+ var tp=pkLokTempel(v);
+ if(!tp){toast(pkLokPendek(v)?'Tautan pendek tidak bisa dibaca di sini. Buka tautannya di Google Maps, lalu salin koordinatnya (tekan lama pada titik).':'Koordinat tidak terbaca. Tempel angka seperti -6.9175, 107.6191 atau tautan Google Maps lengkap.');return}
+ o.lat=+tp[0].toFixed(6);o.lng=+tp[1].toFixed(6);delete PK.kq[id];
+ return pkPut('tempat',o).then(function(){toast('Koordinat '+(o.nama||'tempat')+' tersimpan.');render()});
 }
 function pkLeaflet(cb){
  if(typeof window!=='undefined'&&window.L&&window.L.map)return cb(true);
@@ -732,13 +749,22 @@ function pkTempatSaya(){
  pkList('kunjungan').forEach(function(k){if(k.guruId===id)ada[k.tempatId]=1});
  return pkList('tempat').filter(function(t){return ada[t.id]||t.dibuatOleh===id});
 }
+function pkKoordBanner(L){
+ var n=L.filter(function(t){return !pkTempatBerkoordinat(t)}).length;if(!n||isLihat())return '';
+ var f=(PK.flt.tempat||{}).koord==='belum';
+ return '<div class="note"><b>'+n+' dari '+L.length+' tempat belum berkoordinat.</b> Absen di tempat itu tidak bisa dicek lokasinya. '+(f?'':'<button type="button" class="btn small" data-act="pkl-koord-belum">Tampilkan yang belum</button>')+'</div>';
+}
+function pkKoordIsi(t){
+ if(isLihat())return '';
+ return '<div class="row" style="gap:6px;margin-top:6px"><input type="text" inputmode="text" autocomplete="off" data-pkkoord="'+esc(t.id)+'" value="'+esc((PK.kq&&PK.kq[t.id])||'')+'" placeholder="Tempel koordinat atau tautan Google Maps" aria-label="Koordinat '+esc(t.nama||'')+'" style="flex:1;min-width:0"><button type="button" class="btn small primary" data-act="pkl-koord-simpan" data-v="'+esc(t.id)+'">Simpan</button></div>';
+}
 function pkTabTempat(){
  var sy=pkTempatSaya(),T0=(sy||pkList('tempat')).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}),Z=pkSaring('tempat',T0),T=Z.list;
- return '<div class="card"><b>'+(sy?'Bengkel bimbingan saya':'Daftar tempat PKL')+' ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+(sy?'<div class="note">Hanya bengkel tempat siswa bimbingan Anda.</div>':'')+pkTambah('tempat','Tempat PKL baru')+(typeof pkxBar==='function'?pkxBar():'')+Z.bar+(T.length?T.map(function(t){
+ return '<div class="card"><b>'+(sy?'Bengkel bimbingan saya':'Daftar tempat PKL')+' ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+(sy?'<div class="note">Hanya bengkel tempat siswa bimbingan Anda.</div>':'')+pkTambah('tempat','Tempat PKL baru')+(typeof pkxBar==='function'?pkxBar():'')+pkKoordBanner(T0)+Z.bar+(T.length?T.map(function(t){
   var ps=pkPksStatus(t),n=pkList('tugas').filter(function(x){return x.tempatId===t.id&&x.status==='aktif'}).length,k=pkKunjunganAkhir(t.id),h=k?pkHariSejak(k.tanggal):null;
   return '<div style="padding:8px 0;border-top:1px solid var(--line)">'+pkTempatCard(t,false)+
    '<div class="note">'+(t.pks?'PKS sekolah: '+esc(t.pks):'')+(t.pksMitra?' · PKS mitra: '+esc(t.pksMitra):'')+(t.pksSelesai?' · berlaku s.d. '+esc(t.pksSelesai):'')+(t.fasilitas?'<br>Fasilitas: '+esc(t.fasilitas):'')+
-   '<br>'+(k?'Monitoring terakhir '+esc(k.tanggal)+' ('+h+' hari lalu)':'Belum pernah dimonitor')+(n&&(h==null||h>30)?' '+pkPill('warn','Perlu monitoring'):'')+(t.lat&&t.lng?' · '+pkPill('plain','Koordinat terisi'):' · '+pkPill('warn','Koordinat belum diisi: lokasi absen tidak bisa dicek'))+(t.pksFile?'<br><button type="button" class="btn small" data-act="pkl-surat-lihat" data-v="'+esc(t.id)+'">Surat perjanjian (PDF)</button>':'')+'</div>'+pkAksi('tempat',t.id)+'</div>'}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':(sy?'Anda belum membimbing bengkel mana pun.':'Belum ada tempat PKL.'))+'</div>')+'</div>';
+   '<br>'+(k?'Monitoring terakhir '+esc(k.tanggal)+' ('+h+' hari lalu)':'Belum pernah dimonitor')+(n&&(h==null||h>30)?' '+pkPill('warn','Perlu monitoring'):'')+(t.lat&&t.lng?' · '+pkPill('plain','Koordinat terisi'):' · '+pkPill('warn','Koordinat belum diisi: lokasi absen tidak bisa dicek')+pkKoordIsi(t))+(t.pksFile?'<br><button type="button" class="btn small" data-act="pkl-surat-lihat" data-v="'+esc(t.id)+'">Surat perjanjian (PDF)</button>':'')+'</div>'+pkAksi('tempat',t.id)+'</div>'}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':(sy?'Anda belum membimbing bengkel mana pun.':'Belum ada tempat PKL.'))+'</div>')+'</div>';
 }
 function pkTabTugas(){
  var G0=pkList('tugas').sort(function(a,b){return pkTempatNama(a.tempatId).localeCompare(pkTempatNama(b.tempatId),'id')||pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('tugas',G0),G=Z.list,bel=pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)});
@@ -1049,10 +1075,13 @@ document.addEventListener('click',function(e){
  else if(a==='pkl-xls')pkXls();
  else if(a==='pkl-pdf-nilai'){if(!isStaff())return;pkPdfNilai(v==='semua'?(PK.vis.nilai||pkList('nilai').map(function(x){return x.sid})):[v])}
  else if(a==='pkl-flt-reset'){PK.flt[v]={};render()}
+ else if(a==='pkl-koord-belum'){(PK.flt.tempat=PK.flt.tempat||{}).koord='belum';render()}
+ else if(a==='pkl-koord-simpan')pkKoordSimpan(v)
  else if(a==='pkl-pdf-jurnal'){if(!isStaff()&&v!==S.user.id)return;pkPdfJurnal(v)}
 });
 document.addEventListener('input',function(e){
- var t=e.target;if(!t||!t.dataset||PK.mode==='list')return;
+ var t=e.target;if(t&&t.dataset&&t.dataset.pkkoord){(PK.kq=PK.kq||{})[t.dataset.pkkoord]=t.value;return}
+ if(!t||!t.dataset||PK.mode==='list')return;
  if(t.dataset.pkl==='lat'&&PK.fk==='tempat'&&PK.f){var tp=pkLokTempel(t.value);if(tp){pkLokIsi(tp[0],tp[1],'Koordinat dari Google Maps terbaca.');return}}
   if(t.dataset.pkl&&PK.f){PK.f[t.dataset.pkl]=t.value;if(PK.fk==='nilai'&&/^tp[1-4]$/.test(t.dataset.pkl)){var el=document.getElementById('pk-na');if(el)el.innerHTML=pkNilaiTeks(PK.f)}}
 });
