@@ -811,12 +811,24 @@ function pkTabelHarian(){
  return '<div class="akd-twrap"><table class="akd-tbl akd-tbl-l"><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Tempat</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Lokasi</th></tr></thead><tbody>'+
   L.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.nis||'-')+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.kelas)+'</td><td>'+(r.g.stub?'-':esc(pkTempatNama(r.g.tempatId)))+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.masuk||'-')+'</td><td>'+esc(r.pulang||'-')+'</td><td>'+esc(r.lokasi||'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
+function pkAbsenData(){
+ var L=PK._absen||{A:[],blm:[],total:0},H=typeof pkoAbsenHari==='function'?pkoAbsenHari():[];
+ return {
+  harian:H.map(function(r,i){return {no:i+1,nis:String(r.nis||'-'),nama:r.nama||'',kelas:r.kelas||'',tempat:r.g.stub?'-':pkTempatNama(r.g.tempatId),status:r.status,masuk:r.masuk||'-',pulang:r.pulang||'-',lokasi:r.lokasi||'-'}}),
+  ringkas:L.A.length+(L.aktif?' dari '+L.total:'')+' catatan · '+L.blm.length+' siswa belum absen'+(L.blm.length?': '+L.blm.map(pkNm).join(', '):''),
+  kosong:L.total?'Tidak ada catatan yang cocok dengan saringan.':'Belum ada absen pada tanggal ini.',
+  catatan:L.A.map(function(a){
+   return {id:a.id,foto:pkThumb(a),tipe:PK_TIPE[a.tipe]||a.tipe,tanggal:a.tanggal||'',jam:a.jam||'',nama:a.nama&&isStaff()?a.nama+(a.kelas?' ('+a.kelas+')':''):'',
+    lokasi:a.lokasi==='ya'?['ok','Di lokasi']:a.lokasi==='tidak'?['warn','Di luar lokasi'+(a.jarak!=null?' ±'+a.jarak+' m':'')]:null,
+    cat:a.cat||'',terkirim:!!a.r,tanda:pkTandaAbsen(a),hapus:actRole()==='admin'&&!a.koreksi};
+  })};
+}
 function pkTabAbsen(){
  var d=PK.ft||pkToday(),A0=pkList('absen').filter(function(x){return x.tanggal===d}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),Z=pkSaring('absen',A0),A=Z.list,G=pkList('tugas').filter(function(x){return x.status==='aktif'}),
   sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
+ PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
  return pkUjiKartu()+pkKoreksiKartu(d)+'<div class="card"><b>Absensi harian</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(d)+'"></label>'+(typeof pkoBar==='function'?pkoBar('absen'):'')+Z.bar+
-  pkTabelHarian()+'<div class="note">'+A.length+(Z.aktif?' dari '+A0.length:'')+' catatan · '+blm.length+' siswa belum absen'+(blm.length?': '+blm.map(function(g){return esc(pkNm(g))}).join(', '):'')+'</div>'+
-  (A.length?A.map(function(a){return pkAbsenBaris(a)+pkTandaAbsen(a)+(actRole()==='admin'&&!a.koreksi?'<div class="row"><button type="button" class="btn small danger" data-act="pkl-del" data-k="absen" data-v="'+esc(a.id)+'">Hapus</button></div>':'')}).join(''):'<div class="note">'+(A0.length?'Tidak ada catatan yang cocok dengan saringan.':'Belum ada absen pada tanggal ini.')+'</div>')+'</div>';
+  pkReact('absen','pk-absen')+'</div>';
 }
 /* tanda untuk guru: data uji, atau tanggal absen berbeda dengan tanggal diterima server (WIB) */
 function pkTandaAbsen(a){
@@ -1235,7 +1247,7 @@ function pkReact(metode,id){
  setTimeout(function(){
   var slot=document.getElementById(id);if(!slot)return;
   var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));slot.appendChild(el);
-  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='rekapsiswa'?pkRekapData():pkCepatData())},function(e){el.textContent=e.message});
+  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='absen'?pkAbsenData():metode==='rekapsiswa'?pkRekapData():pkCepatData())},function(e){el.textContent=e.message});
  },0);
  return '<div id="'+id+'"></div>';
 }

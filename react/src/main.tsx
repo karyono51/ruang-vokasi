@@ -10,6 +10,7 @@ import Nilai, { type DataNilai } from './Nilai';
 import Jurnal, { type DataJurnal } from './Jurnal';
 import Cek, { type DataCek } from './Cek';
 import RekapSiswa, { type DataRekapSiswa } from './RekapSiswa';
+import Absen, { type DataAbsen } from './Absen';
 import Rekap, { type DataRekap } from './Rekap';
 import Tempatkan, { type DataTempatkan } from './Tempatkan';
 import type { DataPeta } from './tipe';
@@ -33,6 +34,7 @@ function pasang(el: Element, isi: React.ReactNode) {
   jurnal: (el: Element, d: DataJurnal) => pasang(el, <Jurnal {...d} />),
   cek: (el: Element, d: DataCek) => pasang(el, <Cek {...d} />),
   rekapsiswa: (el: Element, d: DataRekapSiswa) => pasang(el, <RekapSiswa {...d} />),
+  absen: (el: Element, d: DataAbsen) => pasang(el, <Absen {...d} />),
   rekap: (el: Element, d: DataRekap) => pasang(el, <Rekap {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

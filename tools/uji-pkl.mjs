@@ -448,7 +448,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('tab Rekap: tersaring menurut tempat dan tetap memuat tombol Excel', /Rekap PKL per siswa \(1 dari 1\)|Rekap PKL per siswa/.test(tr) && /pkl-xls/.test(tr));
     x.PK.flt.rekap = {};
     x.PK.tab = 'absen'; const ta = x.viewPkl();
-    T('tab Absensi: saringan jenis tersedia bersama pemilih tanggal', /data-pkfilter="absen:tipe"/.test(ta) || /Belum ada absen pada tanggal ini/.test(ta));
+    T('tab Absensi: saringan jenis tersedia bersama pemilih tanggal', /data-pkfilter="absen:tipe"/.test(ta) || /Belum ada absen pada tanggal ini/.test(x.pkAbsenData().kosong));
     const hh = boot({ peran: 'siswa' }), xs = hh.ctx;
     xs.PK.D.tempat.push(tempat({ id: 'tp1', nama: 'PT Maju', kota: 'Bandung', bidang: 'Otomotif' }), tempat({ id: 'tp2', nama: 'CV Bintang', kota: 'Cimahi', bidang: 'Servis' }));
     let sv = xs.viewPkl();

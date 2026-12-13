@@ -1,3 +1,6 @@
+## 13 Des 2026: Absensi ke React
+- Daftar hadir harian dan catatan absen guru kini di `react/src/Absen.tsx`.
+
 ## 13 Des 2026: Kelengkapan dan Rekap ke React, Simpan/Batal di bawah formulir
 - `react/src/Cek.tsx` dan `react/src/RekapSiswa.tsx`. Tombol Simpan/Batal formulir PKL kini di bawah.
 
