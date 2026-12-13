@@ -12,6 +12,7 @@ import Cek, { type DataCek } from './Cek';
 import RekapSiswa, { type DataRekapSiswa } from './RekapSiswa';
 import Absen, { type DataAbsen } from './Absen';
 import Rekap, { type DataRekap } from './Rekap';
+import Formulir, { type DataFormulir } from './Formulir';
 import Saring, { type DataSaring } from './Saring';
 import Tempatkan, { type DataTempatkan } from './Tempatkan';
 import type { DataPeta } from './tipe';
@@ -37,6 +38,7 @@ function pasang(el: Element, isi: React.ReactNode) {
   rekapsiswa: (el: Element, d: DataRekapSiswa) => pasang(el, <RekapSiswa {...d} />),
   absen: (el: Element, d: DataAbsen) => pasang(el, <Absen {...d} />),
   rekap: (el: Element, d: DataRekap) => pasang(el, <Rekap {...d} />),
+  formulir: (el: Element, d: DataFormulir) => pasang(el, <Formulir {...d} />),
   saring: (el: Element, d: DataSaring) => pasang(el, <Saring {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

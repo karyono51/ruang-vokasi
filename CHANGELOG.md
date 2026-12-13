@@ -1,3 +1,6 @@
+## 13 Des 2026: Semua formulir PKL ke React
+- `react/src/Formulir.tsx` merender kolom semua formulir PKL (guru, admin, siswa).
+
 ## 13 Des 2026: Saringan PKL ke React
 - Baris saringan semua tab PKL kini di `react/src/Saring.tsx`.
 

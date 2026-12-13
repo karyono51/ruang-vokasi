@@ -346,13 +346,19 @@ function pkField(fl,val,f){
    '<div style="display:grid;gap:8px"><button type="button" class="btn primary" data-act="pkl-fotoj">'+svg(ICO.camera||'',18)+' '+(v?'Ganti foto':'Ambil / pilih foto')+'</button>'+(v?'<button type="button" class="btn small danger" data-act="pkl-fotoj-hapus">Hapus foto</button>':'')+
    '<input type="file" accept="image/*" data-pklfotoj hidden></div></div></div>';
  }
- if(fl.t==='textarea')h='<textarea rows="2"'+n+'>'+esc(v)+'</textarea>';
- else if(fl.t==='select'){
-  var r=pkSelectHtml(n,typeof fl.o==='function'?fl.o(f||{}):fl.o,v,{judul:fl.jd||fl.l,cari:fl.cari,fb:fl.fb});
-  h=r.html+'<span class="pk-ket" data-pkket'+(r.ket?'':' hidden')+'>'+esc(r.ket)+'</span>';
+}
+/* data satu kolom formulir untuk react/src/Formulir.tsx */
+function pkKolom(fl,val,f){
+ var v=val==null?'':String(val);
+ if(fl.t==='foto')return {t:'html',k:fl.k,html:pkField(fl,val,f)};
+ var x={t:fl.t,k:fl.k,l:fl.l+(fl.r?' *':''),cur:v,ph:fl.ph};
+ if(fl.t==='select'){
+  var L=pkNorm(typeof fl.o==='function'?fl.o(f||{}):fl.o);
+  if(v&&!pkFlat(L).some(function(o){return String(o.v)===v}))L=L.concat([pkO(v,fl.fb||'(data tidak ditemukan)','Pilih ulang')]);
+  var sel=pkFlat(L).filter(function(o){return String(o.v)===v})[0];
+  x.opsi=L;x.ket=sel&&sel.ket||'';x.judul=fl.jd||fl.l;x.cari=!!fl.cari;
  }
- else h='<input'+n+' type="'+(fl.t==='number'?'number" inputmode="decimal':fl.t)+'" value="'+esc(v)+'"'+(fl.ph?' placeholder="'+esc(fl.ph)+'"':'')+'>';
- return '<label class="f">'+esc(fl.l)+(fl.r?' *':'')+h+'</label>';
+ return x;
 }
 
 /* ---------- Saringan (select) per tab ----------
@@ -420,7 +426,14 @@ function pkFormView(){
  var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
  var h='<div class="card"><b>'+esc(PK_JUDUL[k]||k)+(f.id?' · ubah':' · baru')+'</b>';
  if(k==='jurnalcat'&&f.uraian)h+='<div class="note">'+esc(f.tanggal)+' · '+esc(f.unit||'')+' · '+esc(f.uraian)+'</div>';
- h+=F.map(function(fl){return pkField(fl,f[fl.k],f)+(k==='tempat'&&fl.k==='lng'?pkLokTools():'')+(k==='tempat'&&fl.k==='pksSelesai'?pkSuratTools(f):'')}).join('');
+ var kolom=[];
+ F.forEach(function(fl){
+  kolom.push(pkKolom(fl,f[fl.k],f));
+  if(k==='tempat'&&fl.k==='lng')kolom.push({t:'html',k:'_lok',html:pkLokTools()});
+  if(k==='tempat'&&fl.k==='pksSelesai')kolom.push({t:'html',k:'_surat',html:pkSuratTools(f)});
+ });
+ PK.formulir=kolom;
+ h+=pkReact('formulir','pk-formulir',{id:k+':'+(f.id||'')+':'+(PK.fno||0),kolom:kolom});
  if(k==='nilai')h+='<div class="note" id="pk-na">'+pkNilaiTeks(f)+'</div>';
  return h+pkAksiAtas('pkl-save','Simpan')+'</div>';
 }
@@ -1075,7 +1088,7 @@ function viewPkl(){
  return h+(isStaff()?pkStaffView():pkSiswaView());
 }
 function pkFormBuka(k,id){
- var sk=k;PK.fk=k;PK.msg='';PK.lokMsg='';
+ var sk=k;PK.fk=k;PK.msg='';PK.lokMsg='';PK.fno=(PK.fno||0)+1;
  var rec=id?pkById(k==='jurnalcat'?'jurnal':k,id):null;
  PK.f=rec?Object.assign({},rec):Object.assign({},pkDefault(k));
  /* 0,0 = belum diisi: kosongkan agar tempelan tidak menyambung ke angka 0 */
