@@ -424,7 +424,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     console.log('Saringan (select) per tab');
     x.PK.tab = 'tugas';
     const t0 = x.viewPkl();
-    T('tab Penempatan: baris saringan tempat, kelas, guru, status dengan jumlah di keterangan', /data-pkfilter="tugas:tempat"/.test(t0) && /data-pkfilter="tugas:status"/.test(t0) && /data-judul="Saring: Tempat PKL"/.test(t0) && /data-ket="1 penempatan"/.test(t0), t0.match(/data-pkfilter[^>]*>/g));
+    const s0 = x.PK.sar.tugas, k0 = s0.map((a) => a.kunci);
+    T('tab Penempatan: baris saringan tempat, kelas, guru, status dengan jumlah di keterangan', k0.includes('tempat') && k0.includes('status') && s0.some((a) => a.judul === 'Saring: Tempat PKL') && s0.some((a) => a.opsi.some((o) => o.ket === '1 penempatan')), s0);
     b.hs.change.forEach((fx) => fx({ target: { tagName: 'SELECT', value: 'selesai', dataset: { pkfilter: 'tugas:status' } } }));
     const t1 = x.viewPkl();
     T('saringan status: hanya yang cocok tampil, judul memuat "n dari total", ada tombol setel ulang', x.PK.flt.tugas.status === 'selesai' && /Penempatan siswa \(1 dari 2\)/.test(t1) && /Menampilkan 1 dari 2 penempatan/.test(t1) && /pkl-flt-reset/.test(t1) && x.pkTugasData().tugas.map((g) => g.nama).join() === 'Budi', x.PK.flt);
@@ -433,7 +434,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     x.PK.flt.tugas = { tempat: 'tidak-ada' }; const t2 = x.viewPkl();
     T('saringan yang nilainya sudah tidak ada otomatis dikosongkan (tidak menampilkan daftar kosong)', x.PK.flt.tugas.tempat === '' && /Penempatan siswa \(2\)/.test(t2), x.PK.flt.tugas);
     x.PK.tab = 'tempat'; x.PK.flt.tempat = { kota: 'bandung' }; const tt = x.viewPkl() + JSON.stringify(x.pkTempatData());
-    T('tab Tempat: kota disatukan tanpa beda huruf besar-kecil (Bandung = bandung), tersaring 2 dari 3', /Bengkel bimbingan saya \(2 dari 3\)/.test(tt) && /data-ket="2 tempat"/.test(tt) && !/CV Bintang/.test(tt.replace(/<select[\s\S]*?<\/select>/g, '')), tt.match(/Bengkel bimbingan saya \([^)]*\)/));
+    T('tab Tempat: kota disatukan tanpa beda huruf besar-kecil (Bandung = bandung), tersaring 2 dari 3', /Bengkel bimbingan saya \(2 dari 3\)/.test(tt) && /"ket":"2 tempat"/.test(JSON.stringify(x.PK.sar.tempat)) && !/CV Bintang/.test(tt.replace(/<select[\s\S]*?<\/select>/g, '')), tt.match(/Bengkel bimbingan saya \([^)]*\)/));
     x.PK.flt.tempat = { monitor: 'perlu' }; const tm = x.viewPkl() + JSON.stringify(x.pkTempatData());
     T('tab Tempat: saringan Monitoring memakai aturan 30 hari yang sama dengan ringkasan', /Bengkel bimbingan saya \(1 dari 3\)/.test(tm) && /CV Bintang/.test(tm), tm.match(/Bengkel bimbingan saya \([^)]*\)/));
     x.PK.flt.tempat = {};
@@ -448,11 +449,11 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('tab Rekap: tersaring menurut tempat dan tetap memuat tombol Excel', /Rekap PKL per siswa \(1 dari 1\)|Rekap PKL per siswa/.test(tr) && /pkl-xls/.test(tr));
     x.PK.flt.rekap = {};
     x.PK.tab = 'absen'; const ta = x.viewPkl();
-    T('tab Absensi: saringan jenis tersedia bersama pemilih tanggal', /data-pkfilter="absen:tipe"/.test(ta) || /Belum ada absen pada tanggal ini/.test(x.pkAbsenData().kosong));
+    T('tab Absensi: saringan jenis tersedia bersama pemilih tanggal', (x.PK.sar.absen || []).some((a) => a.kunci === 'tipe') || /Belum ada absen pada tanggal ini/.test(x.pkAbsenData().kosong));
     const hh = boot({ peran: 'siswa' }), xs = hh.ctx;
     xs.PK.D.tempat.push(tempat({ id: 'tp1', nama: 'PT Maju', kota: 'Bandung', bidang: 'Otomotif' }), tempat({ id: 'tp2', nama: 'CV Bintang', kota: 'Cimahi', bidang: 'Servis' }));
     let sv = xs.viewPkl();
-    T('siswa: daftar tempat punya saringan kota dan bidang, tertutup bila belum dibuka', /data-pkfilter="daftar:kota"/.test(sv) && /data-pkfilter="daftar:bidang"/.test(sv) && /<details data-pkd="daftar"><summary>/.test(sv), sv.match(/<details[^>]*>/));
+    T('siswa: daftar tempat punya saringan kota dan bidang, tertutup bila belum dibuka', ['kota', 'bidang'].every((k) => xs.PK.sar.daftar.some((a) => a.kunci === k)) && /<details data-pkd="daftar"><summary>/.test(sv), sv.match(/<details[^>]*>/));
     hh.hs.toggle.forEach((fx) => fx({ target: { getAttribute: (a) => (a === 'data-pkd' ? 'daftar' : null), open: true } }));
     hh.hs.change.forEach((fx) => fx({ target: { tagName: 'SELECT', value: 'cimahi', dataset: { pkfilter: 'daftar:kota' } } }));
     sv = xs.viewPkl();

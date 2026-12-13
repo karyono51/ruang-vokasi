@@ -389,7 +389,7 @@ function pkAttrLabel(a,v,o){
 }
 function pkSaring(tab,recs,get){
  get=get||function(x){return x};
- var S0=PK.flt[tab]=PK.flt[tab]||{},bar='',aktif=0,out=recs,sat=PK_SATUAN[tab]||'data';
+ var S0=PK.flt[tab]=PK.flt[tab]||{},item=[],aktif=0,out=recs,sat=PK_SATUAN[tab]||'data';
  (recs.length?PK_SARING[tab]||[]:[]).forEach(function(a){
   var cnt={},lab={},fixed=PK_TETAP[a];
   recs.forEach(function(r){var o=get(r),v=pkAttr(a,o);if(v===''||v==null)return;cnt[v]=(cnt[v]||0)+1;if(lab[v]===undefined)lab[v]=pkAttrLabel(a,v,o)});
@@ -398,9 +398,10 @@ function pkSaring(tab,recs,get){
   if(!keys.length)return;
   var cur=S0[a]||'';if(cur&&keys.indexOf(cur)<0){cur='';S0[a]=''}
   if(cur){aktif++;out=out.filter(function(r){return pkAttr(a,get(r))===cur})}
-  bar+='<label class="f">'+esc(PK_SL[a][0])+pkSelectHtml(' data-pkfilter="'+tab+':'+a+'"',[pkO('',PK_SL[a][1])].concat(keys.map(function(v){return pkO(v,lab[v],cnt[v]+' '+sat)})),cur,{judul:'Saring: '+PK_SL[a][0]}).html+'</label>';
+  item.push({kunci:a,label:PK_SL[a][0],judul:'Saring: '+PK_SL[a][0],cur:cur,opsi:[{v:'',l:PK_SL[a][1],ket:''}].concat(keys.map(function(v){return {v:v,l:String(lab[v]),ket:cnt[v]+' '+sat}}))});
  });
- return {list:out,aktif:aktif,bar:bar?'<div class="pk-bar">'+bar+'</div>'+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
+ (PK.sar=PK.sar||{})[tab]=item;
+ return {list:out,aktif:aktif,bar:item.length?pkReact('saring','pk-saring-'+tab,{tab:tab,item:item})+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
 }
 function pkDefault(k){
  var t=pkToday();
@@ -1262,11 +1263,11 @@ function pkTabPeta(){
 
 /* ---------- Tempat PKL, Kehadiran bulanan, dan Penempatan cepat (React-TS, berkas yang sama dengan Peta) ---------- */
 var PK_REACT={};
-function pkReact(metode,id){
+function pkReact(metode,id,data){
  setTimeout(function(){
   var slot=document.getElementById(id);if(!slot)return;
   var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));slot.appendChild(el);
-  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='absen'?pkAbsenData():metode==='rekapsiswa'?pkRekapData():pkCepatData())},function(e){el.textContent=e.message});
+  muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta[metode](el,data?data:metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='absen'?pkAbsenData():metode==='rekapsiswa'?pkRekapData():pkCepatData())},function(e){el.textContent=e.message});
  },0);
  return '<div id="'+id+'"></div>';
 }

@@ -1,3 +1,6 @@
+## 13 Des 2026: Saringan PKL ke React
+- Baris saringan semua tab PKL kini di `react/src/Saring.tsx`.
+
 ## 13 Des 2026: Tautan pendek Google Maps
 - Aksi `peta` di foto-drive (perlu deploy ulang fungsi). Guru/admin bisa menempel `maps.app.goo.gl`.
 
