@@ -94,9 +94,7 @@
       "$permissions": [
         "create(\"label:guru\")",
         "create(\"label:admin\")",
-        "read(\"label:guru\")",
         "read(\"label:admin\")",
-        "update(\"label:guru\")",
         "update(\"label:admin\")",
         "delete(\"label:admin\")"
       ],
@@ -217,9 +215,7 @@
       "$permissions": [
         "create(\"label:guru\")",
         "create(\"label:admin\")",
-        "read(\"label:guru\")",
         "read(\"label:admin\")",
-        "update(\"label:guru\")",
         "update(\"label:admin\")",
         "delete(\"label:admin\")"
       ],

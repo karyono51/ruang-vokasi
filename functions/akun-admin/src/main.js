@@ -94,6 +94,14 @@ export default async ({ req, res, error }) => {
           const lama = u.labels || [];
           const baru = lama.filter((l) => !KELOLA.includes(l)).concat(KELOLA.filter((l) => peran.includes(l)));
           if (u.$id === callerId && !baru.includes('admin')) { hasil.push({ email: em, status: 'ditolak-admin-sendiri' }); continue; }
+          /* tahap 5: staf juga diberi label sekolah menurut daftar akun (ALL/kosong: label sekolah dibiarkan) */
+          if (peran.some((p) => ['admin', 'guru', 'proktor', 'kepsek', 'pengawassek', 'penguji', 'pengujiin'].includes(p))) {
+            const a = (await new Databases(client).listDocuments(process.env.DB_ID || 'tbsm', 'akun', [Query.equal('email', [em]), Query.limit(1)])).documents[0];
+            const sk = String((a && a.sekolah) || '').toUpperCase();
+            const lbl = sk === 'MEDINA' ? 'medina' : sk === 'DF' ? 'darulfatwa' : '';
+            const pusat = em === String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+            if (lbl && !pusat) { for (const x of ['medina', 'darulfatwa']) { const i = baru.indexOf(x); if (i > -1) baru.splice(i, 1); } baru.push(lbl); }
+          }
           const sama = baru.length === lama.length && baru.every((l) => lama.includes(l));
           if (!sama) await users.updateLabels(u.$id, baru);
           hasil.push({ email: em, status: sama ? 'sudah-sama' : 'diubah', labels: baru.filter((l) => KELOLA.includes(l)) });

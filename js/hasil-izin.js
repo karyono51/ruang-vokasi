@@ -144,3 +144,20 @@
   if(ex.responseStatusCode===403&&/mengatur sandi/.test(j.error||''))return sblm.apply(this,arguments);
   var er=new Error(j.error||'Server belum bisa menyimpan nilai. Akan dicoba lagi.');er.code=ex.responseStatusCode||500;throw er};
 })();
+
+/* Tahap 5: hasil dan LKPD yang ditulis staf diberi izin baca/ubah per sekolah (label medina/darulfatwa) menurut sekolah siswa. */
+(function(){
+ if(typeof createOwned!=='function')return;
+ var LBL={MEDINA:'medina',DF:'darulfatwa'};
+ var sblm=createOwned;
+ createOwned=async function(db,col,o,F){
+  if((col!=='hasil'&&col!=='lkpd')||!S.user||!isStaff())return sblm.apply(this,arguments);
+  var u=(S.users||[]).find(function(x){return x.id===o.sid}),l=u&&LBL[schNorm(u.sekolah)];
+  if(!l)return sblm.apply(this,arguments);
+  var r=Appwrite.Role.label(l),sk=[Appwrite.Permission.read(r),Appwrite.Permission.update(r)];
+  var proxy={createDocument:async function(d,c,id,data,pm){
+    try{return await db.createDocument(d,c,id,data,(pm||[]).concat(sk))}
+    /* login staf belum berlabel sekolah: simpan seperti biasa agar data tidak tertahan; alat izin-sekolah melengkapinya */
+    catch(e){if(e&&e.code===401)return pm?db.createDocument(d,c,id,data,pm):db.createDocument(d,c,id,data);throw e}}};
+  return sblm.call(this,proxy,col,o,F)};
+})();

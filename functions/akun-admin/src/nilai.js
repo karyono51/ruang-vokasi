@@ -30,7 +30,11 @@ export async function nilaiSimpan({ res, body, callerId, caller, db, DB, Query }
       if (p && p.v2) { delete p.v2.verif; d.payload = JSON.stringify(p); }
     } catch (e) { return tolak(res, 'Isi LKPD tidak valid.', 400); }
   }
-  try { await db.createDocument(DB, col, id, d, ['read("user:' + callerId + '")']); }
+  /* tahap 5: staf sekolah yang sama boleh membaca dan memverifikasi */
+  const sk = String(akun.sekolah || '').toUpperCase();
+  const lbl = sk === 'MEDINA' ? 'medina' : sk === 'DF' ? 'darulfatwa' : '';
+  const izin = ['read("user:' + callerId + '")'].concat(lbl ? ['read("label:' + lbl + '")', 'update("label:' + lbl + '")'] : []);
+  try { await db.createDocument(DB, col, id, d, izin); }
   catch (e) {
     if (!e || e.code !== 409) throw e;
     /* kirim ulang: anggap berhasil hanya bila dokumen itu milik pemanggil */
