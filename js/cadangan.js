@@ -29,9 +29,9 @@ function viewCadangan(){
  if(!Cloud.on)return '<h2>Backup</h2><div class="note">Tersedia saat aplikasi tersambung ke server.</div>';
  if(!BK.st)setTimeout(bkMuat,0);
  var lama=BK.st===2&&(!BK.L[0]||Date.now()-Date.parse(BK.L[0].modifiedTime)>8*864e5),d=BK.sibuk?' disabled':'';
- return '<h2>Backup</h2>'+(lama?'<div class="card" role="alert"><b>Belum ada cadangan dalam 8 hari terakhir.</b><div class="note">Periksa jadwal (CRON) fungsi foto-drive atau cadangkan sekarang.</div></div>':'')+
+ return '<h2>Backup</h2>'+(lama?'<div class="card" role="alert"><b>Belum ada cadangan dalam 8 hari terakhir.</b><div class="note">Periksa jadwal fungsi foto-drive atau cadangkan sekarang.</div></div>':'')+
   '<div class="card"><b>Cadangkan data</b><div class="note">Data Appwrite dan Neon. Berkas berisi data pribadi siswa dan kunci jawaban: jangan dibagikan.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small primary" data-bk="drive"'+d+'>Cadangkan ke Drive</button><button type="button" class="btn small" data-bk="unduh"'+d+'>Unduh ke perangkat</button></div>'+(BK.pesan?'<div class="note" role="status">'+esc(BK.pesan)+'</div>':'')+'</div>'+
-  '<div class="card"><b>Cadangan di Drive</b><div class="note">Otomatis tiap Senin 01.00 WIB bila CRON terpasang. Tautan hanya terbuka untuk akun Google pemilik Drive.</div>'+
+  '<div class="card"><b>Cadangan di Drive</b><div class="note">Otomatis sekitar seminggu sekali bila jadwal Interval terpasang. Tautan hanya terbuka untuk akun Google pemilik Drive.</div>'+
   (BK.st<2?'<div class="note">Memuat…</div>':BK.L.map(function(f){return '<div class="note"><a href="'+esc(f.webViewLink)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><br>'+esc(new Date(f.modifiedTime).toLocaleString('id-ID'))+' · '+Math.ceil((f.size||0)/1024)+' KB</div>'}).join('')||'<div class="note">Belum ada cadangan.</div>')+
   '<button type="button" class="btn small" data-bk="segar">Segarkan daftar</button></div>';
 }

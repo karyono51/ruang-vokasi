@@ -65,6 +65,14 @@ export async function buatCadangan(key, h, sekarang = Date.now()) {
   if (!w.ok) throw new h.Fail('Gagal menulis cadangan (' + w.status + ').', 502);
   return { ok: !gagal.length, nama, jumlah, gagal, neon: neonAda() };
 }
+/* Jadwal Interval (paket gratis) bisa berjalan tiap jam atau hari: kerja hanya bila cadangan lengkap terakhir sudah lebih dari 6,5 hari. */
+export async function masihSegar(h, sekarang = Date.now()) {
+  const tok = await h.accessToken(), parent = await h.folderId(tok);
+  const q = encodeURIComponent("'" + parent + "' in parents and trashed=false and appProperties has { key='kind' and value='cadangan-db' }");
+  const r = await h.gfetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=30', {}, tok);
+  if (!r.ok) throw new h.Fail('Gagal membaca Drive (' + r.status + ').', 502);
+  return ((await r.json()).files || []).some((f) => NAMA.test(f.name) && !f.name.includes('TIDAK-LENGKAP') && sekarang - Date.parse(f.modifiedTime) < 6.5 * 864e5);
+}
 export async function aksiCadangan(callerId, body, key, h) {
   await wajibAdmin(callerId, key, h);
   if (body.action === 'cadangan-buat') return buatCadangan(key, h);

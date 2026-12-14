@@ -1,4 +1,4 @@
-import { aksiCadangan, buatCadangan } from './cadangan.js';
+import { aksiCadangan, buatCadangan, masihSegar } from './cadangan.js';
 import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { catat } from './catat.js';
 import { bacaTautan } from './peta.js';
@@ -266,7 +266,8 @@ export default async ({ req, res, error }) => {
     if (!callerId && req.headers['x-appwrite-trigger'] === 'schedule' && !body.action) {
       const k = req.headers['x-appwrite-key'], h = { aw, accessToken, folderId, gfetch, Fail };
       let cadangan = null;
-      if (process.env.CADANGAN_OTOMATIS !== '0') { try { cadangan = await buatCadangan(k, h); } catch (e) { cadangan = { ok: false, error: String(e.message) }; error('Cadangan: ' + e.message); } }
+      if (process.env.CADANGAN_OTOMATIS !== '0') { try {
+        if (await masihSegar(h)) return res.json({ ok: true, dilewati: 'cadangan terakhir belum 7 hari' }); cadangan = await buatCadangan(k, h); } catch (e) { cadangan = { ok: false, error: String(e.message) }; error('Cadangan: ' + e.message); } }
       const r = await arsipOtomatis(k, h);
       return res.json({ ...r, cadangan });
     }
