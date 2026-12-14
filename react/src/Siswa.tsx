@@ -14,6 +14,7 @@ export type DataSiswa = {
   idSiswa: string; ikonKamera: string;
   tempat: TempatInfo | null; guru: string; instruktur: string; periode: string; belum: string;
   hariIni: { tanggal: string; chips: { label: string; jam: string }[] } | null;
+  absen: { boleh: boolean; alasan: string };
   rekap: RekapSiswa | null; riwayat: BarisAbsenSiswa[]; jurnal: BarisJurnalSiswa[];
 };
 
@@ -79,10 +80,11 @@ export default function Siswa(d: DataSiswa) {
           {!d.hariIni.chips.length && <span className="pill warn">Belum absen</span>}
         </div>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn primary" data-act="pkl-absen">
+          <button type="button" className="btn primary" data-act="pkl-absen" disabled={!d.absen.boleh}>
             <span dangerouslySetInnerHTML={{ __html: d.ikonKamera }} /> Absen dengan selfie</button>
           <button type="button" className="btn" data-act="pkl-new" data-k="jurnal">Tulis jurnal</button>
         </div>
+        {d.absen.alasan && <div className="note">{d.absen.alasan}</div>}
       </div>}
       {r && <>
         <div className="stats">

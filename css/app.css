@@ -34,7 +34,7 @@ header.top{position:sticky;top:0;z-index:9;display:flex;align-items:center;justi
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 15px;font-weight:550;font-size:14px;transition:background .15s,border-color .15s}
 .btn:hover:not(:disabled){border-color:var(--muted)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onc)}.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
-.btn:disabled{opacity:.45;cursor:not-allowed}.btn.small{padding:6px 12px;font-size:13px;border-radius:10px}.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.chips button:disabled{opacity:.45;cursor:not-allowed}.btn.small{padding:6px 12px;font-size:13px;border-radius:10px}.btn.danger{color:var(--bad)}
 .link{border:0;background:none;color:var(--muted);font-size:13px;padding:4px;text-decoration:underline}
 .filebtn{cursor:pointer}
 

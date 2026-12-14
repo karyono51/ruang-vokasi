@@ -16,7 +16,7 @@ function boot(opt = {}) {
   const peran = opt.peran || 'guru', me = opt.me || (peran === 'siswa' ? USERS[1] : USERS[0]);
   const el = () => ({ appendChild() {}, remove() {}, addEventListener() {}, setAttribute() {}, style: {} });
   const ctx = {
-    console, navigator: { onLine: true }, Math, JSON, Object, Array, Number, String, Date, Promise, parseInt, setTimeout: () => 0, Image: function () {}, URL: {},
+    console, navigator: { onLine: true }, Math, JSON, Object, Array, Number, String, Date, Promise, parseInt, setTimeout: () => 0, clearTimeout: () => {}, Image: function () {}, URL: {},
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     document: { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f); }, getElementById: () => null, querySelector: () => null, createElement: el, head: el(), body: el() },
     window: { addEventListener() {} }, ICO: { chev: '', camera: '' }, NAVTABS: [], svg: () => '',

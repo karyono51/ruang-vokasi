@@ -16,7 +16,7 @@ function boot(opt = {}) {
   const peran = opt.peran || 'guru', me = opt.me || (peran === 'siswa' ? USERS[1] : USERS[0]);
   const el = () => ({ appendChild() {}, remove() {}, addEventListener() {}, setAttribute() {}, style: {} });
   const ctx = {
-    console, navigator: { onLine: true }, Math, JSON, Object, Array, Number, String, Date, Promise, parseInt, setTimeout: () => 0, Image: function () {}, URL: {},
+    console, navigator: { onLine: true }, Math, JSON, Object, Array, Number, String, Date, Promise, parseInt, setTimeout: () => 0, clearTimeout: () => {}, Image: function () {}, URL: {},
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     document: { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f); }, getElementById: () => null, querySelector: () => null, createElement: el, head: el(), body: el() },
     window: { addEventListener() {} }, ICO: { chev: '', camera: '' }, NAVTABS: [], svg: () => '',
@@ -139,6 +139,87 @@ function siswa(tg, absen, opt = {}) {
     T('admin: siswa contoh muncul di peta pantau (untuk uji)', dataPeta(mk('admin')).includes('Siswa XII'));
     T('pkContohTersembunyi: hanya akun contoh dan hanya untuk non-admin', mk('guru').pkContohTersembunyi({ nama: 'Siswa' }) === true && mk('guru').pkContohTersembunyi({ nama: 'Ani' }) === false && mk('admin').pkContohTersembunyi({ nama: 'Siswa XII' }) === false);
     T('rekap kelas tetap tidak memuat akun contoh (untuk semua peran)', ['guru', 'admin'].every((r) => !mk(r).pkRekapBaris().some((z) => /^Siswa\b/i.test(z.nama))));
+  }
+
+  console.log('Kunci absen (belum mulai, sudah tercatat), ketukan ganda, dan draf');
+  {
+    // hari ini di tes = 2026-11-26
+    const { x } = siswa({ mulai: '2026-11-27' }, []);
+    const K = x.pkAbsenKunci('s1'), d = x.pkSiswaData();
+    T('PKL belum mulai: semua jenis absen terkunci dengan alasan tanggal mulai', K.mulai === 'Absen PKL dibuka mulai 2026-11-27.' && ['masuk', 'pulang', 'izin', 'sakit'].every((k) => K[k] === K.mulai), K);
+    T('PKL belum mulai: tombol Absen dengan selfie nonaktif + alasan', d.absen.boleh === false && /2026-11-27/.test(d.absen.alasan), d.absen);
+    x.pkAbsenBuka(); T('PKL belum mulai: layar absen tidak terbuka', x.PK.mode !== 'absen');
+    x.PK.mode = 'absen'; x.PK.f = { tipe: 'izin', cat: 'sakit gigi', foto: 'data:image/jpeg;base64,AAA', fotoTgl: '2026-11-26' }; x.pkAbsenKirim();
+    T('PKL belum mulai: pengiriman juga ditolak (penjaga ganda di kode)', /dibuka mulai/.test(x.PK.msg) && x.PK.D.absen.length === 0 && !x.PK.kirim, x.PK.msg);
+  }
+  {
+    const { x } = siswa({ mulai: '2026-11-26' }, []);
+    const K = x.pkAbsenKunci('s1');
+    T('mulai hari ini: tidak terkunci; hanya Pulang menunggu Masuk', K.mulai === '' && K.masuk === '' && K.izin === '' && K.sakit === '' && K.pulang === 'Absen masuk belum tercatat.' && x.pkSiswaData().absen.boleh === true, K);
+    x.pkAbsenBuka(); T('layar absen terbuka dengan jenis Masuk', x.PK.mode === 'absen' && x.PK.f.tipe === 'masuk');
+  }
+  {
+    const { x } = siswa({ mulai: '2026-11-02' }, [abs({ tanggal: '2026-11-26', tipe: 'masuk', jam: '07:17' })]);
+    const K = x.pkAbsenKunci('s1');
+    T('sudah absen masuk: Masuk terkunci (dengan jam), Pulang/Izin/Sakit terbuka', K.masuk === 'Masuk sudah tercatat (07:17).' && K.pulang === '' && K.izin === '' && K.sakit === '', K);
+    x.pkAbsenBuka(); T('sudah absen masuk: layar absen terbuka dengan jenis Pulang', x.PK.mode === 'absen' && x.PK.f.tipe === 'pulang');
+    x.PK.f.tipe = 'masuk'; const f = x.pkAbsenFormData();
+    T('formulir: chip Masuk terkunci, tombol Kirim nonaktif berlabel "Masuk sudah tercatat"', f.kunci.masuk && f.tombolKirim === 'Masuk sudah tercatat' && f.kunciTeks.includes('Masuk sudah tercatat (07:17).') && f.kirim === false, f);
+    x.PK.f.tipe = 'pulang'; T('jenis terbuka: tombol Kirim absen', x.pkAbsenFormData().tombolKirim === 'Kirim absen');
+  }
+  {
+    const { x } = siswa({ mulai: '2026-11-02' }, [abs({ tanggal: '2026-11-26', tipe: 'masuk', jam: '07:00' }), abs({ tanggal: '2026-11-26', tipe: 'pulang', jam: '16:00' })]);
+    const K = x.pkAbsenKunci('s1'), d = x.pkSiswaData();
+    T('masuk dan pulang tercatat: Izin dan Sakit ikut terkunci ("sudah lengkap"), tombol Absen nonaktif', /lengkap/.test(K.izin) && /lengkap/.test(K.sakit) && d.absen.boleh === false && d.absen.alasan === 'Absen hari ini sudah lengkap.', [K, d.absen]);
+    x.pkAbsenBuka(); T('sudah lengkap: layar absen tidak terbuka', x.PK.mode !== 'absen');
+  }
+  {
+    // ketukan ganda pada Kirim absen: hanya satu absen, tombol terkunci sejak ketukan pertama
+    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    x.PK.mode = 'absen'; x.PK.gps = { lat: -6.9175, lng: 107.6191, acc: 20 };
+    x.PK.f = { fotoLangsung: true, fotoTgl: '2026-11-26', tipe: 'masuk', foto: 'data:image/jpeg;base64,AAA', cat: '' };
+    x.pkAbsenKirim(); const sesudahPertama = x.pkAbsenFormData(); x.pkAbsenKirim(); x.pkAbsenKirim();
+    T('sejak ketukan pertama: kirim=true, tombol "Mengirim…"', sesudahPertama.kirim === true && sesudahPertama.tombolKirim === 'Mengirim…' && !!x.PK.kirim, sesudahPertama);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    T('tiga ketukan cepat menghasilkan satu catatan absen', x.PK.D.absen.length === 1, x.PK.D.absen.length);
+    T('setelah selesai: penjaga dilepas dan kembali ke daftar', !x.PK.kirim && x.PK.mode === 'list');
+  }
+  {
+    // cek lokasi gagal: penjaga dilepas lagi agar bisa mencoba ulang
+    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    x.PK.mode = 'absen'; x.PK.gps = null;
+    x.PK.f = { fotoLangsung: true, fotoTgl: '2026-11-26', tipe: 'masuk', foto: 'data:image/jpeg;base64,AAA', cat: '' };
+    x.pkAbsenKirim();
+    T('lokasi belum terbaca: pesan galat tampil dan tombol Kirim dibuka lagi', /Lokasi/.test(x.PK.msg) && !x.PK.kirim && x.PK.D.absen.length === 0, x.PK.msg);
+  }
+  {
+    // simpan jurnal: ketukan ganda tidak menggandakan catatan (ID jurnal baru acak)
+    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    x.pkFormBuka('jurnal'); Object.assign(x.PK.f, { tanggal: '2026-11-26', unit: 'Servis', uraian: 'Ganti oli', foto: 'data:image/jpeg;base64,AAA' });
+    x.pkSimpan(); const bar = x.pkAksiAtas('pkl-save', 'Simpan'); x.pkSimpan(); x.pkSimpan();
+    T('saat menyimpan: tombol Simpan dan Batal nonaktif, label "Menyimpan…"', /disabled/.test(bar) && /Menyimpan…/.test(bar), bar);
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    T('tiga ketukan cepat Simpan menghasilkan satu jurnal', x.PK.D.jurnal.length === 1 && !x.PK.simpan && x.PK.mode === 'list', x.PK.D.jurnal.length);
+  }
+  {
+    // draf: isian tersimpan otomatis, muncul sebagai kartu setelah muat ulang, dilanjutkan, dan dihapus
+    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    x.pkFormBuka('jurnal'); Object.assign(x.PK.f, { tanggal: '2026-11-26', unit: 'Servis', uraian: 'Belum selesai diketik' });
+    x.pkDrafSimpan(); T('tanpa ketikan (belum kotor) draf tidak ditulis', x.pkDrafBaca() === null);
+    x.pkDrafTunda(); x.pkDrafSimpan();
+    const d = x.pkDrafBaca();
+    T('draf tersimpan: jenis, isian, dan milik siswa ini', d && d.k === 'jurnal' && d.f.uraian === 'Belum selesai diketik' && d.uid === 's1', d);
+    x.PK.mode = 'list'; x.PK.f = null; x.PK.fk = null;   // seolah aplikasi dimuat ulang
+    const v = x.viewPkl();
+    T('setelah muat ulang: kartu "Isian belum disimpan" dengan Lanjutkan dan Buang', /Isian belum disimpan/.test(v) && /Jurnal kegiatan/.test(v) && /pkl-draf-lanjut/.test(v) && /pkl-draf-buang/.test(v));
+    const asli = x.S.user.id; x.S.user.id = 'orang-lain';
+    T('draf milik siswa lain tidak muncul', x.pkDrafKartu() === '' && x.pkDrafBaca() === null); x.S.user.id = asli;
+    x.pkDrafLanjut();
+    T('Lanjutkan: formulir jurnal terbuka dengan isian pulih dan kunci komponen berganti', x.PK.mode === 'form' && x.PK.fk === 'jurnal' && x.PK.f.uraian === 'Belum selesai diketik' && x.PK.f.unit === 'Servis' && x.PK.fno >= 2);
+    x.PK.f.foto = 'data:image/jpeg;base64,AAA'; x.pkSimpan(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    T('setelah disimpan: draf dihapus dan kartu hilang', x.pkDrafBaca() === null && !/Isian belum disimpan/.test(x.viewPkl()) && x.PK.D.jurnal.length === 1);
+    x.pkFormBuka('jurnal'); x.PK.f.uraian = 'x'; x.pkDrafTunda(); x.pkDrafSimpan();
+    x.pkDrafHapus(); T('Buang menghapus draf', x.pkDrafBaca() === null);
   }
 
   console.log('Pemuat modul React');

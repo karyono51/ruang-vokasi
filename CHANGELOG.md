@@ -1,3 +1,10 @@
+## 14 Des 2026: Kunci absen PKL, penjaga ketukan ganda, draf isian
+- Absen selfie PKL terkunci sebelum tanggal Mulai PKL (tombol nonaktif, alasan tampil; juga ditolak di `pkAbsenKirim`).
+- Jenis absen yang sudah tercatat hari itu terkunci (Masuk, Pulang, Izin, Sakit); Pulang menunggu Masuk; bila Masuk dan Pulang sudah ada, Izin dan Sakit ikut terkunci. Ditandai di chip dan keterangan.
+- Meniru absen selfie harian (`AKS.kirim`): tombol Kirim terkunci sejak ketukan pertama dan berlabel "Mengirim…" (sebelumnya baru terkunci setelah cek lokasi yang bisa 12 detik); kamera, lokasi, Batal, dan pilihan jenis ikut nonaktif; dibuka lagi bila gagal atau lewat 30 detik.
+- Simpan formulir (jurnal dll.) kini punya penjaga ketukan ganda: sebelumnya dua ketukan cepat menggandakan jurnal baru (ID acak). Tombol berubah "Menyimpan…".
+- Draf isian formulir tersimpan otomatis di perangkat (`tbsm-pkl-draf`); setelah aplikasi dimuat ulang muncul kartu "Isian belum disimpan" dengan Lanjutkan dan Buang. Dihapus setelah Simpan atau Batal.
+
 ## 13 Des 2026: Layar siswa PKL ke React, penjelasan Hadir 0, siswa contoh
 - `react/src/Siswa.tsx` dan `AbsenForm.tsx` menggambar layar siswa dan formulir absen; bundel terpisah `js/pkl-siswa-react.js` (tanpa Leaflet, dimuat malas dan masuk cache offline). Kamera, GPS, validasi, dan antrean offline tetap di `js/pkl.js`. `npm run build` kini membangun kedua bundel.
 - Kartu Hadir 0 padahal riwayat ada: absen sebelum Mulai PKL (atau setelah Selesai) memang tidak dihitung. Kini riwayat menandainya "Di luar periode PKL, tidak dihitung", dan di bawah kartu ada keterangan "Dihitung sejak ...". Data uji admin juga bertanda.
