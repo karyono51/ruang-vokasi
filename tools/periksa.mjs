@@ -36,9 +36,17 @@ for (const p of semua.filter((x) => rel(x).startsWith('js/') && x.endsWith('.js'
 try { new vm.Script(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), { filename: 'service-worker.js' }); nJs++; }
 catch (e) { G('Sintaks service-worker.js salah: ' + e.message); }
 for (const p of semua.filter((x) => /\.(mjs)$/.test(x) || /^functions\/.+\/src\/.+\.js$/.test(rel(x)))) {
-  const r = spawnSync(process.execPath, ['--check', p], { encoding: 'utf8' });
+  // Di HP (Termux) proses anak bisa dimatikan sistem. Itu bukan salah sintaks: coba sampai 3 kali.
+  let r, err = '';
+  for (let i = 0; i < 3; i++) {
+    r = spawnSync(process.execPath, ['--check', p], { encoding: 'utf8' });
+    err = String(r.stderr || '');
+    if (r.status === 0 || /SyntaxError/.test(err)) break;
+  }
   nJs++;
-  if (r.status !== 0) G('Sintaks salah di ' + rel(p) + ': ' + String(r.stderr).split('\n').find((l) => /Error/.test(l)));
+  if (r.status === 0) continue;
+  if (/SyntaxError/.test(err)) G('Sintaks salah di ' + rel(p) + ': ' + err.split('\n').find((l) => /SyntaxError/.test(l)));
+  else G('Tidak bisa memeriksa ' + rel(p) + ' (bukan salah sintaks): ' + (r.error ? r.error.message : r.signal ? 'proses dimatikan ' + r.signal : err.trim().split('\n').pop() || 'status ' + r.status));
 }
 
 /* 2. JSON */
