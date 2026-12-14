@@ -21,7 +21,7 @@ const PROJECT = process.env.APPWRITE_PROJECT || pick('APPWRITE_PROJECT');
 const DB = pick('DB') || 'tbsm';
 const LABEL = { MEDINA: ['medina'], DF: ['darulfatwa'] };
 const SEMUA = ['medina', 'darulfatwa'];
-const STAF = ['admin', 'guru', 'proktor', 'kepsek', 'pengawassek'];
+const STAF = ['admin', 'guru', 'proktor', 'kepsek', 'pengawassek', 'penguji', 'pengujiin'];
 
 let KEY = process.env.APPWRITE_API_KEY || '';
 if (!KEY) {
@@ -76,7 +76,10 @@ for (const a of akun) {
 }
 for (const u of login.values()) {
   const l = u.labels || [];
-  if (!terproses.has(u.$id) && l.some((x) => x === 'admin' || x === 'guru')) masalah.push(`${email(u.email)}: berlabel ${l.join(',')} tetapi bukan staf di daftar akun.`);
+  if (!terproses.has(u.$id) && l.some((x) => x === 'admin' || x === 'guru')) {
+    const a = akun.find((x) => email(x.email) === email(u.email));
+    masalah.push(`${email(u.email)}: berlabel ${l.join(',')}, ${a ? `perannya di daftar akun "${a.peran || 'kosong'}"` : 'tidak ada di daftar akun'}.`);
+  }
 }
 console.log(`\nAkun ${TERAPKAN || CABUT ? 'diubah' : 'yang akan diubah'}: ${ubah}, sudah sesuai: ${sama}`);
 

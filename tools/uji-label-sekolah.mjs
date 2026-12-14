@@ -8,8 +8,9 @@ const akun = [
   { $id: 'm', nama: 'Guru M', email: 'm@x.id', peran: 'guru', sekolah: 'MEDINA' },
   { $id: 'd', nama: 'Guru D', email: 'd@x.id', peran: 'guru', sekolah: 'DF' },
   { $id: 'k', nama: 'Guru K', email: 'k@x.id', peran: 'guru', sekolah: '' },
-  { $id: 's', nama: 'Siswa', email: 's@x.id', peran: 'siswa', sekolah: 'DF' }];
-const users = akun.map((a) => ({ $id: 'u' + a.$id, email: a.email, labels: a.peran === 'siswa' ? [] : [a.peran] }));
+  { $id: 's', nama: 'Siswa', email: 's@x.id', peran: 'siswa', sekolah: 'DF' },
+  { $id: 'e', nama: 'Penguji', email: 'e@x.id', peran: 'penguji', sekolah: 'DF' }];
+const users = akun.map((a) => ({ $id: 'u' + a.$id, email: a.email, labels: a.peran === 'siswa' ? [] : a.peran === 'penguji' ? ['guru'] : [a.peran] }));
 let tulis = [];
 const srv = http.createServer((req, res) => {
   let b = ''; req.on('data', (x) => (b += x)); req.on('end', () => {
@@ -32,6 +33,7 @@ await jalan('--terapkan');
 cek('pusat dapat dua label', lab('up') === 'admin,medina,darulfatwa');
 cek('guru Medina hanya medina', lab('um') === 'guru,medina');
 cek('guru DF hanya darulfatwa', lab('ud') === 'guru,darulfatwa');
+cek('penguji ikut dilabeli sekolahnya', lab('ue') === 'guru,darulfatwa');
 cek('sekolah kosong tidak dilabeli', lab('uk') === 'guru');
 cek('siswa tidak disentuh', lab('us') === '');
 tulis = []; await jalan('--terapkan');
