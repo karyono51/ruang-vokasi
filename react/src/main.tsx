@@ -15,6 +15,9 @@ import Rekap, { type DataRekap } from './Rekap';
 import Formulir, { type DataFormulir } from './Formulir';
 import Saring, { type DataSaring } from './Saring';
 import Tempatkan, { type DataTempatkan } from './Tempatkan';
+import Ringkas, { type DataRingkas } from './Ringkas';
+import Setelan, { type DataSetelan } from './Setelan';
+import Koreksi, { type DataKoreksi } from './Koreksi';
 import type { DataPeta } from './tipe';
 
 const akar = new WeakMap<Element, Root>();
@@ -40,5 +43,8 @@ function pasang(el: Element, isi: React.ReactNode) {
   rekap: (el: Element, d: DataRekap) => pasang(el, <Rekap {...d} />),
   formulir: (el: Element, d: DataFormulir) => pasang(el, <Formulir {...d} />),
   saring: (el: Element, d: DataSaring) => pasang(el, <Saring {...d} />),
+  ringkas: (el: Element, d: DataRingkas) => pasang(el, <Ringkas {...d} />),
+  setelan: (el: Element, d: DataSetelan) => pasang(el, <Setelan {...d} />),
+  koreksi: (el: Element, d: DataKoreksi) => pasang(el, <Koreksi {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

@@ -537,7 +537,9 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     let b = boot({ peran: 'admin', me: USERS[3], cloud: true }), y = b.ctx;
     T('tab Pengaturan hanya untuk admin', y.pkTabs().some((t) => t[0] === 'setelan') && !boot({ peran: 'guru' }).ctx.pkTabs().some((t) => t[0] === 'setelan'));
     y.PK.tab = 'setelan'; const v = y.viewPkl();
-    T('tampilan pengaturan: zona, foto wajib per item, daftar tempat', /data-pkset="tolak"/.test(v) && /data-pksetf="jurnal"/.test(v) && /data-pksetf="masuk" checked/.test(v) && /data-pkset="daftar"/.test(v));
+    const sd = y.pkSetelanData(), tsx = fs.readFileSync(new URL('../react/src/Setelan.tsx', import.meta.url), 'utf8');
+    T('tampilan pengaturan: zona, foto wajib per item, daftar tempat', /pk-r-setelan/.test(v) && sd.tolak && sd.daftar && sd.foto.some((x) => x[0] === 'jurnal') && sd.foto.some((x) => x[0] === 'masuk' && x[2]) && /kunci="tolak"/.test(tsx) && /data-pksetf=\{k\}/.test(tsx) && /kunci="daftar"/.test(tsx));
+    const rk = y.pkRingkasData().kartu; T('ringkasan PKL: enam kartu angka', rk.flat().length === 6 && rk.flat().every((k) => typeof k[1] === 'string'));
     y.pkSetSimpan({ tolak: 'tandai' }); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
     T('pengaturan tersimpan sebagai dokumen jenis setelan di koleksi pkl', b.log.create.some((c) => c.col === 'pkl' && c.doc.jenis === 'setelan' && /^setelan_/.test(c.id) && JSON.parse(c.doc.payload).tolak === 'tandai'), b.log.create.map((c) => c.id));
     y.pkSetSimpan({ foto: { jurnal: 0 } }); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));

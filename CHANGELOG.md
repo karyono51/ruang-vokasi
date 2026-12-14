@@ -1,3 +1,6 @@
+## 14 Des 2026 (5): PKL ke React-TS
+- Ringkasan angka, Pengaturan PKL, dan kartu Koreksi absen digambar React (Ringkas.tsx, Setelan.tsx, Koreksi.tsx). Perilaku simpan dan tombol tetap.
+
 ## 14 Des 2026 (4): Menu Backup admin
 - Menu baru Sistem dan acuan > Backup: cadangkan ke Drive, unduh ke perangkat, daftar cadangan.
 - Jadwal foto-drive kini juga mencadangkan data tiap minggu (perlu deploy ulang foto-drive; docs/docs-CADANGAN.md).
