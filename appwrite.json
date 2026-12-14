@@ -92,7 +92,8 @@
       "enabled": true,
       "documentSecurity": true,
       "$permissions": [
-        "create(\"users\")",
+        "create(\"label:guru\")",
+        "create(\"label:admin\")",
         "read(\"label:guru\")",
         "read(\"label:admin\")",
         "update(\"label:guru\")",
@@ -214,7 +215,8 @@
       "enabled": true,
       "documentSecurity": true,
       "$permissions": [
-        "create(\"users\")",
+        "create(\"label:guru\")",
+        "create(\"label:admin\")",
         "read(\"label:guru\")",
         "read(\"label:admin\")",
         "update(\"label:guru\")",

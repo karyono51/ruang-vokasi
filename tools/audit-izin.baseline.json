@@ -1,8 +1,6 @@
 {
   "catatan": "Risiko yang sudah diketahui dan diterima. Ubah hanya setelah ditinjau.",
   "diterima": [
-    "BACA-USERS:pkl",
-    "NILAI-PALSU:hasil",
-    "NILAI-PALSU:lkpd"
+    "BACA-USERS:pkl"
   ]
 }

@@ -129,3 +129,18 @@
   try{claim();setTimeout(function(){try{beriIzin(true)}catch(e){}},10000)}catch(e){}
   return r};
 })();
+
+/* Kiriman nilai dan LKPD milik siswa ditulis lewat fungsi akun-admin (aksi nilaiSimpan), bukan langsung ke koleksi. */
+(function(){
+ if(typeof createOwned!=='function')return;
+ var sblm=createOwned;
+ createOwned=async function(db,col,o,F){
+  if((col!=='hasil'&&col!=='lkpd')||!S.user||isStaff()||o.sid!==S.user.id)return sblm.apply(this,arguments);
+  var cl=(Cloud.acc&&Cloud.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);
+  var ex=await new Appwrite.Functions(cl).createExecution(CFG.FN_AKUN||'akun-admin',JSON.stringify({action:'nilaiSimpan',col:col,id:o.id,data:pick(o,F)}),false,'/','POST',{'content-type':'application/json'});
+  var j={};try{j=JSON.parse(ex.responseBody||'{}')}catch(e){}
+  if(j.ok)return {$id:o.id};
+  /* fungsi versi lama belum mengenal aksi ini: pakai cara lama supaya kiriman tidak tertahan */
+  if(ex.responseStatusCode===403&&/mengatur sandi/.test(j.error||''))return sblm.apply(this,arguments);
+  var er=new Error(j.error||'Server belum bisa menyimpan nilai. Akan dicoba lagi.');er.code=ex.responseStatusCode||500;throw er};
+})();

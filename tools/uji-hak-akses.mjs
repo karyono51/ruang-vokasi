@@ -37,7 +37,7 @@ console.log('1. Izin koleksi (appwrite.json)');
 cek('tidak ada koleksi yang memakai peran any', Object.keys(koleksi).every((id) => !koleksi[id].izin.some((p) => /\(any\)/.test(p))));
 cek('siswa tidak boleh mengubah atau menghapus dokumen mana pun', Object.keys(koleksi).every((id) => !boleh(id, 'update', 'siswa') && !boleh(id, 'delete', 'siswa')),
   Object.keys(koleksi).filter((id) => boleh(id, 'update', 'siswa') || boleh(id, 'delete', 'siswa')).join(','));
-const SISWA_BUAT = ['hasil', 'lkpd', 'lkpd_bukti'].sort();
+const SISWA_BUAT = ['lkpd_bukti'].sort();
 const nyataBuat = Object.keys(koleksi).filter((id) => boleh(id, 'create', 'siswa')).sort();
 cek('siswa hanya boleh membuat di koleksi yang memang dipakai siswa', JSON.stringify(nyataBuat) === JSON.stringify(SISWA_BUAT), nyataBuat.join(','));
 const SISWA_BACA = ['banksoal', 'pkl', 'soal_sesi'].sort();
