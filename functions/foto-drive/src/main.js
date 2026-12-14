@@ -1,3 +1,4 @@
+import { aksiCadangan, buatCadangan } from './cadangan.js';
 import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { catat } from './catat.js';
 import { bacaTautan } from './peta.js';
@@ -262,12 +263,19 @@ export default async ({ req, res, error }) => {
     let body = {};
     try { body = req.bodyJson || JSON.parse(req.bodyText || req.body || '{}'); } catch (e) { return res.json({ ok: false, error: 'Data tidak valid.' }, 400); }
     // Arsip terjadwal (cron Appwrite): tanpa pemanggil dan tanpa isi. Hanya menulis arsip ke Drive, tidak menghapus apa pun.
-    if (!callerId && req.headers['x-appwrite-trigger'] === 'schedule' && !body.action) return res.json(await arsipOtomatis(req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
+    if (!callerId && req.headers['x-appwrite-trigger'] === 'schedule' && !body.action) {
+      const k = req.headers['x-appwrite-key'], h = { aw, accessToken, folderId, gfetch, Fail };
+      let cadangan = null;
+      if (process.env.CADANGAN_OTOMATIS !== '0') { try { cadangan = await buatCadangan(k, h); } catch (e) { cadangan = { ok: false, error: String(e.message) }; error('Cadangan: ' + e.message); } }
+      const r = await arsipOtomatis(k, h);
+      return res.json({ ...r, cadangan });
+    }
     // Satu-satunya jalur tanpa login: laporan orangtua/wali (laporan.js). Dijaga token rahasia di database, bukan sesi. Semua aksi lain tetap wajib login.
     if (body.action === 'laporan') return res.json(await laporanOrtu(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'bulan') return res.json(await laporanBulan(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
+    if (/^cadangan-(buat|info|data|daftar)$/.test(body.action || '')) return res.json(await aksiCadangan(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'peta') {
       if (!await bolehSoal(callerId, req.headers['x-appwrite-key'])) throw new Fail('Hanya guru atau admin.', 403);
       return res.json(await bacaTautan(body.url, Fail));

@@ -5,7 +5,7 @@
  var M={rekap:['Rekap nilai','rekap'],banksoal:['Bank soal','menu'],cbtonline:['CBT Online','menu'],riwayatlatihan:['Riwayat latihan siswa','rekap'],
   kompetensi:['Rekap kompetensi siswa','rekap'],'nilai-akhir-ukk':['Rekap nilai akhir UKK','rekap'],ruangujian:['Ruang ujian','menu'],
   absensi:['Absensi','absensi'],observasi:['Observasi guru','observasi'],'observasi-siswa':['Observasi LKPD Praktik','observasi'],'observasi-ukk':['Observasi UKK','observasi'],
-  alumni:['Alumni dan Tracer','alumni'],acuan:['Acuan dan aturan','acuan'],akun:['Akun','akun'],hapusnilai:['Hapus nilai','menu'],logaudit:['Log audit','menu'],sinkron:['Cek sinkronisasi','segarkan']};
+  alumni:['Alumni dan Tracer','alumni'],acuan:['Acuan dan aturan','acuan'],akun:['Akun','akun'],hapusnilai:['Hapus nilai','menu'],logaudit:['Log audit','menu'],cadangan:['Backup','segarkan'],sinkron:['Cek sinkronisasi','segarkan']};
  function grup(id){
   var siswa=!isStaff()&&actRole()!=='proktor';
   return menuLabel(menuKelompok(id,siswa),siswa);

@@ -1,3 +1,7 @@
+## 14 Des 2026 (4): Menu Backup admin
+- Menu baru Sistem dan acuan > Backup: cadangkan ke Drive, unduh ke perangkat, daftar cadangan.
+- Jadwal foto-drive kini juga mencadangkan data tiap minggu (perlu deploy ulang foto-drive; docs/docs-CADANGAN.md).
+
 ## 14 Des 2026 (3): Peralihan otomatis absen harian dan Selfie PKL
 - Absen harian kelas tetap berlaku. Selama PKL siswa berjalan (penempatan aktif, tanggal di antara Mulai dan Selesai), kartu Beranda berganti menjadi "Kehadiran PKL" dengan tombol Selfie PKL; setelah PKL selesai (tanggal Selesai lewat atau status selesai) kartu absen harian kembali sendiri. Sebelum PKL mulai, absen harian tetap dipakai dan Selfie PKL terkunci.
 - Selfie PKL kini juga terkunci setelah PKL selesai (aplikasi dan server). Masuk semalam yang belum pulang tetap bisa dipulangkan.
