@@ -39,6 +39,7 @@
 .bs-ck{display:flex;gap:10px;align-items:center;font-size:14px}.bs-ck input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
 .bs-pick{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column}
 .bs-pk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}.bs-pk:last-child{border-bottom:0}
+.bs-pick>*{flex:none}.bs-pk span{min-width:0;overflow-wrap:anywhere}
 .bs-pk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
 .bs-pk small{color:var(--muted)}
 
