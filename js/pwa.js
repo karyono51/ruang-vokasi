@@ -83,6 +83,8 @@ function netbar(){
         o.r=1}
        else{await self.db.updateDocument(CFG.DB,col,o.id,pick(o,F))}
       }catch(e2){
+        /* dokumen sudah dihapus dari perangkat lain: keluarkan dari antrean (tidak dibuat ulang), simpan salinannya di perangkat */
+        if(!wasNew&&e2&&e2.type==='document_not_found'){o.bad=1;try{var y=JSON.parse(localStorage.getItem('tbsm-antrean-yatim')||'[]');y.push({col:col,ts:Date.now(),data:o});localStorage.setItem('tbsm-antrean-yatim',JSON.stringify(y.slice(-50)))}catch(ex){}toast('Satu perubahan tidak dikirim: datanya sudah tidak ada di server');continue}
         /* Siswa hanya boleh MEMBUAT data hasil; perubahan data hasil yang sudah ada ditolak server (izin sengaja begitu). Perubahan lama itu dilepas supaya antrean tidak macet. */
         if(!wasNew&&col==='hasil'&&!isStaff()&&/not authorized|401/i.test(String((e2&&e2.message)||e2))){o.d=0}
         else{o.d=1;fails.push(col+': '+((e2&&e2.message)||e2))}}}

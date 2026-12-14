@@ -177,7 +177,9 @@ document.addEventListener('click',async function(e){
   var u=S.users.find(function(x){return x.id===v});
   if(hasRole(u,'admin')&&S.users.filter(function(x){return hasRole(x,'admin')&&x.aktif!==false&&x.id!==v}).length<1){toast('Harus tersisa satu admin aktif');return}
   if(!(await uiConfirm('Hapus akun '+u.nama+'?\nData nilai tetap tersimpan.',{ok:'Hapus',danger:true})))return;
-  S.users=S.users.filter(function(x){return x.id!==v});Cloud.remove('akun',v);persist();render();toast('Akun dihapus');
+  /* akun yang sudah ada di server hanya dibuang dari daftar setelah server benar-benar menghapusnya */
+  if(Cloud.on&&u.r){if(navigator.onLine===false){toast('Hapus hanya bisa saat online');return}if(!(await Cloud.remove('akun',v)))return}
+  S.users=S.users.filter(function(x){return x.id!==v});persist();render();toast('Akun dihapus');
  }
  else if(a==='akunfilter'){A.peran=v;render()}
  else if(a==='akuntpl')tplAkun();
