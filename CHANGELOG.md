@@ -1,3 +1,6 @@
+## 14 Des 2026 (8): Hapus nilai per sekolah
+- Menu Hapus nilai kini hanya menghitung dan menghapus data sekolah yang sedang dibuka (sebelumnya menghapus kedua sekolah walau logonya satu sekolah). Kotak centang kosong dari awal, kata konfirmasi memuat nama sekolah (HAPUS MEDINA / HAPUS DARUL FATWA), data tanpa sekolah pasti dilewati dan dilaporkan, admin lintas sekolah wajib memilih sekolah dulu. Uji: tools/uji-hapus-sekolah.mjs (docs/docs-HAPUS-NILAI.md).
+
 ## 14 Des 2026 (7): Soal siswa lewat Function (tahap 4)
 - Siswa membaca bank soal lewat aksi soalBaca di fungsi akun-admin, bukan langsung dari koleksi banksoal. Server memeriksa akses (latihan dibuka, ujian terbuka/terjadwal, ujian berjalan) dan membuang kunci. Setelah fungsi dan aplikasi teruji, izin Read All users di banksoal bisa dicabut (docs/docs-SOAL-SISWA.md).
 
