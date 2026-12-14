@@ -91,7 +91,8 @@ export function seninDari(tgl) {
 export const seninIni = () => seninDari(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
 
 /* Sama dengan aksRekap di js/absen-selfie.js: satu status per siswa per hari (masuk > izin > sakit), alpa = hari kelas tanpa status. */
-export function rekap(ids, recs) {
+/* libur(sid, tgl) (opsional): true bila siswa sedang PKL pada tanggal itu (absennya lewat Selfie PKL), hari itu tidak dihitung alpa. */
+export function rekap(ids, recs, libur) {
   const rank = { masuk: 3, izin: 2, sakit: 1 }, st = {}, hari = new Set(), per = {};
   ids.forEach((i) => { per[i] = { H: 0, T: 0, I: 0, S: 0, A: 0 }; });
   recs.forEach((r) => {
@@ -104,7 +105,7 @@ export function rekap(ids, recs) {
     const sid = k.split('|')[0], c = st[k], p = per[sid];
     if (c.tipe === 'masuk') { p.H++; if (c.telat) p.T++; } else if (c.tipe === 'izin') p.I++; else p.S++;
   });
-  ids.forEach((i) => { let n = 0; hari.forEach((t) => { if (st[i + '|' + t]) n++; }); per[i].A = hari.size - n; });
+  ids.forEach((i) => { let n = 0; hari.forEach((t) => { if ((libur && libur(i, t)) || st[i + '|' + t]) n++; }); per[i].A = hari.size - n; });
   return { hari: hari.size, per };
 }
 
@@ -129,6 +130,19 @@ export async function laporanBulan(body, key, h) {
   return { ok: true, rn: tl.rn, ortu: tl.ortu, exp: tl.exp, minggu: out };
 }
 
+/* Masa PKL tiap siswa (koleksi pkl, jenis tugas). Galat baca = tanpa pengecualian (laporan tetap keluar). */
+async function masaPkl(ids, key, h) {
+  const q = new URLSearchParams();
+  [{ method: 'equal', attribute: 'jenis', values: ['tugas'] }, { method: 'equal', attribute: 'sid', values: ids }, { method: 'limit', values: [200] }].forEach((x) => q.append('queries[]', JSON.stringify(x)));
+  const L = (await h.aw(DB() + 'pkl/documents?' + q, { 'X-Appwrite-Key': key || '' })).documents || [], per = {};
+  L.forEach((d) => {
+    let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { /* payload rusak */ }
+    if (p.status === 'dibatalkan') return;
+    (per[d.sid] = per[d.sid] || []).push({ mulai: p.mulai || '', selesai: p.selesai || '', aktif: p.status === 'aktif' });
+  });
+  return (sid, tgl) => (per[sid] || []).some((t) => (t.mulai ? tgl >= t.mulai : t.aktif) && (t.selesai ? tgl <= t.selesai : t.aktif));
+}
+
 async function laporanMinggu(tl, minggu, key, h) {
   const r = rentang(minggu);
   const ids = tl.ids.map((x) => x.id), idx = {}, dalam = new Set(ids);
@@ -141,7 +155,8 @@ async function laporanMinggu(tl, minggu, key, h) {
     let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { /* payload rusak */ }
     return { i: d.$id, sid: d.sid, tanggal: d.tanggal, tipe: p.tipe, jam: p.jam || '', telat: !!p.telat, lokasi: p.lokasi, foto: !!(p.foto || p.fotoAda), cat: String(p.cat || '') };
   });
-  const R = rekap(ids, recs);
+  let libur; try { libur = await masaPkl(ids, key, h); } catch (e) { libur = undefined; }
+  const R = rekap(ids, recs, libur);
   return {
     ok: true, rn: tl.rn, minggu, sampai: r[1], sumber: arsip ? 'drive' : 'appwrite', ortu: tl.ortu, hari: R.hari, exp: tl.exp,
     siswa: tl.ids.map((x) => ({ n: x.nama, ...R.per[x.id] })),

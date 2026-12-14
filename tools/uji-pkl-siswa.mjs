@@ -146,7 +146,7 @@ function siswa(tg, absen, opt = {}) {
     // hari ini di tes = 2026-11-26
     const { x } = siswa({ mulai: '2026-11-27' }, []);
     const K = x.pkAbsenKunci('s1'), d = x.pkSiswaData();
-    T('PKL belum mulai: semua jenis absen terkunci dengan alasan tanggal mulai', K.mulai === 'Absen PKL dibuka mulai 2026-11-27.' && ['masuk', 'pulang', 'izin', 'sakit'].every((k) => K[k] === K.mulai), K);
+    T('PKL belum mulai: semua jenis absen terkunci dengan alasan tanggal mulai', /^Absen PKL dibuka mulai 2026-11-27\./.test(K.mulai) && /absen harian di Beranda/.test(K.mulai) && ['masuk', 'pulang', 'izin', 'sakit'].every((k) => K[k] === K.mulai), K);
     T('PKL belum mulai: tombol Absen dengan selfie nonaktif + alasan', d.absen.boleh === false && /2026-11-27/.test(d.absen.alasan), d.absen);
     x.pkAbsenBuka(); T('PKL belum mulai: layar absen tidak terbuka', x.PK.mode !== 'absen');
     x.PK.mode = 'absen'; x.PK.f = { tipe: 'izin', cat: 'sakit gigi', foto: 'data:image/jpeg;base64,AAA', fotoTgl: '2026-11-26' }; x.pkAbsenKirim();
@@ -264,6 +264,41 @@ function siswa(tg, absen, opt = {}) {
     T('daftar belum absen guru: siswa yang PKL-nya sudah selesai tidak ikut', x.PK._absen.blm.length === 0);
     x = mk({ mulai: '2026-11-02' }, []); x.pkTabAbsen();
     T('daftar belum absen guru: siswa aktif pada hari kerja tetap ikut', x.PK._absen.blm.length === 1);
+  }
+
+  console.log('Peralihan absen harian dan Selfie PKL');
+  {
+    let { x } = siswa({ mulai: '2026-11-02', selesai: '2026-11-25' }, []);
+    T('PKL lewat tanggal Selesai: tidak lagi "sedang PKL"', x.pkSedangPkl('s1') === null);
+    let K = x.pkAbsenKunci('s1');
+    T('PKL selesai: semua jenis absen PKL terkunci dan diarahkan ke absen harian di Beranda', /PKL sudah selesai/.test(K.mulai) && /absen harian di Beranda/.test(K.mulai) && ['masuk', 'pulang', 'izin', 'sakit'].every((k) => K[k] === K.mulai), K);
+    const d = x.pkSiswaData();
+    T('PKL selesai: tombol Absen dengan selfie nonaktif + alasan; Tulis jurnal nonaktif', d.absen.boleh === false && /PKL sudah selesai/.test(d.absen.alasan) && d.jurnalBuka.boleh === false, [d.absen, d.jurnalBuka]);
+    T('PKL selesai: pesan jurnal menyebut PKL sudah selesai', /PKL sudah selesai/.test(x.pkBolehJurnal('s1')), x.pkBolehJurnal('s1'));
+    x.pkAbsenBuka(); T('PKL selesai: layar Selfie PKL tidak terbuka', x.PK.mode !== 'absen');
+    x.PK.mode = 'absen'; x.PK.f = { tipe: 'izin', cat: 'x', foto: 'data:image/jpeg;base64,AAA', fotoTgl: '2026-11-26' }; x.pkAbsenKirim();
+    T('PKL selesai: pengiriman absen PKL ditolak (penjaga ganda di kode)', /PKL sudah selesai/.test(x.PK.msg) && x.PK.D.absen.length === 0);
+    ({ x } = siswa({ mulai: '2026-11-02', selesai: '2027-05-02', status: 'selesai' }, []));
+    T('penempatan berstatus selesai: bukan "sedang PKL" walau tanggal Selesai belum lewat', x.pkSedangPkl('s1') === null && /PKL sudah selesai/.test(x.pkAbsenKunci('s1').mulai));
+    ({ x } = siswa({ mulai: '2026-11-02', selesai: '2027-05-02' }, []));
+    T('PKL berjalan: sedang PKL, tidak terkunci total', !!x.pkSedangPkl('s1') && x.pkAbsenKunci('s1').mulai === '');
+    ({ x } = siswa({ mulai: '2026-11-02', selesai: '2026-11-26' }, []));
+    T('hari terakhir PKL masih sedang PKL', !!x.pkSedangPkl('s1'));
+    ({ x } = siswa({ mulai: '2026-11-27', selesai: '' }, []));
+    T('PKL belum mulai: bukan "sedang PKL" (absen harian berlaku)', x.pkSedangPkl('s1') === null);
+    ({ x } = siswa({ mulai: '2026-11-02', selesai: '2026-11-25' }, [abs({ tanggal: '2026-11-25', tipe: 'masuk', ts: Date.now() - 3600000 })]));
+    K = x.pkAbsenKunci('s1');
+    T('masuk semalam yang belum pulang, PKL berakhir kemarin: Pulang masih boleh, Masuk/Izin/Sakit terkunci', K.pulang === '' && /PKL sudah selesai/.test(K.masuk) && /PKL sudah selesai/.test(K.izin) && /PKL sudah selesai/.test(K.sakit), K);
+  }
+  {
+    const { x } = siswa({ mulai: '2026-11-02', selesai: '2026-11-20', status: 'selesai' }, []);
+    T('pkMasaPkl: tanggal dalam periode penempatan yang sudah selesai tetap masa PKL (untuk rekap lampau)', x.pkMasaPkl('s1', '2026-11-10') === true && x.pkMasaPkl('s1', '2026-11-25') === false && x.pkMasaPkl('s1', '2026-10-30') === false);
+    const a = siswa({ mulai: '2026-11-02', selesai: '' }, []).x;
+    T('pkMasaPkl: penempatan aktif tanpa Selesai berlaku terus; sebelum Mulai bukan', a.pkMasaPkl('s1', '2027-02-01') === true && a.pkMasaPkl('s1', '2026-11-01') === false);
+    const b = siswa({ mulai: '2026-11-02', selesai: '', status: 'dibatalkan' }, []).x;
+    T('pkMasaPkl: penempatan dibatalkan bukan masa PKL', b.pkMasaPkl('s1', '2026-11-10') === false);
+    const c = siswa({ mulai: '2026-11-02', selesai: '', status: 'selesai' }, []).x;
+    T('pkMasaPkl: penempatan selesai tanpa tanggal Selesai tidak menutup hari yang tak diketahui', c.pkMasaPkl('s1', '2026-11-10') === false);
   }
 
   console.log('Pemuat modul React');

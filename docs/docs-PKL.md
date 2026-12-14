@@ -94,3 +94,16 @@ Aturan impor (semua jenis; Guru/Admin; `.xlsx`, `.xls`, `.csv`; maksimal 500 bar
 ## Penulisan absen lewat server
 
 Siswa menulis pkl_catat hanya lewat aksi `catat` di foto-drive (scope users.read, documents.read, documents.write). Koleksi pkl_catat tidak boleh memberi create("users"). GPS dan jam tetap berasal dari HP siswa.
+
+
+## Peralihan absen harian dan Selfie PKL
+| Keadaan siswa | Kartu Beranda | Selfie PKL | Absen harian kelas |
+|---|---|---|---|
+| Belum ditempatkan, atau PKL belum mulai | Kehadiran saya (harian) | terkunci ("dibuka mulai ...") | berlaku |
+| PKL berjalan (aktif, Mulai <= hari ini <= Selesai) | Kehadiran PKL | berlaku | ditolak |
+| PKL selesai (lewat tanggal Selesai atau status selesai) | Kehadiran saya (harian) | terkunci ("PKL sudah selesai") | berlaku |
+
+- Penentu: `pkSedangPkl(sid)` (sekarang) dan `pkMasaPkl(sid, tgl)` (tanggal lampau, untuk rekap) di `js/pkl.js`.
+- Server (`functions/foto-drive/src/catat.js`) menilai dari tanggal absen, bukan jam kirim, jadi antrean offline tetap diterima. Galat baca data penempatan: pemeriksaan dilewati.
+- Rekap kelas: hari PKL tidak dihitung alpa (`aksRekap` dan `rekap` di `laporan.js`, parameter `libur`).
+- Jurnal PKL baru hanya dibuka setelah absen masuk pada tanggal itu.

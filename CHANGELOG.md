@@ -1,3 +1,10 @@
+## 14 Des 2026 (3): Peralihan otomatis absen harian dan Selfie PKL
+- Absen harian kelas tetap berlaku. Selama PKL siswa berjalan (penempatan aktif, tanggal di antara Mulai dan Selesai), kartu Beranda berganti menjadi "Kehadiran PKL" dengan tombol Selfie PKL; setelah PKL selesai (tanggal Selesai lewat atau status selesai) kartu absen harian kembali sendiri. Sebelum PKL mulai, absen harian tetap dipakai dan Selfie PKL terkunci.
+- Selfie PKL kini juga terkunci setelah PKL selesai (aplikasi dan server). Masuk semalam yang belum pulang tetap bisa dipulangkan.
+- Absen harian ditolak selama PKL berjalan (aplikasi dan server `catat`). Dinilai dari tanggal absen, jadi antrean offline sebelum PKL mulai tetap diterima.
+- Rekap kelas (lembar guru, daftar hadir harian, dan laporan orang tua di server): hari saat siswa sedang PKL tidak dihitung alpa; daftar hadir harian menampilkan status "PKL" dan keterangan "N siswa sedang PKL" menggantikan "Belum absen".
+- Beranda siswa memuat penempatan, tempat, dan absen PKL hari ini (3 pembacaan kecil) agar peralihan akurat.
+
 ## 14 Des 2026 (2): Jurnal setelah absen masuk, pemeriksaan menyeluruh modul PKL
 - Tombol "Tulis jurnal" siswa aktif setelah absen masuk pada tanggal itu (atau masuk kemarin yang belum pulang, lewat tengah malam). Berlaku juga untuk tombol di pengingat, simpan jurnal baru (termasuk dari draf), dan jurnal tanggal lain. Mengubah jurnal lama tetap boleh. Sebelum Mulai PKL jurnal ikut terkunci. Pengingat jurnal tidak muncul sebelum absen masuk.
 - Server (`functions/foto-drive/src/catat.js`, perlu deploy ulang foto-drive) memeriksa aturan yang sama, jadi kunci tidak bisa dilewati lewat peramban: absen hanya sejak Mulai PKL dan hanya bagi siswa yang sudah ditempatkan; jurnal baru hanya bila ada absen masuk (absen uji tidak dihitung). Galat baca data: pemeriksaan dilewati supaya siswa tidak terkunci karena server.

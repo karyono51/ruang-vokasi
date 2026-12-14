@@ -74,6 +74,14 @@ export async function catat(callerId, body, key, h) {
     try { tg = await penempatan(h, db, auth, akun.$id); } catch (e) { tg = undefined; }
     if (tg === null) throw new Fail('Anda belum ditempatkan di tempat PKL.', 400);
     if (tg && tg.mulai && tanggal < tg.mulai) throw new Fail('Absen PKL dibuka mulai ' + tg.mulai + '.', 400);
+    if (tg && tg.selesai && tanggal > tg.selesai) throw new Fail('PKL sudah selesai. Gunakan absen harian kelas.', 400);
+  }
+  /* selama PKL berjalan (penempatan aktif, tanggal di antara Mulai dan Selesai) absen lewat Selfie PKL, bukan absen harian kelas.
+     Berdasarkan tanggal absen, jadi antrean offline yang dibuat sebelum PKL dimulai tetap diterima. */
+  if (jenis === 'absenkelas') {
+    let tg;
+    try { tg = await penempatan(h, db, auth, akun.$id); } catch (e) { tg = undefined; }
+    if (tg && tg.status === 'aktif' && (!tg.mulai || tanggal >= tg.mulai) && (!tg.selesai || tanggal <= tg.selesai)) throw new Fail('Selama PKL, absen lewat Selfie PKL.', 400);
   }
   if (jenis === 'jurnal' && !lama) {
     let ada = true;

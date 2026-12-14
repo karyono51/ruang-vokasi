@@ -647,13 +647,28 @@ function pkMasukMalam(sid){
  if(A.some(function(x){return x.tanggal===t&&x.tipe==='masuk'}))return null;
  return A.filter(function(m){return m.tipe==='masuk'&&!m.koreksi&&m.tanggal<t&&Date.now()-m.ts<18*3600000&&!A.some(function(p){return p.tipe==='pulang'&&p.tanggal===m.tanggal})})[0]||null;
 }
+/* Masa PKL: absen harian kelas (js/absen-selfie.js) berlaku di luar masa ini, dan selama masa ini absen lewat Selfie PKL.
+   pkSedangPkl = PKL berjalan SEKARANG (penempatan aktif, tanggal di antara Mulai dan Selesai) -> penempatan, atau null.
+   pkMasaPkl = tanggal itu tercakup masa PKL siswa (untuk rekap harian lampau; penempatan yang sudah selesai tetap dihitung menurut tanggalnya). */
+function pkSedangPkl(sid,tgl){
+ var g=pkTugasSiswa(sid);tgl=tgl||pkToday();
+ if(!g||g.status!=='aktif'||(g.mulai&&tgl<g.mulai)||(g.selesai&&tgl>g.selesai))return null;
+ return g;
+}
+function pkMasaPkl(sid,tgl){
+ return pkList('tugas').some(function(t){return t.sid===sid&&t.status!=='dibatalkan'&&(t.mulai?tgl>=t.mulai:t.status==='aktif')&&(t.selesai?tgl<=t.selesai:t.status==='aktif')});
+}
 /* Kunci absen: sebelum Mulai PKL semua jenis terkunci; sesudahnya jenis yang sudah tercatat terkunci (aturan sama dengan pemeriksaan di pkAbsenKirim) */
 function pkAbsenKunci(sid){
  var t=pkToday(),tg=pkTugasSiswa(sid),mm=pkMasukMalam(sid),L=pkList('absen').filter(function(x){return x.sid===sid}),
   A=function(tgl){return L.filter(function(x){return x.tanggal===tgl})},cari=function(D,tp){return D.filter(function(x){return x.tipe===tp})[0]},
-  hari=A(t),malam=mm?A(mm.tanggal):hari,K={masuk:'',pulang:'',izin:'',sakit:'',mulai:''},
+  hari=A(t),malam=mm?A(mm.tanggal):hari,K={masuk:'',pulang:'',izin:'',sakit:'',mulai:''},/* K.mulai = alasan kunci total: PKL belum mulai atau sudah selesai */
   tx=function(tp,a){return PK_TIPE[tp]+' sudah tercatat'+(a&&a.jam?' ('+a.jam+')':'')+'.'};
- if(tg&&tg.mulai&&t<tg.mulai){K.mulai='Absen PKL dibuka mulai '+tg.mulai+'.';['masuk','pulang','izin','sakit'].forEach(function(k){K[k]=K.mulai});return K}
+ if(tg&&!pkSedangPkl(sid,t)){
+  var alasan=tg.status==='aktif'&&tg.mulai&&t<tg.mulai?'Absen PKL dibuka mulai '+tg.mulai+'. Sebelum itu, gunakan absen harian di Beranda.':'PKL sudah selesai. Gunakan absen harian di Beranda.';
+  if(mm&&tg.status==='aktif'){K.masuk=K.izin=K.sakit=alasan;return K}/* masuk semalam yang belum pulang: Pulang masih boleh, sisanya terkunci */
+  K.mulai=alasan;['masuk','pulang','izin','sakit'].forEach(function(k){K[k]=alasan});return K;
+ }
  var m=cari(hari,'masuk'),pl=cari(malam,'pulang'),iz=cari(hari,'izin'),sk=cari(hari,'sakit');
  if(m)K.masuk=tx('masuk',m);
  if(pl)K.pulang=tx('pulang',pl);else if(!cari(malam,'masuk'))K.pulang='Absen masuk belum tercatat.';
@@ -666,6 +681,7 @@ function pkBolehJurnal(sid,tgl){
  var tg=pkTugasSiswa(sid),t=pkToday();tgl=tgl||t;
  if(!tg)return 'Anda belum ditempatkan di tempat PKL.';
  if(tg.mulai&&tgl<tg.mulai)return 'Jurnal dibuka mulai '+tg.mulai+'.';
+ if(tgl===t&&!pkSedangPkl(sid,t)&&!pkMasukMalam(sid))return 'PKL sudah selesai, jurnal baru ditutup.';
  if(pkList('absen').some(function(x){return x.sid===sid&&x.tanggal===tgl&&x.tipe==='masuk'&&!x.uji}))return '';
  if(tgl===t&&pkMasukMalam(sid))return '';
  return 'Tulis jurnal dibuka setelah absen masuk'+(tgl===t?' hari ini':' pada '+tgl)+'.';

@@ -121,10 +121,11 @@ T('penanda foto tidak sah ditolak',(await jalan({action:'laporan-foto',t:TK,docI
 console.log('Klien (js/absen-selfie.js)');
 const noop=()=>{};const listeners={};
 const S={user:{id:'s1',nama:'Ahmad',kelas:'X'},users:[]};let peran='siswa';
+const PKL={g:null,masa:null};
 const SET=(ids,aktif)=>({id:'sk1',rb:'rb1',rn:'X TSM 1',ids,aktif,jamMasuk:'07:00'});
 let sets=[SET(['s1','s2'],true)];
 const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8Array,setTimeout,clearTimeout,encodeURIComponent,isNaN,
- S,PK:{D:{},loaded:false},PKC:{},pkAkunUmum:n=>/^siswa(\s+(x|xi|xii|\d{1,2}))?$/i.test(String(n||'').trim()),pkNisSiswa:u=>(u&&u.nis)||'',pkBandingNis:(a,b)=>String(a.kelas||'').localeCompare(String(b.kelas||''))||(String(a.nis||'')&&!String(b.nis||'')?-1:!String(a.nis||'')&&String(b.nis||'')?1:String(a.nis||'').localeCompare(String(b.nis||''))||String(a.nama).localeCompare(String(b.nama))),pkPut:noop,pkList:k=>k==='selfiekelas'?sets:k==='absenkelas'?((ctx.PK.D||{}).absenkelas||[]):[],pkToday:()=>'2026-12-02',pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
+ S,PK:{D:{},loaded:false},PKC:{},pkAkunUmum:n=>/^siswa(\s+(x|xi|xii|\d{1,2}))?$/i.test(String(n||'').trim()),pkNisSiswa:u=>(u&&u.nis)||'',pkBandingNis:(a,b)=>String(a.kelas||'').localeCompare(String(b.kelas||''))||(String(a.nis||'')&&!String(b.nis||'')?-1:!String(a.nis||'')&&String(b.nis||'')?1:String(a.nis||'').localeCompare(String(b.nis||''))||String(a.nama).localeCompare(String(b.nama))),pkPut:noop,pkList:k=>k==='selfiekelas'?sets:k==='absenkelas'?((ctx.PK.D||{}).absenkelas||[]):[],pkToday:()=>'2026-12-02',pkSedangPkl:()=>PKL.g,pkMasaPkl:(sid,t)=>!!PKL.masa&&PKL.masa(sid,t),PK_TIPE:{masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'},pkJam:()=>'06:55',pkParse:x=>x,pkLoadLocal:noop,pkFlush:async()=>{},pkSaveLocal:noop,pkUser:noop,pkById:noop,pkFotoSrc:()=>'',pkLoad:async()=>{},
  Cloud:{on:false},actRole:()=>peran,esc:s=>String(s),secHead:(i,t)=>'<h2>'+t+'</h2>',svg:()=>'',ICO:{},toast:noop,uid:()=>'x1',render:noop,
  viewBeranda:()=>'<section class="strip">NILAI</section><section class="tiles">PINTASAN</section>',viewAbsensi:()=>'<div>ABSEN</div>',
  location:{href:'https://k.github.io/ruang-vokasi/index.html?s=medina#masuk'},window:{crypto:globalThis.crypto},crypto:globalThis.crypto,
@@ -153,6 +154,30 @@ S.user={id:'s7',nama:'Lain',kelas:'X'};
 T('siswa di luar rombel: tanpa kartu',!ctx.viewBeranda().includes('Kehadiran saya'),null);
 S.user={id:'s1',nama:'Ahmad',kelas:'X'};sets=[SET(['s1'],false)];
 T('rombel dinonaktifkan: tanpa kartu',!ctx.viewBeranda().includes('Kehadiran saya'),null);
+/* peralihan otomatis ke Selfie PKL selama PKL berjalan, dan kembali sesudahnya */
+sets=[SET(['s1'],true)];PKL.g={tempatId:'t1',status:'aktif'};ctx.pkById=()=>({nama:'Bengkel DF Motor'});
+const bp=ctx.viewBeranda();
+T('selama PKL: kartu absen harian diganti kartu Selfie PKL (tempat PKL, tombol ke PKL, Barcode saya tetap ada)',/Kehadiran PKL/.test(bp)&&/aks-ke-pkl/.test(bp)&&/Bengkel DF Motor/.test(bp)&&/data-act="abme"/.test(bp)&&!/aks-buka/.test(bp)&&!/Kehadiran saya/.test(bp),bp);
+T('kartu Selfie PKL tetap di bawah ringkasan nilai dan di atas pintasan',bp.indexOf('NILAI')<bp.indexOf('Kehadiran PKL')&&bp.indexOf('Kehadiran PKL')<bp.indexOf('PINTASAN'),bp);
+T('selama PKL: siswa di luar rombel selfie pun mendapat kartu PKL',(()=>{S.user={id:'s7',nama:'Lain',kelas:'X'};const h=ctx.viewBeranda();S.user={id:'s1',nama:'Ahmad',kelas:'X'};return /Kehadiran PKL/.test(h)})());
+X.state.mode='';X.bukaSiswa();
+T('selama PKL: lembar absen harian tidak bisa dibuka',X.state.mode!=='siswa');
+PKL.g=null;
+const bh=ctx.viewBeranda();
+T('PKL selesai atau belum mulai: kartu absen harian kembali sendiri',/Kehadiran saya/.test(bh)&&/aks-buka/.test(bh)&&!/aks-ke-pkl/.test(bh),bh);
+try{X.bukaSiswa()}catch(e){/* sandbox tanpa DOM: mode sudah diatur sebelum menggambar */}
+T('di luar PKL: lembar absen harian terbuka',X.state.mode==='siswa');
+X.state.mode='';
+const catP=[{sid:'s3',tanggal:'2026-12-02',tipe:'sakit'},{sid:'s1',tanggal:'2026-12-02',tipe:'masuk'},{sid:'s1',tanggal:'2026-12-03',tipe:'masuk'},{sid:'s1',tanggal:'2026-12-04',tipe:'masuk'}];
+const r0=X.rekap(['s1','s3'],catP,'2026-12'),r1=X.rekap(['s1','s3'],catP,'2026-12',(sid,t)=>sid==='s3'&&t>='2026-12-03');
+T('rekap kelas: hari saat siswa sedang PKL tidak dihitung alpa',r0.per.s3.A===2&&r1.per.s3.A===0&&r1.per.s1.A===0&&r1.hari===3,[r0,r1]);
+const lp1=lp.rekap(['s1','s3'],catP,(sid,t)=>sid==='s3'&&t>='2026-12-03');
+T('rekap server (laporan orang tua) sama dengan klien: hari PKL tidak dihitung alpa',JSON.stringify(lp1.per)===JSON.stringify(r1.per)&&lp1.hari===r1.hari&&JSON.stringify(lp.rekap(['s1','s3'],catP).per)===JSON.stringify(r0.per),[lp1,r1]);
+T('rekap tanpa parameter PKL tetap seperti semula',JSON.stringify(X.rekap(['s1','s3'],catP,'2026-12').per)===JSON.stringify(r0.per));
+PKL.masa=(sid,t)=>sid==='s1'&&t==='2026-12-02';
+const th=X.tabelHari(['s1','s2'],[],'2026-12-02');
+T('daftar hadir harian: siswa yang sedang PKL berstatus PKL, bukan Belum absen',/Ahmad<\/td>[^]*?<td>PKL<\/td>/.test(th)||(th.match(/<td>PKL<\/td>/g)||[]).length===1,th);
+T('daftar hadir harian: yang lain tetap Belum absen',(th.match(/Belum absen/g)||[]).length===1,th);PKL.masa=null;
 sets=[SET(['s1'],true)];peran='guru';
 T('guru tidak mendapat kartu siswa di Beranda',!ctx.viewBeranda().includes('Kehadiran saya'),null);
 T('menu Absensi guru: kartu Absen selfie kelas di atas isi lama',ctx.viewAbsensi().startsWith('<div class="card">')&&ctx.viewAbsensi().includes('data-act="aks-staf"')&&ctx.viewAbsensi().endsWith('<div>ABSEN</div>'),null);
