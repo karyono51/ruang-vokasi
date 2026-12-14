@@ -26,6 +26,7 @@
      pantau      {sesiId}                      guru/admin/proktor: status peserta tanpa jawaban, kunci, atau nilai. -> {peserta[], tok, now}
      aksiRun     {rid, op, detik}              guru/admin/proktor: op = tambah (detik 300 atau 900) | bukaKunci | izinPindah (10 menit) | akhiri (hanya menghentikan, tanpa menilai).
                                                Mulai/simpan/kirim membawa `dev` (kode perangkat). Lanjut dari perangkat lain ditolak kecuali ada izinPindah.
+     soalBaca    {since, sig}                  siswa: bank soal bila ada akses (latihan dibuka, ujian terbuka/terjadwal, ujian berjalan). Tanpa kunci. -> {docs, sig, full, t0}
      catat       {aksi, sesiId, ket}           guru/admin/proktor: catat aksi di perangkat ke log audit (diberi awalan klien.).
    Daftar peserta tetap: payload sesi `pes` (id akun siswa) dan `pesTs`. Bila ada, daftar itu yang berlaku (bukan kelas/sekolah akun saat ini) untuk mulai dan pantau.
    Label Appwrite `proktor` (tanpa `guru`): hanya boleh memakai aksi rilisToken, pantau, aksiRun, dan catat. Semua aksi staf dicatat di koleksi `audit`.
@@ -70,7 +71,7 @@ const MAX_SALAH = 10, JENDELA_SALAH = 5 * 60000;
 const memo = { user: new Map(), soal: new Map(), sesi: new Map(), tok: new Map(), ros: new Map(), pool: null, salah: new Map(), idx: new Map() };
 function memGet(m, k, ttl) { const e = m.get(k); return e && Date.now() - e.t < ttl ? e.v : undefined; }
 function memSet(m, k, v, cap) { if (m.size >= cap) m.delete(m.keys().next().value); m.set(k, { t: Date.now(), v }); return v; }
-function memReset() { memo.user.clear(); memo.soal.clear(); memo.sesi.clear(); memo.tok.clear(); memo.ros.clear(); memo.idx.clear(); memo.pool = null; }
+function memReset() { SESI_ALL.v = null; memo.user.clear(); memo.soal.clear(); memo.sesi.clear(); memo.tok.clear(); memo.ros.clear(); memo.idx.clear(); memo.pool = null; }
 /* satu pekerjaan yang sama dari banyak siswa sekaligus hanya dikerjakan sekali (mencegah serbuan saat cache masih kosong) */
 const inflight = new Map();
 function sekali(key, fn) { if (inflight.has(key)) return inflight.get(key); const p = Promise.resolve().then(fn).finally(() => inflight.delete(key)); inflight.set(key, p); return p; }
@@ -182,6 +183,7 @@ const colPath = (c) => '/databases/' + encodeURIComponent(DB()) + '/collections/
 const qs = (arr) => arr.map((q) => 'queries[]=' + encodeURIComponent(JSON.stringify(q))).join('&');
 const Q = {
   equal: (attribute, values) => ({ method: 'equal', attribute, values }),
+  greaterThan: (attribute, value) => ({ method: 'greaterThan', attribute, values: [value] }),
   limit: (n) => ({ method: 'limit', values: [n] }),
   cursorAfter: (id) => ({ method: 'cursorAfter', values: [id] })
 };
@@ -1030,7 +1032,78 @@ async function dbSalin(me, body) {
 }
 
 export const _uji = { frac, nilai, cleanAns, runId, parse, memReset, semuaReset: () => { memReset(); memo.salah.clear(); inflight.clear(); } };
-export const CBT_AKSI = new Set(['mulai', 'simpan', 'kirim', 'periksa', 'ulasan', 'akhiri', 'akhiriSemua', 'nilaiUlang', 'nilaiUraian', 'rilisToken', 'pantau', 'aksiRun', 'catat', 'tebak', 'bukaTebak', 'sebTolak', 'dok', 'dbUji', 'dbSalin']);
+export const CBT_AKSI = new Set(['mulai', 'simpan', 'kirim', 'periksa', 'ulasan', 'akhiri', 'akhiriSemua', 'nilaiUlang', 'nilaiUraian', 'rilisToken', 'pantau', 'aksiRun', 'catat', 'tebak', 'bukaTebak', 'sebTolak', 'dok', 'dbUji', 'dbSalin', 'soalBaca']);
+
+/* ---------- Bank soal untuk siswa (tahap 4: siswa tidak lagi membaca koleksi banksoal langsung) ----------
+   Siswa hanya mendapat soal bila server menemukan akses: latihan yang sedang dibuka guru, ujian terbuka atau terjadwal yang
+   belum dikerjakan, atau ujian yang sedang berjalan. Soal yang tidak boleh dilihat dikirim sebagai kerangka kosong
+   (aktif:false, tanpa isi) supaya salinan lama di HP siswa ikut mati. Kunci, pembahasan, dan rubrik tidak pernah ikut. */
+const SESI_ALL = { t: 0, v: null };
+async function semuaSesi() {
+  if (SESI_ALL.v && Date.now() - SESI_ALL.t < TTL_SESI) return SESI_ALL.v;
+  const v = (await listDocs('soal_sesi')).map(parse);
+  SESI_ALL.t = Date.now(); SESI_ALL.v = v; return v;
+}
+function sekolahCocok(s, akun) {
+  const sk = String(s.sekolah || '').toUpperCase(), ak = String(akun.sekolah || '').toUpperCase();
+  return !(sk && ak && ak !== 'ALL' && sk !== ak);
+}
+function jendelaSesi(s, sid, now) {   // 'on' | 'soon' | '' (nonaktif atau berakhir)
+  if (s.aktif === false) return '';
+  let m = Number(s.mulai) || 0, e = Number(s.selesai) || 0;
+  const rg = ruangList(s).length ? ruangSiswa(s, sid) : null;
+  if (rg) { m = Number(rg.m) || m; e = Number(rg.s) || e; }
+  if (m && now < m) return 'soon';
+  if (e && now > e) return '';
+  return 'on';
+}
+function soalAman(d) {   // salinan dokumen soal tanpa kunci, pembahasan, dan rubrik
+  const o = {};
+  Object.keys(d).forEach((k) => { if (k !== 'payload') o[k] = d[k]; });
+  let p = {};
+  try { p = JSON.parse(d.payload || '{}'); } catch (e) { p = {}; }
+  delete p.kunci; delete p.kj; delete p.rub; delete p.bahas; delete p.kc;
+  if (Array.isArray(p.rows)) p.rows = p.rows.map((r) => [Array.isArray(r) ? r[0] : r]);
+  p.ks = 1;
+  o.payload = JSON.stringify(p);
+  return o;
+}
+async function soalBaca(me, body) {
+  if (me.staff) throw new Fail('Guru dan admin membaca bank soal langsung.', 400);
+  const a = me.akun, sid = a.$id, now = Date.now(), kelas = String(a.kelas || '');
+  const t0 = new Date(now - 10000).toISOString();
+  const [sesi, runs] = await Promise.all([semuaSesi(), listDocs('soal_run', [Q.equal('sid', [sid])])]);
+  const selesai = new Set(runs.filter((r) => r.done).map((r) => r.sesiId));
+  const jalan = runs.some((r) => !r.done && r.stop !== true);
+  let lat = false, uji = false;
+  sesi.forEach((s) => {
+    if (String(s.jenis || '').indexOf('ukktunjuk') >= 0 || s.hapus) return;
+    if (s.jenis === 'latihan') {
+      if (sekolahCocok(s, a) && kelasCocok(s, kelas) && jendelaSesi(s, sid, now) === 'on') lat = true;
+      return;
+    }
+    const peserta = Array.isArray(s.pes) ? s.pes.includes(sid) : kelasCocok(s, kelas) && sekolahCocok(s, a);
+    if (!peserta || selesai.has(s.id)) return;
+    if (jendelaSesi(s, sid, now)) uji = true;
+  });
+  if (jalan) uji = true;
+  const sig = (lat ? 'L' : '-') + (uji ? 'U' : '-');
+  if (!lat && !uji) return { ok: true, akses: false, sig, full: true, docs: [], t0, now };
+  const inc = !!body.since && body.sig === sig && !isNaN(Date.parse(String(body.since)));
+  const docs = await listDocs('banksoal', inc ? [Q.greaterThan('$updatedAt', String(body.since))] : []);
+  const out = docs.map((d) => {
+    const s = parse(d);
+    if (BAWAAN[d.$id] || s.bawaan) return d;   // pengaturan soal bawaan: tanpa isi, harus ikut supaya status aktif/nonaktif benar
+    const tuj = s.tujuan || 'keduanya';
+    const bolehTuj = (lat && (tuj === 'keduanya' || tuj === 'latihan')) || (uji && (tuj === 'keduanya' || tuj === 'ujian'));
+    const bolehKls = !s.kelas || String(s.kelas) === kelas;
+    if (s.aktif === false || !bolehTuj || !bolehKls) {
+      return { $id: d.$id, $updatedAt: d.$updatedAt, $createdAt: d.$createdAt, aktif: false, payload: '{}' };
+    }
+    return soalAman(d);
+  });
+  return { ok: true, akses: true, sig, full: !inc, docs: out, t0, now };
+}
 
 /* Dipakai sebagai fungsi sendiri (default export) atau dipanggil dari fungsi lain, mis. akun-admin (lihat tools/gabung-cbt.mjs). */
 export async function cbtHandle({ req, res, error, body }) {
@@ -1055,6 +1128,7 @@ export async function cbtHandle({ req, res, error, body }) {
       case 'tebak': return res.json(await tebakDaftar(me, body));
       case 'sebTolak': return res.json(await sebTolakDaftar(me, body));
       case 'bukaTebak': return res.json(await bukaTebak(me, body));
+      case 'soalBaca': return res.json(await soalBaca(me, body));
       case 'catat': return res.json(await catat(me, body));
       case 'dok': return res.json(await dok(me, body));
       case 'dbUji': return res.json(await dbUji(me, body));

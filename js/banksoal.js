@@ -158,6 +158,30 @@ function bsAdaAkses(){
  try{if(localStorage.getItem(BSRUN+S.user.id))return true}catch(e){}
  return bsSesiUntuk(kelas).some(function(x){var k=bsSesiStatus(x).k;return (k==='on'||k==='soon')&&!BS.D.hasil.some(function(h){return h.sid===S.user.id&&h.sesiId===x.id&&h.mode==='ujian'})});
 }
+/* Tahap 4: siswa membaca bank soal lewat fungsi server (aksi soalBaca), bukan langsung dari koleksi banksoal.
+   Server memeriksa akses (latihan dibuka, ujian terbuka atau terjadwal, ujian berjalan) dan membuang kunci.
+   Bila fungsi server belum diperbarui (aksi tidak dikenal) atau mode CBT aman mati, jatuh ke pembacaan langsung seperti sebelumnya. */
+async function bsBacaSoalSiswa(bacaLangsung,galat){
+ if(typeof window.cbtFn!=='function'||!bsAman()){await bacaLangsung(['soal',[]]);return}
+ var key='tbsm.inc.soal.'+S.user.id,st=null,j;
+ try{st=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ var punya=(BS.D.soal||[]).some(function(x){return x.r&&!x.d});
+ var inc=!!(st&&st.since&&st.sig&&punya&&Date.now()-st.full<BS_FULL_MS_SISWA);
+ try{j=await window.cbtFn({action:'soalBaca',since:inc?st.since:'',sig:inc?st.sig:''})}
+ catch(e){
+  if(e&&/tidak dikenal/i.test(e.message||'')){await bacaLangsung(['soal',[]]);return}
+  BS.err.push('banksoal: '+pesanGalat(e));galat();return;
+ }
+ var rows=(j.docs||[]).map(bsFromDoc);
+ if(j.full){
+  var keep=BS.D.soal.filter(function(x){return !x.r||x.d});
+  BS.D.soal=rows;
+  keep.forEach(function(x){var i=BS.D.soal.findIndex(function(y){return y.id===x.id});if(i<0)BS.D.soal.push(x);else BS.D.soal[i]=x});
+ }else{
+  rows.forEach(function(o){var i=BS.D.soal.findIndex(function(y){return y.id===o.id});if(i<0)BS.D.soal.push(o);else if(BS.D.soal[i].r&&!BS.D.soal[i].d)BS.D.soal[i]=o});
+ }
+ try{localStorage.setItem(key,JSON.stringify({since:j.t0,full:j.full?Date.now():((st&&st.full)||Date.now()),sig:j.sig}))}catch(e){}
+}
 async function bsLoad(){
  if(BS.loading||!S.user)return;
  BS.loading=true;BS.err=[];
@@ -187,7 +211,7 @@ async function bsLoad(){
    await Promise.all(jobs.map(baca));
    bsLatPisah(fullSesi);
    BS.soalOk=stf;
-   if(!stf&&bsAdaAkses()){await baca(['soal',[]]);BS.soalOk=!soalGalat}
+   if(!stf&&bsAdaAkses()){await bsBacaSoalSiswa(baca,function(){soalGalat=true});BS.soalOk=!soalGalat}
    bsSaveLocal();
    if(isStaff())await bsLoadRahasia();
    if(bsAman()&&isStaff()&&can('nilai'))await bsMigrasi();

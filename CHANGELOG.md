@@ -1,3 +1,6 @@
+## 14 Des 2026 (7): Soal siswa lewat Function (tahap 4)
+- Siswa membaca bank soal lewat aksi soalBaca di fungsi akun-admin, bukan langsung dari koleksi banksoal. Server memeriksa akses (latihan dibuka, ujian terbuka/terjadwal, ujian berjalan) dan membuang kunci. Setelah fungsi dan aplikasi teruji, izin Read All users di banksoal bisa dicabut (docs/docs-SOAL-SISWA.md).
+
 ## 14 Des 2026 (6): Kenyamanan layar PKL
 - Kartu ringkasan bisa diketuk ke tab terkait; Pengaturan memakai pilihan radio besar dan pratinjau tanggal libur; Koreksi punya keterangan bila kosong.
 

@@ -688,7 +688,8 @@
       "enabled": true,
       "documentSecurity": false,
       "$permissions": [
-        "read(\"users\")",
+        "read(\"label:guru\")",
+        "read(\"label:admin\")",
         "create(\"label:guru\")",
         "create(\"label:admin\")",
         "update(\"label:guru\")",
