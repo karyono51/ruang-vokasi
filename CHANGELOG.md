@@ -1,3 +1,6 @@
+## 14 Des 2026 (6): Kenyamanan layar PKL
+- Kartu ringkasan bisa diketuk ke tab terkait; Pengaturan memakai pilihan radio besar dan pratinjau tanggal libur; Koreksi punya keterangan bila kosong.
+
 ## 14 Des 2026 (5): PKL ke React-TS
 - Ringkasan angka, Pengaturan PKL, dan kartu Koreksi absen digambar React (Ringkas.tsx, Setelan.tsx, Koreksi.tsx). Perilaku simpan dan tombol tetap.
 

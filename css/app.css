@@ -691,3 +691,6 @@ html,body{overflow-anchor:none}
 .obs-group{margin:6px 0 -2px}
 /* tab siswa aktif: teks kedua tidak boleh hijau di atas hijau */
 .seg.obu-slot button[aria-pressed=true] .note{color:var(--onc);opacity:.88}
+/* ringkasan PKL bisa diketuk */
+.pk-stats button.card{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.pk-stats button.card:focus-visible{outline:2px solid currentColor;outline-offset:2px}
