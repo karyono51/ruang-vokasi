@@ -243,7 +243,10 @@ function pkRekap(sid){
  if(from)A=A.filter(function(x){return x.tanggal>=from&&x.tanggal<=to});
  function hari(tp){var s={};A.filter(function(x){return x.tipe===tp}).forEach(function(x){s[x.tanggal]=1});return Object.keys(s)}
  var h=hari('masuk'),iz=hari('izin'),sk=hari('sakit'),ada={};h.concat(iz,sk).forEach(function(x){ada[x]=1});
- var hr=pkHariTempat(t&&t.tempatId),hk=from?pkHariKerja(from,to,hr):0,alpa=from?Math.max(0,hk-Object.keys(ada).filter(function(x){return pkMasukKerja(x,hr)}).length):0;
+ var hr=pkHariTempat(t&&t.tempatId),hk=from?pkHariKerja(from,to,hr):0,
+  /* hari ini belum selesai: tanpa absen sampai sore ia belum boleh dihitung tanpa keterangan, jadi alpa dihitung sampai kemarin */
+  tdy=pkToday(),kmrn=(function(){var d=new Date(tdy+'T00:00:00');d.setDate(d.getDate()-1);return pkIso(d)})(),akhir=to>=tdy?kmrn:to,
+  alpa=from?Math.max(0,pkHariKerja(from,akhir,hr)-Object.keys(ada).filter(function(x){return x<=akhir&&pkMasukKerja(x,hr)}).length):0;
  return {hadir:h.length,izin:iz.length,sakit:sk.length,alpa:alpa,hk:hk,luar:A.filter(function(x){return x.tipe==='masuk'&&x.lokasi==='tidak'}).length};
 }
 function pkNilaiAkhir(n){
@@ -658,6 +661,15 @@ function pkAbsenKunci(sid){
  if(m&&pl){K.izin=K.izin||'Absen hari ini sudah lengkap.';K.sakit=K.sakit||'Absen hari ini sudah lengkap.'}
  return K;
 }
+/* Jurnal baru siswa dibuka setelah absen masuk pada tanggal itu (atau, lewat tengah malam, masuk kemarin yang belum pulang). Alasan kosong = boleh. Server memeriksa aturan yang sama (functions/foto-drive/src/catat.js). */
+function pkBolehJurnal(sid,tgl){
+ var tg=pkTugasSiswa(sid),t=pkToday();tgl=tgl||t;
+ if(!tg)return 'Anda belum ditempatkan di tempat PKL.';
+ if(tg.mulai&&tgl<tg.mulai)return 'Jurnal dibuka mulai '+tg.mulai+'.';
+ if(pkList('absen').some(function(x){return x.sid===sid&&x.tanggal===tgl&&x.tipe==='masuk'&&!x.uji}))return '';
+ if(tgl===t&&pkMasukMalam(sid))return '';
+ return 'Tulis jurnal dibuka setelah absen masuk'+(tgl===t?' hari ini':' pada '+tgl)+'.';
+}
 function pkAbsenTerbuka(K){return ['masuk','pulang','izin','sakit'].filter(function(k){return !K[k]})}
 /* Draf isian formulir: tersimpan otomatis di perangkat agar tidak hilang saat aplikasi ditutup atau dimuat ulang (tab dibuang peramban) */
 var PK_DRAF='tbsm-pkl-draf',PK_DRAFNAMA={jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',tempat:'Tempat PKL',tugas:'Penempatan',kunjungan:'Kunjungan',nilai:'Nilai'};
@@ -737,7 +749,7 @@ function pkAbsenKirim(){
   var o={id:pkAbsId(me.id,t,tipe),sid:me.id,nama:me.nama,kelas:me.kelas||'',tanggal:t,jam:pkJam(),tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),tempatId:tg.tempatId,lokasi:lok,
    lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak};
   if(t!==hariIni)o.malam=1;
-  pkPut('absen',o).then(function(ok){if(PK.kirim!==tok)return;PK.kirim=0;PK.mode='list';PK.f=null;PK.msg='';toast(o.dup?'Absen '+PK_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat sebelumnya.':ok?'Absen '+PK_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');render()},function(e){if(PK.kirim!==tok)return;PK.kirim=0;toast('Absen gagal dikirim. Coba lagi.');render()});
+  pkPut('absen',o).then(function(ok){if(PK.kirim!==tok)return;PK.kirim=0;PK.mode='list';PK.f=null;PK.msg='';if(o.dup){PK.loaded=true;setTimeout(pkLoad,0)}toast(o.dup?'Absen '+PK_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat sebelumnya.':ok?'Absen '+PK_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');render()},function(e){if(PK.kirim!==tok)return;PK.kirim=0;toast('Absen gagal dikirim. Coba lagi.');render()});
  };
  if(cek&&(!PK.gps||(PK.gps.t&&Date.now()-PK.gps.t>90000)))return pkGpsSegar(lanjut);
  lanjut();
@@ -773,6 +785,7 @@ function pkSiswaData(){
   d.rekap={hadir:r.hadir,izin:r.izin,sakit:r.sakit,alpa:r.alpa,mulai:mulai,selesai:selesai,luarPeriode:mine.filter(luar).length};
  }
  var Kk=pkAbsenKunci(me.id),buka=pkAbsenTerbuka(Kk);d.absen={boleh:!Kk.mulai&&buka.length>0,alasan:Kk.mulai||(buka.length?'':'Absen hari ini sudah lengkap.')};
+ var bj0=tg?pkBolehJurnal(me.id):'Anda belum ditempatkan di tempat PKL.';d.jurnalBuka={boleh:!bj0,alasan:Kk.mulai?'':bj0};
  d.riwayat=mine.slice(0,12).map(function(a){
   return {id:a.id,tipe:PK_TIPE[a.tipe]||a.tipe,tanggal:a.tanggal||'',jam:a.jam||'',foto:pkFotoSrc(a),fotoAda:!!(a.foto||a.fotoAda),
    lokasi:a.lokasi==='ya'?['ok','Di lokasi']:a.lokasi==='tidak'?['warn','Di luar lokasi'+(a.jarak!=null?' ±'+a.jarak+' m':'')]:null,
@@ -882,7 +895,7 @@ function pkTabTugas(){
 function pkTabelHarian(){
  if(typeof pkoAbsenHari!=='function')return '';
  var L=pkoAbsenHari();if(!L.length)return '';
- var pill=function(st){return pkPill(st==='Hadir'?'ok':st==='Belum absen'?'plain':'warn',st)};
+ var pill=function(st){return pkPill(st==='Hadir'?'ok':st==='Belum absen'||st==='Belum mulai'||st==='Selesai'?'plain':'warn',st)};
  return '<div class="akd-twrap"><table class="akd-tbl akd-tbl-l"><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Tempat</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Lokasi</th></tr></thead><tbody>'+
   L.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.nis||'-')+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.kelas)+'</td><td>'+(r.g.stub?'-':esc(pkTempatNama(r.g.tempatId)))+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.masuk||'-')+'</td><td>'+esc(r.pulang||'-')+'</td><td>'+esc(r.lokasi||'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
 }
@@ -900,7 +913,7 @@ function pkAbsenData(){
 }
 function pkTabAbsen(){
  var d=PK.ft||pkToday(),A0=pkList('absen').filter(function(x){return x.tanggal===d&&!(pkAkunUmum(x.nama)&&actRole()!=='admin')}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),Z=pkSaring('absen',A0),A=Z.list,G=pkList('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
-  sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
+  sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&!(g.mulai&&d<g.mulai)&&!(g.selesai&&d>g.selesai)&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
  PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
  return pkUjiKartu()+pkKoreksiKartu(d)+'<div class="card"><b>Absensi harian</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(d)+'"></label>'+(typeof pkoBar==='function'?pkoBar('absen'):'')+Z.bar+
   pkReact('absen','pk-absen')+'</div>';
@@ -1151,6 +1164,7 @@ function pkSimpan(){
  var k=PK.fk,f=PK.f||{},F=pkSchema(k),dk=k==='jurnalcat'?'jurnal':k,me=S.user,miss=F.filter(function(x){return x.r&&!String(f[x.k]==null?'':f[x.k]).trim()}).map(function(x){return x.l});
  if(miss.length){PK.msg='Lengkapi: '+miss.join(', ');return render()}
  if(k==='jurnal'&&pkFotoWajib('jurnal')&&!f.foto){PK.msg='Lampirkan foto kegiatan.';return render()}
+ if(k==='jurnal'&&!f.id&&actRole()==='siswa'){var bj=pkBolehJurnal(me.id,f.tanggal||pkToday());if(bj){PK.msg=bj;return render()}}
  var o=Object.assign({},f);
  if(!o.id)o.id=(k==='nilai'?'':uid())||uid();
  if(k==='nilai'){
@@ -1204,7 +1218,7 @@ document.addEventListener('click',function(e){
  var a=b.dataset.act,k=b.dataset.k,v=b.dataset.v;
  if(isLihat()&&['pkl-new','pkl-edit','pkl-del','pkl-save','pkl-absen'].indexOf(a)>-1){toast('Peran ini hanya dapat melihat data.');return}
  if(a==='pkl-tab'){PK.tab=v;render()}
- else if(a==='pkl-new')pkFormBuka(k);
+ else if(a==='pkl-new'){var Kj=k==='jurnal'&&!isStaff()?pkBolehJurnal(S.user.id):'';if(Kj){toast(Kj);return}pkFormBuka(k)}
  else if(a==='pkl-edit')pkFormBuka(k,v);
  else if(a==='pkl-cancel'){if(PK.mode==='form')pkDrafHapus();PK.mode='list';PK.f=null;PK.msg='';render()}
  else if(a==='pkl-save')pkSimpan();
@@ -1383,7 +1397,7 @@ function pkPerluJurnal(sid){
  var g=pkTugasSiswa(sid),d=pkToday();
  if(!g||g.status!=='aktif'||(g.mulai&&d<g.mulai)||(g.selesai&&d>g.selesai))return null;
  var A=pkList('absen').filter(function(x){return x.sid===sid&&x.tanggal===d&&!x.uji}),ada=function(t){return A.some(function(x){return x.tipe===t})};
- if(ada('izin')||ada('sakit')||(!ada('masuk')&&!pkMasukKerja(d,pkHariTempat(g.tempatId))))return null;
+ if(ada('izin')||ada('sakit')||!ada('masuk'))return null;
  if(pkList('jurnal').some(function(x){return x.sid===sid&&x.tanggal===d}))return null;
  return {tugas:g,tempat:pkById('tempat',g.tempatId)};
 }

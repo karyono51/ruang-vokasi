@@ -2,10 +2,13 @@ import { catat } from '../functions/foto-drive/src/catat.js';
 class Fail extends Error { constructor(m, s) { super(m); this.status = s; } }
 const hari = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10), id = (s) => 'p_' + hari.replace(/-/g, '') + 'm' + s;
 const docs = {}, izin = {};
+let galatBaca = false; const tugas = [{ status: 'aktif', mulai: '2026-01-01' }];
 const drive = {}; // fileId -> metadata Drive
 const h = { Fail, accessToken: async () => 't',
   gfetch: async (u) => { const m = drive[decodeURIComponent(u.split('/files/')[1].split('?')[0])]; return m ? { ok: true, status: 200, json: async () => m } : { ok: false, status: 404, json: async () => ({}) }; },
   aw: async (p) => { if (p.startsWith('/users/')) return { email: 'a@x.id' }; if (p.includes('akun/')) return { documents: [{ $id: 's1', nama: 'Ani', sekolah: 'DF' }] };
+    if (p.includes('/pkl/documents?')) { if (galatBaca) throw new Fail('jaringan', 502); return { documents: tugas.map((t) => ({ jenis: 'tugas', sid: 's1', payload: JSON.stringify(t) })) }; }
+    if (p.includes('/pkl_catat/documents?')) { if (galatBaca) throw new Fail('jaringan', 502); const Q = new URLSearchParams(p.split('?')[1]).getAll('queries[]').map((x) => JSON.parse(x)).filter((x) => x.method === 'equal'); return { documents: Object.values(docs).filter((d) => d.payload && Q.every((x) => x.values.includes(d[x.attribute]))) }; }
     const d = docs[p.split('/').pop()]; if (!d) throw new Fail('(404)', 502); return d; },
   kirim: async (m, p, a, b) => { const k = b && b.documentId || p.split('/').pop(); if (m === 'DELETE') delete docs[k]; else { docs[k] = b.data; if (b.permissions) izin[k] = b.permissions; } } };
 let gagal = 0;
@@ -42,4 +45,33 @@ await kirim('j5', 'jurnal', { isi: 'a', foto: 'drive:F_milik_12345' });
 drive.F_milik_12345 = { appProperties: { uid: 'u2' } }; // pemilik berubah/dihapus: jurnal yang sudah menyimpan foto itu tetap bisa diubah teksnya
 cek('ubah jurnal dengan foto yang sama tidak diperiksa ulang', await kirim('j5', 'jurnal', { isi: 'b', foto: 'drive:F_milik_12345' }) === 200);
 cek('jurnal baru dengan foto teman ditolak', await kirim('j6', 'jurnal', { isi: 'c', foto: 'drive:F_teman_12345' }) === 403);
+/* aturan PKL di server */
+const kemarin = new Date(Date.parse(hari) - 86400000).toISOString().slice(0, 10), idHari = (t, c) => 'p_' + t.replace(/-/g, '') + c + 's1';
+cek('jurnal baru tanpa absen masuk pada tanggalnya ditolak', await catat('u1', { id: 'j7', data: { jenis: 'jurnal', tanggal: kemarin, sid: 's1', payload: '{}' } }, 'k', h).then(() => 200, (e) => e.status) === 400 && !docs.j7);
+const idJ8 = 'j8'; docs[idHari(hari, 'm')] = docs[id('s1')];
+cek('jurnal baru setelah absen masuk diterima', await kirim(idJ8, 'jurnal', { isi: 'ok' }) === 200);
+cek('ubah jurnal lama tidak memeriksa absen lagi', await catat('u1', { id: 'j5', data: { jenis: 'jurnal', tanggal: kemarin, sid: 's1', payload: JSON.stringify({ isi: 'c', foto: 'drive:F_milik_12345' }) } }, 'k', h).then(() => 200, (e) => e.status) === 200);
+docs[idHari(kemarin, 'm')] = { jenis: 'absen', sid: 's1', tanggal: kemarin, payload: JSON.stringify({ tipe: 'masuk' }) };
+delete docs[id('s1')]; delete docs[idHari(hari, 'm')];
+cek('jurnal setelah lewat tengah malam: masuk kemarin belum pulang diterima', await kirim('j10', 'jurnal', { isi: 'malam' }) === 200);
+docs[idHari(kemarin, 'p')] = { jenis: 'absen', sid: 's1', tanggal: kemarin, payload: JSON.stringify({ tipe: 'pulang' }) };
+cek('masuk kemarin yang sudah pulang tidak membuka jurnal hari ini', await kirim('j11', 'jurnal', { isi: 'x' }) === 400);
+delete docs[idHari(kemarin, 'm')]; delete docs[idHari(kemarin, 'p')];
+docs[idHari(hari, 'm')] = { jenis: 'absen', sid: 's1', tanggal: hari, payload: JSON.stringify({ tipe: 'masuk', uji: 1 }) };
+cek('absen uji tidak membuka jurnal', await kirim('j12', 'jurnal', { isi: 'x' }) === 400);
+delete docs[idHari(hari, 'm')];
+tugas[0].mulai = new Date(Date.parse(hari) + 86400000).toISOString().slice(0, 10);
+cek('absen sebelum Mulai PKL ditolak di server', await kirim(idHari(hari, 's'), 'absen', { tipe: 'sakit' }) === 400 && !docs[idHari(hari, 's')]);
+tugas[0].mulai = '2026-01-01';
+tugas.length = 0;
+cek('absen tanpa penempatan ditolak di server', await kirim(idHari(hari, 's'), 'absen', { tipe: 'sakit' }) === 400);
+tugas.push({ status: 'dibatalkan', mulai: '2026-01-01' });
+cek('penempatan dibatalkan dianggap belum ditempatkan', await kirim(idHari(hari, 's'), 'absen', { tipe: 'sakit' }) === 400);
+tugas.length = 0; tugas.push({ status: 'selesai', mulai: '2026-01-01' }, { status: 'aktif', mulai: '2026-01-01' });
+cek('penempatan aktif dipakai bila ada beberapa', await kirim(idHari(hari, 's'), 'absen', { tipe: 'sakit' }) === 200);
+galatBaca = true; tugas.length = 0; delete docs[idHari(hari, 'p')];
+cek('galat baca data: absen tetap diterima (aplikasi sudah memeriksa)', await kirim(idHari(hari, 'p'), 'absen', { tipe: 'pulang' }) === 200);
+cek('galat baca data: jurnal baru tetap diterima', await kirim('j13', 'jurnal', { isi: 'x' }) === 200);
+galatBaca = false;
+cek('absen selfie kelas tidak terkena aturan PKL', await kirim('k_' + hari.replace(/-/g, '') + 'ps1', 'absenkelas', { tipe: 'pulang' }) === 200);
 process.exit(gagal ? 1 : 0);

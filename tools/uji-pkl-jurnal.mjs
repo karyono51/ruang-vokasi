@@ -10,7 +10,7 @@ vm.createContext(c);
 vm.runInContext(potong('var PK_HARI', 'function pkRekap(') + potong('function pkJamPulang', 'function pkIngatHtml') + potong('function pkIcs', 'function pkKalender'), c);
 assert.strictEqual(c.pkHariKerja('2027-01-04', '2027-01-10', '123456'), 6);
 assert.strictEqual(c.pkHariKerja('2027-01-04', '2027-01-10'), 5);
-assert.ok(c.pkPerluJurnal('s'));
+assert.strictEqual(c.pkPerluJurnal('s'), null, 'belum absen masuk: jurnal belum dibuka, jadi tidak diingatkan');
 hari = '12345'; assert.strictEqual(c.pkPerluJurnal('s'), null);
 D.absen = [{ sid: 's', tanggal: kini, tipe: 'masuk' }]; assert.ok(c.pkPerluJurnal('s'), 'masuk di hari libur tetap diingatkan');
 D.jurnal = [{ sid: 's', tanggal: kini }]; assert.strictEqual(c.pkPerluJurnal('s'), null);

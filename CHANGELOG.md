@@ -1,3 +1,10 @@
+## 14 Des 2026 (2): Jurnal setelah absen masuk, pemeriksaan menyeluruh modul PKL
+- Tombol "Tulis jurnal" siswa aktif setelah absen masuk pada tanggal itu (atau masuk kemarin yang belum pulang, lewat tengah malam). Berlaku juga untuk tombol di pengingat, simpan jurnal baru (termasuk dari draf), dan jurnal tanggal lain. Mengubah jurnal lama tetap boleh. Sebelum Mulai PKL jurnal ikut terkunci. Pengingat jurnal tidak muncul sebelum absen masuk.
+- Server (`functions/foto-drive/src/catat.js`, perlu deploy ulang foto-drive) memeriksa aturan yang sama, jadi kunci tidak bisa dilewati lewat peramban: absen hanya sejak Mulai PKL dan hanya bagi siswa yang sudah ditempatkan; jurnal baru hanya bila ada absen masuk (absen uji tidak dihitung). Galat baca data: pemeriksaan dilewati supaya siswa tidak terkunci karena server.
+- Perbaikan rekap: Tanpa ket. (alpa) tidak lagi menghitung hari ini sebelum hari selesai (pagi hari sebelumnya langsung tampil 1). Dihitung sampai kemarin; bila PKL sudah selesai, seluruh periode.
+- Daftar belum absen guru dan status Absensi harian: siswa yang PKL-nya belum mulai tampil "Belum mulai", yang sudah selesai tampil "Selesai", dan keduanya tidak masuk daftar belum absen.
+- Absen ganda dari perangkat lain (409): aplikasi memuat ulang data supaya kunci jenis absen akurat.
+
 ## 14 Des 2026: Kunci absen PKL, penjaga ketukan ganda, draf isian
 - Absen selfie PKL terkunci sebelum tanggal Mulai PKL (tombol nonaktif, alasan tampil; juga ditolak di `pkAbsenKirim`).
 - Jenis absen yang sudah tercatat hari itu terkunci (Masuk, Pulang, Izin, Sakit); Pulang menunggu Masuk; bila Masuk dan Pulang sudah ada, Izin dan Sakit ikut terkunci. Ditandai di chip dan keterangan.

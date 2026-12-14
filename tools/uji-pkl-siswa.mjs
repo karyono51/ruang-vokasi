@@ -194,7 +194,7 @@ function siswa(tg, absen, opt = {}) {
   }
   {
     // simpan jurnal: ketukan ganda tidak menggandakan catatan (ID jurnal baru acak)
-    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    const { x } = siswa({ mulai: '2026-11-02' }, [abs({ tanggal: '2026-11-26', tipe: 'masuk' })]);
     x.pkFormBuka('jurnal'); Object.assign(x.PK.f, { tanggal: '2026-11-26', unit: 'Servis', uraian: 'Ganti oli', foto: 'data:image/jpeg;base64,AAA' });
     x.pkSimpan(); const bar = x.pkAksiAtas('pkl-save', 'Simpan'); x.pkSimpan(); x.pkSimpan();
     T('saat menyimpan: tombol Simpan dan Batal nonaktif, label "Menyimpan…"', /disabled/.test(bar) && /Menyimpan…/.test(bar), bar);
@@ -203,7 +203,7 @@ function siswa(tg, absen, opt = {}) {
   }
   {
     // draf: isian tersimpan otomatis, muncul sebagai kartu setelah muat ulang, dilanjutkan, dan dihapus
-    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    const { x } = siswa({ mulai: '2026-11-02' }, [abs({ tanggal: '2026-11-26', tipe: 'masuk' })]);
     x.pkFormBuka('jurnal'); Object.assign(x.PK.f, { tanggal: '2026-11-26', unit: 'Servis', uraian: 'Belum selesai diketik' });
     x.pkDrafSimpan(); T('tanpa ketikan (belum kotor) draf tidak ditulis', x.pkDrafBaca() === null);
     x.pkDrafTunda(); x.pkDrafSimpan();
@@ -220,6 +220,50 @@ function siswa(tg, absen, opt = {}) {
     T('setelah disimpan: draf dihapus dan kartu hilang', x.pkDrafBaca() === null && !/Isian belum disimpan/.test(x.viewPkl()) && x.PK.D.jurnal.length === 1);
     x.pkFormBuka('jurnal'); x.PK.f.uraian = 'x'; x.pkDrafTunda(); x.pkDrafSimpan();
     x.pkDrafHapus(); T('Buang menghapus draf', x.pkDrafBaca() === null);
+  }
+
+  console.log('Alpa tidak menghitung hari ini, jurnal setelah absen masuk, status di luar masa PKL');
+  {
+    // hari ini = Kamis 2026-11-26; Senin 23 sampai Rabu 25 sudah lewat
+    let { x } = siswa({ mulai: '2026-11-23', selesai: '' }, []);
+    let r = x.pkRekap('s1');
+    T('alpa dihitung sampai kemarin: 3 hari kerja lewat tanpa absen = 3, hari ini belum dihitung (hk tetap 4)', r.alpa === 3 && r.hk === 4, r);
+    ({ x } = siswa({ mulai: '2026-11-23', selesai: '' }, [abs({ tanggal: '2026-11-24' })])); r = x.pkRekap('s1');
+    T('satu hari hadir: alpa 2', r.alpa === 2 && r.hadir === 1, r);
+    ({ x } = siswa({ mulai: '2026-11-23', selesai: '' }, [abs({ tanggal: '2026-11-26' })])); r = x.pkRekap('s1');
+    T('absen hari ini tidak mengurangi alpa hari lampau', r.alpa === 3 && r.hadir === 1, r);
+    ({ x } = siswa({ mulai: '2026-11-26', selesai: '' }, [])); r = x.pkRekap('s1');
+    T('mulai hari ini tanpa absen: alpa 0 (hari ini belum selesai)', r.alpa === 0 && r.hk === 1, r);
+    ({ x } = siswa({ mulai: '2026-11-02', selesai: '2026-11-06' }, [])); r = x.pkRekap('s1');
+    T('PKL sudah selesai: seluruh hari kerja periode dihitung (2-6 Nov = 5)', r.alpa === 5 && r.hk === 5, r);
+  }
+  {
+    const { x } = siswa({ mulai: '2026-11-02' }, []);
+    T('belum absen masuk: jurnal baru ditolak dengan alasan', /setelah absen masuk hari ini/.test(x.pkBolehJurnal('s1')), x.pkBolehJurnal('s1'));
+    const d0 = x.pkSiswaData();
+    T('data siswa: tombol Tulis jurnal nonaktif + alasan sebelum absen masuk', d0.jurnalBuka.boleh === false && /setelah absen masuk/.test(d0.jurnalBuka.alasan), d0.jurnalBuka);
+    x.pkFormBuka('jurnal'); Object.assign(x.PK.f, { tanggal: '2026-11-26', unit: 'Servis', uraian: 'Ganti oli', foto: 'data:image/jpeg;base64,AAA' }); x.pkSimpan();
+    T('menyimpan jurnal baru tanpa absen masuk ditolak (draf dari sesi lain pun)', /setelah absen masuk/.test(x.PK.msg) && x.PK.D.jurnal.length === 0 && x.PK.mode === 'form', x.PK.msg);
+    T('pengingat jurnal tidak muncul sebelum absen masuk', x.pkPerluJurnal('s1') === null);
+    x.PK.D.absen.push(abs({ tanggal: '2026-11-26', tipe: 'masuk' }));
+    T('setelah absen masuk: jurnal boleh dan pengingat muncul', x.pkBolehJurnal('s1') === '' && x.pkSiswaData().jurnalBuka.boleh === true && !!x.pkPerluJurnal('s1'));
+    T('jurnal untuk tanggal lain butuh absen masuk di tanggal itu', /pada 2026-11-24/.test(x.pkBolehJurnal('s1', '2026-11-24')) && x.pkBolehJurnal('s1', '2026-11-26') === '');
+    T('absen izin saja tidak membuka jurnal', (() => { const { x: y } = siswa({ mulai: '2026-11-02' }, [abs({ tanggal: '2026-11-26', tipe: 'izin' })]); return y.pkBolehJurnal('s1') !== '' && y.pkPerluJurnal('s1') === null; })());
+    const { x: y } = siswa({ mulai: '2026-11-02' }, []);
+    y.PK.D.jurnal.push({ id: 'jx', sid: 's1', tanggal: '2026-11-20', unit: 'Lama', uraian: 'Lama', foto: 'data:image/jpeg;base64,AAA', ts: Date.now(), r: 1 });
+    y.pkFormBuka('jurnal', 'jx'); y.PK.f.uraian = 'Diubah'; y.pkSimpan(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    T('mengubah jurnal lama tetap boleh tanpa absen masuk hari ini', y.PK.D.jurnal.find((j) => j.id === 'jx').uraian === 'Diubah' && y.PK.mode === 'list');
+    const { x: z } = siswa({ mulai: '2026-11-27' }, [abs({ tanggal: '2026-11-26', tipe: 'masuk' })]);
+    T('sebelum Mulai PKL jurnal dikunci walau ada absen lama', /Jurnal dibuka mulai 2026-11-27/.test(z.pkBolehJurnal('s1')) && z.pkSiswaData().jurnalBuka.alasan === '');
+  }
+  {
+    const mk = (tg, abn) => { const b = boot({ peran: 'admin', me: USERS[3] }), x = b.ctx; x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas(tg)); x.PK.D.absen.push(...abn); return x; };
+    let x = mk({ mulai: '2026-11-27' }, []); x.pkTabAbsen();
+    T('daftar belum absen guru: siswa yang PKL-nya belum mulai tidak ikut', x.PK._absen.blm.length === 0, x.PK._absen.blm.length);
+    x = mk({ mulai: '2026-11-02', selesai: '2026-11-20' }, []); x.pkTabAbsen();
+    T('daftar belum absen guru: siswa yang PKL-nya sudah selesai tidak ikut', x.PK._absen.blm.length === 0);
+    x = mk({ mulai: '2026-11-02' }, []); x.pkTabAbsen();
+    T('daftar belum absen guru: siswa aktif pada hari kerja tetap ikut', x.PK._absen.blm.length === 1);
   }
 
   console.log('Pemuat modul React');

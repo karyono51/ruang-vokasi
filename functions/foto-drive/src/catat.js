@@ -5,6 +5,30 @@ const AWALAN = { absen: 'p_', absenkelas: 'k_' };
 const JENIS = ['absen', 'absenkelas', 'jurnal', 'refleksi'];
 const HARI = 86400000;
 
+/* Aturan PKL di server (cadangan bagi pemeriksaan di aplikasi, supaya tidak bisa dilewati lewat peramban):
+   absen hanya untuk siswa yang sudah ditempatkan dan sejak tanggal Mulai PKL; jurnal BARU hanya bila ada absen masuk pada tanggal itu.
+   Bila datanya tidak terbaca (galat jaringan atau koleksi), pemeriksaan dilewati: aplikasi sudah memeriksa, dan siswa tidak boleh terkunci karena server. */
+const urut = (m, a, v) => ({ method: m, attribute: a, values: v });
+const daftar = async (h, db, auth, koleksi, qs) => {
+  const q = new URLSearchParams();
+  qs.forEach((x) => q.append('queries[]', JSON.stringify(x)));
+  return ((await h.aw(db + koleksi + '/documents?' + q, auth)).documents || []).map((d) => { let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { /* payload rusak */ } return { d, p }; });
+};
+async function penempatan(h, db, auth, sid) {
+  const L = (await daftar(h, db, auth, 'pkl', [urut('equal', 'jenis', ['tugas']), urut('equal', 'sid', [sid]), urut('limit', null, [20])]))
+    .map((x) => x.p).filter((t) => t.status !== 'dibatalkan');
+  return L.filter((t) => t.status !== 'selesai')[0] || L[0] || null;
+}
+async function adaMasuk(h, db, auth, sid, tanggal, hariIni) {
+  const hariDari = async (tgl) => (await daftar(h, db, auth, 'pkl_catat', [urut('equal', 'jenis', ['absen']), urut('equal', 'sid', [sid]), urut('equal', 'tanggal', [tgl]), urut('limit', null, [25])]))
+    .map((x) => x.p).filter((p) => !p.uji);
+  const A = await hariDari(tanggal);
+  if (A.some((p) => p.tipe === 'masuk')) return true;
+  if (tanggal !== hariIni) return false;
+  const kemarin = new Date(Date.parse(tanggal) - HARI).toISOString().slice(0, 10), K = await hariDari(kemarin);   /* lewat tengah malam: masuk kemarin yang belum pulang */
+  return K.some((p) => p.tipe === 'masuk') && !K.some((p) => p.tipe === 'pulang');
+}
+
 export async function catat(callerId, body, key, h) {
   const { Fail } = h, auth = { 'X-Appwrite-Key': key || '' };
   const db = '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/';
@@ -44,6 +68,18 @@ export async function catat(callerId, body, key, h) {
     if (Date.parse(hariIni) - Date.parse(tanggal) > 14 * HARI) throw new Fail('Absen lebih dari 14 hari. Minta guru mencatatnya.', 400);
   }
   if (lama && lama.jenis !== jenis) throw new Fail('Jenis catatan tidak cocok.', 400);
+
+  if (jenis === 'absen') {
+    let tg;
+    try { tg = await penempatan(h, db, auth, akun.$id); } catch (e) { tg = undefined; }
+    if (tg === null) throw new Fail('Anda belum ditempatkan di tempat PKL.', 400);
+    if (tg && tg.mulai && tanggal < tg.mulai) throw new Fail('Absen PKL dibuka mulai ' + tg.mulai + '.', 400);
+  }
+  if (jenis === 'jurnal' && !lama) {
+    let ada = true;
+    try { ada = await adaMasuk(h, db, auth, akun.$id, tanggal, hariIni); } catch (e) { ada = true; }
+    if (!ada) throw new Fail('Tulis jurnal dibuka setelah absen masuk pada tanggal itu.', 400);
+  }
 
   /* selfie/foto harus berkas yang diunggah pemanggil sendiri (appProperties.uid dicatat saat unggah); foto orang lain atau berkas soal/surat ditolak */
   if (typeof p.foto === 'string' && p.foto.startsWith('drive:')) {
