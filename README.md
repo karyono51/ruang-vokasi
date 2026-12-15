@@ -171,6 +171,7 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 
 ### Arah pengembangan
 - `docs-ACUAN-RUANG-VOKASI.md`: Acuan pengembangan React + TypeScript (ringkasan, kondisi repo, daftar migrasi); naskah lengkap di `docs/acuan/`
+- `docs-AUDIT-REACT-TS.md`: Phase 1 audit sumber dan blueprint migrasi React-TS
 
 ### Navigasi
 - `docs-KEMBALI.md`: Tombol Kembali terpusat di bawah breadcrumb, tabel tingkat `BK_LANGKAH`, dan cara menambah halaman dalam baru
