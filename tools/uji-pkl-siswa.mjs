@@ -326,7 +326,7 @@ function siswa(tg, absen, opt = {}) {
     T('index.html mendaftarkan js/pkl-siswa-react.js di muat-malas dengan hash', peta && /^[0-9a-f]{8}$/.test(peta['js/pkl-siswa-react.js'] || ''), peta);
     T('service worker menyimpan bundel siswa untuk offline', sw.includes('js/pkl-siswa-react.js?v=' + (peta && peta['js/pkl-siswa-react.js'])));
     T('skrip build menjalankan kedua bundel dan konfigurasi vite siswa ada', /vite build -c vite\.siswa\.config\.ts/.test(pk.scripts.build) && /pkl-siswa-react\.js/.test(baca('react/vite.siswa.config.ts')) && /main-siswa/.test(baca('react/vite.siswa.config.ts')));
-    T('komponen: isian catatan memakai key sesi dan data-pkl="cat" (dibaca penangan input pkl.js)', /key=\{d\.sesi\}/.test(baca('react/src/AbsenForm.tsx')) && /data-pkl="cat"/.test(baca('react/src/AbsenForm.tsx')));
+    T('komponen: isian catatan memakai key sesi dan data-pkl="cat" (dibaca penangan input pkl.js)', /key=\{d\.sesi\}/.test(baca('react/src/features/pkl/AbsenForm.tsx')) && /data-pkl="cat"/.test(baca('react/src/features/pkl/AbsenForm.tsx')));
   }
 
   console.log(`\nUji PKL siswa: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);

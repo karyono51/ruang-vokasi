@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet';
-import type { Bengkel, DataPeta, Status } from './tipe';
+import type { Bengkel, DataPeta, Status } from '../../types/tipe';
 
 const WARNA: Record<Status, string> = { hadir: '#0B6B3A', luar: '#C4121F', izin: '#1D5FA8', sakit: '#7A3E9D', belum: '#A85A00', libur: '#8A968F' };
 const LABEL: Record<Status, string> = { hadir: 'Hadir', luar: 'Di luar lokasi', izin: 'Izin', sakit: 'Sakit', belum: 'Belum absen', libur: 'Libur' };

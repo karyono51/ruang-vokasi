@@ -3,5 +3,5 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   define: { 'process.env.NODE_ENV': '"production"' },
   build: { outDir: '../js', emptyOutDir: false, target: 'es2019',
-    lib: { entry: 'src/main-siswa.tsx', formats: ['iife'], name: 'PklSiswaLib', fileName: () => 'pkl-siswa-react.js' } },
+    lib: { entry: 'src/app/main-siswa.tsx', formats: ['iife'], name: 'PklSiswaLib', fileName: () => 'pkl-siswa-react.js' } },
 });

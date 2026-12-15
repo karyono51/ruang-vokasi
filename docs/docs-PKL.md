@@ -85,7 +85,7 @@ Aturan impor (semua jenis; Guru/Admin; `.xlsx`, `.xls`, `.csv`; maksimal 500 bar
 - Menambah pilihan baru: buat daftar opsi lewat `pkO(nilai, teks, keterangan, nonaktif)` dan `pkG(judul, opsi)`, lalu pasang di `pkSchema` (isian) atau tambahkan atribut di `PK_SARING`, `PK_SL`, dan `pkAttr` (saringan).
 
 ## Tambahan Desember 2026
-- **Peta** (React-TS, `react/src`, hasil build `js/pkl-peta-react.js`), **Kehadiran bulanan** (tab Rekap), **Penempatan cepat** (tab Penempatan). Ubah sumber lalu `npm ci && npm run build` di folder `react`.
+- **Peta** (React-TS, `react/src/features/pkl`, titik masuk `react/src/app`, hasil build `js/pkl-peta-react.js`), **Kehadiran bulanan** (tab Rekap), **Penempatan cepat** (tab Penempatan). Ubah sumber lalu `npm ci && npm run build` di folder `react`.
 - **Hari kerja** per bengkel; **libur** sekolah (Pengaturan, Admin) dan libur bengkel (formulir tempat).
 - **Koreksi absen** (tab Absensi, guru/admin): disimpan di `pkl_nilai` jenis `koreksi`, satu per siswa per tanggal, menggantikan absen hari itu di rekap guru. **Layar siswa belum menampilkan koreksi.**
 - **Shift malam:** pulang sebelum 18 jam sejak masuk dicatat pada tanggal masuk.

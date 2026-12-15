@@ -32,7 +32,7 @@ Koleksi Appwrite (tanda * = document security aktif di `appwrite.json`): akun, h
 4. **Penyimpanan lokal.** 45 berkas memakai `localStorage`; IndexedDB hanya di `soal-gambar.js`. Antrean offline ada di `pwa.js`; belum dipetakan konfliknya.
 5. **Keamanan tampilan.** 98 pemakaian `innerHTML` di `js/` (perlu peninjauan pelolosan teks per berkas). CSP aktif dan tanpa atribut `onclick` di `index.html`; 2 berkas di `js/` masih memuat teks `onclick=` dan perlu dicek apakah itu string yang dirender atau hanya komentar.
 6. **Izin.** Risiko yang diterima di `tools/audit-izin.baseline.json`: `BACA-USERS:pkl`. Pembatasan data PKL per pembimbing sedang dikerjakan terpisah.
-7. **TypeScript baru berlaku di `react/`.** Seluruh `js/` tetap JavaScript; tidak ada validasi skema pada data dari Appwrite (tipe di `react/src/tipe.ts` ditulis manual).
+7. **TypeScript baru berlaku di `react/`.** Seluruh `js/` tetap JavaScript; tidak ada validasi skema pada data dari Appwrite (tipe di `react/src/types/tipe.ts` ditulis manual).
 
 ## Risiko dan mitigasi
 - **Regresi di HP guru/siswa**: migrasi per modul, perilaku lama dipertahankan, uji `uji-semua` wajib hijau, rollback = pasang zip sebelumnya lewat `up.sh`.

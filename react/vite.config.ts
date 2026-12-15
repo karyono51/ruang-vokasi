@@ -3,5 +3,5 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   define: { 'process.env.NODE_ENV': '"production"' },
   build: { outDir: '../js', emptyOutDir: false, target: 'es2019',
-    lib: { entry: 'src/main.tsx', formats: ['iife'], name: 'PklPetaLib', fileName: () => 'pkl-peta-react.js' } },
+    lib: { entry: 'src/app/main.tsx', formats: ['iife'], name: 'PklPetaLib', fileName: () => 'pkl-peta-react.js' } },
 });

@@ -54,6 +54,6 @@ assert.ok(dikirim.includes('lama'), 'admin tetap bisa mengirim data uji lama');
 assert.match(src, /\['r','d','err','fotoAda','dibuat','pm'\]/, 'pm dikeluarkan dari payload');
 
 // 7. label Menunggu catatan
-const jurnalTsx = fs.readFileSync(new URL('../react/src/Jurnal.tsx', import.meta.url), 'utf8');
+const jurnalTsx = fs.readFileSync(new URL('../react/src/features/pkl/Jurnal.tsx', import.meta.url), 'utf8');
 assert.match(jurnalTsx, /!j\.cat && <>.*Menunggu catatan/, 'label hilang bila catatan terisi (daftar jurnal guru, Jurnal.tsx)');
 console.log('uji antrean pkl dan label catatan: lolos');

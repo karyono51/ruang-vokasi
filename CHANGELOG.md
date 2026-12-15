@@ -1,3 +1,8 @@
+## 15 Des 2026 (3): React-TS tahap A, struktur folder
+- react/src dipecah: app/ (titik masuk, pasang, ErrorBoundary), features/pkl/ (semua komponen PKL dan hitung), types/, styles/. Perilaku PKL tidak berubah.
+- Baru: ErrorBoundary membungkus tiap layar React; komponen yang galat menampilkan pesan, bukan layar kosong, dan dicoba lagi saat data baru masuk.
+- Konfigurasi vite menunjuk src/app/main.tsx dan src/app/main-siswa.tsx. Jalur di uji pkl diperbarui. Wajib bangun ulang bundel: cd react && npm run lint && npm test && npm run build, lalu up.sh.
+
 ## 15 Des 2026 (2): Phase 1 audit React-TS
 - Laporan audit sumber dan blueprint migrasi di docs/docs-AUDIT-REACT-TS.md (inventaris, temuan, risiko, urutan tahap). Tanpa perubahan kode; uji-semua 110 dari 110 lolos.
 

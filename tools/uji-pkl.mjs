@@ -88,7 +88,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   b2.ctx.PK.f = { fotoLangsung: true, fotoTgl: b2.ctx.pkToday(), tipe: 'pulang', foto: 'x', cat: '' }; b2.ctx.PK.D.tugas.push(tugas({ id: 'g2x', sid: 's2', nama: 'Budi' })); b2.ctx.pkAbsenKirim();
   T('pulang tanpa masuk ditolak', /masuk hari ini belum/.test(b2.ctx.PK.msg), b2.ctx.PK.msg);
   const vs = x.viewPkl();
-  const dsw = x.pkSiswaData(), srcSiswa = baca('react/src/Siswa.tsx');
+  const dsw = x.pkSiswaData(), srcSiswa = baca('react/src/features/pkl/Siswa.tsx');
   T('tampilan siswa (React): slot ada; data memuat tempat, absen hari ini, riwayat; komponen memuat tombol absen selfie, riwayat, jurnal',
     /id="pk-siswa"/.test(vs) && dsw.tempat && dsw.tempat.nama === 'PT Maju Motor' && dsw.hariIni && dsw.riwayat.some((r) => r.lokasi && r.lokasi[1] === 'Di lokasi')
     && /data-act="pkl-absen"/.test(srcSiswa) && /Riwayat absen/.test(srcSiswa) && /Jurnal kegiatan/.test(srcSiswa), dsw);
@@ -98,7 +98,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   x.PK.D.setelan[0].daftar = 'belum';
   T('tampilan siswa tidak memuat menu kelola (Penempatan, Nilai, Kelengkapan)', !/pkl-tab/.test(vs));
   x.PK.mode = 'absen'; const va = x.viewPkl();
-  const dfa = x.pkAbsenFormData(), srcAbsen = baca('react/src/AbsenForm.tsx');
+  const dfa = x.pkAbsenFormData(), srcAbsen = baca('react/src/features/pkl/AbsenForm.tsx');
   T('form absen (React): slot ada; pilihan Masuk/Pulang/Izin/Sakit, input kamera depan, tombol muat ulang lokasi',
     /id="pk-absenform"/.test(va) && dfa.jenis.map((j) => j.k).join() === 'masuk,pulang,izin,sakit' && dfa.jenis.some((j) => j.l === 'Sakit')
     && /capture="user"/.test(srcAbsen) && /data-act="pkl-gps"/.test(srcAbsen) && /Muat ulang lokasi/.test(srcAbsen), dfa);
@@ -309,7 +309,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const s0 = saved.length; d.klik('pkl-pdf-jurnal', { v: 's2' }); T('siswa tidak bisa mencetak jurnal siswa lain', saved.length === s0);
     d.klik('pkl-pdf-jurnal', { v: 's1' }); T('siswa bisa mencetak jurnal sendiri', saved.length === s0 + 1);
     d.klik('pkl-pdf-nilai', { v: 's1' }); T('siswa tidak bisa mencetak daftar nilai', saved.length === s0 + 1);
-    T('tombol PDF jurnal ada di tampilan siswa (komponen) dan data jurnal siswa terisi', /data-act="pkl-pdf-jurnal"/.test(baca('react/src/Siswa.tsx')) && x.pkSiswaData().jurnal.length > 0);
+    T('tombol PDF jurnal ada di tampilan siswa (komponen) dan data jurnal siswa terisi', /data-act="pkl-pdf-jurnal"/.test(baca('react/src/features/pkl/Siswa.tsx')) && x.pkSiswaData().jurnal.length > 0);
     d = boot({ peran: 'guru', ctx: pdfCtx }); x = d.ctx; x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas()); x.PK.D.nilai.push({ id: 'n1', sid: 's1', nama: 'Ani', tp1: 80, r: 1 });
     x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl(), rk = x.pkRekapData().baris;
     T('tombol PDF ada di tab Nilai (per siswa dan semua) dan tab Rekap (Nilai, Jurnal)', /pkl-pdf-nilai" data-v="s1"/.test(vn) && /PDF semua nilai/.test(vn) && vr.includes('id="pk-rekapsiswa"') && rk.some((b) => b.sid === 's1' && !b.stub));
@@ -481,7 +481,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const bs = boot({ peran: 'siswa', ctx: { schNama: () => 'SMKS Medina Bandung' } }), xs = bs.ctx;
     xs.PK.D.tempat.push(tempat()); xs.PK.D.tugas.push(tugas()); xs.PK.msg = ''; xs.PK.mode = 'absen'; xs.PK.f = { fotoLangsung: true, fotoTgl: xs.pkToday(), tipe: 'masuk', foto: '', cat: '' };
     const a = xs.viewPkl();
-    const sa = baca('react/src/AbsenForm.tsx');
+    const sa = baca('react/src/features/pkl/AbsenForm.tsx');
     T('form absen: Kirim absen di atas, sebelum pilihan jenis dan selfie (komponen), satu tombol Kirim', /id="pk-absenform"/.test(a) && sa.indexOf('pkl-absen-kirim') > -1 && sa.indexOf('pkl-absen-kirim') < sa.indexOf('pkl-tipe') && sa.split('pkl-absen-kirim').length === 2);
     const ui = baca('js/ui.js'), css = baca('css/app.css');
     T('bar atas memuat basmalah lengkap dan gayanya ada', /class="bsm" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ<\/p>/.test(ui) && /\.bsm\{/.test(css));
@@ -540,7 +540,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     let b = boot({ peran: 'admin', me: USERS[3], cloud: true }), y = b.ctx;
     T('tab Pengaturan hanya untuk admin', y.pkTabs().some((t) => t[0] === 'setelan') && !boot({ peran: 'guru' }).ctx.pkTabs().some((t) => t[0] === 'setelan'));
     y.PK.tab = 'setelan'; const v = y.viewPkl();
-    const sd = y.pkSetelanData(), tsx = fs.readFileSync(new URL('../react/src/Setelan.tsx', import.meta.url), 'utf8');
+    const sd = y.pkSetelanData(), tsx = fs.readFileSync(new URL('../react/src/features/pkl/Setelan.tsx', import.meta.url), 'utf8');
     T('tampilan pengaturan: zona, foto wajib per item, daftar tempat', /pk-r-setelan/.test(v) && sd.tolak && sd.daftar && sd.foto.some((x) => x[0] === 'jurnal') && sd.foto.some((x) => x[0] === 'masuk' && x[2]) && /kunci="tolak"/.test(tsx) && /data-pksetf=\{k\}/.test(tsx) && /kunci="daftar"/.test(tsx));
     const rk = y.pkRingkasData().kartu; T('ringkasan PKL: enam kartu angka', rk.flat().length === 6 && rk.flat().every((k) => typeof k[1] === 'string'));
     y.pkSetSimpan({ tolak: 'tandai' }); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));

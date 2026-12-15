@@ -362,7 +362,7 @@ function pkField(fl,val,f){
    '<input type="file" accept="image/*" data-pklfotoj hidden></div></div></div>';
  }
 }
-/* data satu kolom formulir untuk react/src/Formulir.tsx */
+/* data satu kolom formulir untuk react/src/features/pkl/Formulir.tsx */
 function pkKolom(fl,val,f){
  var v=val==null?'':String(val);
  if(fl.t==='foto')return {t:'html',k:fl.k,html:pkField(fl,val,f)};

@@ -22,7 +22,7 @@ Sudah sejalan:
 - Modul yang sudah React-TS: Peta PKL, Kehadiran bulanan, Penempatan cepat, ringkasan PKL, Pengaturan PKL, Koreksi absen (`react/src`, hasil build `js/pkl-peta-react.js` dan `js/pkl-siswa-react.js`).
 - Prinsip yang sudah dijalankan: ID database dipertahankan, migrasi bertahap, isolasi sekolah lewat label dan izin, Neon lewat fungsi server.
 
-Belum ada (di `react/package.json` tidak terpasang): React Router, Zustand, TanStack Query/Table, React Hook Form, Zod, Tailwind, Playwright untuk React, Prettier, Workbox. Struktur `features/` belum ada; `react/src` masih datar. Aplikasi utama masih HTML, CSS, dan JS biasa tanpa bundler (README).
+Belum ada (di `react/package.json` tidak terpasang): React Router, Zustand, TanStack Query/Table, React Hook Form, Zod, Tailwind, Playwright untuk React, Prettier, Workbox. Sejak tahap A struktur `react/src` berupa `app/`, `features/pkl/`, `types/`, `styles/`. Komponen React hanya menerima data lewat props dari `js/pkl.js`; akses database masih di JavaScript lama, jadi lapisan repository baru bermakna setelah akses itu dipindah. Aplikasi utama masih HTML, CSS, dan JS biasa tanpa bundler (README).
 
 ## Hal yang perlu dijaga saat menerapkan
 - Pekerjaan dan pemasangan berjalan dari HP (`up.sh`, Termux, GitHub Pages). Tahap yang menambah dependensi atau mengubah alur build harus tetap bisa dipasang dengan satu perintah dan lolos CI.
@@ -36,4 +36,5 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 
 ## Daftar migrasi (diperbarui tiap tahap)
 - Sudah React-TS: Peta PKL, Kehadiran bulanan, Penempatan cepat, Ringkasan PKL, Pengaturan PKL, Koreksi absen.
-- Belum: modul lain di luar PKL.
+- Tahap A selesai: struktur folder dan ErrorBoundary (lihat CHANGELOG).
+- Belum: modul lain di luar PKL; akses database PKL masih di `js/pkl.js`.
