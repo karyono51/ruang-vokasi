@@ -13,6 +13,7 @@ const ctx={console,JSON,Array,Object,String,Promise,Error,
 ctx.window=ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/label-proktor.js',import.meta.url),'utf8'),ctx);
 T('peranKelola buang siswa',JSON.stringify(ctx.labelProktor.kelola('siswa,proktor,guru'))==='["guru","proktor"]',0);
+T('peranKelola: hubin dihitung sebagai guru (label baca)',JSON.stringify(ctx.labelProktor.kelola('hubin'))==='["guru"]'&&JSON.stringify(ctx.labelProktor.kelola('hubin,guru,siswa'))==='["guru"]'&&JSON.stringify(ctx.labelProktor.kelola('admin,hubin'))==='["admin","guru"]',0);
 T('tombol di viewAkun sebelum pencarian',ctx.viewAkun().indexOf('labelsinkron')>0&&ctx.viewAkun().indexOf('labelsinkron')<ctx.viewAkun().indexOf('akunq'),0);
 ctx.Cloud.on=false; T('tanpa awan: tidak ada tombol',ctx.viewAkun().indexOf('labelsinkron')<0,0); ctx.Cloud.on=true;
 balas={ok:true,hasil:[{email:'a@x.id',status:'diubah'},{email:'b@x.id',status:'sudah-sama'},{email:'c@x.id',status:'belum-ada-login'},{email:'d@x.id',status:'gagal',pesan:'x'}]};

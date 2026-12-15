@@ -21,7 +21,7 @@ const PROJECT = process.env.APPWRITE_PROJECT || pick('APPWRITE_PROJECT');
 const DB = pick('DB') || 'tbsm';
 const LABEL = { MEDINA: ['medina'], DF: ['darulfatwa'] };
 const SEMUA = ['medina', 'darulfatwa'];
-const STAF = ['admin', 'guru', 'proktor', 'kepsek', 'pengawassek', 'penguji', 'pengujiin'];
+const STAF = ['admin', 'guru', 'proktor', 'kepsek', 'pengawassek', 'penguji', 'pengujiin', 'hubin'];
 
 let KEY = process.env.APPWRITE_API_KEY || '';
 if (!KEY) {

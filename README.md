@@ -19,7 +19,7 @@ Dikelompokkan menurut menu di aplikasi. Rincian tiap fitur ada di berkas dokumen
 - **Ujian**: Bank soal (PG, PG kompleks, PG kategori, uraian, soal grup, gambar), CBT Online dengan penilaian di server, ruang dan gelombang, Safe Exam Browser, pengawasan hari ujian.
 - **Alumni dan Tracer**: data alumni per sekolah, form tracer meniru Tracer Vokasi (diisi guru/BKK), dasbor status dan 15 aspek, pengingat WhatsApp, impor/ekspor Excel (`docs-ALUMNI.md`).
 - **Nilai dan analisis**: Rekap nilai, Rekap kompetensi, analisis nilai dan ekspor Excel, Cek sinkronisasi.
-- **Pengelolaan**: akun dan peran (termasuk Proktor dan Kepala Sekolah), hapus nilai, log audit.
+- **Pengelolaan**: akun dan peran (termasuk Proktor, Kepala Sekolah, dan Wakasek Hubin), hapus nilai, log audit.
 - **Offline**: dapat dipasang sebagai PWA; data baru diantre saat offline.
 
 ## Memulai
@@ -171,6 +171,7 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 
 ### Arah pengembangan
 - `docs-ACUAN-RUANG-VOKASI.md`: Acuan pengembangan React + TypeScript (ringkasan, kondisi repo, daftar migrasi); naskah lengkap di `docs/acuan/`
+- `docs-HUBIN.md`: Peran Wakasek Hubin (kelola PKL seluruh sekolah, cara membuat akun, batas izin)
 - `docs-AUDIT-REACT-TS.md`: Phase 1 audit sumber dan blueprint migrasi React-TS
 
 ### Navigasi

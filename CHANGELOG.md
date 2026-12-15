@@ -1,3 +1,9 @@
+## 16 Des 2026: Peran Wakasek Hubin
+- Peran baru `hubin` (Wakasek Hubin): mengelola PKL seluruh sekolahnya, termasuk Rekap PKL per siswa yang memuat siswa belum ditempatkan (guru biasa hanya siswa bimbingan). Tab Pengaturan PKL tetap khusus Admin; tidak mengelola akun dan tidak hanya-lihat.
+- Baru: js/peran-hubin.js, docs/docs-HUBIN.md. Menu Beranda hubin: PKL, Alumni, Rekap nilai, Akademik. Impor Excel mengenali "hubin"/"hubungan industri". Sinkron label login memberi label guru untuk hubin (klien saja; fungsi akun-admin tidak berubah). tools/label-sekolah.mjs mengenal hubin.
+- Baru penyaring tampilan, belum izin server: label hubin per sekolah dan izin per dokumen (PKL bagian 3) belum dikerjakan.
+- Uji: tools/uji-peran-hubin.mjs (15), uji-pkl-io (+5, jadi 106), uji-label (+1).
+
 ## 15 Des 2026 (4): Rekap PKL per siswa hanya siswa bimbingan untuk guru
 - Penyebab: kartu Rekap PKL per siswa (pkRekapBaris) tidak menyaring pembimbing, jadi guru biasa melihat seluruh kelas XII, termasuk siswa yang belum ditempatkan dan tempat PKL siswa guru lain; Unduh Excel, Excel tabel ini, dan Cetak PDF memakai daftar yang sama.
 - Perbaikan: bila peran aktif guru, Rekap (layar, Excel tabel, PDF, lembar Rekap kehadiran) hanya memuat siswa dengan guruId = guru itu, dan siswa yang belum ditempatkan tidak ditampilkan. Admin dan peran hanya-lihat (kepsek, pengawas) tetap melihat seluruh kelas. Catatan di kartu menyesuaikan.

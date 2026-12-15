@@ -4,7 +4,8 @@
    Server: fungsi akun-admin aksi setlabel (admin saja). Tanpa fungsi yang diperbarui, aplikasi memberi tahu dan data akun tetap tersimpan. */
 (function(){
  var KELOLA=['admin','guru','proktor'];
- function peranKelola(p){var r=(Array.isArray(p)?p:String(p||'').split(/[,\s]+/));return KELOLA.filter(function(x){return r.indexOf(x)>-1})}
+ /* Wakasek Hubin (hubin) butuh label guru untuk membaca koleksi, jadi dihitung sebagai guru di sini (server tidak berubah). */
+ function peranKelola(p){var r=(Array.isArray(p)?p:String(p||'').split(/[,\s]+/));return KELOLA.filter(function(x){return r.indexOf(x)>-1||(x==='guru'&&r.indexOf('hubin')>-1)})}
  function fnClient(){return (Cloud.acc&&Cloud.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT)}
  async function panggil(items){
   var ex;
