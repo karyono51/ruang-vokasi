@@ -1,3 +1,9 @@
+## 15 Des 2026 (4): Rekap PKL per siswa hanya siswa bimbingan untuk guru
+- Penyebab: kartu Rekap PKL per siswa (pkRekapBaris) tidak menyaring pembimbing, jadi guru biasa melihat seluruh kelas XII, termasuk siswa yang belum ditempatkan dan tempat PKL siswa guru lain; Unduh Excel, Excel tabel ini, dan Cetak PDF memakai daftar yang sama.
+- Perbaikan: bila peran aktif guru, Rekap (layar, Excel tabel, PDF, lembar Rekap kehadiran) hanya memuat siswa dengan guruId = guru itu, dan siswa yang belum ditempatkan tidak ditampilkan. Admin dan peran hanya-lihat (kepsek, pengawas) tetap melihat seluruh kelas. Catatan di kartu menyesuaikan.
+- Ini baru penyaring tampilan: data tetap terkirim ke HP guru sampai izin per dokumen di Appwrite diselesaikan. Lembar lain di Unduh Excel (Penempatan, Absensi, Jurnal, Nilai, Kelengkapan) serta tab Nilai, Kelengkapan, Penempatan, Jurnal, dan Monitoring belum disaring.
+- Uji: tools/uji-pkl-io.mjs (101, termasuk 9 uji baru; uji lama yang mengandaikan seluruh kelas kini memakai peran admin).
+
 ## 15 Des 2026 (3): React-TS tahap A, struktur folder
 - react/src dipecah: app/ (titik masuk, pasang, ErrorBoundary), features/pkl/ (semua komponen PKL dan hitung), types/, styles/. Perilaku PKL tidak berubah.
 - Baru: ErrorBoundary membungkus tiap layar React; komponen yang galat menampilkan pesan, bukan layar kosong, dan dicoba lagi saat data baru masuk.

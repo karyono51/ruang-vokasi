@@ -18,6 +18,7 @@ Menu **PKL** untuk Siswa, Guru, Admin (Kepala Sekolah hanya melihat). Mengacu pa
 - **Kelengkapan** per siswa (11 butir): pembekalan, naskah kerja sama, jaminan K3, persetujuan orang tua, program TP-ATP, penyerahan, orientasi, laporan, presentasi, asesmen instruktur, sertifikat.
 - **Cetak PDF** (jsPDF, butuh pustaka PDF termuat): **Daftar Nilai PKL** per siswa atau semua siswa (satu halaman per siswa; format Lampiran 5: identitas, TP dengan skor dan deskripsi, nilai akhir, catatan, kehadiran, tanda tangan guru pembimbing dan pembimbing dunia kerja) dari tab Nilai dan Rekap; **Jurnal PKL** (Lampiran 2: hari/tanggal, unit kerja, uraian, catatan) dari tab Rekap. Siswa dapat mencetak jurnalnya sendiri dari menu PKL.
 - **Rekap** per siswa dan **unduh Excel** (Tempat PKL, Penempatan, Absensi, Rekap kehadiran, Jurnal, Kunjungan, Nilai, Kelengkapan).
+  - Guru biasa hanya melihat siswa bimbingannya di Rekap per siswa (layar, Excel tabel, PDF, dan lembar Rekap kehadiran); siswa yang belum ditempatkan hanya tampil bagi admin. Lembar lain di unduh Excel lengkap belum disaring (lihat CHANGELOG 15 Des 2026 (4)).
 - "Tanpa keterangan" = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, sakit (hari kerja mengikuti tiap bengkel; tanggal libur di Pengaturan dan formulir tempat tidak dihitung).
 
 ## Excel dan PDF per tab (Guru/Admin; Kepala Sekolah hanya ekspor dan cetak)

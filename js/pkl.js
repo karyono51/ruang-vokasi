@@ -1020,12 +1020,14 @@ function pkTabCek(){
  PK._cek={G:G,kosong:G0.length?'Tidak ada siswa yang cocok dengan saringan.':'Belum ada penempatan.'};
  return '<div class="card"><b>Kelengkapan PKL per siswa</b><div class="note">Centang saat dokumen atau tahapan sudah terpenuhi. Tersimpan otomatis.</div>'+(typeof pkoBar==='function'?pkoBar('cek'):'')+Z.bar+pkReact('cek','pk-cek')+'</div>';
 }
+/* Guru biasa (peran aktif guru) hanya memuat siswa bimbingannya; siswa yang belum ditempatkan hanya tampil bagi peran lain (admin). */
+function pkHanyaBimbingan(){return actRole()==='guru'&&!!S.user}
 function pkRekapBaris(){
- var T=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}),ada={};
+ var T=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}),ada={},kt=pkHanyaBimbingan();
  T.forEach(function(g){ada[g.sid]=1});
- var G=T.filter(function(g){return !pkAkunUmum(pkNm(g))});
- /* siswa kelas yang belum ditempatkan tetap muncul (baris tanpa tempat) */
- pkRosterSiswa().forEach(function(u){if(!ada[u.id])G.push({sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true})});
+ var G=T.filter(function(g){return !pkAkunUmum(pkNm(g))&&(!kt||g.guruId===S.user.id)});
+ /* siswa kelas yang belum ditempatkan tetap muncul (baris tanpa tempat), kecuali bagi guru biasa */
+ if(!kt)pkRosterSiswa().forEach(function(u){if(!ada[u.id])G.push({sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true})});
  return G.map(function(g){
   var r=pkRekap(g.sid),n=pkList('nilai').filter(function(x){return x.sid===g.sid})[0],c=pkCekOf(g.sid),nc=c?PK_CEK.filter(function(x){return c.items&&c.items[x[0]]}).length:0,gu=g.guruId&&pkUser(g.guruId);
   return {g:g,r:r,nis:pkNisSiswa(pkUser(g.sid)),nama:pkNm(g),kelas:pkKl(g),nilai:n?pkNilaiAkhir(n):null,jurnal:pkList('jurnal').filter(function(x){return x.sid===g.sid}).length,cek:nc,guru:gu?gu.nama:(g.guruNama||'')};
@@ -1039,7 +1041,7 @@ function pkTabRekap(){
  var R0=pkRekapBaris(),Z=pkSaring('rekap',R0,function(x){return x.g}),R=Z.list;
  PK._rekap=R;
  return '<div class="card"><b>Kehadiran bulanan</b>'+pkReact('rekap','pk-bulanan')+'</div><div class="card"><b>Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':'')+'</b><div class="row"><button type="button" class="btn small primary" data-act="pkl-xls">Unduh Excel</button></div>'+(typeof pkoBar==='function'?pkoBar('rekap'):'')+Z.bar+
-  '<div class="note">Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS. Tanpa keterangan = hari kerja bengkel sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).</div>'+
+  '<div class="note">'+(pkHanyaBimbingan()?'Hanya siswa bimbingan Anda yang tampil, urut NIS.':'Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS.')+' Tanpa keterangan = hari kerja bengkel sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).</div>'+
   pkReact('rekapsiswa','pk-rekapsiswa')+'</div>';
 }
 function pkXls(){
