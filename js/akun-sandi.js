@@ -12,6 +12,14 @@ if(Cloud.on){
   if(res.status===429)throw new Error('Terlalu banyak akun dibuat dalam satu jam (batas Appwrite). Coba lagi nanti.');
   throw new Error(j.message||('Gagal membuat akun login (kode '+res.status+')'));
  };
+ /* hapus login Auth milik email yang akunnya sudah dihapus dari daftar (fungsi akun-admin, aksi hapusLogin). Mengembalikan status teks; melempar galat bila gagal */
+ Cloud.hapusLogin=async function(email){
+  var cl=(this.acc&&this.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);
+  var ex=await new Appwrite.Functions(cl).createExecution(CFG.FN_AKUN||'akun-admin',JSON.stringify({action:'hapusLogin',email:email}),false,'/','POST',{'content-type':'application/json'});
+  var out={};try{out=JSON.parse(ex.responseBody||'{}')}catch(e2){}
+  if(!out.ok)throw new Error(out.error||('Fungsi akun-admin gagal (kode '+ex.responseStatusCode+')'));
+  return out.status||'';
+ };
  Cloud.setPw=async function(email,pw,nama){
   var cl=(this.acc&&this.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);
   var fn=new Appwrite.Functions(cl),ex,tanpaFn=this.tanpaFn===true;

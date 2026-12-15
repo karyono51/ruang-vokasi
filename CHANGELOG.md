@@ -1,3 +1,6 @@
+## 15 Des 2026: Hapus akun ikut menghapus login di Auth
+- Penyebab: menu Akun hanya menghapus dokumen di daftar akun, sedangkan login di Auth dibiarkan (dan sebaliknya, menghapus di Auth tidak mengubah daftar). Fungsi `akun-admin` mendapat aksi `hapusLogin`: menghapus login Auth dan pemetaan uid_map bila email tidak dipakai akun lain, bukan admin pusat, bukan pemanggil sendiri; login yang sudah tidak ada dianggap beres. Aplikasi memanggilnya sesudah dokumen akun terhapus; bila gagal (fungsi belum dipasang ulang) muncul pesan jelas. Wajib pasang ulang fungsi: `functions/akun-admin.tar.gz`. Tanpa scope atau variabel baru. Uji: tools/uji-hapus-login.mjs (9).
+
 ## 14 Des 2026 (8): Hapus nilai per sekolah
 - Menu Hapus nilai kini hanya menghitung dan menghapus data sekolah yang sedang dibuka (sebelumnya menghapus kedua sekolah walau logonya satu sekolah). Kotak centang kosong dari awal, kata konfirmasi memuat nama sekolah (HAPUS MEDINA / HAPUS DARUL FATWA), data tanpa sekolah pasti dilewati dan dilaporkan, admin lintas sekolah wajib memilih sekolah dulu. Uji: tools/uji-hapus-sekolah.mjs (docs/docs-HAPUS-NILAI.md).
 

@@ -1,6 +1,6 @@
 /* Appwrite Function "akun-admin": admin mengatur sandi akun login dari aplikasi.
    Runtime Node.js 18+ . Scope API key: users.read, users.write. Execute access: Users (semua yang login),
-   tetapi fungsi ini hanya melayani pemanggil berlabel "admin". */
+   tetapi fungsi ini hanya melayani pemanggil berlabel "admin". Aksi admin: setlabel, hapusLogin, setpw. */
 import { Client, Users, Databases, ID, Query } from 'node-appwrite';
 import { cbtHandle, CBT_AKSI } from './cbt.js';   /* salinan functions/cbt/src/main.js, dibuat oleh tools/gabung-cbt.mjs (paket gratis: maks 2 fungsi) */
 import { maHandle, MA_AKSI } from './modul-ajar.js';   /* modul ajar guru di Neon; berkas mandiri, tidak ikut tertimpa gabung-cbt */
@@ -108,6 +108,26 @@ export default async ({ req, res, error }) => {
         } catch (e) { hasil.push({ email: em, status: 'gagal', pesan: String(e && e.message ? e.message : e).slice(0, 120) }); }
       }
       return res.json({ ok: true, hasil });
+    }
+
+    /* Aksi \"hapusLogin\" (admin): hapus akun login di Auth (dan pemetaan uid_map-nya) untuk email yang akunnya sudah dihapus dari daftar akun.
+       Aman: tidak menghapus bila masih ada akun di daftar dengan email yang sama, bukan admin pusat (ADMIN_EMAIL), bukan akun pemanggil sendiri.
+       Email yang tidak punya login dianggap beres (status tidak-ada). Perlu scope users.write dan databases.read/write (sudah ada). */
+    if (body.action === 'hapusLogin') {
+      const em = String(body.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return res.json({ ok: false, error: 'Email tidak valid.' }, 400);
+      if (em === String(process.env.ADMIN_EMAIL || '').trim().toLowerCase()) return res.json({ ok: true, status: 'ditolak-admin-pusat' });
+      const db = new Databases(client);
+      const DB = process.env.DB_ID || 'tbsm';
+      const pakai = await db.listDocuments(DB, 'akun', [Query.equal('email', [em]), Query.limit(1)]);
+      if (pakai.total > 0) return res.json({ ok: true, status: 'dipakai-akun-lain' });
+      const f = await users.list([Query.equal('email', [em]), Query.limit(1)]);
+      if (!f.total) return res.json({ ok: true, status: 'tidak-ada' });
+      const u = f.users[0];
+      if (u.$id === callerId) return res.json({ ok: true, status: 'ditolak-diri-sendiri' });
+      await users.delete(u.$id);
+      try { await db.deleteDocument(DB, 'uid_map', u.$id); } catch (e) { /* tidak ada pemetaan: abaikan */ }
+      return res.json({ ok: true, status: 'dihapus' });
     }
 
     const email = String(body.email || '').trim().toLowerCase();

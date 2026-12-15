@@ -179,7 +179,13 @@ document.addEventListener('click',async function(e){
   if(!(await uiConfirm('Hapus akun '+u.nama+'?\nData nilai tetap tersimpan.',{ok:'Hapus',danger:true})))return;
   /* akun yang sudah ada di server hanya dibuang dari daftar setelah server benar-benar menghapusnya */
   if(Cloud.on&&u.r){if(navigator.onLine===false){toast('Hapus hanya bisa saat online');return}if(!(await Cloud.remove('akun',v)))return}
-  S.users=S.users.filter(function(x){return x.id!==v});persist();render();toast('Akun dihapus');
+  S.users=S.users.filter(function(x){return x.id!==v});persist();render();
+  /* login di Auth ikut dihapus (bila email tidak dipakai akun lain); gagal tidak membatalkan penghapusan dari daftar */
+  var em=String(u.email||'').trim().toLowerCase();
+  if(Cloud.on&&u.r&&em&&typeof Cloud.hapusLogin==='function'){
+   try{var st=await Cloud.hapusLogin(em);toast(st==='dihapus'?'Akun dan login dihapus':st==='dipakai-akun-lain'?'Akun dihapus. Login tetap ada karena email dipakai akun lain':st==='ditolak-admin-pusat'||st==='ditolak-diri-sendiri'?'Akun dihapus dari daftar. Login admin ini tidak dihapus':'Akun dihapus')}
+   catch(e){toast('Akun dihapus dari daftar, tetapi login di Auth belum terhapus: '+((e&&e.message)||e)+'. Pasang ulang fungsi akun-admin atau hapus manual di Auth.')}
+  }else toast('Akun dihapus');
  }
  else if(a==='akunfilter'){A.peran=v;render()}
  else if(a==='akuntpl')tplAkun();

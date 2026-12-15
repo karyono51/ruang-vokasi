@@ -1,0 +1,31 @@
+/* Uji aksi hapusLogin di fungsi akun-admin: login Auth ikut terhapus hanya bila aman. Pustaka Appwrite dan modul lain diganti stub. */
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert';
+let src=fs.readFileSync(new URL('../functions/akun-admin/src/main.js',import.meta.url),'utf8');
+src=src.split('\n').filter(l=>!/^import /.test(l)).join('\n');
+const pre=`const Client=function(){const c=this;['setEndpoint','setProject','setKey'].forEach(m=>c[m]=()=>c)};
+const Query={equal:(k,v)=>({k,v:v[0]}),limit:()=>({})};const ID={unique:()=>'x'};
+const Users=function(){return globalThis.__U};const Databases=function(){return globalThis.__D};
+const cbtHandle=()=>{},CBT_AKSI=new Set(),maHandle=()=>{},MA_AKSI=new Set(),nilaiSimpan=()=>{};\n`;
+const f=path.join(os.tmpdir(),'uji-hapus-login-'+process.pid+'.mjs');
+fs.writeFileSync(f,pre+src);const main=(await import(f)).default;fs.unlinkSync(f);
+let authUsers,akun,uidmap,dihapus;
+const reset=()=>{authUsers=[{$id:'u-adm',email:'adm@x.id',labels:['admin']},{$id:'u-ani',email:'ani@x.id',labels:[]},{$id:'u-pusat',email:'pusat@x.id',labels:['admin']}];akun=[{email:'dup@x.id'}];uidmap={'u-ani':1};dihapus=[]};
+globalThis.__U={get:async(id)=>authUsers.find(u=>u.$id===id),list:async(q)=>{const e=q.find(x=>x.k==='email').v;const r=authUsers.filter(u=>u.email===e);return {total:r.length,users:r}},delete:async(id)=>{dihapus.push(id);authUsers=authUsers.filter(u=>u.$id!==id)}};
+globalThis.__D={listDocuments:async(db,col,q)=>{const e=q.find(x=>x.k==='email').v;const r=akun.filter(a=>a.email===e);return {total:r.length,documents:r}},deleteDocument:async(db,col,id)=>{if(!uidmap[id])throw new Error('x');delete uidmap[id]}};
+process.env.ADMIN_EMAIL='pusat@x.id';
+const panggil=async(caller,body)=>{let out;await main({req:{headers:{'x-appwrite-key':'k','x-appwrite-user-id':caller},bodyJson:body},res:{json:(o,c)=>{out={o,c:c||200}}},error:()=>{}});return out};
+let n=0;const ok=(c,m)=>{assert(c,m);n++};
+reset();let r=await panggil('u-adm',{action:'hapusLogin',email:'ani@x.id'});
+ok(r.o.status==='dihapus'&&dihapus[0]==='u-ani','login Auth terhapus');ok(!uidmap['u-ani'],'uid_map ikut terhapus');
+reset();r=await panggil('u-adm',{action:'hapusLogin',email:'ani@x.id'});r=await panggil('u-adm',{action:'hapusLogin',email:'ani@x.id'});
+ok(r.o.ok&&r.o.status==='tidak-ada','sudah dihapus manual di Auth = beres, bukan galat');
+reset();akun.push({email:'ani@x.id'});r=await panggil('u-adm',{action:'hapusLogin',email:'ani@x.id'});
+ok(r.o.status==='dipakai-akun-lain'&&dihapus.length===0,'email masih dipakai akun lain: login tetap');
+reset();r=await panggil('u-adm',{action:'hapusLogin',email:'pusat@x.id'});ok(r.o.status==='ditolak-admin-pusat'&&dihapus.length===0,'admin pusat tidak terhapus');
+reset();r=await panggil('u-adm',{action:'hapusLogin',email:'adm@x.id'});ok(r.o.status==='ditolak-diri-sendiri'&&dihapus.length===0,'tidak menghapus diri sendiri');
+reset();r=await panggil('u-ani',{action:'hapusLogin',email:'adm@x.id'});ok(r.c===403&&dihapus.length===0,'non-admin ditolak');
+reset();r=await panggil('u-adm',{action:'hapusLogin',email:'bukan-email'});ok(r.c===400,'email tidak valid ditolak');
+/* klien: akundel memanggil hapusLogin setelah dokumen terhapus */
+const ui=fs.readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
+ok(ui.indexOf("Cloud.remove('akun',v)")<ui.indexOf('Cloud.hapusLogin(em)'),'urutan: dokumen akun dulu, login sesudahnya');
+console.log('lolos hapus login ('+n+' pemeriksaan)');
