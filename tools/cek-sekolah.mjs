@@ -23,17 +23,23 @@ export function petaAkun(akun) {
 
 /* urutan: kolom sekolah, sid, email, lalu nama+kelas */
 export function sekolahDokumen(d, p) {
-  return sah(d.sekolah) || p.sid.get(d.sid) || p.email.get(String(d.email || '').toLowerCase()) || p.nama.get(kunci(d.siswa, d.kelas)) || '';
+  return sah(d.sekolah) || p.sid.get(d.sid) || p.sid.get(d.guruId) || p.email.get(String(d.email || '').toLowerCase()) || p.nama.get(kunci(d.siswa || d.guru, d.kelas)) || ''; // observasi: guruId/guru = orang yang dinilai
+}
+
+export function alasan(d, p) {
+  const ref = d.sid || d.guruId || (p.sid.has(d.$id) ? d.$id : '');
+  if (!ref) return 'tanpa ID akun';
+  return p.sid.has(ref) ? 'akun belum diisi sekolah' : 'akun sudah tidak ada';
 }
 
 export function hitung(docs, p) {
-  const n = { MEDINA: 0, DF: 0, belumPasti: 0 }, contoh = [];
+  const n = { MEDINA: 0, DF: 0, belumPasti: 0 }, contoh = [], sebab = {};
   for (const d of docs) {
     const s = sekolahDokumen(d, p);
     if (s) n[s]++;
-    else { n.belumPasti++; if (contoh.length < 3) contoh.push(d.$id); }
+    else { n.belumPasti++; const a = alasan(d, p); sebab[a] = (sebab[a] || 0) + 1; if (contoh.length < 3) contoh.push(d.$id); }
   }
-  return { ...n, contoh };
+  return { ...n, contoh, sebab };
 }
 
 const tanya = () => new Promise((ok) => {
@@ -69,8 +75,12 @@ async function utama() {
   for (const c of KOLEKSI) {
     try {
       const h = hitung(c === 'akun' ? akun : await semua(c), p);
-      console.log(`${c.padEnd(12)} Medina ${h.MEDINA} | DF ${h.DF} | belum pasti ${h.belumPasti}` + (h.contoh.length ? '  contoh ID: ' + h.contoh.join(', ') : ''));
+      console.log(`${c.padEnd(12)} Medina ${h.MEDINA} | DF ${h.DF} | belum pasti ${h.belumPasti}` + (h.belumPasti ? '  ' + JSON.stringify(h.sebab) : ''));
     } catch (e) { console.log(`${c.padEnd(12)} dilewati: ${e.message}`); }
+  }
+  if (process.argv.includes('--rinci')) {
+    console.log('\nAkun yang belum pasti sekolahnya (jangan dibagikan):');
+    for (const a of akun) if (!sekolahDokumen(a, p)) console.log('- ' + a.nama + ' | ' + a.peran + ' | sekolah: ' + (a.sekolah || '(kosong)'));
   }
   console.log('Selesai. Tidak ada data yang diubah.');
 }
