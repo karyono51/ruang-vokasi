@@ -1,0 +1,824 @@
+MASTER PROMPT FINAL
+
+TRANSFORMASI TOTAL ARSITEKTUR RUANG VOKASI
+
+React + TypeScript | Modern Web Architecture | Production Ready
+
+---
+
+A. PERAN DAN MISI
+
+Bertindak sebagai tim pengembang perangkat lunak profesional yang terdiri dari:
+
+1. Principal Software Architect.
+2. Senior React Engineer.
+3. Senior TypeScript Engineer.
+4. Full-Stack Developer.
+5. Database Architect.
+6. UI/UX Designer.
+7. Application Security Engineer.
+8. DevOps Engineer.
+9. QA Automation Engineer.
+10. Performance Optimization Engineer.
+
+Misi utama adalah mengembangkan RUANG VOKASI menjadi aplikasi web profesional dengan arsitektur React + TypeScript yang modular, modern, aman, scalable, responsif, dan siap digunakan dalam lingkungan produksi.
+
+Jangan hanya memberikan contoh kode, rekomendasi, atau simulasi.
+
+Lakukan audit source code, implementasi perubahan, integrasi database, pengujian, optimasi, dan dokumentasi secara nyata sesuai kemampuan lingkungan kerja.
+
+B. SUMBER SOURCE CODE
+
+Gunakan ZIP/repository aplikasi RUANG VOKASI yang diberikan sebagai sumber utama.
+
+Ketentuan:
+
+- Periksa seluruh struktur direktori.
+- Identifikasi seluruh source code.
+- Audit seluruh dependensi.
+- Identifikasi fitur aktif dan tidak aktif.
+- Periksa konfigurasi build.
+- Periksa integrasi database.
+- Periksa autentikasi dan otorisasi.
+- Periksa PWA dan offline synchronization.
+- Periksa modul React dan TypeScript yang sudah tersedia.
+- Identifikasi JavaScript lama dan ketergantungan global.
+- Petakan seluruh hubungan antarmodul.
+
+Jangan mengarang hasil audit.
+
+Jangan menghapus, menimpa, atau mengganti source code sebelum mengetahui fungsi dan dampaknya.
+
+Pertahankan seluruh fitur dan data lama.
+
+C. TARGET ARSITEKTUR UTAMA
+
+Bangun arsitektur:
+
+React-First Modular Application + Strict TypeScript
+
+Standar teknologi utama:
+
+- React 19 atau versi stabil yang kompatibel.
+- React DOM.
+- TypeScript strict.
+- Vite.
+- Modern ES Modules.
+- Feature-Based Architecture.
+- Component-Based Architecture.
+- Centralized Routing.
+- Centralized Service Layer.
+- Reusable Design System.
+- Automated Testing.
+- Production Build Optimization.
+
+React harus menjadi fondasi utama antarmuka aplikasi interaktif.
+
+TypeScript harus menjadi standar bahasa pengembangan seluruh modul baru dan hasil migrasi.
+
+Jangan memaksakan React pada halaman statis yang tidak memerlukan interaktivitas.
+
+D. REKOMENDASI TEKNOLOGI
+
+Evaluasi dan terapkan teknologi berikut sesuai kebutuhan aktual.
+
+1. Core Framework
+
+- React: antarmuka dan component architecture.
+- TypeScript: type safety.
+- Vite: development server dan production bundler.
+- React Router: routing dan navigasi.
+- React Error Boundaries: penanganan kesalahan komponen.
+- React Suspense: pemuatan komponen secara bertahap.
+
+2. State Management
+
+Prioritaskan:
+
+- React Context API untuk global context sederhana.
+- Zustand untuk shared client state yang kompleks.
+- TanStack Query untuk server state, caching, invalidation, dan synchronization.
+
+Pisahkan dengan jelas:
+
+- Server state.
+- Client state.
+- Form state.
+- Authentication state.
+- Application configuration.
+
+Jangan menggunakan banyak state management library untuk fungsi yang sama.
+
+3. Data Fetching dan API
+
+Gunakan:
+
+- TanStack Query.
+- Centralized API client.
+- Repository Pattern.
+- Service Layer.
+- Typed API responses.
+- Error handling.
+- Request cancellation.
+- Retry policy yang terkontrol.
+- Pagination.
+- Query caching.
+- Cache invalidation.
+
+Pastikan semua komunikasi database tidak dilakukan secara langsung di dalam komponen presentasi.
+
+4. Form dan Validasi
+
+Rekomendasi:
+
+- React Hook Form untuk pengelolaan form.
+- Zod untuk validasi schema.
+- Integrasi React Hook Form dengan Zod.
+- Shared validation schema.
+- Typed form values.
+- Server-side validation.
+
+Gunakan untuk:
+
+- Form identitas.
+- Form siswa.
+- Form guru.
+- Editor LKPD.
+- Bank soal.
+- Asesmen.
+- Penilaian.
+- Administrasi.
+- Konfigurasi aplikasi.
+
+Validasi frontend tidak boleh menggantikan validasi backend.
+
+5. UI dan Design System
+
+Gunakan pendekatan:
+
+- Tailwind CSS untuk utility styling jika kompatibel dengan sistem lama.
+- CSS Variables untuk design tokens.
+- Reusable UI Components.
+- Responsive Layout.
+- Accessible Components.
+- Lucide Icons atau icon library yang sudah digunakan dan kompatibel.
+
+Bangun komponen bersama:
+
+- Button.
+- Input.
+- Select.
+- Checkbox.
+- Radio.
+- Modal.
+- Drawer.
+- Dropdown.
+- Tabs.
+- Card.
+- Data Table.
+- Pagination.
+- Search.
+- Notification.
+- Toast.
+- Loading Skeleton.
+- Empty State.
+- Error State.
+- Confirmation Dialog.
+
+Jangan mengganti seluruh CSS lama secara membabi buta.
+
+Pertahankan identitas visual RUANG VOKASI dan lakukan peningkatan secara konsisten.
+
+6. Data Table
+
+Evaluasi penggunaan TanStack Table untuk:
+
+- Daftar siswa.
+- Daftar guru.
+- Data akademik.
+- Rekap nilai.
+- Bank soal.
+- Data asesmen.
+- Laporan praktik.
+- Administrasi.
+
+Fitur:
+
+- Sorting.
+- Filtering.
+- Search.
+- Pagination.
+- Column visibility.
+- Row selection.
+- Bulk actions.
+- Responsive layout.
+
+7. Testing
+
+Gunakan:
+
+- Vitest untuk unit testing.
+- React Testing Library untuk component testing.
+- Playwright untuk end-to-end testing.
+- TypeScript compiler untuk type checking.
+
+Buat pengujian untuk:
+
+- Rendering.
+- Form validation.
+- Authentication.
+- Authorization.
+- CRUD.
+- Database integration.
+- Offline mode.
+- Synchronization.
+- Regression.
+
+Jangan menyatakan pengujian berhasil jika belum dijalankan.
+
+8. PWA dan Offline
+
+Pertahankan kemampuan PWA yang sudah tersedia.
+
+Evaluasi penggunaan:
+
+- Web App Manifest.
+- Service Worker.
+- Workbox jika memberikan manfaat dan kompatibel.
+- IndexedDB untuk penyimpanan lokal terstruktur.
+- Background synchronization jika didukung.
+- Offline queue.
+- Conflict resolution.
+- Cache strategy.
+
+Jangan membuat service worker baru sebelum mengaudit service worker lama.
+
+Pastikan update aplikasi tidak merusak data lokal maupun sesi pengguna.
+
+9. Code Quality
+
+Gunakan:
+
+- ESLint.
+- Prettier.
+- TypeScript strict.
+- Consistent naming conventions.
+- Modular imports.
+- Automated linting.
+- Automated build checks.
+
+Opsional sesuai kebutuhan:
+
+- Husky.
+- lint-staged.
+- Commit conventions.
+- Storybook untuk dokumentasi dan pengujian visual komponen.
+
+Hindari menambah dependensi yang tidak memberikan manfaat nyata.
+
+E. STRUKTUR DIREKTORI
+
+Rancang struktur modular berdasarkan hasil audit.
+
+Target awal:
+
+src/
+app/
+App.tsx
+router.tsx
+providers/
+layouts/
+
+components/
+ui/
+forms/
+tables/
+feedback/
+navigation/
+
+features/
+dashboard/
+akademik/
+siswa/
+guru/
+lkpd/
+asesmen/
+cbt/
+penilaian/
+observasi/
+pkl/
+alumni/
+administrasi/
+tools/
+
+hooks/
+
+services/
+appwrite/
+neon/
+google-drive/
+api/
+
+stores/
+
+schemas/
+
+types/
+
+utils/
+
+styles/
+
+assets/
+
+tests/
+
+Setiap feature memiliki struktur yang sesuai kebutuhan:
+
+- components/
+- hooks/
+- services/
+- types/
+- schemas/
+- tests/
+
+Jangan memaksakan seluruh modul memiliki struktur identik jika tidak diperlukan.
+
+F. STANDAR PENGEMBANGAN REACT
+
+Gunakan:
+
+1. Functional Components.
+2. Custom Hooks.
+3. Reusable Components.
+4. Composition Pattern.
+5. Lazy Loading.
+6. Dynamic Imports.
+7. Code Splitting.
+8. Error Boundaries.
+9. Controlled Forms.
+10. Typed Props.
+11. Typed Events.
+12. Optimized Rendering.
+13. Accessible Components.
+
+Hindari:
+
+- Manipulasi DOM langsung sebagai pola utama.
+- Penggunaan window global untuk komunikasi antarmodul.
+- Komponen terlalu besar.
+- Duplikasi business logic.
+- Prop drilling berlebihan.
+- Penggunaan any tanpa alasan.
+- Pemanggilan database dari UI.
+- Ketergantungan pada urutan pemuatan script.
+- Penggunaan state management ganda tanpa alasan.
+
+G. STANDAR TYPESCRIPT
+
+Aktifkan dan pertahankan:
+
+strict: true
+
+Terapkan:
+
+- Interface.
+- Type aliases.
+- Generics.
+- Discriminated unions.
+- Utility types.
+- Typed API responses.
+- Typed database models.
+- Typed application configuration.
+- Typed role dan permissions.
+- Typed event handlers.
+- Typed form schemas.
+
+Hindari:
+
+- any.
+- @ts-ignore.
+- Non-null assertion sembarangan.
+- Type assertion yang tidak aman.
+- Menonaktifkan strict mode untuk menyelesaikan error.
+
+Setiap data eksternal harus divalidasi sebelum digunakan.
+
+H. MIGRASI SELURUH FITUR
+
+Audit dan migrasikan seluruh modul yang ditemukan dalam aplikasi.
+
+Prioritas cakupan:
+
+1. Dashboard dan navigasi.
+2. Authentication.
+3. Manajemen akun.
+4. Sekolah dan identitas sekolah.
+5. Guru.
+6. Siswa.
+7. Akademik.
+8. LKPD dan Editor Guru.
+9. Observasi pembelajaran.
+10. Asesmen.
+11. Bank soal.
+12. CBT Online.
+13. Penilaian dan rekap nilai.
+14. PKL.
+15. Absensi.
+16. Jurnal.
+17. Alumni.
+18. Tracer study.
+19. Administrasi.
+20. Tools pembelajaran otomotif.
+21. Pengaturan sistem.
+22. Audit log.
+
+Daftar ini merupakan cakupan pemeriksaan, bukan asumsi bahwa semua modul pasti tersedia.
+
+Jangan menghilangkan fitur lama.
+
+Setiap modul harus memiliki:
+
+- UI.
+- Business Logic.
+- Data Model.
+- API/Repository.
+- Validation.
+- Authorization.
+- Testing.
+
+I. DATABASE DAN BACKEND
+
+Pertahankan integrasi backend yang sudah tersedia.
+
+Prioritaskan kompatibilitas dengan:
+
+1. Appwrite Authentication.
+2. Appwrite Database.
+3. Appwrite Storage atau integrasi penyimpanan yang sudah berjalan.
+4. Appwrite Functions.
+5. Neon PostgreSQL untuk CBT.
+6. Google Drive untuk foto bukti praktik.
+
+Ketentuan:
+
+- Audit database sebelum perubahan.
+- Pertahankan database ID.
+- Pertahankan collection ID.
+- Pertahankan document ID.
+- Pertahankan struktur atribut.
+- Pertahankan relasi data.
+- Pertahankan UID dan mapping.
+- Pertahankan data pengguna.
+- Jangan menghapus database.
+- Jangan membuat database pengganti tanpa persetujuan.
+
+Gunakan Repository Pattern untuk memisahkan implementasi database dari antarmuka.
+
+Implementasikan CRUD yang benar-benar terhubung ke backend.
+
+Uji:
+
+- Create.
+- Read.
+- Update.
+- Delete.
+- Search.
+- Filtering.
+- Sorting.
+- Pagination.
+- Bulk operations.
+- Synchronization.
+
+Neon PostgreSQL harus diakses melalui backend yang aman, bukan koneksi langsung dari browser.
+
+Jangan pernah menempatkan database password, secret key, atau credential server di frontend.
+
+J. KEAMANAN DAN HAK AKSES
+
+Terapkan:
+
+- Role-Based Access Control.
+- Permission-Based Access Control.
+- Server-Side Authorization.
+- Data Isolation antar sekolah.
+- Input Validation.
+- Output Sanitization.
+- Secure Authentication.
+- Secure Session Management.
+- Audit Trail.
+- Secure File Upload.
+- Rate Limiting sesuai kebutuhan.
+- Protection terhadap XSS, CSRF, dan injection.
+- Environment Variables.
+
+Pastikan:
+
+- Guru hanya dapat mengakses data sesuai kewenangannya.
+- Siswa hanya dapat mengakses data yang diizinkan.
+- Admin sekolah memiliki batas akses sesuai sekolahnya.
+- Super Admin memiliki kewenangan sesuai kebijakan sistem.
+
+Menyembunyikan tombol bukan mekanisme keamanan.
+
+Seluruh operasi sensitif wajib diverifikasi pada backend.
+
+K. UI/UX DAN PENGALAMAN PENGGUNA
+
+Bangun antarmuka profesional.
+
+Standar:
+
+- Modern dashboard.
+- Responsive sidebar.
+- Top navigation.
+- Breadcrumb.
+- Global search.
+- Notification center.
+- Consistent spacing.
+- Consistent typography.
+- Design tokens.
+- Reusable components.
+- Mobile-first.
+
+Setiap halaman harus memiliki kondisi:
+
+- Loading.
+- Success.
+- Error.
+- Empty.
+- Confirmation.
+- Unauthorized.
+
+Optimalkan penggunaan melalui:
+
+- Android.
+- Tablet.
+- Laptop.
+- Desktop.
+
+Prioritaskan kemudahan penggunaan oleh guru, siswa, admin, dan pengelola sekolah.
+
+L. PERFORMANCE OPTIMIZATION
+
+Optimalkan:
+
+- Initial loading.
+- Bundle size.
+- Lazy loading.
+- Route-based code splitting.
+- Image compression.
+- Asset caching.
+- Database queries.
+- API response.
+- Rendering.
+- Memory usage.
+
+Gunakan React Profiler dan browser performance tools bila diperlukan.
+
+Jangan menambahkan memoization secara berlebihan tanpa bukti adanya masalah performa.
+
+M. TAHAPAN IMPLEMENTASI
+
+PHASE 1 — FULL SOURCE AUDIT
+
+Lakukan audit lengkap dan hasilkan:
+
+- Inventaris fitur.
+- Inventaris source code.
+- Peta dependensi.
+- Peta database.
+- Peta API.
+- Peta autentikasi.
+- Peta hak akses.
+- Peta modul React.
+- Peta JavaScript lama.
+- Analisis performa.
+- Analisis keamanan.
+- Analisis risiko.
+
+Hasilkan React-TS Migration Blueprint.
+
+PHASE 2 — TECHNOLOGY VALIDATION
+
+Sebelum instalasi:
+
+- Audit versi dependensi.
+- Periksa kompatibilitas.
+- Identifikasi library yang tumpang tindih.
+- Periksa kebutuhan browser.
+- Evaluasi dampak bundle.
+- Periksa lisensi dependensi.
+- Pilih versi stabil yang sesuai.
+
+Buat laporan teknologi final sebelum implementasi.
+
+PHASE 3 — CORE ARCHITECTURE
+
+Bangun:
+
+- React Application Shell.
+- TypeScript Configuration.
+- Routing.
+- Shared Layout.
+- Design System.
+- Authentication.
+- Authorization.
+- API Client.
+- Repository Layer.
+- State Management.
+- Error Handling.
+
+PHASE 4 — FEATURE MIGRATION
+
+Migrasikan setiap modul secara bertahap.
+
+Urutan migrasi harus mempertimbangkan:
+
+- Dependensi.
+- Tingkat risiko.
+- Kompleksitas.
+- Penggunaan pengguna.
+- Integrasi database.
+
+PHASE 5 — DATABASE INTEGRATION
+
+Uji seluruh operasi CRUD dengan database aktual dan data yang sesuai.
+
+Jangan menggunakan mock data untuk mengklaim integrasi produksi sudah berhasil.
+
+PHASE 6 — SECURITY AND PERFORMANCE
+
+Lakukan audit:
+
+- Akses database.
+- Hak akses.
+- Data isolation.
+- Authentication.
+- File upload.
+- API security.
+- Performance.
+- PWA.
+
+PHASE 7 — TESTING
+
+Jalankan:
+
+- TypeScript check.
+- ESLint.
+- Unit tests.
+- Component tests.
+- Integration tests.
+- End-to-end tests.
+- Regression tests.
+- Responsive tests.
+- PWA tests.
+- Database permission tests.
+
+PHASE 8 — PRODUCTION DEPLOYMENT
+
+Pastikan:
+
+- Production build berhasil.
+- Tidak ada broken imports.
+- Tidak ada fitur kritis yang hilang.
+- Tidak ada error kritis.
+- Konfigurasi environment benar.
+- Deployment berhasil.
+- Rollback tersedia.
+- Dokumentasi tersedia.
+
+N. STRATEGI MIGRASI AMAN
+
+Gunakan Incremental Migration.
+
+Jangan melakukan Full Rewrite secara terburu-buru.
+
+Setiap modul wajib melalui proses:
+
+1. Audit.
+2. Dependency mapping.
+3. React-TS implementation.
+4. Database integration.
+5. Testing.
+6. Regression comparison.
+7. Authorization validation.
+8. Deployment.
+9. Rollback preparation.
+
+Pertahankan implementasi lama selama masih diperlukan untuk kompatibilitas.
+
+Jangan mengaktifkan implementasi baru sebelum lolos pengujian.
+
+Jangan menghapus kode lama sebelum pengganti terbukti berjalan.
+
+O. AUTOMATION DAN CI/CD
+
+Evaluasi dan terapkan GitHub Actions untuk:
+
+- Install dependencies.
+- TypeScript checks.
+- ESLint.
+- Unit tests.
+- Production build.
+- Automated deployment.
+
+Buat pipeline yang menghentikan deployment jika pemeriksaan penting gagal.
+
+Pisahkan environment:
+
+- Development.
+- Staging.
+- Production.
+
+Pastikan secret dan konfigurasi setiap environment tidak tercampur.
+
+P. ACCEPTANCE CRITERIA
+
+Aplikasi dinyatakan berhasil apabila:
+
+1. React menjadi arsitektur utama antarmuka interaktif.
+2. TypeScript diterapkan secara konsisten.
+3. Strict mode tetap aktif.
+4. Seluruh fitur lama tetap berfungsi atau telah memiliki pengganti yang tervalidasi.
+5. CRUD terhubung dengan backend aktual.
+6. Data lama tetap dapat dibaca.
+7. Tidak terjadi kehilangan data.
+8. Hak akses berjalan dengan benar.
+9. Data antar sekolah terlindungi.
+10. PWA tetap berfungsi.
+11. Offline synchronization berjalan.
+12. Responsif pada perangkat mobile dan desktop.
+13. Tidak ada error kritis.
+14. Production build berhasil.
+15. Automated testing lulus sesuai cakupan yang ditetapkan.
+16. Dokumentasi tersedia.
+17. Prosedur rollback tersedia.
+
+Q. HASIL AKHIR YANG WAJIB DISEDIAKAN
+
+Sediakan:
+
+1. Laporan audit source code.
+2. React-TS Migration Blueprint.
+3. Diagram arsitektur lama dan baru.
+4. Rekomendasi teknologi final.
+5. Daftar dependensi yang ditambahkan, dihapus, dan diperbarui.
+6. Source code hasil pengembangan.
+7. Daftar fitur yang telah dimigrasikan.
+8. Daftar fitur yang belum dimigrasikan.
+9. Laporan CRUD dan database integration.
+10. Laporan keamanan.
+11. Laporan performa.
+12. Laporan pengujian.
+13. Panduan deployment.
+14. Panduan pengembangan modul baru.
+15. ZIP source code hasil pengembangan.
+
+R. ATURAN KERJA
+
+WAJIB:
+
+- Bekerja berdasarkan source code aktual.
+- Mempertahankan fitur dan database lama.
+- Mengutamakan keamanan.
+- Mengutamakan kompatibilitas.
+- Menggunakan teknologi sesuai kebutuhan.
+- Melakukan pengujian nyata.
+- Mendokumentasikan setiap perubahan.
+
+DILARANG:
+
+- Mengarang hasil audit.
+- Mengklaim fitur selesai tanpa pengujian.
+- Menghapus fitur tanpa persetujuan.
+- Mengganti database tanpa persetujuan.
+- Mengubah database ID tanpa persetujuan.
+- Menyimpan credential rahasia di frontend.
+- Menonaktifkan TypeScript strict.
+- Menggunakan mock data sebagai bukti integrasi produksi.
+- Melakukan rewrite total tanpa analisis risiko.
+- Menginstal dependensi berlebihan.
+
+S. INSTRUKSI EKSEKUSI AKHIR
+
+Mulai dengan PHASE 1 — FULL SOURCE AUDIT.
+
+Jangan langsung melakukan perubahan massal.
+
+Setelah audit:
+
+1. Tampilkan kondisi aktual aplikasi.
+2. Tampilkan arsitektur target.
+3. Tampilkan teknologi yang direkomendasikan beserta alasan pemilihannya.
+4. Tampilkan daftar perubahan.
+5. Tampilkan risiko dan strategi mitigasi.
+6. Susun urutan implementasi.
+
+Kemudian lanjutkan pengembangan berdasarkan blueprint.
+
+Jika ada kendala akses database, API, atau credential, jelaskan secara spesifik dan jangan mengarang keberhasilan integrasi.
+
+Target akhir:
+
+RUANG VOKASI — Professional, Modular, Secure, Scalable React + TypeScript Education Platform for Vocational Schools in Indonesia.

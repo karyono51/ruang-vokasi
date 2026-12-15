@@ -169,6 +169,9 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 - `docs-TEBAK-TOKEN.md`: Pembatas tebakan token berlapis
 - `docs-CETAK-RIWAYAT.md`: Cetak riwayat latihan siswa
 
+### Arah pengembangan
+- `docs-ACUAN-RUANG-VOKASI.md`: Acuan pengembangan React + TypeScript (ringkasan, kondisi repo, daftar migrasi); naskah lengkap di `docs/acuan/`
+
 ### Navigasi
 - `docs-KEMBALI.md`: Tombol Kembali terpusat di bawah breadcrumb, tabel tingkat `BK_LANGKAH`, dan cara menambah halaman dalam baru
 

@@ -1,3 +1,6 @@
+## 15 Des 2026: Acuan pengembangan Ruang Vokasi
+- Naskah acuan React + TypeScript disimpan di docs/acuan/Acuan_Pengembangan_Ruang_Vokasi.txt, dengan catatan ringkasan dan perbandingan kondisi repo di docs/docs-ACUAN-RUANG-VOKASI.md (masuk indeks README). Tanpa perubahan kode.
+
 ## 15 Des 2026: Hapus akun ikut menghapus login di Auth
 
 ## 15 Des 2026: React-TS tahap 0
