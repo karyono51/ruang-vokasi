@@ -20,7 +20,8 @@ function boot(opt = {}) {
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     document: { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f); }, getElementById: () => null, querySelector: () => null, createElement: el, head: el(), body: el() },
     window: { addEventListener() {} }, ICO: { chev: '', camera: '' }, NAVTABS: [], svg: () => '',
-    S: { tab: 'pkl', user: me, users: USERS.slice() }, CFG: { DB: 'tbsm' }, Appwrite: { Query: { equal: (k, v) => 'equal:' + k + ':' + v } },
+    S: { tab: 'pkl', user: me, users: USERS.slice() }, CFG: { DB: 'tbsm' }, Appwrite: { Query: { equal: (k, v) => 'equal:' + k + ':' + v }, Role: { label: (l) => 'label:' + l }, Permission: { read: (r) => 'read:' + r, update: (r) => 'update:' + r, delete: (r) => 'delete:' + r } },
+    schNorm: (v) => (v === 'MEDINA' || v === 'DF' ? v : ''),
     hasRole: (u, r) => String(u.peran).split(',').includes(r), actRole: () => peran, isLihat: () => peran === 'kepsek' || peran === 'pengawassek', isStaff: () => peran !== 'siswa',
     schKode: () => 'MEDINA', schAkunOk: () => true,
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
@@ -28,7 +29,7 @@ function boot(opt = {}) {
     render: () => { log.render++; }, viewKatalog: () => 'katalog', uiConfirm: async () => { log.conf++; return true; },
     Cloud: { on: !!opt.cloud, remove: async (c, id) => { log.remove.push([c, id]); return true; },
       list: async (col, extra) => { log.list.push([col, extra]); return dbDocs.filter((d) => d._col === col).map((d) => ({ ...d })); },
-      db: { createDocument: async (db, col, id, doc) => { log.create.push({ col, id, doc }); dbDocs.push({ $id: id, _col: col, ...doc }); },
+      db: { createDocument: async (db, col, id, doc, pm) => { log.create.push({ col, id, doc, pm }); dbDocs.push({ $id: id, _col: col, ...doc }); },
         updateDocument: async (db, col, id, doc) => { log.update.push({ col, id, doc }); } } },
     XLSX: null, ...(opt.ctx || {}),
   };
@@ -166,6 +167,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   T('guru memuat ketiga koleksi penuh', JSON.stringify(b.log.list.map((l) => l[0]).sort()) === '["pkl","pkl_catat","pkl_nilai"]');
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-20', tempatId: 't1', mode: 'luring' }; x.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   T('kunjungan masuk koleksi pkl_nilai', b.log.create[0] && b.log.create[0].col === 'pkl_nilai' && b.log.create[0].doc.jenis === 'kunjungan');
+  x.log0 = b.log.create.length; await x.pkBuat('pkl_nilai', 'z1', { sekolah: 'DF' }); await x.pkBuat('pkl_catat', 'z2', { sekolah: '' });
+  T('staf: data PKL baru diberi izin label sekolahnya; tanpa sekolah dibiarkan', b.log.create[x.log0].pm.join() === 'read:label:darulfatwa,update:label:darulfatwa,delete:label:darulfatwa' && !b.log.create[x.log0 + 1].pm, b.log.create.slice(x.log0));
   b.ctx.Cloud.db.createDocument = async () => { throw { code: 500, message: 'down' }; };
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-21', tempatId: 't1', mode: 'luring' }; x.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   T('gagal kirim: data tetap di perangkat, ditandai belum terkirim', x.PK.D.kunjungan.some((k) => k.tanggal === '2026-11-21' && !k.r));

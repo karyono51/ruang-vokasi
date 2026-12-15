@@ -29,6 +29,12 @@ async function adaMasuk(h, db, auth, sid, tanggal, hariIni) {
   return K.some((p) => p.tipe === 'masuk') && !K.some((p) => p.tipe === 'pulang');
 }
 
+/* izin staf per sekolah pada catatan baru (sama dengan tools/izin-sekolah.mjs --pkl) */
+const izinSekolah = (v) => {
+  const s = String(v || '').toUpperCase(), l = s === 'DF' || /DARUL|FATWA/.test(s) ? 'darulfatwa' : /MEDINA|YAPINU/.test(s) ? 'medina' : '';
+  return l ? ['read', 'update', 'delete'].map((x) => x + '("label:' + l + '")') : [];
+};
+
 export async function catat(callerId, body, key, h) {
   const { Fail } = h, auth = { 'X-Appwrite-Key': key || '' };
   const db = '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/';
@@ -114,6 +120,6 @@ export async function catat(callerId, body, key, h) {
   const data = { jenis, sekolah, nama, ts: Number(d.ts) || Date.now(), oleh: akun.$id, sid: akun.$id, tanggal, payload: JSON.stringify(p) };
 
   if (lama) await h.kirim('PATCH', db + 'pkl_catat/documents/' + encodeURIComponent(id), auth, { data });
-  else await h.kirim('POST', db + 'pkl_catat/documents', auth, { documentId: id, data, permissions: ['read("user:' + callerId + '")'] });
+  else await h.kirim('POST', db + 'pkl_catat/documents', auth, { documentId: id, data, permissions: ['read("user:' + callerId + '")'].concat(izinSekolah(sekolah)) });
   return { ok: true };
 }

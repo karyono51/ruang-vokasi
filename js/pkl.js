@@ -95,6 +95,16 @@ async function pkLewatServer(p){
  try{await ldCall(p);return true}
  catch(e){if(/Aksi tidak dikenal|could not be found/.test(e.message||''))return false;if(e.status===409)e.code=409;throw e}
 }
+/* staf: catatan dan nilai PKL baru membawa izin label sekolahnya */
+async function pkBuat(col,id,data){
+ var l=(col==='pkl_catat'||col==='pkl_nilai')&&isStaff()&&{MEDINA:'medina',DF:'darulfatwa'}[schNorm(data.sekolah)];
+ if(l){
+  var P=Appwrite.Permission,r=Appwrite.Role.label(l);
+  /* 401 = login staf belum berlabel sekolah: simpan seperti biasa, alat izin-sekolah melengkapinya */
+  try{return await Cloud.db.createDocument(CFG.DB,col,id,data,[P.read(r),P.update(r),P.delete(r)])}catch(e){if(!e||e.code!==401)throw e}
+ }
+ return Cloud.db.createDocument(CFG.DB,col,id,data);
+}
 async function pkRemote(k,o){
  if(!Cloud.on||!Cloud.db)return true;
  var col=PKC[k];
@@ -103,7 +113,7 @@ async function pkRemote(k,o){
   /* siswa mengubah jurnal dari salinan lama (juga dari antrean offline): catatan guru di server dipertahankan */
   if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await Cloud.db.getDocument(CFG.DB,col,o.id));['cat','verif','diberi'].forEach(function(x){if(s[x])o[x]=s[x]})}
   var data=pkPack(k,o);
-  var kirim=async function(){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:o.id,data:data}))await Cloud.db.createDocument(CFG.DB,col,o.id,data)};
+  var kirim=async function(){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:o.id,data:data}))await pkBuat(col,o.id,data)};
   if(!o.r){
    try{await kirim()}
    catch(e){
