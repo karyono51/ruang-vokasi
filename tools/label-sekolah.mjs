@@ -2,6 +2,7 @@
 /* Tahap 5 bagian 1: label sekolah (medina, darulfatwa) pada akun login staf, plus laporan pemisahan data.
    Tanpa argumen HANYA MEMBACA.  --terapkan: pasang label.  --cabut: lepas kedua label (rollback).
    --pusat=email: akun yang melihat kedua sekolah (bawaan ADMIN_EMAIL di js/config.js).
+   Akun berperan hubin juga mendapat hubinmedina atau hubindarulfatwa sesuai sekolahnya (--cabut melepasnya).
    Label lain tidak disentuh; dokumen dan izin koleksi tidak diubah.
    API key (users.read, users.write, databases.read) ditanyakan saat jalan dan tidak disimpan. */
 import fs from 'node:fs';
@@ -21,6 +22,9 @@ const PROJECT = process.env.APPWRITE_PROJECT || pick('APPWRITE_PROJECT');
 const DB = pick('DB') || 'tbsm';
 const LABEL = { MEDINA: ['medina'], DF: ['darulfatwa'] };
 const SEMUA = ['medina', 'darulfatwa'];
+/* Wakasek Hubin: label per sekolah, dipakai izin dokumen PKL (hubinmedina, hubindarulfatwa). Ditambah di samping label sekolah. */
+const HUBIN = { MEDINA: ['hubinmedina'], DF: ['hubindarulfatwa'] };
+const SEMUA_HUBIN = ['hubinmedina', 'hubindarulfatwa'];
 const STAF = ['admin', 'guru', 'proktor', 'kepsek', 'pengawassek', 'penguji', 'pengujiin', 'hubin'];
 
 let KEY = process.env.APPWRITE_API_KEY || '';
@@ -67,8 +71,11 @@ for (const a of akun) {
   const s = sekolah(a.sekolah);
   const mau = CABUT ? [] : pusat ? SEMUA : LABEL[s] || [];
   if (!CABUT && !mau.length) masalah.push(`${a.nama} (${em}): sekolah "${a.sekolah || 'kosong'}", bukan akun pusat. Isi MEDINA atau DF di menu Akun.`);
+  const hubin = String(a.peran || '').toLowerCase().split(/[,\s]+/).includes('hubin');
+  const mauHubin = CABUT || !hubin ? [] : HUBIN[s] || [];
+  if (!CABUT && hubin && !mauHubin.length) masalah.push(`${a.nama} (${em}): berperan hubin tetapi sekolahnya \"${a.sekolah || 'kosong'}\"; isi MEDINA atau DF agar label hubin sekolah terpasang.`);
   const lama = u.labels || [];
-  const baru = lama.filter((l) => !SEMUA.includes(l)).concat(mau);
+  const baru = lama.filter((l) => !SEMUA.includes(l) && !SEMUA_HUBIN.includes(l)).concat(mau, mauHubin);
   if (baru.length === lama.length && baru.every((l) => lama.includes(l))) { sama++; continue; }
   ubah++;
   console.log(`  ${a.nama} [${a.peran}] ${lama.join(',') || '-'} -> ${baru.join(',') || '-'}`);

@@ -1,3 +1,8 @@
+## 16 Des 2026 (3): PKL bagian 3, tahap 1: label hubin per sekolah
+- Baru: tools/label-sekolah.mjs memberi akun berperan hubin label `hubinmedina` atau `hubindarulfatwa` sesuai sekolahnya, di samping label sekolah dan label guru. `--cabut` melepasnya. Hubin tanpa sekolah jelas dilaporkan, tidak diberi label.
+- Label ini baru dipasang di Auth; belum dipakai izin dokumen (tahap 2). Fungsi akun-admin tidak berubah: setlabel hanya mengatur admin, guru, proktor dan membiarkan label lain.
+- Uji: uji-label-sekolah (+3).
+
 ## 16 Des 2026 (2): Semua tab PKL hanya siswa bimbingan untuk guru
 - Penyebab: hanya Peta, Kehadiran bulanan, Koreksi, dan Rekap per siswa yang menyaring pembimbing; tab Penempatan, Absensi, Jurnal, Monitoring, Nilai, Kelengkapan, kartu ringkasan, serta Excel/PDF/template masih memuat semua siswa.
 - Perbaikan: pkListSaya() di js/pkl.js. Bila peran aktif guru, tab dan ekspor hanya memuat penempatan atas namanya dan absen, jurnal, nilai siswa itu, tempat yang ia bimbing, serta monitoring di tempat itu. Daftar hadir harian hanya siswa bimbingan; daftar "belum ditempatkan" dan hitungannya hanya untuk peran lain. Admin, Wakasek Hubin, Kepsek, dan Pengawas tetap melihat semua. pkList() tetap utuh untuk hitungan kuota dan penempatan.

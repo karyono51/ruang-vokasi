@@ -22,5 +22,5 @@ Berkas: `js/peran-hubin.js` (dimuat setelah `peran-ukk.js`). Uji: `node tools/uj
 
 ## Batas yang perlu dipahami
 - Seperti peran lain, pembatasan ini dijalankan aplikasi, bukan server. Selama izin per dokumen di Appwrite belum selesai (PKL bagian 3), data PKL semua guru tetap sampai ke perangkat guru; yang rapi baru tampilannya.
-- Label `hubin` di Appwrite (untuk izin per dokumen) belum dibuat. Itu bagian 3: label hubin per sekolah dan izin dokumen mengikuti guru pembimbing.
+- Label `hubinmedina` / `hubindarulfatwa` kini bisa dipasang: `node tools/label-sekolah.mjs` (laporan) lalu `--terapkan`. Label ini belum dipakai izin dokumen; itu tahap 2 bagian 3 (izin dokumen mengikuti guru pembimbing).
 - Kolom peran muat sampai 64 karakter (docs-PERAN-GANDA.md); `admin,kepsek,guru,hubin,siswa` masih muat.

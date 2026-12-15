@@ -9,8 +9,11 @@ const akun = [
   { $id: 'd', nama: 'Guru D', email: 'd@x.id', peran: 'guru', sekolah: 'DF' },
   { $id: 'k', nama: 'Guru K', email: 'k@x.id', peran: 'guru', sekolah: '' },
   { $id: 's', nama: 'Siswa', email: 's@x.id', peran: 'siswa', sekolah: 'DF' },
-  { $id: 'e', nama: 'Penguji', email: 'e@x.id', peran: 'penguji', sekolah: 'DF' }];
-const users = akun.map((a) => ({ $id: 'u' + a.$id, email: a.email, labels: a.peran === 'siswa' ? [] : a.peran === 'penguji' ? ['guru'] : [a.peran] }));
+  { $id: 'e', nama: 'Penguji', email: 'e@x.id', peran: 'penguji', sekolah: 'DF' },
+  { $id: 'h', nama: 'Hubin M', email: 'h@x.id', peran: 'hubin,guru', sekolah: 'MEDINA' },
+  { $id: 'i', nama: 'Hubin D', email: 'i@x.id', peran: 'hubin', sekolah: 'DF' },
+  { $id: 'j', nama: 'Hubin J', email: 'j@x.id', peran: 'hubin', sekolah: '' }];
+const users = akun.map((a) => ({ $id: 'u' + a.$id, email: a.email, labels: a.peran === 'siswa' ? [] : a.peran === 'penguji' || /hubin/.test(a.peran) ? ['guru'] : [a.peran] }));
 let tulis = [];
 const srv = http.createServer((req, res) => {
   let b = ''; req.on('data', (x) => (b += x)); req.on('end', () => {
@@ -29,15 +32,18 @@ const lab = (id) => users.find((u) => u.$id === id).labels.join();
 let out = await jalan();
 cek('laporan tidak menulis', tulis.length === 0);
 cek('menghitung data per sekolah', out.includes('hasil: Medina 0, Darul Fatwa 1'));
-await jalan('--terapkan');
+const out2 = await jalan('--terapkan');
 cek('pusat dapat dua label', lab('up') === 'admin,medina,darulfatwa');
 cek('guru Medina hanya medina', lab('um') === 'guru,medina');
 cek('guru DF hanya darulfatwa', lab('ud') === 'guru,darulfatwa');
 cek('penguji ikut dilabeli sekolahnya', lab('ue') === 'guru,darulfatwa');
 cek('sekolah kosong tidak dilabeli', lab('uk') === 'guru');
+cek('hubin Medina: label sekolah + hubinmedina', lab('uh') === 'guru,medina,hubinmedina');
+cek('hubin DF: label sekolah + hubindarulfatwa', lab('ui') === 'guru,darulfatwa,hubindarulfatwa');
+cek('hubin tanpa sekolah tidak diberi label hubin', lab('uj') === 'guru' && out2.includes('berperan hubin'));
 cek('siswa tidak disentuh', lab('us') === '');
 tulis = []; await jalan('--terapkan');
 cek('diulang tidak menulis lagi', tulis.length === 0);
 await jalan('--cabut');
-cek('cabut mengembalikan label semula', lab('up') === 'admin' && lab('um') === 'guru' && lab('ud') === 'guru');
+cek('cabut mengembalikan label semula', lab('up') === 'admin' && lab('um') === 'guru' && lab('ud') === 'guru' && lab('uh') === 'guru' && lab('ui') === 'guru');
 srv.close(); process.exit(gagal ? 1 : 0);
