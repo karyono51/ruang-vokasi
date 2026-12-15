@@ -35,11 +35,11 @@ function pkoKode(){return (typeof schKode==='function'&&schKode()||'semua').toLo
 
 /* ---------- Daftar yang tampil (mengikuti saringan tab) ---------- */
 function pkoAbsenHari(){
- var d=PK.ft||pkToday(),F=PK.flt.absen||{},A=pkList('absen').filter(function(x){return x.tanggal===d&&!x.uji}),akt={};
- pkList('tugas').filter(function(g){return g.status==='aktif'}).forEach(function(g){akt[g.sid]=g});
+ var d=PK.ft||pkToday(),F=PK.flt.absen||{},A=pkListSaya('absen').filter(function(x){return x.tanggal===d&&!x.uji}),akt={},sS=pkSidSaya(),R0=pkRosterSiswa().filter(function(u){return !sS||sS[u.id]});
+ pkListSaya('tugas').filter(function(g){return g.status==='aktif'}).forEach(function(g){akt[g.sid]=g});
  /* seluruh siswa kelas (termasuk yang belum ditempatkan atau belum absen), tanpa akun contoh "Siswa", urut NIS */
- var G=pkRosterSiswa().map(function(u){return akt[u.id]||{sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true}});
- Object.keys(akt).forEach(function(k){if(!pkRosterSiswa().some(function(u){return u.id===k})&&!pkAkunUmum(pkNm(akt[k])))G.push(akt[k])});
+ var G=R0.map(function(u){return akt[u.id]||{sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true}});
+ Object.keys(akt).forEach(function(k){if(!R0.some(function(u){return u.id===k})&&!pkAkunUmum(pkNm(akt[k])))G.push(akt[k])});
  return G.filter(function(g){return (!F.tempat||g.tempatId===F.tempat)&&(!F.kelas||pkKl(g)===F.kelas)&&(!F.siswa||g.sid===F.siswa)}).map(function(g){
   var mine=A.filter(function(x){return x.sid===g.sid}),pick=function(tp){return mine.filter(function(x){return x.tipe===tp})[0]||null},m=pick('masuk'),p=pick('pulang'),iz=pick('izin'),sk=pick('sakit');
   var selesaiSiswa=g.stub&&pkList('tugas').some(function(x){return x.sid===g.sid&&x.status==='selesai'}),
@@ -49,12 +49,12 @@ function pkoAbsenHari(){
  }).sort(pkBandingNis);
 }
 function pkoList(tab){
- if(tab==='tempat')return pkSaring('tempat',pkList('tempat').sort(pkUrutNama)).list;
- if(tab==='tugas')return pkSaring('tugas',pkList('tugas').sort(pkoUrutTN)).list;
- if(tab==='jurnal')return pkSaring('jurnal',pkList('jurnal').sort(pkoAsc)).list;
- if(tab==='kunjungan')return pkSaring('kunjungan',pkList('kunjungan').sort(pkoAsc)).list;
- if(tab==='nilai')return pkSaring('nilai',pkList('nilai').sort(pkUrutNama)).list;
- if(tab==='cek')return pkSaring('cek',pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(function(a,b){return pkNm(a).localeCompare(pkNm(b),'id')})).list;
+ if(tab==='tempat')return pkSaring('tempat',pkListSaya('tempat').sort(pkUrutNama)).list;
+ if(tab==='tugas')return pkSaring('tugas',pkListSaya('tugas').sort(pkoUrutTN)).list;
+ if(tab==='jurnal')return pkSaring('jurnal',pkListSaya('jurnal').sort(pkoAsc)).list;
+ if(tab==='kunjungan')return pkSaring('kunjungan',pkListSaya('kunjungan').sort(pkoAsc)).list;
+ if(tab==='nilai')return pkSaring('nilai',pkListSaya('nilai').sort(pkUrutNama)).list;
+ if(tab==='cek')return pkSaring('cek',pkListSaya('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(function(a,b){return pkNm(a).localeCompare(pkNm(b),'id')})).list;
  if(tab==='rekap')return pkSaring('rekap',pkRekapBaris(),function(x){return x.g}).list;
  if(tab==='absen')return pkoAbsenHari();
  return [];
@@ -87,7 +87,7 @@ function pkoTabel(tab){
  }else if(tab==='absen'){
   var d=PK.ft||tg;
   S('Absensi '+d,['No','NIS','Nama Lengkap','Kelas','Tanggal','Tempat PKL','Masuk','Pulang','Status','Lokasi masuk','Keterangan'],L.map(function(r,i){return [i+1,r.nis,r.nama,r.kelas,r.d,r.g.stub?'':pkTempatNama(r.g.tempatId),r.masuk,r.pulang,r.status,r.lokasi,r.cat]}),[5,14,28,10,12,30,8,8,12,22,36]);
-  var raw=pkSaring('absen',pkList('absen').filter(function(x){return x.tanggal===d&&!x.uji}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))})).list;
+  var raw=pkSaring('absen',pkListSaya('absen').filter(function(x){return x.tanggal===d&&!x.uji}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))})).list;
   S('Catatan absen',['Tanggal','Jam','Siswa','Kelas','Jenis','Tempat PKL','Lokasi','Jarak (m)','Selfie','Catatan','Selisih jam server (mnt)'],raw.map(function(a){var m=pkSelisihMnt(a);return [a.tanggal,a.jam||'',a.nama||pkNm(a),a.kelas||pkKl(a),PK_TIPE[a.tipe]||a.tipe,pkTempatNama(a.tempatId),a.lokasi==='ya'?'Di lokasi':a.lokasi==='tidak'?'Di luar lokasi':'Tidak diketahui',a.jarak==null?'':a.jarak,(a.foto||a.fotoAda)?'Ada':'Tidak',a.cat||'',m===null?'':m]}),[12,8,28,10,10,30,16,10,8,36,14]);
   T.p={judul:'DAFTAR HADIR PESERTA DIDIK PKL - '+pkTglHari(d).toUpperCase(),file:'Daftar-Hadir-PKL-'+kd+'-'+d,land:true,head:['No','NIS','Nama Lengkap','Kelas','Tempat PKL','Masuk','Pulang','Status','Lokasi masuk','Keterangan'],
    body:L.map(function(r,i){return [i+1,r.nis||'-',r.nama,r.kelas,r.g.stub?'-':pkTempatNama(r.g.tempatId),r.masuk||'-',r.pulang||'-',r.status,r.lokasi||'-',r.cat||'']}),cols:{0:{cellWidth:9,halign:'center'},1:{cellWidth:24,halign:'center'},3:{cellWidth:14,halign:'center'},5:{cellWidth:14,halign:'center'},6:{cellWidth:14,halign:'center'}},ttd:['Guru Pembimbing','Koordinator PKL']};
@@ -346,12 +346,12 @@ function pkoTemplate(tab){
  }else if(tab==='kunjungan'){
   sheets=[[sp.sheet,[['Tanggal','Tempat PKL','Kota tempat','Guru pembimbing','Cara','Temuan','Tindak lanjut'],['2026-11-20','(CONTOH) PT Mitra Otomotif Sejahtera','Bandung','Bapak Guru','Kunjungan langsung','Siswa mengerjakan servis berkala sesuai kompetensi.','Tambah variasi pekerjaan kelistrikan.']],[12,34,16,24,18,60,44]]].concat(pkoRujukan().slice(1));
  }else if(tab==='nilai'){
-  var G=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(pkoUrutTN),seen={},rows=[];
-  G.forEach(function(g){if(seen[g.sid])return;seen[g.sid]=1;var u=pkUser(g.sid),n=pkList('nilai').filter(function(x){return x.sid===g.sid})[0]||{},v=pkNilaiAkhir(n);
+  var G=pkListSaya('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(pkoUrutTN),seen={},rows=[];
+  G.forEach(function(g){if(seen[g.sid])return;seen[g.sid]=1;var u=pkUser(g.sid),n=pkListSaya('nilai').filter(function(x){return x.sid===g.sid})[0]||{},v=pkNilaiAkhir(n);
    rows.push([pkNm(g),u?pkoNis(u):'',pkKl(g),pkTempatNama(g.tempatId)].concat([1,2,3,4].map(function(i){var s=n['tp'+i];return s===''||s==null?'':s}),[v==null?'':v,pkPredikat(v),n.catGuru||'',n.catInstr||'']))});
   sheets=[[sp.sheet,[['Nama siswa','NIS/Username','Kelas','Tempat PKL'].concat([1,2,3,4].map(function(i){return 'TP'+i+' '+tp[i-1]}),['Nilai akhir','Predikat','Catatan guru','Catatan instruktur'])].concat(rows),[28,16,10,30,16,16,16,16,12,16,40,40]]];
  }else{
-  var G2=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(pkoUrutTN),seen2={},r2=[];
+  var G2=pkListSaya('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(pkoUrutTN),seen2={},r2=[];
   G2.forEach(function(g){if(seen2[g.sid])return;seen2[g.sid]=1;var u=pkUser(g.sid);r2.push([pkNm(g),u?pkoNis(u):'',pkKl(g),pkTempatNama(g.tempatId)].concat(PK_CEK.map(function(x){return pkoCekItem(g.sid,x[0])?'Ya':'Belum'})))});
   sheets=[[sp.sheet,[['Nama siswa','NIS/Username','Kelas','Tempat PKL'].concat(PKO_PENDEK)].concat(r2),[28,16,10,30].concat(PKO_PENDEK.map(function(){return 14}))]];
  }

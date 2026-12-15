@@ -8,6 +8,8 @@ Berkas: `js/peran-hubin.js` (dimuat setelah `peran-ukk.js`). Uji: `node tools/uj
 - Rekap nilai, Administrasi akademik (lihat), dan Alumni.
 - Pintasan Beranda: PKL, Alumni, Rekap nilai, Akademik.
 
+- Hubin melihat semua tab dan ekspor PKL utuh; guru biasa hanya bimbingannya di semua tab dan ekspor (`pkListSaya()` di `js/pkl.js`).
+
 ## Yang tidak boleh
 - Tab **Pengaturan** PKL, menghapus absen, dan data contoh: tetap khusus Admin.
 - Mengelola akun, hapus nilai, dan observasi guru/UKK (tidak diberi izin `observasi`).

@@ -400,7 +400,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('pilihan kosong "(pilih siswa)" ada agar bisa dikosongkan', /<option value=""[^>]*>\(pilih siswa\)<\/option>/.test(ss));
     T('tempat: kelompok kuota, keterangan kota dan isi, tempat penuh nonaktif, tanpa kuota tetap bisa dipilih', /<optgroup label="Masih ada kuota">/.test(st) && /<optgroup label="Kuota penuh">/.test(st) && /value="tp2" data-ket="Cimahi · 1\/1 siswa · Perjanjian belum diisi" disabled/.test(st) && /value="tp3"[^>]*>/.test(st) && !/value="tp3"[^>]*disabled/.test(st), st);
     T('keterangan pilihan terpilih tampil di bawah kolom (kosong = tersembunyi)', kol('sid').ket === '');
-    x.PK.D.tugas.push(tugas({ id: 'a2', sid: 's2', tempatId: 'tp2', guruId: '', status: 'selesai' }));
+    x.PK.D.tugas.push(tugas({ id: 'a2', sid: 's2', tempatId: 'tp2', guruId: 'g1', status: 'selesai' }));
     x.PK.mode = 'list'; b.klik('pkl-edit', { k: 'tugas', v: 'a1' });
     const f2 = x.viewPkl(), ss2 = sel(f2, 'sid'), st2 = sel(f2, 'tempatId'), stat2 = sel(f2, 'status');
     T('ubah penempatan: siswa dan tempat yang sedang terpilih tidak dinonaktifkan', /<option value="s1"[^>]* selected>/.test(ss2) && !/<option value="s1"[^>]*disabled/.test(ss2) && /<option value="tp2"[^>]* selected>/.test(st2) && !/<option value="tp2"[^>]*disabled/.test(st2), [ss2, st2]);

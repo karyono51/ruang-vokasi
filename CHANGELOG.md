@@ -1,3 +1,9 @@
+## 16 Des 2026 (2): Semua tab PKL hanya siswa bimbingan untuk guru
+- Penyebab: hanya Peta, Kehadiran bulanan, Koreksi, dan Rekap per siswa yang menyaring pembimbing; tab Penempatan, Absensi, Jurnal, Monitoring, Nilai, Kelengkapan, kartu ringkasan, serta Excel/PDF/template masih memuat semua siswa.
+- Perbaikan: pkListSaya() di js/pkl.js. Bila peran aktif guru, tab dan ekspor hanya memuat penempatan atas namanya dan absen, jurnal, nilai siswa itu, tempat yang ia bimbing, serta monitoring di tempat itu. Daftar hadir harian hanya siswa bimbingan; daftar "belum ditempatkan" dan hitungannya hanya untuk peran lain. Admin, Wakasek Hubin, Kepsek, dan Pengawas tetap melihat semua. pkList() tetap utuh untuk hitungan kuota dan penempatan.
+- Ini baru penyaring tampilan: data tetap terkirim ke HP guru sampai izin per dokumen (PKL bagian 3) selesai.
+- Uji: uji-pkl-io 115 (+10), uji-pkl 204; uji lama yang mengandaikan guru melihat seluruh data kini memakai peran admin.
+
 ## 16 Des 2026: Peran Wakasek Hubin
 - Peran baru `hubin` (Wakasek Hubin): mengelola PKL seluruh sekolahnya, termasuk Rekap PKL per siswa yang memuat siswa belum ditempatkan (guru biasa hanya siswa bimbingan). Tab Pengaturan PKL tetap khusus Admin; tidak mengelola akun dan tidak hanya-lihat.
 - Baru: js/peran-hubin.js, docs/docs-HUBIN.md. Menu Beranda hubin: PKL, Alumni, Rekap nilai, Akademik. Impor Excel mengenali "hubin"/"hubungan industri". Sinkron label login memberi label guru untuk hubin (klien saja; fungsi akun-admin tidak berubah). tools/label-sekolah.mjs mengenal hubin.
