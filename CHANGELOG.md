@@ -1,4 +1,8 @@
 ## 15 Des 2026: Hapus akun ikut menghapus login di Auth
+
+## 15 Des 2026: React-TS tahap 0
+- CI: lint, uji, dan build React; deploy batal bila hasil di js/ tidak sama dengan sumber.
+- Vite 7.3.8, Vitest, ESLint. Hitungan rekap bulanan PKL dipindah ke react/src/hitung.ts dan diuji.
 - Penyebab: menu Akun hanya menghapus dokumen di daftar akun, sedangkan login di Auth dibiarkan (dan sebaliknya, menghapus di Auth tidak mengubah daftar). Fungsi `akun-admin` mendapat aksi `hapusLogin`: menghapus login Auth dan pemetaan uid_map bila email tidak dipakai akun lain, bukan admin pusat, bukan pemanggil sendiri; login yang sudah tidak ada dianggap beres. Aplikasi memanggilnya sesudah dokumen akun terhapus; bila gagal (fungsi belum dipasang ulang) muncul pesan jelas. Wajib pasang ulang fungsi: `functions/akun-admin.tar.gz`. Tanpa scope atau variabel baru. Uji: tools/uji-hapus-login.mjs (9).
 
 ## 14 Des 2026 (8): Hapus nilai per sekolah

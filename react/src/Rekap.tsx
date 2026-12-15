@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { hariSebulan, kode, jumlah } from './hitung';
+type Xlsx = { utils: { book_new(): unknown; book_append_sheet(wb: unknown, ws: unknown, n: string): void; aoa_to_sheet(d: unknown[][]): unknown }; writeFile(wb: unknown, n: string): void };
 export type Baris = { id: string; nama: string; kelas: string; tempat: string; mulai: string; selesai: string; hari: string; libur: string[]; catat: Record<string, string> };
 export type DataRekap = { hariIni: string; siswa: Baris[] };
 const WARNA: Record<string, string> = { H: '#0B6B3A', L: '#C4121F', I: '#1D5FA8', S: '#7A3E9D', A: '#A85A00' };
@@ -6,23 +8,14 @@ const WARNA: Record<string, string> = { H: '#0B6B3A', L: '#C4121F', I: '#1D5FA8'
 export default function Rekap({ hariIni, siswa }: DataRekap) {
   const [bulan, setBulan] = useState(hariIni.slice(0, 7));
   const [kelas, setKelas] = useState('');
-  const [y, m] = bulan.split('-').map(Number);
-  const hari = Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => {
-    const tgl = `${bulan}-${String(i + 1).padStart(2, '0')}`;
-    const w = new Date(y, m - 1, i + 1).getDay();
-    return { n: i + 1, tgl, w };
-  });
-  // Alpa: hari kerja dalam masa PKL, sampai hari ini, tanpa catatan (sama dengan tab Rekap)
-  const kode = (s: Baris, h: (typeof hari)[number]) => s.catat[h.tgl] ??
-    (s.hari.includes(String(h.w)) && !s.libur.includes(h.tgl) && s.mulai && h.tgl >= s.mulai && h.tgl <= hariIni && (!s.selesai || h.tgl <= s.selesai) ? 'A' : '');
+  const hari = hariSebulan(bulan);
   const daftarKelas = [...new Set(siswa.map(s => s.kelas))].sort();
   const baris = siswa.filter(s => !kelas || s.kelas === kelas).map(s => {
-    const k = hari.map(h => kode(s, h));
-    const jml = (c: string) => k.filter(x => x === c).length;
-    return { s, k, H: jml('H') + jml('L'), I: jml('I'), S: jml('S'), A: jml('A') };
+    const k = hari.map(h => kode(s, h, hariIni));
+    return { s, k, ...jumlah(k) };
   });
   const unduh = () => {
-    const X = (window as any).XLSX;
+    const X = (window as unknown as { XLSX?: Xlsx }).XLSX;
     if (!X) return alert('Pustaka Excel belum termuat.');
     const wb = X.utils.book_new();
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([
