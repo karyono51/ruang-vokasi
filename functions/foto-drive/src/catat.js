@@ -1,3 +1,4 @@
+import { izinPkl } from './izin-pkl.js';
 /* Satu-satunya jalur siswa menulis pkl_catat (koleksi tanpa create("users")).
    Pemilik (sid, oleh, nama, sekolah) diambil dari akun pemanggil, bukan dari kiriman. */
 const KODE = { masuk: 'm', pulang: 'p', izin: 'i', sakit: 's' };
@@ -28,12 +29,6 @@ async function adaMasuk(h, db, auth, sid, tanggal, hariIni) {
   const kemarin = new Date(Date.parse(tanggal) - HARI).toISOString().slice(0, 10), K = await hariDari(kemarin);   /* lewat tengah malam: masuk kemarin yang belum pulang */
   return K.some((p) => p.tipe === 'masuk') && !K.some((p) => p.tipe === 'pulang');
 }
-
-/* izin staf per sekolah pada catatan baru (sama dengan tools/izin-sekolah.mjs --pkl) */
-const izinSekolah = (v) => {
-  const s = String(v || '').toUpperCase(), l = s === 'DF' || /DARUL|FATWA/.test(s) ? 'darulfatwa' : /MEDINA|YAPINU/.test(s) ? 'medina' : '';
-  return l ? ['read', 'update', 'delete'].map((x) => x + '("label:' + l + '")') : [];
-};
 
 export async function catat(callerId, body, key, h) {
   const { Fail } = h, auth = { 'X-Appwrite-Key': key || '' };
@@ -120,6 +115,11 @@ export async function catat(callerId, body, key, h) {
   const data = { jenis, sekolah, nama, ts: Number(d.ts) || Date.now(), oleh: akun.$id, sid: akun.$id, tanggal, payload: JSON.stringify(p) };
 
   if (lama) await h.kirim('PATCH', db + 'pkl_catat/documents/' + encodeURIComponent(id), auth, { data });
-  else await h.kirim('POST', db + 'pkl_catat/documents', auth, { documentId: id, data, permissions: ['read("user:' + callerId + '")'].concat(izinSekolah(sekolah)) });
+  else {
+    /* absen dan jurnal PKL: izin mengikuti guru pembimbing + hubin sekolah; jenis lain tetap izin sekolah */
+    let pb = [];
+    if (jenis === 'absen' || jenis === 'jurnal') { try { const tg = await penempatan(h, db, auth, akun.$id); if (tg && tg.guruId) pb = [tg.guruId]; } catch (e) { /* tanpa pembimbing: izin sekolah */ } }
+    await h.kirim('POST', db + 'pkl_catat/documents', auth, { documentId: id, data, permissions: ['read("user:' + callerId + '")'].concat(izinPkl(sekolah, pb, jenis)) });
+  }
   return { ok: true };
 }

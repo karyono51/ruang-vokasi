@@ -1,3 +1,9 @@
+## 16 Des 2026 (4): PKL bagian 3, tahap 2: izin dokumen baru mengikuti pembimbing
+- Baru: functions/foto-drive/src/izin-pkl.js. Absen PKL dan jurnal baru dari siswa diberi izin label pembimbing (`pb<ID akun>`) dan label hubin sekolah; tanpa pembimbing tetap izin sekolah + hubin. absenkelas dan refleksi tidak berubah (wali kelas membacanya).
+- tools/label-sekolah.mjs: akun berperan guru mendapat label `pb<ID akun>`; --cabut melepasnya.
+- Izin koleksi TIDAK diubah, jadi tidak ada yang kehilangan akses. Dokumen lama dan dokumen yang dibuat staf dari aplikasi belum per pembimbing (tahap 3). Perlu deploy ulang fungsi foto-drive (v1.3.1) dan label-sekolah --terapkan.
+- Uji: uji-pkl-catat (+5), uji-label-sekolah (+1). Lihat docs/docs-IZIN-PKL.md.
+
 ## 16 Des 2026 (3): PKL bagian 3, tahap 1: label hubin per sekolah
 - Baru: tools/label-sekolah.mjs memberi akun berperan hubin label `hubinmedina` atau `hubindarulfatwa` sesuai sekolahnya, di samping label sekolah dan label guru. `--cabut` melepasnya. Hubin tanpa sekolah jelas dilaporkan, tidak diberi label.
 - Label ini baru dipasang di Auth; belum dipakai izin dokumen (tahap 2). Fungsi akun-admin tidak berubah: setlabel hanya mengatur admin, guru, proktor dan membiarkan label lain.

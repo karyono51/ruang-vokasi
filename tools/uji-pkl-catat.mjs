@@ -22,7 +22,18 @@ cek('refleksi diterima', await kirim('rfabc123', 'refleksi', { skala: 3 }) === 2
 cek('absen sendiri diterima', await kirim(id('s1'), 'absen', { tipe: 'masuk' }) === 200);
 cek('pemilik diambil dari akun, bukan kiriman', docs[id('s1')].sid === 's1' && docs[id('s1')].nama === 'Ani');
 cek('siswa hanya diberi izin baca', izin[id('s1')].filter((p) => p.includes('user:')).join() === 'read("user:u1")');
-cek('catatan siswa DF diberi izin label darulfatwa saja', izin[id('s1')].filter((p) => p.includes('label:')).join() === 'read("label:darulfatwa"),update("label:darulfatwa"),delete("label:darulfatwa")');
+cek('absen tanpa pembimbing: izin sekolah DF + hubin DF', izin[id('s1')].filter((p) => p.includes('label:')).join() === 'read("label:darulfatwa"),update("label:darulfatwa"),delete("label:darulfatwa"),read("label:hubindarulfatwa"),update("label:hubindarulfatwa"),delete("label:hubindarulfatwa")');
+cek('absen selfie kelas tetap izin sekolah saja', izin['k_' + hari.replace(/-/g, '') + 'ms1'].filter((p) => p.includes('label:')).join() === 'read("label:darulfatwa"),update("label:darulfatwa"),delete("label:darulfatwa")');
+tugas[0].guruId = 'xg1abc';
+const idP = (s) => 'p_' + hari.replace(/-/g, '') + 'i' + s;
+await kirim(idP('s1'), 'absen', { tipe: 'izin', ket: 'sakit gigi' });
+cek('absen dengan pembimbing: label pembimbing + hubin, tanpa label sekolah', izin[idP('s1')].filter((p) => p.includes('label:')).join() === 'read("label:pbxg1abc"),update("label:pbxg1abc"),delete("label:pbxg1abc"),read("label:hubindarulfatwa"),update("label:hubindarulfatwa"),delete("label:hubindarulfatwa")');
+await kirim('jpb1', 'jurnal', { isi: 'a' });
+cek('jurnal dengan pembimbing: tanpa label sekolah', izin.jpb1 && !izin.jpb1.some((p) => p.includes('label:darulfatwa"') && !p.includes('hubin')) && izin.jpb1.some((p) => p.includes('pbxg1abc')));
+await kirim('rfpb1', 'refleksi', { skala: 2 });
+cek('refleksi tetap izin sekolah walau ada pembimbing', izin.rfpb1.some((p) => p === 'read("label:darulfatwa")') && !izin.rfpb1.some((p) => p.includes('pb')));
+delete tugas[0].guruId;
+for (const k of [idP('s1'), 'jpb1', 'rfpb1']) { delete docs[k]; delete izin[k]; }   /* bersihkan: uji berikutnya memakai ID yang sama */
 cek('absen ganda 409', await kirim(id('s1'), 'absen', { tipe: 'masuk' }) === 409);
 cek('menyerobot ID teman ditolak', await kirim(id('s2'), 'absen', { tipe: 'masuk' }) === 400);
 await kirim('j1', 'jurnal', { isi: 'a', cat: 'palsu', verif: 1 });
