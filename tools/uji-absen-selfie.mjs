@@ -159,6 +159,8 @@ sets=[SET(['s1'],true)];PKL.g={tempatId:'t1',status:'aktif'};ctx.pkById=()=>({na
 const bp=ctx.viewBeranda();
 T('selama PKL: kartu absen harian diganti kartu Selfie PKL (tempat PKL, tombol ke PKL, Barcode saya tetap ada)',/Kehadiran PKL/.test(bp)&&/aks-ke-pkl/.test(bp)&&/Bengkel DF Motor/.test(bp)&&/data-act="abme"/.test(bp)&&!/aks-buka/.test(bp)&&!/Kehadiran saya/.test(bp),bp);
 T('kartu Selfie PKL tetap di bawah ringkasan nilai dan di atas pintasan',bp.indexOf('NILAI')<bp.indexOf('Kehadiran PKL')&&bp.indexOf('Kehadiran PKL')<bp.indexOf('PINTASAN'),bp);
+ctx.pkPerluJurnal=()=>({});T('jurnal belum diisi: Beranda menampilkan pengingat dan tombol Isi jurnal',/Jurnal hari ini belum diisi/.test(ctx.viewBeranda())&&/aks-jurnal/.test(ctx.viewBeranda()));
+ctx.pkPerluJurnal=()=>null;T('tidak perlu jurnal: tanpa pengingat di Beranda',!/aks-jurnal/.test(ctx.viewBeranda()));delete ctx.pkPerluJurnal;
 T('selama PKL: siswa di luar rombel selfie pun mendapat kartu PKL',(()=>{S.user={id:'s7',nama:'Lain',kelas:'X'};const h=ctx.viewBeranda();S.user={id:'s1',nama:'Ahmad',kelas:'X'};return /Kehadiran PKL/.test(h)})());
 X.state.mode='';X.bukaSiswa();
 T('selama PKL: lembar absen harian tidak bisa dibuka',X.state.mode!=='siswa');

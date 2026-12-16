@@ -1,3 +1,8 @@
+## 16 Des 2026 (15): Lokasi PKL dan pengingat jurnal di Beranda
+- Layar tidak lagi melompat ke atas saat digambar ulang (mis. "Pakai lokasi saya").
+- GPS mati atau izin ditolak kini memunculkan pemberitahuan.
+- Kartu Kehadiran PKL di Beranda siswa menampilkan "Jurnal hari ini belum diisi" setelah absen masuk.
+
 ## 16 Des 2026 (14): Sisa tampilan PKL ke React
 - Judul, menu tab, pengingat jurnal, tombol lokasi, dan surat PKS kini komponen React (`Rangka.tsx`, `AlatFormulir.tsx`).
 - Masih HTML: tombol Simpan/Batal formulir dan beberapa wadah kecil. Logika tetap di `js/pkl.js`.

@@ -464,11 +464,15 @@ var PK_LEAF={css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',j
  cssSri:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',jsSri:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='};
 function pkLokData(){return {t:'lok',k:'_lok',ket:PK.lokMsg||'Atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.'}}
 function pkLokIsi(lat,lng,msg){PK.f.lat=(+lat).toFixed(6);PK.f.lng=(+lng).toFixed(6);PK.lokMsg=msg||'';render()}
+function pkLokGalat(e){
+ var c=e&&e.code;
+ return (c===1?'Izin lokasi ditolak. Izinkan lokasi untuk situs ini di pengaturan peramban.':c===3?'Lokasi belum didapat. Pastikan GPS menyala, lalu coba lagi.':'GPS mati atau tidak tersedia. Nyalakan Lokasi di HP, lalu coba lagi.')+' Bisa juga pilih di peta.';
+}
 function pkLokGps(){
  if(!navigator.geolocation){PK.lokMsg='Perangkat tidak mendukung lokasi.';return render()}
  PK.lokMsg='Mengambil lokasi…';render();
  navigator.geolocation.getCurrentPosition(function(p){pkLokIsi(p.coords.latitude,p.coords.longitude,'Lokasi terisi (akurasi ±'+Math.round(p.coords.accuracy)+' m). Pastikan Anda sedang berada di tempat PKL.')},
-  function(){PK.lokMsg='Lokasi tidak tersedia. Aktifkan izin lokasi, atau pilih di peta.';render()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  function(e){PK.lokMsg=pkLokGalat(e);toast(PK.lokMsg);render()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 /* "-6.9175, 107.6191" atau tautan Google Maps lengkap (…@-6.9,107.6,17z, …!3d-6.9!4d107.6, ?q=-6.9,107.6) di kolom Lintang dipecah otomatis ke Lintang dan Bujur.
    Tautan pendek (maps.app.goo.gl) tidak bisa dibaca dari peramban: pkLokPendek memberi tahu agar koordinatnya disalin dari Maps. */
@@ -1388,13 +1392,14 @@ var PK_REACT={};
 /* Penyisip: isi lama (React sudah tergambar) dipasang kembali segera setelah render() selesai, sebelum layar digambar,
    jadi daftar tidak kosong sekejap dan posisi gulir tidak melompat; data baru menyusul begitu modul siap. */
 function pkReactMod(modul,glob,metode,id,data){
- var pasang=function(){var slot=document.getElementById(id);if(!slot)return null;var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));if(el.parentNode!==slot)slot.appendChild(el);return el};
+ var pasang=function(){var slot=document.getElementById(id);if(!slot)return null;var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));if(el.parentNode!==slot)slot.appendChild(el);slot.style&&(slot.style.minHeight='');return el};
  Promise.resolve().then(pasang);
  setTimeout(function(){
   var el=pasang();if(!el)return;
   muatMalas(modul).then(function(){window[glob][metode](el,typeof data==='function'?data():data)},function(e){el.textContent=e.message});
  },0);
- return '<div id="'+id+'"></div>';
+ var lama=PK_REACT[id],t=lama&&lama.isConnected?lama.offsetHeight:0;
+ return '<div id="'+id+'"'+(t?' style="min-height:'+t+'px"':'')+'></div>';
 }
 function pkReact(metode,id,data){
  return pkReactMod('js/pkl-peta-react.js','PklPeta',metode,id,data?data:function(){return metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='absen'?pkAbsenData():metode==='rekapsiswa'?pkRekapData():pkCepatData()});

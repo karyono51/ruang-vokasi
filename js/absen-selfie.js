@@ -113,7 +113,8 @@ function aksKartuPkl(g){
  return '<section class="aks-kartu" aria-label="Kehadiran PKL">'+secHead('absensi','Kehadiran PKL')+
   '<div class="card"><div class="row sb"><div class="grow"><b>'+esc(tp?tp.nama:'PKL')+'</b><div class="note">'+esc(aksTgl(t))+' · Selama PKL, absen lewat Selfie PKL.</div></div><div class="aks-st">'+s+'</div></div>'+
   '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-ke-pkl">'+svg(ICO.camera||'',18)+' Selfie PKL</button>'+
-  '<button type="button" class="btn" data-act="abme">'+svg(ICO.barcode||'',18)+' Barcode saya</button></div></div></section>';
+  '<button type="button" class="btn" data-act="abme">'+svg(ICO.barcode||'',18)+' Barcode saya</button></div>'+
+  (typeof pkPerluJurnal==='function'&&pkPerluJurnal(me)?'<div class="row sb"><b>Jurnal hari ini belum diisi</b><button type="button" class="btn small primary" data-act="aks-jurnal">Isi jurnal</button></div>':'')+'</div></section>';
 }
 if(typeof viewBeranda==='function'){
  var _vbAks=viewBeranda;
@@ -756,6 +757,7 @@ document.addEventListener('click',function(e){
  var a=b.dataset.act,v=b.dataset.v;if(a.indexOf('aks-')!==0)return;
  if(a==='aks-buka'){aksBukaSiswa();return}
  if(a==='aks-ke-pkl'){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);pkAbsenBuka();return}
+ if(a==='aks-jurnal'){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);var kj=pkBolehJurnal(S.user.id);if(kj)toast(kj);else pkFormBuka('jurnal');return}
  if(a==='aks-staf'){aksBukaStaf();return}
  if(a==='aks-tutup'){aksTutup();return}
  if(a==='aks-segar'){aksSegar();return}
