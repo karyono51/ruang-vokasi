@@ -32,3 +32,20 @@ export function Ingat({ perlu, izin }: DataIngat) {
     <button type="button" className="btn small" data-act="pkl-ingat-kal">Pasang pengingat di kalender HP</button>
   </div></div>;
 }
+
+export type DataTombol = { aksi: string; label: string; sibuk: boolean; pesan: string };
+export type DataDraf = { nama: string; jam: string };
+
+export function Tombol({ aksi, label, sibuk, pesan }: DataTombol) {
+  return <><div className="row pk-aksi" style={{ gap: 8, flexWrap: 'wrap' }}>
+    <button type="button" className="btn primary" data-act={aksi} disabled={sibuk}>{sibuk ? 'Menyimpan…' : label}</button>
+    <button type="button" className="btn" data-act="pkl-cancel" disabled={sibuk}>Batal</button>
+  </div>{pesan && <div className="err">{pesan}</div>}</>;
+}
+
+export function Draf({ nama, jam }: DataDraf) {
+  return <div className="card"><b>Isian belum disimpan</b><div className="note">{nama}{jam && ` · ${jam}`}</div><div className="row" style={{ gap: 8 }}>
+    <button type="button" className="btn primary" data-act="pkl-draf-lanjut">Lanjutkan</button>
+    <button type="button" className="btn" data-act="pkl-draf-buang">Buang</button>
+  </div></div>;
+}

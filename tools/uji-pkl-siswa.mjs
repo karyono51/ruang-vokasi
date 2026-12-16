@@ -196,8 +196,8 @@ function siswa(tg, absen, opt = {}) {
     // simpan jurnal: ketukan ganda tidak menggandakan catatan (ID jurnal baru acak)
     const { x } = siswa({ mulai: '2026-11-02' }, [abs({ tanggal: '2026-11-26', tipe: 'masuk' })]);
     x.pkFormBuka('jurnal'); Object.assign(x.PK.f, { tanggal: '2026-11-26', unit: 'Servis', uraian: 'Ganti oli', foto: 'data:image/jpeg;base64,AAA' });
-    x.pkSimpan(); const bar = x.pkAksiAtas('pkl-save', 'Simpan'); x.pkSimpan(); x.pkSimpan();
-    T('saat menyimpan: tombol Simpan dan Batal nonaktif, label "Menyimpan…"', /disabled/.test(bar) && /Menyimpan…/.test(bar), bar);
+    x.pkSimpan(); const bar = x.pkTombolData('pkl-save', 'Simpan'); x.pkSimpan(); x.pkSimpan();
+    T('saat menyimpan: tombol formulir sibuk', bar.sibuk === true, bar);
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
     T('tiga ketukan cepat Simpan menghasilkan satu jurnal', x.PK.D.jurnal.length === 1 && !x.PK.simpan && x.PK.mode === 'list', x.PK.D.jurnal.length);
   }
@@ -211,7 +211,8 @@ function siswa(tg, absen, opt = {}) {
     T('draf tersimpan: jenis, isian, dan milik siswa ini', d && d.k === 'jurnal' && d.f.uraian === 'Belum selesai diketik' && d.uid === 's1', d);
     x.PK.mode = 'list'; x.PK.f = null; x.PK.fk = null;   // seolah aplikasi dimuat ulang
     const v = x.viewPkl();
-    T('setelah muat ulang: kartu "Isian belum disimpan" dengan Lanjutkan dan Buang', /Isian belum disimpan/.test(v) && /Jurnal kegiatan/.test(v) && /pkl-draf-lanjut/.test(v) && /pkl-draf-buang/.test(v));
+    const dd = x.pkDrafData();
+    T('setelah muat ulang: slot kartu draf dan nama isiannya', /id="pk-draf"/.test(v) && dd && /Jurnal kegiatan/.test(dd.nama), dd);
     const asli = x.S.user.id; x.S.user.id = 'orang-lain';
     T('draf milik siswa lain tidak muncul', x.pkDrafKartu() === '' && x.pkDrafBaca() === null); x.S.user.id = asli;
     x.pkDrafLanjut();
@@ -305,7 +306,7 @@ function siswa(tg, absen, opt = {}) {
   {
     const log = [], el = () => ({ appendChild() {}, remove() {}, addEventListener() {}, setAttribute() {}, style: {} });
     const slot = { appendChild(e) { this.anak = e; }, id: 'x' };
-    const win = { addEventListener() {}, PklSiswa: { judul: () => {}, ingat: () => {}, siswa: (e, d) => log.push(['siswa', d.tempat && d.tempat.nama]), absenform: (e, d) => log.push(['absenform', d.tipe]) }, PklPeta: { judul: () => {}, menu: () => {}, jurnal: (e, d) => log.push(['peta-jurnal', d.k]), saring: () => {} } };
+    const win = { addEventListener() {}, PklSiswa: { judul: () => {}, draf: () => {}, ingat: () => {}, siswa: (e, d) => log.push(['siswa', d.tempat && d.tempat.nama]), absenform: (e, d) => log.push(['absenform', d.tipe]) }, PklPeta: { judul: () => {}, tombol: () => {}, draf: () => {}, menu: () => {}, jurnal: (e, d) => log.push(['peta-jurnal', d.k]), saring: () => {} } };
     const { x } = siswa({}, [], { ctx: { setTimeout: (f) => { f(); return 0; }, muatMalas: (p) => { log.push(['muat', p]); return Promise.resolve(); }, window: win, document: { addEventListener() {}, getElementById: () => slot, querySelector: () => null, createElement: el, head: el(), body: el() } } });
     x.pkSiswaView(); x.PK.f = { tipe: 'masuk', foto: '', cat: '' }; x.pkAbsenView(); x.pkReact('jurnal', 'pk-jurnal', { k: 1 });
     await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));

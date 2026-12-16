@@ -1,3 +1,6 @@
+## 16 Des 2026 (16): Tombol formulir dan kartu draf PKL ke React
+- Simpan/Batal dan "Isian belum disimpan" kini komponen React.
+
 ## 16 Des 2026 (15): Lokasi PKL dan pengingat jurnal di Beranda
 - Layar tidak lagi melompat ke atas saat digambar ulang (mis. "Pakai lokasi saya").
 - GPS mati atau izin ditolak kini memunculkan pemberitahuan.

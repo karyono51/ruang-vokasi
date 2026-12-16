@@ -414,10 +414,8 @@ function pkDefault(k){
 }
 var PK_JUDUL={koreksi:'Koreksi absen',tempat:'Tempat PKL',tugas:'Penempatan siswa',jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',kunjungan:'Monitoring PKL',nilai:'Nilai PKL'};
 /* Tombol Simpan/Batal ada di atas formulir (tidak perlu menggulir), disusul pesan galat tepat di bawahnya. */
-function pkAksiAtas(aksi,label){
- var sb=!!PK.simpan,d=sb?' disabled':'';
- return '<div class="row pk-aksi" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-act="'+aksi+'"'+d+'>'+esc(sb?'Menyimpan…':label)+'</button><button type="button" class="btn" data-act="pkl-cancel"'+d+'>Batal</button></div>'+(PK.msg?'<div class="err">'+esc(PK.msg)+'</div>':'');
-}
+function pkTombolData(aksi,label){return {aksi:aksi,label:label,sibuk:!!PK.simpan,pesan:PK.msg||''}}
+function pkAksiAtas(aksi,label){return pkReact('tombol','pk-tombol',function(){return pkTombolData(aksi,label)})}
 function pkFormView(){
  var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
  var h='<div class="card"><b>'+esc(PK_JUDUL[k]||k)+(f.id?' · ubah':' · baru')+'</b>';
@@ -678,10 +676,14 @@ function pkDrafSimpan(){
  try{localStorage.setItem(PK_DRAF,JSON.stringify(o))}catch(e){try{var g=Object.assign({},PK.f);delete g.foto;o.f=g;localStorage.setItem(PK_DRAF,JSON.stringify(o))}catch(e2){}}
 }
 function pkDrafTunda(){PK.drafKotor=1;clearTimeout(PK.drafT);PK.drafT=setTimeout(pkDrafSimpan,500)}
-function pkDrafKartu(){
- var d=pkDrafBaca();if(!d)return '';
+function pkDrafData(){
+ var d=pkDrafBaca();if(!d)return null;
  var w=new Date(d.ts),jam=isNaN(w)?'':w.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
- return '<div class="card"><b>Isian belum disimpan</b><div class="note">'+esc(PK_DRAFNAMA[d.k]||d.k)+(jam?' · '+esc(jam):'')+'</div><div class="row" style="gap:8px"><button type="button" class="btn primary" data-act="pkl-draf-lanjut">Lanjutkan</button><button type="button" class="btn" data-act="pkl-draf-buang">Buang</button></div></div>';
+ return {nama:PK_DRAFNAMA[d.k]||d.k,jam:jam};
+}
+function pkDrafKartu(){
+ var d=pkDrafData();if(!d)return '';
+ return isStaff()?pkReact('draf','pk-draf',function(){return d}):pkReactMod('js/pkl-siswa-react.js','PklSiswa','draf','pk-draf',d);
 }
 function pkDrafLanjut(){
  var d=pkDrafBaca();if(!d)return;

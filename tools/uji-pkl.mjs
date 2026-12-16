@@ -144,7 +144,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   x.PK.tab = 'rekap'; T('rekap memuat siswa, tempat, nilai 100, kelengkapan 1/11', !!x.viewPkl() && /"Ani"/.test(JSON.stringify(x.pkRekapData())) && x.pkRekapData().baris.some((b) => b.angka.includes(100) && b.angka.includes('1/11')));
   x.PK.tab = 'tempat'; T('tempat berkuota penuh, perjanjian, dan perlu monitoring tampil', !!x.viewPkl() && /Perjanjian/.test(JSON.stringify(x.pkTempatData())) && /CV Bintang/.test(JSON.stringify(x.pkTempatData())));
   b.klik('pkl-new', { k: 'tugas' }); T('klik + Penempatan membuka form', x.PK.mode === 'form' && x.PK.fk === 'tugas');
-  const fv = x.viewPkl() + JSON.stringify(x.PK.formulir); T('form penempatan: pilihan siswa, tempat, guru', /Ani/.test(fv) && /CV Bintang/.test(fv) && /Pak Guru/.test(fv) && /pkl-save/.test(fv));
+  const fv = x.viewPkl() + JSON.stringify(x.PK.formulir); T('form penempatan: pilihan siswa, tempat, guru', /Ani/.test(fv) && /CV Bintang/.test(fv) && /Pak Guru/.test(fv) && /id="pk-tombol"/.test(fv));
   b.klik('pkl-cancel'); T('batal kembali ke daftar', x.PK.mode === 'list');
   b.klik('pkl-del', { k: 'nilai', v: x.PK.D.nilai[0].id }); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   T('hapus meminta konfirmasi lalu menghapus', b.log.conf === 1 && x.PK.D.nilai.length === 0);
@@ -480,8 +480,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const j = x.pkJudulData();
     T('judul PKL di paling atas: nama tab, sekolah, dan menu tab', v.indexOf('<div id="pk-kepala">') === 0 && /id="pk-menu"/.test(v) && j.judul === 'Tempat PKL' && j.pil.some((p) => p.t === 'SMKS Medina Bandung') && x.pkMenuData().daftar.length > 5, v.slice(0, 300));
     b.klik('pkl-new', { k: 'tempat' }); x.PK.msg = 'Lengkapi: Nama dunia kerja';
-    const f = x.viewPkl(), iS = f.indexOf('data-act="pkl-save"'), iF = f.lastIndexOf('<label class="f">'), iE = f.indexOf('Lengkapi: Nama');
-    T('formulir: Simpan dan Batal di bawah semua isian, pesan galat tepat di bawahnya, hanya satu tombol Simpan', iS > -1 && iS > iF && iE > iS && f.split('data-act="pkl-save"').length === 2, [iS, iE, iF]);
+    const f = x.viewPkl(), iS = f.indexOf('id="pk-tombol"'), iF = f.indexOf('id="pk-formulir"');
+    T('formulir: tombol di bawah isian, pesan galat ikut di data tombol', iF > -1 && iS > iF && x.pkTombolData('pkl-save', 'Simpan').pesan.indexOf('Lengkapi: Nama') === 0, [iS, iF]);
     b.klik('pkl-cancel');
     const bs = boot({ peran: 'siswa', ctx: { schNama: () => 'SMKS Medina Bandung' } }), xs = bs.ctx;
     xs.PK.D.tempat.push(tempat()); xs.PK.D.tugas.push(tugas()); xs.PK.msg = ''; xs.PK.mode = 'absen'; xs.PK.f = { fotoLangsung: true, fotoTgl: xs.pkToday(), tipe: 'masuk', foto: '', cat: '' };

@@ -17,7 +17,7 @@ import Ringkas, { type DataRingkas } from '../features/pkl/Ringkas';
 import Setelan, { type DataSetelan } from '../features/pkl/Setelan';
 import Koreksi, { type DataKoreksi } from '../features/pkl/Koreksi';
 import { pasang } from './pasang';
-import { Judul, Menu, type DataJudul, type DataMenu } from '../features/pkl/Rangka';
+import { Judul, Menu, Tombol, Draf, type DataJudul, type DataMenu, type DataTombol, type DataDraf } from '../features/pkl/Rangka';
 import type { DataPeta } from '../types/tipe';
 
 const style = document.createElement('style');
@@ -26,6 +26,8 @@ document.head.appendChild(style);
 
 (window as unknown as { PklPeta: object }).PklPeta = {
   judul: (el: Element, d: DataJudul) => pasang(el, <Judul {...d} />),
+  tombol: (el: Element, d: DataTombol) => pasang(el, <Tombol {...d} />),
+  draf: (el: Element, d: DataDraf) => pasang(el, <Draf {...d} />),
   menu: (el: Element, d: DataMenu) => pasang(el, <Menu {...d} />),
   render: (el: Element, d: DataPeta) => pasang(el, <Peta {...d} />),
   tempat: (el: Element, d: DataTempat) => pasang(el, <Tempat {...d} />),
