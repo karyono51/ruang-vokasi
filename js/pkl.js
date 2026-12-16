@@ -59,17 +59,6 @@ function pkParse(d){
 }
 function pkSlug(x,n){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,n)}
 /* Unggah selfie ke Drive lewat fungsi foto-drive (ldCall di lkpd-drive.js). Fungsi belum dipasang: selfie tetap di payload. Galat lain: dilempar, absen diulang nanti. */
-async function pkUploadFoto(o){
- if(!Cloud.on||PKD.off||typeof ldCall!=='function'||typeof o.foto!=='string'||o.foto.indexOf('data:')!==0)return;
- var u=pkUser(o.sid)||S.user||{},nama=[o.rb?'ABSEN':'PKL',pkSlug(o.kelas||u.kelas,8),pkSlug(o.nama||u.nama,30),o.tipe||'jurnal',String(o.tanggal||'').replace(/-/g,'')+'-'+String(o.jam||pkJam(o.ts)).replace(':',''),pkSlug(String(o.id).slice(-4),4)].filter(Boolean).join('_');
- try{
-  var r=await ldCall({action:'upload',data:o.foto,nama:nama});
-  PKD.cache[r.fileId]=o.foto;o.foto='drive:'+r.fileId;
- }catch(e){
-  if(e&&(e.code===404||/could not be found|not found/i.test(e.message||''))&&!e.status){PKD.off=true;return}
-  throw e;
- }
-}
 /* Sumber gambar selfie: data URL langsung, atau dari Drive (diambil bertahap, maks 3 sekaligus) */
 /* Hanya data URL gambar base64 yang dipakai sebagai src. Kolom foto dapat ditulis siswa langsung ke database, jadi nilai lain (mis. berisi tanda kutip) dibuang agar tidak menyisipkan HTML ke tampilan guru. */
 function pkFotoOk(s){return typeof s==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s)}
@@ -83,7 +72,7 @@ function pkPump(){
  while(PKD.run<3&&PKD.q.length){
   var j=PKD.q.shift();PKD.run++;
   (function(docId,id,tgl){
-   ldCall({action:'getpkl',docId:docId,fileId:id,tanggal:tgl}).then(function(r){PKD.cache[id]=r.data}).catch(function(){PKD.failed[id]=Date.now()})
+   pkRepoDrive({action:'getpkl',docId:docId,fileId:id,tanggal:tgl}).then(function(r){PKD.cache[id]=r.data}).catch(function(){PKD.failed[id]=Date.now()})
     .then(function(){PKD.run--;delete PKD.loading[id];pkPump();if(!PKD.tm){PKD.tm=setTimeout(function(){PKD.tm=0;if(S.tab==='pkl'&&PK.mode!=='form')render()},200)}});
   })(j[0],j[1],j[2]);
  }
@@ -139,7 +128,7 @@ async function pkLoad(){
    jobs=pkRepoKueri(staf,me,incOn?inc.s:null);
    var rows={},okCol={},mx={};
    await Promise.all(jobs.map(async function(j){
-    try{(await Cloud.list(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis]&&PKC[o.jenis]===j[0])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
+    try{(await pkRepoDaftar(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis]&&PKC[o.jenis]===j[0])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
     catch(e){okCol[j[0]]=false;PK.err.push(j[0]+': '+((e&&e.message)||e))}
    }));
    Object.keys(PK.D).forEach(function(k){
@@ -501,7 +490,7 @@ function pkLokPendek(v){return /https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.
 /* tautan pendek dibaca lewat fungsi foto-drive */
 function pkLokBuka(v){
  if(typeof Cloud==='undefined'||!Cloud.on||typeof ldCall!=='function')return Promise.reject(new Error('Tautan pendek butuh koneksi ke server. Salin angka koordinatnya.'));
- return ldCall({action:'peta',url:String(v).trim()}).then(function(r){return [r.lat,r.lng]},function(e){throw /Aksi tidak dikenal/.test(e.message)?new Error('Fungsi foto-drive belum diperbarui. Deploy ulang dulu.'):e});
+ return pkRepoDrive({action:'peta',url:String(v).trim()}).then(function(r){return [r.lat,r.lng]},function(e){throw /Aksi tidak dikenal/.test(e.message)?new Error('Fungsi foto-drive belum diperbarui. Deploy ulang dulu.'):e});
 }
 /* isian cepat koordinat di daftar Tempat PKL: simpan langsung tanpa membuka formulir */
 function pkKoordSimpan(id){
@@ -585,7 +574,7 @@ function pkSuratUnggah(file){
  r.onload=function(){
   var data='data:application/pdf;base64,'+String(r.result).split(',')[1];
   toast('Mengunggah surat…');
-  ldCall({action:'upload',kind:'pks',data:data,nama:'PKS_'+(f.nama||'tempat')}).then(function(x){
+  pkRepoDrive({action:'upload',kind:'pks',data:data,nama:'PKS_'+(f.nama||'tempat')}).then(function(x){
    if(PK.f!==f)return toast('Formulir sudah ditutup. Unggah ulang suratnya.');
    f.pksFile='drive:'+x.fileId;f.pksHal='';render();toast('Surat terunggah. Ketuk Simpan.');
   }).catch(function(e){toast((e&&e.message)||'Unggah gagal.')});
@@ -606,7 +595,7 @@ function pkSuratBuka(t){
  if(ref.indexOf('data:')===0)return pkBukaPdf(ref,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf');
  if(ref.indexOf('drive:')===0&&typeof ldCall==='function'){
   toast('Mengambil surat perjanjian…');
-  ldCall({action:'getpks',docId:t.id,fileId:ref.slice(6)}).then(function(r){pkBukaPdf(r.data,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf')}).catch(function(e){toast((e&&e.message)||'Surat tidak bisa dibuka.')});
+  pkRepoDrive({action:'getpks',docId:t.id,fileId:ref.slice(6)}).then(function(r){pkBukaPdf(r.data,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf')}).catch(function(e){toast((e&&e.message)||'Surat tidak bisa dibuka.')});
   return;
  }
  toast('Belum ada surat perjanjian terlampir.');
@@ -1501,7 +1490,7 @@ function pkIngatCek(){
   if(!p||pkJam()<pkJamPulang(p.tempat)||localStorage.getItem(kunci)===pkToday())return;
   localStorage.setItem(kunci,pkToday());
   /* jurnal mungkin sudah diisi dari HP lain: satu pembacaan per hari */
-  var cek=Cloud.on&&Cloud.db&&navigator.onLine!==false?Cloud.list('pkl_catat',[Appwrite.Query.equal('sid',[S.user.id]),Appwrite.Query.equal('jenis',['jurnal']),Appwrite.Query.equal('tanggal',[pkToday()])]):Promise.resolve([]);
+  var cek=Cloud.on&&Cloud.db&&navigator.onLine!==false?pkRepoDaftar('pkl_catat',[Appwrite.Query.equal('sid',[S.user.id]),Appwrite.Query.equal('jenis',['jurnal']),Appwrite.Query.equal('tanggal',[pkToday()])]):Promise.resolve([]);
   cek.catch(function(){return []}).then(function(L){if(!L.length)pkIngatKirim()});
  }catch(e){}
 }

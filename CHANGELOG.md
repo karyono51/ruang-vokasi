@@ -1,3 +1,6 @@
+## 16 Des 2026 (13): Akses server PKL terkumpul di repository
+- Unggah foto, panggilan fungsi Drive, dan daftar dokumen dipindah ke `js/pkl-repo.js`. Perilaku tidak berubah.
+
 ## 16 Des 2026 (12): Repository PKL, kirim dan hapus
 - Ambil, kirim, ubah, dan hapus dokumen dipindah ke `js/pkl-repo.js`. Perilaku tidak berubah.
 

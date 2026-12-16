@@ -10,7 +10,7 @@ const a = src.indexOf('var PKC='), a2 = src.indexOf('\n', a);
 const b = src.indexOf('function pkParse'), b2 = src.indexOf('function pkSlug');
 const c = src.indexOf('var PK_PENUH='), c2 = src.indexOf('function pkPut(');
 if (a < 0 || b < 0 || c < 0 || c2 < 0) throw new Error('potongan tidak ditemukan');
-const kode = src.slice(0, src.indexOf('async function pkBuat(')) + '\n' + src.slice(a, a2) + '\n' + src.slice(b, b2) + '\n' + src.slice(c, c2);
+const kode = src.slice(0, src.indexOf('async function pkBuat(')) + '\n' + src.slice(a, a2) + '\n' + src.slice(b, b2) + '\n' + src.slice(c, c2) + '\n' + src.match(/^function pkRepoDaftar.*$/m)[0];
 let NOW = Date.parse('2026-11-28T08:00:00Z'), staf = true, baca = 0, gagalInc = false; const store = {};
 class D extends Date { constructor(...x) { if (x.length) super(...x); else super(NOW); } static now() { return NOW; } }
 const server = { pkl: [], pkl_catat: [], pkl_nilai: [] };

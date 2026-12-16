@@ -33,3 +33,17 @@ function pkRepoTimpa(col,id,data){return Cloud.db.updateDocument(CFG.DB,col,id,d
 async function pkRepoBaru(col,id,data){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:id,data:data}))await pkBuat(col,id,data)}
 async function pkRepoUbah(col,id,data){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:id,data:data}))await pkRepoTimpa(col,id,data)}
 async function pkRepoHapus(col,id){return col==='pkl_catat'&&await pkLewatServer({action:'catat',id:id,hapus:1})||await Cloud.remove(col,id)}
+/* Server Drive (foto, PKS, tautan peta) dan daftar dokumen: satu-satunya pintu dari modul PKL. */
+function pkRepoDrive(p){return ldCall(p)}
+function pkRepoDaftar(col,q){return Cloud.list(col,q)}
+async function pkUploadFoto(o){
+ if(!Cloud.on||PKD.off||typeof ldCall!=='function'||typeof o.foto!=='string'||o.foto.indexOf('data:')!==0)return;
+ var u=pkUser(o.sid)||S.user||{},nama=[o.rb?'ABSEN':'PKL',pkSlug(o.kelas||u.kelas,8),pkSlug(o.nama||u.nama,30),o.tipe||'jurnal',String(o.tanggal||'').replace(/-/g,'')+'-'+String(o.jam||pkJam(o.ts)).replace(':',''),pkSlug(String(o.id).slice(-4),4)].filter(Boolean).join('_');
+ try{
+  var r=await pkRepoDrive({action:'upload',data:o.foto,nama:nama});
+  PKD.cache[r.fileId]=o.foto;o.foto='drive:'+r.fileId;
+ }catch(e){
+  if(e&&(e.code===404||/could not be found|not found/i.test(e.message||''))&&!e.status){PKD.off=true;return}
+  throw e;
+ }
+}
