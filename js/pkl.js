@@ -89,11 +89,6 @@ function pkPump(){
  }
 }
 /* Tulisan siswa ke pkl_catat lewat Function (aksi 'catat'). false = Function lama, pakai jalur langsung. */
-async function pkLewatServer(p){
- if(isStaff()||typeof ldCall!=='function')return false;
- try{await ldCall(p);return true}
- catch(e){if(/Aksi tidak dikenal|could not be found/.test(e.message||''))return false;if(e.status===409)e.code=409;throw e}
-}
 /* staf: catatan dan nilai PKL baru membawa izin label sekolahnya, dan pembuatnya tetap bisa membaca dokumennya sendiri
    (penting setelah izin koleksi guru dikunci, tools/kunci-pkl.mjs). Izin per pembimbing disetel server: izin-sekolah.mjs --pkl-bimbing. */
 async function pkRemote(k,o){
@@ -102,9 +97,9 @@ async function pkRemote(k,o){
  try{
   if(k==='absen'||k==='jurnal'||k==='absenkelas')await pkUploadFoto(o);
   /* siswa mengubah jurnal dari salinan lama (juga dari antrean offline): catatan guru di server dipertahankan */
-  if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await Cloud.db.getDocument(CFG.DB,col,o.id));['cat','verif','diberi'].forEach(function(x){if(s[x])o[x]=s[x]})}
+  if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await pkRepoAmbil(col,o.id));['cat','verif','diberi'].forEach(function(x){if(s[x])o[x]=s[x]})}
   var data=pkPack(k,o);
-  var kirim=async function(){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:o.id,data:data}))await pkBuat(col,o.id,data)};
+  var kirim=function(){return pkRepoBaru(col,o.id,data)};
   if(!o.r){
    try{await kirim()}
    catch(e){
@@ -112,10 +107,10 @@ async function pkRemote(k,o){
      /* absen selfie kelas (k_...) dan absen PKL (p_...) memakai ID tetap per siswa+tanggal+jenis (<k|p>_YYYYMMDD<m|p|i|s><sid>): 409 berarti sudah ada catatan jenis itu.
         Yang di server dipertahankan, salinan lokal dibuang (tidak menimpa jam dan foto yang sudah tercatat). o.dup memberi tahu pemanggil. */
      if((k==='absenkelas'&&/^k_\d{8}[mpis]/.test(String(o.id)))||(k==='absen'&&/^p_\d{8}[mpis]/.test(String(o.id)))){o.dup=1;var aa=PK.D[k],ii=aa.indexOf(o);if(ii>-1)aa.splice(ii,1);pkSaveLocal();return true}
-     await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
+     await pkRepoTimpa(col,o.id,data);
     }else throw e}
    o.r=1;
-  }else if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:o.id,data:data}))await Cloud.db.updateDocument(CFG.DB,col,o.id,data);
+  }else await pkRepoUbah(col,o.id,data);
   o.d=0;delete o.err;pkSaveLocal();return true;
  }catch(e){o.err=(e&&e.message)||'gagal';pkSaveLocal();return false}
 }
@@ -184,7 +179,7 @@ async function pkDel(k,id){
  if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
  var a=PK.D[k],i=a.findIndex(function(x){return x.id===id});if(i<0)return;
  var o=a[i];a.splice(i,1);pkSaveLocal();
- if(Cloud.on&&o.r){var ok=false;try{ok=PKC[k]==='pkl_catat'&&await pkLewatServer({action:'catat',id:id,hapus:1})||await Cloud.remove(PKC[k],id)}catch(e){toast(e.message)}if(!ok){a.push(o);pkSaveLocal()}}
+ if(Cloud.on&&o.r){var ok=false;try{ok=await pkRepoHapus(PKC[k],id)}catch(e){toast(e.message)}if(!ok){a.push(o);pkSaveLocal()}}
 }
 
 /* ---------- Orang dan tempat ---------- */

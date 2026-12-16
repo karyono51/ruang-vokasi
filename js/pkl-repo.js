@@ -22,3 +22,14 @@ async function pkBuat(col,id,data){
  }
  return Cloud.db.createDocument(CFG.DB,col,id,data);
 }
+async function pkLewatServer(p){
+ if(isStaff()||typeof ldCall!=='function')return false;
+ try{await ldCall(p);return true}
+ catch(e){if(/Aksi tidak dikenal|could not be found/.test(e.message||''))return false;if(e.status===409)e.code=409;throw e}
+}
+/* Operasi per dokumen. pkl_catat lewat fungsi server bila tersedia (siswa); galat diteruskan ke pemanggil. */
+function pkRepoAmbil(col,id){return Cloud.db.getDocument(CFG.DB,col,id)}
+function pkRepoTimpa(col,id,data){return Cloud.db.updateDocument(CFG.DB,col,id,data)}
+async function pkRepoBaru(col,id,data){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:id,data:data}))await pkBuat(col,id,data)}
+async function pkRepoUbah(col,id,data){if(col!=='pkl_catat'||!await pkLewatServer({action:'catat',id:id,data:data}))await pkRepoTimpa(col,id,data)}
+async function pkRepoHapus(col,id){return col==='pkl_catat'&&await pkLewatServer({action:'catat',id:id,hapus:1})||await Cloud.remove(col,id)}

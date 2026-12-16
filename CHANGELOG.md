@@ -1,3 +1,6 @@
+## 16 Des 2026 (12): Repository PKL, kirim dan hapus
+- Ambil, kirim, ubah, dan hapus dokumen dipindah ke `js/pkl-repo.js`. Perilaku tidak berubah.
+
 ## 16 Des 2026 (11): Lapisan repository PKL
 - `js/pkl-repo.js` baru: peta koleksi, kueri muat, dan pembuatan dokumen dipindah dari `js/pkl.js`. Perilaku tidak berubah.
 - Belum dipindah: kirim, ubah, dan hapus (`pkRemote`, `pkDel`).
