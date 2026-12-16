@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import type { Bengkel, DataPeta, Status } from '../../types/tipe';
 
@@ -11,13 +11,14 @@ const warnaBengkel = (b: Bengkel) => !b.siswa.length ? '#8A968F' : WARNA[b.siswa
 function Kamera({ semua, fokus, ulang }: { semua: Bengkel[]; fokus?: Bengkel; ulang: number }) {
   const map = useMap();
   const kunci = semua.map(b => b.id).join() + '|' + (fokus?.id ?? '') + '|' + ulang;
+  // Isi terbaru dibaca lewat event efek; kamera hanya dipindah saat `kunci` berubah.
+  const pas = useEffectEvent(() => {
+    map.invalidateSize();
+    const p = (fokus ? [fokus] : semua).map(titik).filter((x): x is Titik => !!x);
+    if (p.length === 1) map.setView(p[0], 16, { animate: false });
+    else if (p.length) map.fitBounds(p, { padding: [32, 32], maxZoom: 16, animate: false });
+  });
   useEffect(() => {
-    const pas = () => {
-      map.invalidateSize();
-      const p = (fokus ? [fokus] : semua).map(titik).filter((x): x is Titik => !!x);
-      if (p.length === 1) map.setView(p[0], 16, { animate: false });
-      else if (p.length) map.fitBounds(p, { padding: [32, 32], maxZoom: 16, animate: false });
-    };
     pas();
     const nanti = setTimeout(pas, 300); // tunggu tata letak aplikasi selesai
     // peta dilepas-pasang saat aplikasi menggambar ulang layar

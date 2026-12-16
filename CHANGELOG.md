@@ -1,3 +1,10 @@
+## 16 Des 2026 (19): React-TS tahap B selesai diuji, peringatan lint dibereskan
+- Hasil di Termux (16 Des 2026): `npm run lint` 0 galat dan 1 peringatan, `npm test` 8 dari 8 lolos (3 berkas), `npm run build` berhasil untuk tiga bundel.
+- Peringatan `react-hooks/exhaustive-deps` di `Peta.tsx` (efek kamera) dibereskan dengan `useEffectEvent` (React 19.2): isi terbaru dibaca tanpa membuat kamera berpindah tiap render; kamera tetap hanya bergerak saat `kunci` berubah. Perilaku peta tidak berubah.
+- Dicek ulang di lingkungan terpisah: lint bersih, `tsc --noEmit` bersih, 8 uji lolos, build berhasil dengan ukuran bundel sama (peta 393,66 KB, siswa 201,96 KB, inti 17,85 KB).
+- Belum dicoba: tampilan peta di peramban HP (tidak ada uji berperamban untuk React).
+- Pasang: `cd react && npm run lint && npm test && npm run build`, lalu `up.sh`. Hasil build `js/pkl-*.js` ikut dikomit (CI membandingkannya dengan sumber).
+
 ## 16 Des 2026 (18): React-TS tahap B, validasi data PKL
 - `react/src/features/pkl/skema.ts` (Zod 3.25.76) memeriksa dokumen PKL dari server. Hanya melaporkan (console, dan pemberitahuan untuk Admin); tidak ada data yang dibuang atau diubah.
 - Perlu `cd react && npm install && npm run lint && npm test && npm run build` sebelum up.sh.
