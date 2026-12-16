@@ -186,7 +186,7 @@ async function pkLoad(){
    }
    pkSaveLocal();
   }else if(Cloud.on)PK.err.push('Offline: memakai salinan terakhir di perangkat.');
- }finally{PK.loading=false;PK.loaded=true;if(S.tab==='pkl')render()}
+ }finally{PK.loading=false;PK.loaded=true;if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}
 }
 function pkPut(k,o){
  o.ts=Date.now();o.sekolah=o.sekolah||(typeof schKode==='function'?schKode():'')||'';o.d=1;
@@ -1351,12 +1351,37 @@ viewKatalog=function(){
  return _viewKatP.apply(this,arguments);
 };
 if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('pkl')<0)NAVTABS.push('pkl');
+/* Menu PKL disembunyikan dari guru yang bukan pembimbing (tidak ada penempatan atas namanya, selain yang dibatalkan).
+   Hasil terakhir diingat per akun agar menu tidak berkedip. Belum pernah diketahui (mis. offline) = tetap tampil. */
+var PKB={id:''};
+function pkBimbingKunci(){return 'tbsm-pkl-bimb.'+((S.user&&S.user.id)||'')}
+function pkAdaBimbingan(){var id=S.user.id;return pkList('tugas').some(function(g){return g.guruId===id&&g.status!=='dibatalkan'})}
+function pkSembunyi(){
+ if(!S.user||actRole()!=='guru')return false;
+ if(pkAdaBimbingan())return false;
+ try{return localStorage.getItem(pkBimbingKunci())==='0'}catch(e){return false}
+}
+/* Dipanggil pkLoad sesudah memuat. Gagal atau offline tidak mengubah catatan. */
+function pkCatatBimbingan(){
+ if(!S.user||actRole()!=='guru')return;
+ PKB.id=S.user.id;
+ if(PK.err.length||(Cloud.on&&navigator.onLine===false))return;
+ try{localStorage.setItem(pkBimbingKunci(),pkAdaBimbingan()?'1':'0')}catch(e){}
+}
+/* Sekali per akun tiap aplikasi dibuka: ambil data PKL agar status pembimbing diketahui sebelum tab PKL dibuka. */
+function pkCekBimbingan(){
+ if(!S.user||actRole()!=='guru'||PKB.id===S.user.id||PK.loading)return;
+ var dulu=pkSembunyi();PKB.id=S.user.id;
+ Promise.resolve(pkLoad()).then(function(){if(pkSembunyi()!==dulu&&(S.tab==='beranda'||S.tab==='pkl'))render()},function(){});
+}
 var _renderP=render;
 render=function(){
+ if(S.user&&S.tab==='pkl'&&pkSembunyi())S.tab='beranda';
+ pkCekBimbingan();
  _renderP.apply(this,arguments);
  try{
   if(!S.user)return;
-  var sb=document.querySelector('.sbody');if(!sb||sb.querySelector('[data-v="pkl"]'))return;
+  var sb=document.querySelector('.sbody');if(!sb||pkSembunyi()||sb.querySelector('[data-v="pkl"]'))return;
   var cur=S.tab==='pkl'?'pkl':'';
   var html='<button type="button" class="srow" data-act="menu" data-v="pkl"'+(cur?' aria-current="page"':'')+'><span class="ico">'+svg(ICO.pkl,22)+'</span><span class="st"><b>PKL</b><small>'+(isStaff()?'Tempat, penempatan, absensi selfie, nilai':'Absen selfie, jurnal, tempat PKL')+'</small></span>'+svg(ICO.chev,18)+'</button>';
   var ks=sb.querySelectorAll('[data-v^="kelas:"]'),ref=ks.length?ks[ks.length-1]:null;

@@ -107,7 +107,7 @@ function viewBeranda(){
   hubin:[['pkl','PKL'],['alumni','Alumni'],['rekap','Rekap nilai'],['akd-guru','Akademik']],
   admin:[['akun','Akun'],['akd-guru','Akademik'],['absensi','Absensi'],['cbtonline','CBT Online'],['rekap','Rekap nilai'],['pkl','PKL'],['sinkron','Cek sinkron','segarkan']]
  };
- if(P[actRole()])tl=P[actRole()].filter(Boolean).map(function(t){return [t[0],t[1],'g1','menu',t[2]]}).concat([['drawer','Menu','g4','drawer']]);
+ if(P[actRole()])tl=P[actRole()].filter(function(t){return t&&!(t[0]==='pkl'&&typeof pkSembunyi==='function'&&pkSembunyi())}).map(function(t){return [t[0],t[1],'g1','menu',t[2]]}).concat([['drawer','Menu','g4','drawer']]);
  var pintasan='<div class="tiles n'+tl.length+'">'+tl.map(tombol).join('')+'</div>';
  return '<section class="strip" aria-label="Ringkasan"><div><b class="mono">'+a[0]+'</b><span>'+(isStaff()?'data nilai':'latihan')+'</span></div><div><b class="mono">'+a[1]+'</b><span>rata-rata</span></div><div><b class="mono">'+Math.round(a[2]*100)+'<small>%</small></b><span>kompeten</span></div></section>'+
   secHead('menu','Pintasan')+pintasan;

@@ -1,3 +1,7 @@
+## 16 Des 2026 (9): Menu PKL disembunyikan dari guru non-pembimbing
+- Guru tanpa siswa bimbingan PKL tidak melihat menu dan pintasan PKL; alamat #pkl dialihkan ke Beranda. Peran lain tidak berubah.
+- Data dicek sekali tiap aplikasi dibuka. Bila belum pernah berhasil dicek, menu tetap tampil. Ini penyembunyian tampilan, bukan izin server.
+
 ## 16 Des 2026 (8): Form PKL guru hanya berisi bimbingannya
 - Penyebab: daftar di tab sudah disaring, tetapi pilihan di form Nilai, Monitoring, dan Penempatan masih memuat semua siswa, bengkel, dan guru.
 - Guru: Nilai hanya siswa bimbingan (simpan ditolak di luar itu); Monitoring hanya bengkel yang ia bimbing atau tambahkan; Guru pembimbing hanya dirinya (terisi otomatis), Penempatan (tambah, ubah, hapus, penempatan cepat, impor, template) hanya untuk Admin dan Wakasek Hubin; guru hanya melihat dan mengekspor bimbingannya. Admin dan Hubin tidak berubah.
