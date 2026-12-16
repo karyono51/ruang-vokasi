@@ -43,6 +43,8 @@ jobs:
         run: node tools/audit-izin.mjs
       - name: Jalankan semua uji otomatis (tools/uji-*.mjs, termasuk uji CSP dan isi dist/)
         run: node tools/uji-semua.mjs
+      - name: Pasang pengecil skrip
+        run: npm install --no-save --no-package-lock esbuild@0.24.0
       - name: Bangun dist/ (hanya berkas publik, CSP terpasang di tiap halaman)
         run: node tools/bangun-dist.mjs
       - uses: actions/configure-pages@v5

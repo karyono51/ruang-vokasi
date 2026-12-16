@@ -8,6 +8,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sisipCsp } from './csp.mjs';
+import { gabungHtml, gabungSw, BUNDEL } from './gabung.mjs';
+
+/* esbuild dipasang oleh GitHub Actions; tanpa itu bundel tetap dibuat, hanya tidak diperkecil */
+let perkecil;
+try {
+  const { transformSync } = await import('esbuild');
+  perkecil = (s) => transformSync(s, { minifyWhitespace: true, minifySyntax: true, charset: 'utf8' }).code;
+} catch { perkecil = undefined; }
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -42,6 +50,13 @@ export function bangun() {
     } else fs.copyFileSync(path.join(root, rel), tujuan);
     n++;
   }
+  /* satukan skrip aplikasi (lihat tools/gabung.mjs) */
+  const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const g = gabungHtml(idx, perkecil);
+  fs.writeFileSync(path.join(dist, BUNDEL), g.kode); n++;
+  fs.writeFileSync(path.join(dist, 'index.html'), sisipCsp(g.html, 'index.html'));
+  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  fs.writeFileSync(path.join(dist, 'service-worker.js'), gabungSw(sw, idx, g.berkas, g.v));
   /* GitHub Pages memakai Jekyll bila tidak ada .nojekyll; Jekyll bisa membuang berkas berawalan _ atau mengolah Markdown */
   fs.writeFileSync(path.join(dist, '.nojekyll'), '');
   return { n, html };
