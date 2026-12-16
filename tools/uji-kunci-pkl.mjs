@@ -22,6 +22,7 @@ await new Promise((r) => srv.listen(0, r));
 const jalan = (...a) => new Promise((ok, no) => execFile('node', [alat, ...a], { env: { ...process.env, APPWRITE_ENDPOINT: 'http://127.0.0.1:' + srv.address().port, APPWRITE_API_KEY: 'uji' } }, (e, out) => (e ? no(Object.assign(e, { out })) : ok(out))));
 const lap = await jalan();
 assert.equal(put, 0, 'laporan tidak menulis');
+assert.match(lap, /izin koleksi saat ini: create\("label:guru"\)/);
 assert.match(lap, /pkl_nilai: 1 dokumen, tanpa izin label.* 1;/);
 await assert.rejects(jalan('--terapkan'), (e) => /DITOLAK: 1 dokumen/.test(e.out), 'ditolak bila ada dokumen tanpa izin label');
 assert.equal(put, 0);

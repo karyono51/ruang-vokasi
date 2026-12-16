@@ -1,3 +1,8 @@
+## 16 Des 2026 (6): PKL bagian 3: cek izin dari sisi server
+- Baru: `node tools/cek-izin-guru.mjs --email=guru@... --akun=<ID akun>` masuk sebagai akun itu lewat REST dan menghitung dokumen pkl_catat dan pkl_nilai yang benar-benar terbaca (bukan penyaring tampilan). Dengan --akun, dokumen siswa di luar bimbingan dihitung sebagai kebocoran (keluar dengan kode 2).
+- tools/kunci-pkl.mjs kini menampilkan izin koleksi lengkap dan memperingatkan bila masih terbuka untuk `any` atau `users`.
+- Uji: uji-cek-izin-guru (baru), uji-kunci-pkl (+1).
+
 ## 16 Des 2026 (5): PKL bagian 3, tahap 3: dokumen lama per pembimbing dan kunci koleksi
 - Baru: `node tools/izin-sekolah.mjs --pkl-bimbing` (laporan; `--terapkan`; `--cabut` kembali ke izin sekolah). Menyetel ulang izin SEMUA dokumen pkl_catat dan pkl_nilai: absen, jurnal, nilai, kelengkapan, koreksi = semua guru pembimbing siswa itu (aktif dan selesai, tanpa yang dibatalkan) + hubin sekolah; kunjungan = guru kunjungan + guru di tempat itu + hubin; tanpa pembimbing = izin sekolah + hubin; absenkelas dan refleksi tetap izin sekolah. Aman diulang (setelah pembimbing diganti). Melaporkan guru pembimbing yang belum berlabel `pb<ID>`.
 - Baru: `node tools/kunci-pkl.mjs` (laporan; `--terapkan`; `--cabut`). Mencabut read/update/delete label guru di izin koleksi pkl_catat dan pkl_nilai dan mengaktifkan documentSecurity. Menolak bila ada dokumen tanpa izin label (kecuali `--paksa`).

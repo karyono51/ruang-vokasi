@@ -45,6 +45,7 @@ const GURU = /^(read|update|delete)\("label:guru"\)$/;
 const LABEL = /label:/;
 console.log(TERAPKAN ? '== MENGUNCI KOLEKSI PKL ==' : CABUT ? '== MEMBUKA KEMBALI KOLEKSI PKL ==' : '== LAPORAN KESIAPAN (hanya membaca) ==');
 let tanpaIzin = 0, gagal = 0;
+const luasSemua = [];
 const rencana = [];
 for (const col of ['pkl_catat', 'pkl_nilai']) {
   const k = await api('GET', `/databases/${DB}/collections/${col}`);
@@ -56,9 +57,13 @@ for (const col of ['pkl_catat', 'pkl_nilai']) {
     if (!(d.$permissions || []).some((x) => LABEL.test(x) && !/label:guru"/.test(x))) tanpa++;
   }
   tanpaIzin += tanpa;
+  const luas = lama.filter((x) => /^(read|update|delete)\("(any|users)"\)$/.test(x));
+  if (luas.length) { luasSemua.push(col + ': ' + luas.join(', ')); }
+  console.log(`  ${col}: izin koleksi saat ini: ${lama.join(', ') || '(kosong)'}`);
   console.log(`  ${col}: ${n} dokumen, tanpa izin label (tidak terbaca staf setelah dikunci) ${tanpa}; izin koleksi guru: ${lama.some((x) => GURU.test(x)) ? 'ada' : 'tidak ada'}; documentSecurity ${k.documentSecurity ? 'aktif' : 'mati'}`);
   rencana.push({ col, k, baru });
 }
+if (luasSemua.length) console.log(`\nPERINGATAN: izin koleksi masih terbuka untuk semua pengguna (${luasSemua.join('; ')}). Itu membuat izin per dokumen tidak berarti; periksa di Console Appwrite.`);
 if (TERAPKAN && tanpaIzin && !PAKSA) { console.log(`\nDITOLAK: ${tanpaIzin} dokumen belum berizin label. Jalankan dulu: node tools/izin-sekolah.mjs --pkl-bimbing --terapkan (atau --paksa bila sengaja).`); process.exit(1); }
 for (const { col, k, baru } of rencana) {
   if (!TERAPKAN && !CABUT) continue;

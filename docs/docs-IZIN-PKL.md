@@ -34,7 +34,7 @@ Siapkan API key Appwrite (databases.read, databases.write, users.read, users.wri
 3. `node tools/izin-sekolah.mjs --pkl-bimbing --terapkan`.
 4. Uji dengan akun guru (koleksi belum dikunci, jadi semua masih terbaca): pastikan nilai dan absen siswa bimbingan tampil.
 5. `node tools/kunci-pkl.mjs` (laporan kesiapan; "tanpa izin label" harus 0), lalu `node tools/kunci-pkl.mjs --terapkan`.
-6. Cek: akun guru hanya melihat siswa bimbingannya DI DATA (bukan hanya tampilan); akun hubin melihat semua di sekolahnya; akun admin melihat semua; siswa tetap bisa absen dan menulis jurnal.
+6. Cek DI DATA, bukan di layar (layar sudah menyaring sendiri): `node tools/cek-izin-guru.mjs --email=<guru> --akun=<ID akun guru>`. Hasil yang benar: "Tidak ada dokumen PKL siswa lain yang terbaca". Ulangi untuk akun hubin (tanpa --akun, semua siswa sekolahnya harus terbaca) dan akun guru yang belum membimbing (0 dokumen PKL). Lalu cek lewat aplikasi: admin melihat semua, siswa tetap bisa absen dan menulis jurnal.
 7. Balik ke sebelum langkah 5 bila ada masalah: `node tools/kunci-pkl.mjs --cabut`.
 
 ## Pembimbing diganti atau guru baru
