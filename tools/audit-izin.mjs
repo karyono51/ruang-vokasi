@@ -16,7 +16,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const conf = JSON.parse(fs.readFileSync(path.join(root, 'appwrite.json'), 'utf8'));
 const BASE = path.join(root, 'tools/audit-izin.baseline.json');
-const LABEL_DIKENAL = new Set(['guru', 'admin', 'lkpdeditor']);
+const LABEL_DIKENAL = new Set(['guru', 'admin', 'lkpdeditor', 'hubinmedina', 'hubindarulfatwa']);
 /* Koleksi yang isinya memuat kunci jawaban soal (bidang kunci ada di payload) */
 const KUNCI = new Set(['banksoal', 'soal_sesi']);   /* tanpa mode aman, kunci ada di payload koleksi ini */
 /* Bidang yang menentukan nilai atau keputusan guru; bila siswa boleh membuat dokumen, bidang ini bisa dipalsukan lewat API */

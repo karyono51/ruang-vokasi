@@ -7,7 +7,7 @@ const drive = {}; // fileId -> metadata Drive
 const h = { Fail, accessToken: async () => 't',
   gfetch: async (u) => { const m = drive[decodeURIComponent(u.split('/files/')[1].split('?')[0])]; return m ? { ok: true, status: 200, json: async () => m } : { ok: false, status: 404, json: async () => ({}) }; },
   aw: async (p) => { if (p.startsWith('/users/')) return { email: 'a@x.id' }; if (p.includes('akun/')) return { documents: [{ $id: 's1', nama: 'Ani', sekolah: 'DF' }] };
-    if (p.includes('/pkl/documents?')) { if (galatBaca) throw new Fail('jaringan', 502); return { documents: tugas.map((t) => ({ jenis: 'tugas', sid: 's1', payload: JSON.stringify(t) })) }; }
+    if (p.includes('/pkl_tugas/documents?')) { if (galatBaca) throw new Fail('jaringan', 502); return { documents: tugas.map((t) => ({ jenis: 'tugas', sid: 's1', payload: JSON.stringify(t) })) }; }
     if (p.includes('/pkl_catat/documents?')) { if (galatBaca) throw new Fail('jaringan', 502); const Q = new URLSearchParams(p.split('?')[1]).getAll('queries[]').map((x) => JSON.parse(x)).filter((x) => x.method === 'equal'); return { documents: Object.values(docs).filter((d) => d.payload && Q.every((x) => x.values.includes(d[x.attribute]))) }; }
     const d = docs[p.split('/').pop()]; if (!d) throw new Fail('(404)', 502); return d; },
   kirim: async (m, p, a, b) => { const k = b && b.documentId || p.split('/').pop(); if (m === 'DELETE') delete docs[k]; else { docs[k] = b.data; if (b.permissions) izin[k] = b.permissions; } } };

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const alat = fileURLToPath(new URL('./cek-izin-guru.mjs', import.meta.url));
 const pl = (o) => JSON.stringify(o);
 const dok = {
-  pkl: [{ jenis: 'tugas', sid: 's1', payload: pl({ guruId: 'g1', status: 'aktif' }) }, { jenis: 'tugas', sid: 's2', payload: pl({ guruId: 'g2', status: 'aktif' }) }],
+  pkl_tugas: [{ jenis: 'tugas', sid: 's1', payload: pl({ guruId: 'g1', status: 'aktif' }) }, { jenis: 'tugas', sid: 's2', payload: pl({ guruId: 'g2', status: 'aktif' }) }],
   pkl_catat: [{ $id: 'a', jenis: 'absen', sid: 's1' }, { $id: 'b', jenis: 'absenkelas', sid: 's2' }],
   pkl_nilai: [{ $id: 'n', jenis: 'nilai', sid: 's1' }],
 };

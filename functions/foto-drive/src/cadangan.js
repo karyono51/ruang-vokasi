@@ -1,5 +1,5 @@
 /* Cadangan data (Appwrite + Neon): mingguan lewat cron, atau manual dari menu Backup. Hanya admin lintas sekolah. */
-export const KOLEKSI = ['akun','hasil','lkpd','lkpd_modules','lkpd_bukti','observasi','banksoal','soal_sesi','soal_hasil','uid_map','soal_run','soal_kunci','audit','akademik','akademik_sdm','alumni','pkl','pkl_catat','pkl_nilai'];
+export const KOLEKSI = ['akun','hasil','lkpd','lkpd_modules','lkpd_bukti','observasi','banksoal','soal_sesi','soal_hasil','uid_map','soal_run','soal_kunci','audit','akademik','akademik_sdm','alumni','pkl','pkl_tugas','pkl_catat','pkl_nilai'];
 export const TABEL_NEON = ['soal_run','soal_hasil','soal_kunci','modul_ajar'];
 const DB = () => encodeURIComponent(process.env.DB_ID || 'tbsm');
 const NAMA = /^cadangan-tbsm_\d{4}-\d{2}-\d{2}(_TIDAK-LENGKAP)?\.json$/;

@@ -7,7 +7,7 @@
    'drive:<fileId>' (ditampilkan lewat aksi getpkl); bila belum terpasang, selfie tetap disimpan di payload absen.
    PDF (jsPDF): Daftar Nilai PKL per siswa (Lampiran 5) dan Jurnal PKL (Lampiran 2).
    Excel dan PDF daftar per tab: js/pkl-xls.js (Tempat PKL), js/pkl-io.js (tab lain), js/pkl-pdf.js. */
-var PKC={tempat:'pkl',tugas:'pkl',absen:'pkl_catat',jurnal:'pkl_catat',kunjungan:'pkl_nilai',nilai:'pkl_nilai',cek:'pkl_nilai',koreksi:'pkl_nilai',setelan:'pkl'};
+var PKC={tempat:'pkl',tugas:'pkl_tugas',absen:'pkl_catat',jurnal:'pkl_catat',kunjungan:'pkl_nilai',nilai:'pkl_nilai',cek:'pkl_nilai',koreksi:'pkl_nilai',setelan:'pkl'};
 var PKKEY='tbsm-pkl',PKFOTO=40000;
 var PKD={cache:{},loading:{},failed:{},q:[],run:0,off:false,tm:0};
 /* tab PKL diingat selama sesi peramban, agar muat ulang tidak kembali ke Tempat PKL */
@@ -144,7 +144,7 @@ function pkBukanMilik(o){
 async function pkFlush(){
  for(var k in PK.D){var L=PK.D[k].slice();for(var i=0;i<L.length;i++){var o=L[i];if(pkBukanMilik(o))continue;if(!o.r||o.d)await pkRemote(k,o)}}
 }
-var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc';
+var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc2';
 function pkIncBaca(){try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch(e){return null}}
 function pkIncTulis(o){try{localStorage.setItem(PK_INC,JSON.stringify(o))}catch(e){}}
 async function pkLoad(){
@@ -157,11 +157,11 @@ async function pkLoad(){
    var Q=Appwrite.Query,me=S.user.id,jobs=[],staf=isStaff();
    /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
    var inc=staf?pkIncBaca():null,incOn=!!(inc&&inc.u===me&&inc.db===CFG.DB&&Date.now()-inc.full<PK_PENUH&&PK.D.tugas&&(PK.D.tugas.length+PK.D.tempat.length>0||(inc.pt===0&&Object.keys(PK.D).some(function(k){return PK.D[k].length>0}))));
-   if(staf){['pkl','pkl_catat','pkl_nilai'].forEach(function(c){jobs.push([c,incOn&&inc.s[c]?[Q.greaterThan('$updatedAt',new Date(Date.parse(inc.s[c])-15000).toISOString())]:[]])})}
-   else{jobs.push(['pkl',[Q.equal('jenis',['tempat','setelan'])]],['pkl',[Q.equal('sid',[me])]],['pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal'])]])}
+   if(staf){['pkl','pkl_tugas','pkl_catat','pkl_nilai'].forEach(function(c){jobs.push([c,incOn&&inc.s[c]?[Q.greaterThan('$updatedAt',new Date(Date.parse(inc.s[c])-15000).toISOString())]:[]])})}
+   else{jobs.push(['pkl',[Q.equal('jenis',['tempat','setelan'])]],['pkl',[Q.equal('sid',[me])]],['pkl_tugas',[Q.equal('sid',[me])]],['pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal'])]])}
    var rows={},okCol={},mx={};
    await Promise.all(jobs.map(async function(j){
-    try{(await Cloud.list(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
+    try{(await Cloud.list(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis]&&PKC[o.jenis]===j[0])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
     catch(e){okCol[j[0]]=false;PK.err.push(j[0]+': '+((e&&e.message)||e))}
    }));
    Object.keys(PK.D).forEach(function(k){
@@ -179,9 +179,9 @@ async function pkLoad(){
     }
     PK.D[k]=neu;
    });
-   if(staf&&okCol.pkl===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
+   if(staf&&okCol.pkl===true&&okCol.pkl_tugas===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
     var ns=incOn?Object.assign({},inc.s):{},nowIso=new Date().toISOString();
-    ['pkl','pkl_catat','pkl_nilai'].forEach(function(c){ns[c]=mx[c]&&(!ns[c]||mx[c]>ns[c])?mx[c]:(ns[c]||nowIso)});
+    ['pkl','pkl_tugas','pkl_catat','pkl_nilai'].forEach(function(c){ns[c]=mx[c]&&(!ns[c]||mx[c]>ns[c])?mx[c]:(ns[c]||nowIso)});
     pkIncTulis({u:me,db:CFG.DB,s:ns,full:incOn?inc.full:Date.now(),pt:PK.D.tugas.length+PK.D.tempat.length});
    }
    pkSaveLocal();

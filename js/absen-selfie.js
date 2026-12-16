@@ -77,7 +77,7 @@ async function aksMuatSiswa(force){
    aksGabung('selfiekelas',a,t0);aksGabung('absenkelas',b.filter(function(d){return d.jenis==='absenkelas'}),t0);
    /* peralihan ke Selfie PKL: penempatan siswa, tempatnya, dan absen PKL hari ini (1-3 dokumen kecil) */
    try{
-    var tg=await Cloud.list('pkl',[Q.equal('sid',[me]),Q.equal('jenis',['tugas'])]),tm=await Cloud.list('pkl',[Q.equal('jenis',['tempat'])]),ap=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen']),Q.equal('tanggal',[pkToday()])]);
+    var tg=await Cloud.list('pkl_tugas',[Q.equal('sid',[me]),Q.equal('jenis',['tugas'])]),tm=await Cloud.list('pkl',[Q.equal('jenis',['tempat'])]),ap=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen']),Q.equal('tanggal',[pkToday()])]);
     aksGabung('tugas',tg,t0);aksGabung('tempat',tm,t0);aksGabung('absen',ap.filter(function(d){return d.jenis==='absen'}),t0);
    }catch(e){}
    pkSaveLocal();

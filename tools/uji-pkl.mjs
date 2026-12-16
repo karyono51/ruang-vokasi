@@ -152,10 +152,12 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   console.log('Mode Appwrite');
   b = boot({ peran: 'siswa', cloud: true }); x = b.ctx;
   b.dbDocs.push({ $id: 't1', _col: 'pkl', jenis: 'tempat', sekolah: 'MEDINA', nama: 'PT Maju', ts: 1, sid: '', tanggal: '', payload: JSON.stringify({ nama: 'PT Maju', alamat: 'X' }) });
-  b.dbDocs.push({ $id: 'x9', _col: 'pkl', jenis: 'tugas', sekolah: 'MEDINA', nama: 'Ani', ts: 1, sid: 's1', tanggal: '', payload: JSON.stringify({ tempatId: 't1', status: 'aktif', mulai: '2026-11-02', selesai: '2027-05-02' }) });
+  b.dbDocs.push({ $id: 'x9', _col: 'pkl_tugas', jenis: 'tugas', sekolah: 'MEDINA', nama: 'Ani', ts: 1, sid: 's1', tanggal: '', payload: JSON.stringify({ tempatId: 't1', status: 'aktif', mulai: '2026-11-02', selesai: '2027-05-02' }) });
+  b.dbDocs.push({ $id: 'lama', _col: 'pkl', jenis: 'tugas', sekolah: 'MEDINA', ts: 1, sid: 's1', nama: '', tanggal: '', payload: JSON.stringify({ tempatId: 't9', status: 'aktif' }) });
   await x.pkLoad();
-  T('siswa memuat tempat, penempatan sendiri, dan catatannya dengan kueri terarah', b.log.list.length === 3 && b.log.list.some((l) => l[0] === 'pkl' && String(l[1]).includes('equal:jenis:tempat')) && b.log.list.some((l) => l[0] === 'pkl' && String(l[1]).includes('equal:sid:s1')) && b.log.list.some((l) => l[0] === 'pkl_catat' && String(l[1]).includes('equal:sid:s1')), b.log.list);
-  b.dbDocs.push({ $id: 'x10', _col: 'pkl', jenis: 'tugas', sekolah: 'MEDINA', nama: '', ts: 1, sid: 's9', tanggal: '', payload: JSON.stringify({ tempatId: 't1' }) });
+  T('penempatan di koleksi lama pkl diabaikan', x.PK.D.tugas.length === 1 && x.PK.D.tugas[0].id === 'x9');
+  T('siswa memuat tempat, penempatan sendiri, dan catatannya dengan kueri terarah', b.log.list.length === 4 && b.log.list.some((l) => l[0] === 'pkl' && String(l[1]).includes('equal:jenis:tempat')) && b.log.list.some((l) => l[0] === 'pkl' && String(l[1]).includes('equal:sid:s1')) && b.log.list.some((l) => l[0] === 'pkl_catat' && String(l[1]).includes('equal:sid:s1')), b.log.list);
+  b.dbDocs.push({ $id: 'x10', _col: 'pkl_tugas', jenis: 'tugas', sekolah: 'MEDINA', nama: '', ts: 1, sid: 's9', tanggal: '', payload: JSON.stringify({ tempatId: 't1' }) });
   T('data Appwrite terbaca dengan payload di-parse', x.PK.D.tempat[0].nama === 'PT Maju' && x.PK.D.tugas[0].tempatId === 't1' && x.PK.D.tugas[0].r === 1);
   x.PK.f = { fotoLangsung: true, fotoTgl: x.pkToday(), tipe: 'masuk', foto: 'data:image/jpeg;base64,QQ==', cat: 'ok' }; x.PK.gps = null; x.pkAbsenKirim(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   const c = b.log.create[0];
@@ -164,7 +166,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   const sv = JSON.parse(b.store['tbsm-pkl']);
   T('salinan perangkat tidak menyimpan selfie yang sudah terkirim (hemat ruang)', sv.absen[0].foto === undefined && sv.absen[0].fotoAda === 1, sv.absen[0]);
   b = boot({ peran: 'guru', cloud: true }); x = b.ctx; await x.pkLoad();
-  T('guru memuat ketiga koleksi penuh', JSON.stringify(b.log.list.map((l) => l[0]).sort()) === '["pkl","pkl_catat","pkl_nilai"]');
+  T('guru memuat ketiga koleksi penuh', JSON.stringify(b.log.list.map((l) => l[0]).sort()) === '["pkl","pkl_catat","pkl_nilai","pkl_tugas"]');
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-20', tempatId: 't1', mode: 'luring' }; x.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
   T('kunjungan masuk koleksi pkl_nilai', b.log.create[0] && b.log.create[0].col === 'pkl_nilai' && b.log.create[0].doc.jenis === 'kunjungan');
   x.log0 = b.log.create.length; await x.pkBuat('pkl_nilai', 'z1', { sekolah: 'DF' }); await x.pkBuat('pkl_catat', 'z2', { sekolah: '' });
@@ -502,7 +504,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
 
   console.log('Konfigurasi');
   { const bb = boot({ peran: 'admin', cloud: true }); bb.ctx.PK.fk = 'tugas'; bb.ctx.PK.D.tempat.push(tempat({ id: 'tz', kuota: 5 })); bb.ctx.PK.f = { sid: 's2', tempatId: 'tz', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }; bb.ctx.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
-    const cd = bb.log.create[0]; T('penempatan terkirim ke pkl tanpa nama siswa (kolom nama kosong, payload tanpa nama)', cd && cd.col === 'pkl' && cd.doc.nama === '' && !/Budi/.test(cd.doc.payload) && cd.doc.sid === 's2', cd); }
+    const cd = bb.log.create[0]; T('penempatan terkirim ke pkl tanpa nama siswa (kolom nama kosong, payload tanpa nama)', cd && cd.col === 'pkl_tugas' && cd.doc.nama === '' && !/Budi/.test(cd.doc.payload) && cd.doc.sid === 's2', cd); }
   const aw = JSON.parse(baca('appwrite.json')), K = Object.fromEntries(aw.collections.map((c) => [c.$id, c]));
   const P = (id) => K[id].$permissions.map((p) => p.replace(/\\"/g, '"'));
   T('appwrite.json: koleksi pkl, pkl_catat, pkl_nilai ada', !!K.pkl && !!K.pkl_catat && !!K.pkl_nilai);

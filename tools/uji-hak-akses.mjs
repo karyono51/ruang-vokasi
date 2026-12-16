@@ -40,7 +40,7 @@ cek('siswa tidak boleh mengubah atau menghapus dokumen mana pun', Object.keys(ko
 const SISWA_BUAT = ['lkpd_bukti'].sort();
 const nyataBuat = Object.keys(koleksi).filter((id) => boleh(id, 'create', 'siswa')).sort();
 cek('siswa hanya boleh membuat di koleksi yang memang dipakai siswa', JSON.stringify(nyataBuat) === JSON.stringify(SISWA_BUAT), nyataBuat.join(','));
-const SISWA_BACA = ['pkl', 'soal_sesi'].sort();   // banksoal dicabut dari siswa pada tahap 4 (soal lewat aksi soalBaca)
+const SISWA_BACA = ['pkl', 'pkl_tugas', 'soal_sesi'].sort();   // banksoal dicabut dari siswa pada tahap 4 (soal lewat aksi soalBaca)
 const nyataBaca = Object.keys(koleksi).filter((id) => boleh(id, 'read', 'siswa')).sort();
 cek('siswa hanya boleh membaca koleksi yang diterima (baseline)', JSON.stringify(nyataBaca) === JSON.stringify(SISWA_BACA), nyataBaca.join(','));
 cek('profil aman: siswa tidak membuat soal_run dan soal_hasil (hanya fungsi cbt)', !boleh('soal_run', 'create', 'siswa') && !boleh('soal_hasil', 'create', 'siswa'));

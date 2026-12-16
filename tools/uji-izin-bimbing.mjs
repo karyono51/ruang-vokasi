@@ -10,7 +10,7 @@ const data = {
   akun: [
     { $id: 'xga', nama: 'Guru A', email: 'a@x.id', sekolah: 'MEDINA' }, { $id: 'xgb', nama: 'Guru B', email: 'b@x.id', sekolah: 'MEDINA' },
     { $id: 's1', nama: 'Ani', email: 'ani@x.id', sekolah: 'MEDINA' }, { $id: 's2', nama: 'Budi', email: 'budi@x.id', sekolah: 'DF' }],
-  pkl: [
+  pkl_tugas: [
     { $id: 't1', jenis: 'tugas', sid: 's1', payload: pl({ guruId: 'xga', status: 'selesai', tempatId: 'tp1' }) },
     { $id: 't2', jenis: 'tugas', sid: 's1', payload: pl({ guruId: 'xgb', status: 'aktif', tempatId: 'tp2' }) },
     { $id: 't3', jenis: 'tugas', sid: 's1', payload: pl({ guruId: 'xgz', status: 'dibatalkan', tempatId: 'tp3' }) },

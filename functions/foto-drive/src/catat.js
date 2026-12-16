@@ -16,7 +16,7 @@ const daftar = async (h, db, auth, koleksi, qs) => {
   return ((await h.aw(db + koleksi + '/documents?' + q, auth)).documents || []).map((d) => { let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { /* payload rusak */ } return { d, p }; });
 };
 async function penempatan(h, db, auth, sid) {
-  const L = (await daftar(h, db, auth, 'pkl', [urut('equal', 'jenis', ['tugas']), urut('equal', 'sid', [sid]), urut('limit', null, [20])]))
+  const L = (await daftar(h, db, auth, 'pkl_tugas', [urut('equal', 'jenis', ['tugas']), urut('equal', 'sid', [sid]), urut('limit', null, [20])]))
     .map((x) => x.p).filter((t) => t.status !== 'dibatalkan');
   return L.filter((t) => t.status !== 'selesai')[0] || L[0] || null;
 }

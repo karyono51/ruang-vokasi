@@ -1,3 +1,8 @@
+## 16 Des 2026 (10): Penempatan dikunci di server
+- Penempatan pindah ke koleksi `pkl_tugas`: hanya label `admin`, `hubinmedina`, `hubindarulfatwa` yang boleh menulis. Entri `tugas` di koleksi `pkl` disimpan sebagai cadangan dan tidak dibaca lagi.
+- Pasang berurutan: `setup-appwrite.mjs --only=pkl_tugas`, `label-sekolah.mjs --terapkan`, `pindah-tugas.mjs --terapkan`, `up.sh`, lalu pasang ulang fungsi `foto-drive`.
+- Belum dibatasi per sekolah di server (sama seperti koleksi `pkl`).
+
 ## 16 Des 2026 (9): Menu PKL disembunyikan dari guru non-pembimbing
 - Guru tanpa siswa bimbingan PKL tidak melihat menu dan pintasan PKL; alamat #pkl dialihkan ke Beranda. Peran lain tidak berubah.
 - Data dicek sekali tiap aplikasi dibuka. Bila belum pernah berhasil dicek, menu tetap tampil. Ini penyembunyian tampilan, bukan izin server.

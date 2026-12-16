@@ -36,7 +36,7 @@ async function semua(col) {
   }
 }
 const parse = (d) => { try { return JSON.parse(d.payload || '{}'); } catch (e) { return {}; } };
-const tugas = (await semua('pkl')).filter((d) => d.jenis === 'tugas').map((d) => ({ sid: d.sid, ...parse(d) })).filter((t) => t.status !== 'dibatalkan');
+const tugas = (await semua('pkl_tugas')).filter((d) => d.jenis === 'tugas').map((d) => ({ sid: d.sid, ...parse(d) })).filter((t) => t.status !== 'dibatalkan');
 const bimbing = new Set(arg.akun ? tugas.filter((t) => t.guruId === arg.akun).map((t) => t.sid) : []);
 console.log(`== ${arg.email}: dokumen PKL yang TERBACA oleh akun ini ==`);
 let bocor = 0;

@@ -198,10 +198,10 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   T('hasil pindah: lama Selesai, baru Aktif di PT Baru Jaya', x.pkById('tugas', 'g1x').status === 'selesai' && x.PK.D.tugas.some((t) => t.sid === 's1' && t.tempatId === 't3' && t.status === 'aktif'));
   b = await siap({ peran: 'admin', tolak: true }); x = b.ctx; await pasang(b, 'tugas', [{ 'Nama siswa': 'Eka', 'Tempat PKL': 'PT Baru Jaya', Mulai: '2026-11-02', Selesai: '2027-05-02' }]);
   T('Batal pada pratinjau: tidak ada perubahan, tidak terkunci', x.PK.D.tugas.length === 2 && x.PKO.busy === false);
-  b = await siap({ peran: 'admin', cloud: true, docs: [{ $id: 'g1x', _col: 'pkl', jenis: 'tugas', sekolah: 'MEDINA', ts: 1, sid: 's1', nama: 'Ani', tanggal: '', payload: JSON.stringify({ sid: 's1', tempatId: 't1', guruId: 'g1', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }) },
+  b = await siap({ peran: 'admin', cloud: true, docs: [{ $id: 'g1x', _col: 'pkl_tugas', jenis: 'tugas', sekolah: 'MEDINA', ts: 1, sid: 's1', nama: 'Ani', tanggal: '', payload: JSON.stringify({ sid: 's1', tempatId: 't1', guruId: 'g1', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }) },
    { $id: 't1', _col: 'pkl', jenis: 'tempat', sekolah: 'MEDINA', ts: 1, sid: '', nama: 'PT Maju Motor', tanggal: '', payload: JSON.stringify({ nama: 'PT Maju Motor', kota: 'Bandung', kuota: 5 }) }] }); x = b.ctx;
   await pasang(b, 'tugas', [{ 'Nama siswa': 'Ani', 'Tempat PKL': 'PT Maju Motor', Selesai: '2027-07-01' }, { 'Nama siswa': 'Eka', 'Tempat PKL': 'PT Maju Motor', Mulai: '2026-11-02', Selesai: '2027-05-02' }]);
-  const cr = b.log.create.filter((c) => c.col === 'pkl'), uu = b.log.update.filter((c) => c.col === 'pkl');
+  const cr = b.log.create.filter((c) => c.col === 'pkl_tugas'), uu = b.log.update.filter((c) => c.col === 'pkl_tugas');
   T('Appwrite: penempatan baru dibuat (jenis tugas, sid siswa), yang ada diperbarui', cr.length === 1 && cr[0].doc.jenis === 'tugas' && cr[0].doc.sid === 's6' && uu.length === 1 && uu[0].id === 'g1x' && JSON.parse(uu[0].doc.payload).selesai === '2027-07-01', [cr, uu]);
 
   console.log('Impor Monitoring');

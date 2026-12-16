@@ -56,7 +56,7 @@ const peta = new Map(akun.map((a) => [a.$id, LBL[sekolah(a.sekolah)]]));
 async function bimbing() {
   const guruAkun = new Map(akun.map((a) => [a.$id, a]));
   const parse = (d) => { try { return JSON.parse(d.payload || '{}'); } catch (e) { return {}; } };
-  const tugas = (await semua(`/databases/${DB}/collections/pkl/documents`, 'documents')).filter((d) => d.jenis === 'tugas').map((d) => ({ sid: d.sid, ...parse(d) }))
+  const tugas = (await semua(`/databases/${DB}/collections/pkl_tugas/documents`, 'documents')).filter((d) => d.jenis === 'tugas').map((d) => ({ sid: d.sid, ...parse(d) }))
     .filter((t) => t.status !== 'dibatalkan' && t.guruId);
   const perSiswa = new Map(), perTempat = new Map();
   for (const t of tugas) {

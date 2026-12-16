@@ -5,7 +5,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
-export const KOLEKSI = ['akun', 'uid_map', 'alumni', 'pkl', 'pkl_catat', 'pkl_nilai', 'hasil', 'lkpd', 'lkpd_bukti', 'observasi', 'soal_hasil', 'soal_run'];
+export const KOLEKSI = ['akun', 'uid_map', 'alumni', 'pkl', 'pkl_tugas', 'pkl_catat', 'pkl_nilai', 'hasil', 'lkpd', 'lkpd_bukti', 'observasi', 'soal_hasil', 'soal_run'];
 const sah = (v) => { const s = String(v || '').toUpperCase(); return s === 'MEDINA' || s === 'DF' ? s : ''; };
 const kunci = (nama, kelas) => String(nama || '').trim().toLowerCase() + '|' + String(kelas || '').trim().toLowerCase();
 
