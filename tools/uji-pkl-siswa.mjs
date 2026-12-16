@@ -98,7 +98,7 @@ function siswa(tg, absen, opt = {}) {
   {
     const { x } = siswa({}, []);
     const v = x.pkSiswaView();
-    T('pkSiswaView: slot React di bawah kartu pengingat, daftar tempat HTML tetap di luar slot', /id="pk-siswa"/.test(v) && v.indexOf('Pengingat jurnal') < v.indexOf('id="pk-siswa"') || /Jurnal hari ini belum diisi/.test(v), v.slice(0, 200));
+    T('pkSiswaView: slot pengingat di atas slot layar siswa', v.indexOf('id="pk-ingat"') > -1 && v.indexOf('id="pk-ingat"') < v.indexOf('id="pk-siswa"'), v.slice(0, 200));
   }
 
   console.log('Formulir absen');
@@ -305,7 +305,7 @@ function siswa(tg, absen, opt = {}) {
   {
     const log = [], el = () => ({ appendChild() {}, remove() {}, addEventListener() {}, setAttribute() {}, style: {} });
     const slot = { appendChild(e) { this.anak = e; }, id: 'x' };
-    const win = { addEventListener() {}, PklSiswa: { siswa: (e, d) => log.push(['siswa', d.tempat && d.tempat.nama]), absenform: (e, d) => log.push(['absenform', d.tipe]) }, PklPeta: { jurnal: (e, d) => log.push(['peta-jurnal', d.k]), saring: () => {} } };
+    const win = { addEventListener() {}, PklSiswa: { judul: () => {}, ingat: () => {}, siswa: (e, d) => log.push(['siswa', d.tempat && d.tempat.nama]), absenform: (e, d) => log.push(['absenform', d.tipe]) }, PklPeta: { judul: () => {}, menu: () => {}, jurnal: (e, d) => log.push(['peta-jurnal', d.k]), saring: () => {} } };
     const { x } = siswa({}, [], { ctx: { setTimeout: (f) => { f(); return 0; }, muatMalas: (p) => { log.push(['muat', p]); return Promise.resolve(); }, window: win, document: { addEventListener() {}, getElementById: () => slot, querySelector: () => null, createElement: el, head: el(), body: el() } } });
     x.pkSiswaView(); x.PK.f = { tipe: 'masuk', foto: '', cat: '' }; x.pkAbsenView(); x.pkReact('jurnal', 'pk-jurnal', { k: 1 });
     await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));

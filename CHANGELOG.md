@@ -1,3 +1,7 @@
+## 16 Des 2026 (14): Sisa tampilan PKL ke React
+- Judul, menu tab, pengingat jurnal, tombol lokasi, dan surat PKS kini komponen React (`Rangka.tsx`, `AlatFormulir.tsx`).
+- Masih HTML: tombol Simpan/Batal formulir dan beberapa wadah kecil. Logika tetap di `js/pkl.js`.
+
 ## 16 Des 2026 (13): Akses server PKL terkumpul di repository
 - Unggah foto, panggilan fungsi Drive, dan daftar dokumen dipindah ke `js/pkl-repo.js`. Perilaku tidak berubah.
 

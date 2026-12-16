@@ -48,9 +48,9 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   T('tempel koordinat dipecah (koma desimal, pemisah spasi)', JSON.stringify(x.pkLokTempel('-6,9175 107,6191')) === '[-6.9175,107.6191]');
   T('satu angka atau di luar rentang tidak dipecah', x.pkLokTempel('-6.9175') === null && x.pkLokTempel('95, 107') === null && x.pkLokTempel('-6,917') === null);
   x.PK.fk = 'tempat'; x.PK.f = { lat: '', lng: '' }; x.PK.lokMsg = '';
-  T('formulir tempat memuat tombol lokasi saya dan peta', /pkl-lok-gps/.test(x.pkFormView() + JSON.stringify(x.PK.formulir)) && /pkl-lok-peta/.test(JSON.stringify(x.PK.formulir)));
+  T('formulir tempat memuat tombol lokasi saya dan peta', !!x.pkFormView() && x.PK.formulir.some((c) => c.t === 'lok'));
   x.PK.fk = 'tugas'; x.PK.f = {};
-  T('formulir lain tidak memuat tombol lokasi', !/pkl-lok-peta/.test(x.pkFormView()));
+  T('formulir lain tidak memuat tombol lokasi', !!x.pkFormView() && !x.PK.formulir.some((c) => c.t === 'lok'));
   T('jarak 0 m di titik yang sama', x.pkJarak(-6.9175, 107.6191, -6.9175, 107.6191) === 0);
   T('jarak ±1,1 km untuk selisih 0,01 derajat lintang', Math.abs(x.pkJarak(-6.9175, 107.6191, -6.9075, 107.6191) - 1112) < 15);
   T('hari kerja Sen-Jum: 2 Nov (Senin) s.d. 8 Nov = 5', x.pkHariKerja('2026-11-02', '2026-11-08') === 5);
@@ -96,7 +96,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   x.PK.D.setelan[0].daftar = 'selalu'; T('daftar tempat tampil bila pengaturan Selalu', /Daftar tempat PKL/.test(x.viewPkl()));
   x.PK.D.setelan[0].daftar = 'tidak'; T('daftar tempat tersembunyi bila pengaturan Disembunyikan', !/Daftar tempat PKL/.test(x.viewPkl()));
   x.PK.D.setelan[0].daftar = 'belum';
-  T('tampilan siswa tidak memuat menu kelola (Penempatan, Nilai, Kelengkapan)', !/pkl-tab/.test(vs));
+  T('tampilan siswa tidak memuat menu kelola (Penempatan, Nilai, Kelengkapan)', !/pk-menu/.test(vs));
   x.PK.mode = 'absen'; const va = x.viewPkl();
   const dfa = x.pkAbsenFormData(), srcAbsen = baca('react/src/features/pkl/AbsenForm.tsx');
   T('form absen (React): slot ada; pilihan Masuk/Pulang/Izin/Sakit, input kamera depan, tombol muat ulang lokasi',
@@ -140,7 +140,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   T('kelengkapan: centang tersimpan per siswa (cek_<sid>)', x.PK.D.cek.length === 1 && x.PK.D.cek[0].id === 'cek_s1' && x.PK.D.cek[0].items.laporan === true && x.PK.D.cek[0].items.pks === false);
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-20', tempatId: tb.id, guruId: 'g1', mode: 'luring', temuan: 'Sesuai' }; x.pkSimpan(); await Promise.resolve(); await Promise.resolve();
   T('kunjungan tersimpan dan jadi kunjungan terakhir (6 hari lalu)', x.PK.D.kunjungan.length === 1 && x.pkKunjunganAkhir(tb.id).tanggal === '2026-11-20' && x.pkHariSejak('2026-11-20') === 6);
-  for (const tab of ['tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap']) { x.PK.tab = tab; const v = x.viewPkl(); T('tampilan admin tab ' + tab + ' tampil tanpa galat', typeof v === 'string' && /pkl-tab/.test(v) && v.length > 400); }
+  for (const tab of ['tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap']) { x.PK.tab = tab; const v = x.viewPkl(); T('tampilan admin tab ' + tab + ' tampil tanpa galat', typeof v === 'string' && /id="pk-menu"/.test(v)); }
   x.PK.tab = 'rekap'; T('rekap memuat siswa, tempat, nilai 100, kelengkapan 1/11', !!x.viewPkl() && /"Ani"/.test(JSON.stringify(x.pkRekapData())) && x.pkRekapData().baris.some((b) => b.angka.includes(100) && b.angka.includes('1/11')));
   x.PK.tab = 'tempat'; T('tempat berkuota penuh, perjanjian, dan perlu monitoring tampil', !!x.viewPkl() && /Perjanjian/.test(JSON.stringify(x.pkTempatData())) && /CV Bintang/.test(JSON.stringify(x.pkTempatData())));
   b.klik('pkl-new', { k: 'tugas' }); T('klik + Penempatan membuka form', x.PK.mode === 'form' && x.PK.fk === 'tugas');
@@ -237,7 +237,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   b = boot({ peran: 'kepsek' }); x = b.ctx; x.PK.D.tempat.push(tempat());
   b.klik('pkl-new', { k: 'tempat' }); T('kepsek: tambah data diblokir', x.PK.mode === 'list' && b.log.toast.some((m) => /hanya dapat melihat/.test(m)));
   b.klik('pkl-del', { k: 'tempat', v: 't1' }); T('kepsek: hapus diblokir', x.PK.D.tempat.length === 1);
-  T('kepsek: tampilan tetap bisa dibuka', /pkl-tab/.test(x.viewPkl()));
+  T('kepsek: tampilan tetap bisa dibuka', /id="pk-menu"/.test(x.viewPkl()));
 
 
   console.log('Selfie ke Drive (foto-drive)');
@@ -477,7 +477,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   {
     const b = boot({ peran: 'guru', ctx: { schNama: () => 'SMKS Medina Bandung' } }), x = b.ctx;
     const v = x.viewPkl();
-    T('judul PKL gaya Akademik di paling atas: nama tab, sekolah, dan menu tab', v.indexOf('<div class="pk-judul">') === 0 && /akd-crumb">Praktik Kerja Lapangan<.*<h2>Tempat PKL</.test(v) && /SMKS Medina Bandung/.test(v) && /akd-tabs pk-tabs/.test(v), v.slice(0, 300));
+    const j = x.pkJudulData();
+    T('judul PKL di paling atas: nama tab, sekolah, dan menu tab', v.indexOf('<div id="pk-kepala">') === 0 && /id="pk-menu"/.test(v) && j.judul === 'Tempat PKL' && j.pil.some((p) => p.t === 'SMKS Medina Bandung') && x.pkMenuData().daftar.length > 5, v.slice(0, 300));
     b.klik('pkl-new', { k: 'tempat' }); x.PK.msg = 'Lengkapi: Nama dunia kerja';
     const f = x.viewPkl(), iS = f.indexOf('data-act="pkl-save"'), iF = f.lastIndexOf('<label class="f">'), iE = f.indexOf('Lengkapi: Nama');
     T('formulir: Simpan dan Batal di bawah semua isian, pesan galat tepat di bawahnya, hanya satu tombol Simpan', iS > -1 && iS > iF && iE > iS && f.split('data-act="pkl-save"').length === 2, [iS, iE, iF]);
@@ -564,11 +565,11 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const ld = async (p) => { calls.push(p); if (p.action === 'getpks') return { ok: true, data: 'data:application/pdf;base64,JVBERi0=' }; throw new Error('?'); };
     const d = boot({ peran: 'guru', cloud: true, ctx: { ldCall: ld } }), y = d.ctx;
     y.PK.fk = 'tempat'; y.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6.9', lng: '107.6', radius: '' };
-    const isi = () => y.pkFormView() + y.PK.formulir.map((c) => c.html || "").join("");
-    T('formulir tempat tanpa surat: ada unggah PDF, tanpa tombol pindai', /data-pksurat/.test(isi()) && !/pkl-scan|Pindai/.test(isi()) && !/pkl-surat-buka/.test(isi()));
+    const surat = () => { y.pkFormView(); return y.PK.formulir.find((c) => c.t === 'surat'); };
+    T('formulir tempat tanpa surat: boleh mengunggah, belum ada berkas', surat().boleh === true && surat().ada === false);
     T('fungsi pemindai sudah tidak ada', typeof y.pkScan === 'undefined' && typeof y.pkPindaiMandiri === 'undefined' && typeof y.pdFilter === 'undefined');
     y.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6.9', lng: '107.6', radius: '', pksFile: 'drive:PKSFILE12345', pksHal: 3 };
-    T('surat lama masih terlampir: tampil dengan Buka PDF dan Lepas', /3 halaman/.test(isi()) && /pkl-surat-buka/.test(isi()) && /pkl-surat-hapus/.test(isi()));
+    T('surat lama masih terlampir: data berkas dan jumlah halaman', surat().ada === true && surat().hal === 3);
     const t = { id: 'T1', nama: 'CV Bintang', pksFile: 'drive:PKSFILE12345' }; let dibuka = null; y.pkBukaPdf = (u) => { dibuka = u; };
     y.pkSuratBuka(t); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
     T('surat dibuka lewat getpks dengan docId tempat dan fileId', calls.some((c) => c.action === 'getpks' && c.docId === 'T1' && c.fileId === 'PKSFILE12345') && /^data:application\/pdf/.test(dibuka || ''), calls);

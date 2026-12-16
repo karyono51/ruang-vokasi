@@ -1,8 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
+import { AlatLokasi, AlatSurat } from './AlatFormulir';
 
 type Opsi = { v: string; l: string; ket?: string; off?: boolean; g?: string; o?: Opsi[] };
 export type Kolom =
   | { t: 'html'; k: string; html: string }
+  | { t: 'lok'; k: string; ket: string }
+  | { t: 'surat'; k: string; ada: boolean; hal: number; boleh: boolean }
   | { t: 'select'; k: string; l: string; cur: string; ket: string; judul: string; cari: boolean; opsi: Opsi[] }
   | { t: 'text' | 'date' | 'number' | 'textarea'; k: string; l: string; cur: string; ph?: string };
 export type DataFormulir = { id: string; kolom: Kolom[] };
@@ -12,7 +15,7 @@ function Isian({ kolom }: { kolom: Kolom[] }) {
   const akar = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     for (const x of kolom) {
-      if (x.t === 'html') continue;
+      if (x.t === 'html' || x.t === 'lok' || x.t === 'surat') continue;
       const el = akar.current!.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-pkl="${x.k}"]`);
       if (!el) continue;
       const ada = !(el instanceof HTMLSelectElement) || Array.from(el.options).some(o => o.value === x.cur);
@@ -27,6 +30,8 @@ function Isian({ kolom }: { kolom: Kolom[] }) {
     <option key={o.v} value={o.v} data-ket={o.ket || undefined} disabled={o.off && o.v !== cur}>{o.l}</option>;
   return <div ref={akar}>{kolom.map(x => {
     if (x.t === 'html') return <div key={x.k} dangerouslySetInnerHTML={{ __html: x.html }} />;
+    if (x.t === 'lok') return <AlatLokasi key={x.k} ket={x.ket} />;
+    if (x.t === 'surat') return <AlatSurat key={x.k} ada={x.ada} hal={x.hal} boleh={x.boleh} />;
     if (x.t === 'select') return (
       <label key={x.k} className="f">{x.l}
         <select data-pkl={x.k} data-judul={x.judul} data-cari={x.cari ? '' : undefined} defaultValue={x.cur || undefined}>

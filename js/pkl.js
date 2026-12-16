@@ -426,8 +426,8 @@ function pkFormView(){
  var kolom=[];
  F.forEach(function(fl){
   kolom.push(pkKolom(fl,f[fl.k],f));
-  if(k==='tempat'&&fl.k==='lng')kolom.push({t:'html',k:'_lok',html:pkLokTools()});
-  if(k==='tempat'&&fl.k==='pksSelesai')kolom.push({t:'html',k:'_surat',html:pkSuratTools(f)});
+  if(k==='tempat'&&fl.k==='lng')kolom.push(pkLokData());
+  if(k==='tempat'&&fl.k==='pksSelesai')kolom.push(pkSuratData(f));
  });
  PK.formulir=kolom;
  h+=pkReact('formulir','pk-formulir',{id:k+':'+(f.id||'')+':'+(PK.fno||0),kolom:kolom});
@@ -462,10 +462,7 @@ function pkSetelanData(){
    Peta memakai Leaflet + OpenStreetMap, dimuat dari CDN hanya saat tombol "Pilih di peta" diketuk (tidak menambah beban halaman lain). */
 var PK_LEAF={css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
  cssSri:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',jsSri:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='};
-function pkLokTools(){
- return '<div class="pk-lok"><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="pkl-lok-gps">Pakai lokasi saya</button><button type="button" class="btn small" data-act="pkl-lok-peta">Pilih di peta</button></div>'+
-  '<div class="note">'+esc(PK.lokMsg||'Atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.')+'</div></div>';
-}
+function pkLokData(){return {t:'lok',k:'_lok',ket:PK.lokMsg||'Atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.'}}
 function pkLokIsi(lat,lng,msg){PK.f.lat=(+lat).toFixed(6);PK.f.lng=(+lng).toFixed(6);PK.lokMsg=msg||'';render()}
 function pkLokGps(){
  if(!navigator.geolocation){PK.lokMsg='Perangkat tidak mendukung lokasi.';return render()}
@@ -557,13 +554,7 @@ function pkPeta(){
 /* ---------- Surat perjanjian (PDF) ----------
    Pemindai kamera sudah dihapus dari aplikasi. Surat yang sudah terlanjur terlampir (pksFile: 'drive:<fileId>' atau data lokal) tetap
    bisa dibuka dan dilepas; surat baru diunggah sebagai berkas PDF dari HP (guru/admin). */
-function pkSuratTools(f){
- var ada=!!f.pksFile,boleh=!isLihat();
- if(!ada&&!boleh)return '';
- return '<div class="pk-lok"><div class="note"><b>Surat perjanjian (PDF)</b><br>'+(ada?'Surat perjanjian sudah terlampir'+(f.pksHal?' ('+f.pksHal+' halaman)':'')+'.':'Belum ada surat. Pilih berkas PDF dari HP (maksimal 4 MB).')+'</div>'+
-  (ada?'<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="pkl-surat-buka">Buka PDF</button>'+(boleh?'<button type="button" class="btn small danger" data-act="pkl-surat-hapus">Lepas</button>':'')+'</div>':'')+
-  (boleh?'<label class="f">'+(ada?'Ganti berkas':'Unggah PDF')+'<input type="file" accept="application/pdf,.pdf" data-pksurat></label>':'')+'</div>';
-}
+function pkSuratData(f){return {t:'surat',k:'_surat',ada:!!f.pksFile,hal:Number(f.pksHal)||0,boleh:!isLihat()}}
 function pkSuratUnggah(file){
  var f=PK.f;
  if(!file||!f||isLihat())return;
@@ -824,14 +815,8 @@ PK_IKON.peta='<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>';
 PK_IKON.setelan='<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>';
 function pkTabs(){return PK_TABS.concat(actRole()==='admin'?[['setelan','Pengaturan']]:[])}
 function pkIkon(k,n){return typeof svg==='function'?svg(PK_IKON[k],n):''}
-function pkMenuHtml(){
- return '<div class="akd-tabs pk-tabs" role="tablist" aria-label="Menu PKL">'+pkTabs().map(function(x){var on=PK.tab===x[0];return '<button type="button" role="tab" data-act="pkl-tab" data-v="'+x[0]+'" aria-selected="'+on+'" aria-pressed="'+on+'">'+pkIkon(x[0],16)+'<span>'+x[1]+'</span></button>'}).join('')+'</div>';
-}
+function pkMenuData(){return {tab:PK.tab,daftar:pkTabs().map(function(x){return {k:x[0],l:x[1],ikon:pkIkon(x[0],16)}})}}
 /* tab aktif digeser ke tengah setelah layar digambar ulang */
-function pkTabTampak(){
- var bar=document.querySelector&&document.querySelector('.pk-tabs'),on=bar&&bar.querySelector('[aria-selected="true"]');
- if(on&&bar.scrollTo)bar.scrollTo({left:Math.max(0,on.offsetLeft-bar.offsetLeft-(bar.clientWidth-on.offsetWidth)/2)});
-}
 function pkTambah(k,label){return '<div class="row"><button type="button" class="btn small primary" data-act="pkl-new" data-k="'+k+'">+ '+esc(label)+'</button></div>'}
 function pkAksi(k,id){return '<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="pkl-edit" data-k="'+k+'" data-v="'+esc(id)+'">Ubah</button><button type="button" class="btn small danger" data-act="pkl-del" data-k="'+k+'" data-v="'+esc(id)+'">Hapus</button></div>'}
 function pkRingkasData(){
@@ -847,8 +832,7 @@ function pkStaffView(){
  if(PK.tab==='setelan'&&actRole()!=='admin')PK.tab='tempat';
  try{sessionStorage.setItem('pkTab',PK.tab)}catch(e){}
  var f={tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
- if(typeof requestAnimationFrame==='function')requestAnimationFrame(pkTabTampak);
- return pkMenuHtml()+f()+pkRingkas();
+ return pkReact('menu','pk-menu',pkMenuData)+f()+pkRingkas();
 }
 /* Guru hanya melihat bengkel yang dibimbingnya (ada penempatan siswa atas namanya) dan bengkel yang ia tambahkan sendiri. Admin melihat semua. */
 function pkTempatSaya(){
@@ -1161,17 +1145,17 @@ function pkSemesterTeks(k){var n=PK_SEMESTER[String(k||'').toUpperCase()];return
 function pkTingkatXII(kl){return /^\s*(XII|12)(?![IVX0-9])/i.test(String(kl||''))}
 /* Siswa XI ke bawah tidak ditawarkan; yang sudah punya penempatan tetap tampil. */
 function pkPeserta(u){return pkTingkatXII(u.kelas)||!!pkTugasSiswa(u.id)}
-function pkJudulHtml(){
+function pkJudulData(){
  var sk=typeof schNama==='function'?schNama():'',kd=typeof schKode==='function'?schKode():'',staf=isStaff();
  var d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;
  var tab=pkTabs().filter(function(x){return x[0]===PK.tab})[0]||PK_TABS[0];
- function pil(t,n){return '<span class="pill'+(n?' plain':'')+'">'+esc(t)+'</span>'}
- return '<div class="pk-judul"><div class="sechead akd-head"><span class="ico">'+pkIkon(staf?tab[0]:'saya',18)+'</span><div class="grow"><div class="akd-crumb">Praktik Kerja Lapangan</div><h2>'+(staf?tab[1]:'PKL saya')+'</h2></div></div>'+
-  '<div class="row akd-ctx">'+pil('Tahun ajaran '+y+'/'+(y+1)+(PK_SEMESTER[kd]?' · Semester '+pkSemesterTeks(kd):''))+(sk?pil(sk,1):'')+pil('Kelas XII',1)+(isLihat()?pil('Hanya lihat',1):'')+'</div></div>';
+ var pil=[{t:'Tahun ajaran '+y+'/'+(y+1)+(PK_SEMESTER[kd]?' · Semester '+pkSemesterTeks(kd):''),polos:false}];
+ if(sk)pil.push({t:sk,polos:true});pil.push({t:'Kelas XII',polos:true});if(isLihat())pil.push({t:'Hanya lihat',polos:true});
+ return {ikon:pkIkon(staf?tab[0]:'saya',18),judul:staf?tab[1]:'PKL saya',pil:pil};
 }
 function viewPkl(){
  if(!PK.loaded&&!PK.loading)setTimeout(pkLoad,0);
- var h=pkJudulHtml();
+ var h=isStaff()?pkReact('judul','pk-kepala',pkJudulData):pkReactMod('js/pkl-siswa-react.js','PklSiswa','judul','pk-kepala',pkJudulData);
  if(PK.err.length)h+='<div class="err">'+PK.err.map(esc).join('<br>')+(PK.err.some(function(e){return /collection|not found|could not be found/i.test(e)})?'<br>Koleksi PKL belum dibuat di Appwrite. Jalankan: node tools/setup-appwrite.mjs --only=pkl,pkl_catat,pkl_nilai':'')+'</div>';
  if(PK.mode==='form')return h+pkFormView();
  if(PK.mode==='absen'&&!isStaff())return h+pkAbsenView();
@@ -1457,13 +1441,10 @@ function pkPerluJurnal(sid){
  if(pkList('jurnal').some(function(x){return x.sid===sid&&x.tanggal===d}))return null;
  return {tugas:g,tempat:pkById('tempat',g.tempatId)};
 }
+function pkIngatData(){return {perlu:!!pkPerluJurnal(S.user.id),izin:typeof Notification!=='undefined'&&Notification.permission==='default'}}
 function pkIngatHtml(){
  if(!S.user||!pkTugasSiswa(S.user.id))return '';
- var p=pkPerluJurnal(S.user.id),izin=typeof Notification!=='undefined'&&Notification.permission==='default';
- return '<div class="card"><b>'+(p?'Jurnal hari ini belum diisi':'Pengingat jurnal')+'</b><div class="row" style="gap:8px;flex-wrap:wrap">'+
-  (p?'<button type="button" class="btn small primary" data-act="pkl-new" data-k="jurnal">Isi jurnal sekarang</button>':'')+
-  (izin?'<button type="button" class="btn small" data-act="pkl-ingat-izin">Aktifkan notifikasi</button>':'')+
-  '<button type="button" class="btn small" data-act="pkl-ingat-kal">Pasang pengingat di kalender HP</button></div></div>';
+ return pkReactMod('js/pkl-siswa-react.js','PklSiswa','ingat','pk-ingat',pkIngatData);
 }
 /* berkas kalender berulang pada hari kerja bengkel, di jam pulang, sampai PKL selesai */
 function pkIcs(g,tp,jadwal){
