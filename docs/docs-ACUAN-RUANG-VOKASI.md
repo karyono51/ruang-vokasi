@@ -39,3 +39,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - Tahap A selesai: struktur folder dan ErrorBoundary (lihat CHANGELOG).
 - Keamanan: penempatan PKL dikunci di server (koleksi `pkl_tugas`).
 - Belum: modul lain di luar PKL; akses database PKL: sudah di `js/pkl-repo.js`. Judul, menu tab, pengingat jurnal, alat lokasi dan PKS sudah React; logika masih JavaScript
+- Tahap B: skema Zod dokumen PKL (laporan saja); menunggu uji Vitest dan build di Termux.

@@ -1,3 +1,7 @@
+## 16 Des 2026 (18): React-TS tahap B, validasi data PKL
+- `react/src/features/pkl/skema.ts` (Zod 3.25.76) memeriksa dokumen PKL dari server. Hanya melaporkan (console, dan pemberitahuan untuk Admin); tidak ada data yang dibuang atau diubah.
+- Perlu `cd react && npm install && npm run lint && npm test && npm run build` sebelum up.sh.
+
 ## 16 Des 2026 (17): Perhitungan PKL ke TypeScript
 - Jarak, baca koordinat, dan aturan pengingat jurnal pindah ke `react/src/features/pkl/inti.ts` (dibangun menjadi `js/pkl-inti.js`), dengan uji Vitest.
 

@@ -33,3 +33,5 @@ export function perluJurnal(g: Tugas | null | undefined, hari: string, tipeAbsen
   if (tipeAbsen.includes('izin') || tipeAbsen.includes('sakit') || !tipeAbsen.includes('masuk')) return false;
   return !adaJurnal;
 }
+
+export { periksa } from './skema';

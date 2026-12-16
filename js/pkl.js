@@ -115,6 +115,13 @@ async function pkFlush(){
 var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc2';
 function pkIncBaca(){try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch(e){return null}}
 function pkIncTulis(o){try{localStorage.setItem(PK_INC,JSON.stringify(o))}catch(e){}}
+/* Validasi dokumen dari server (skema di react/src/features/pkl/skema.ts). Hanya melaporkan, data tetap dipakai. */
+function pkPeriksa(rows){
+ if(typeof PklInti==='undefined'||!PklInti.periksa)return;
+ var m=PklInti.periksa(rows);if(!m.length)return;
+ console.warn('PKL: dokumen tidak sesuai skema',m);
+ if(actRole()==='admin')toast(m.length+' data PKL tidak sesuai format. Data tetap ditampilkan.');
+}
 async function pkLoad(){
  if(PK.loading||!S.user)return;
  PK.loading=true;PK.err=[];
@@ -146,6 +153,7 @@ async function pkLoad(){
     }
     PK.D[k]=neu;
    });
+   pkPeriksa(rows);
    if(staf&&okCol.pkl===true&&okCol.pkl_tugas===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
     var ns=incOn?Object.assign({},inc.s):{},nowIso=new Date().toISOString();
     PK_KOLEKSI.forEach(function(c){ns[c]=mx[c]&&(!ns[c]||mx[c]>ns[c])?mx[c]:(ns[c]||nowIso)});
