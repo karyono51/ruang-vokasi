@@ -1,3 +1,12 @@
+## 16 Des 2026 (21): React-TS tahap D1, inti Alumni (belum dipasang ke layar)
+- Folder baru `react/src/features/alumni/`: `inti.ts` (status turunan, saringan, dasbor, nomor HP/NISN, pemetaan dokumen Appwrite), `Daftar.tsx` dan `Dasbor.tsx` (komponen React), `skema.ts` (Zod untuk koleksi `alumni`, hanya melaporkan).
+- Sengaja belum dipasang: `js/alumni.js`, index.html, dan bundel `js/` tidak berubah, jadi perilaku aplikasi sama persis. Pemasangan (D2) dilakukan setelah kesamaan terbukti.
+- Bukti kesamaan: `inti.test.tsx` menjalankan `js/alumni.js` yang lama dan membandingkan hasilnya dengan versi TypeScript pada 6 data contoh: konstanta, status turunan, saringan (8 kombinasi), tahun, persen, `alDariDoc`/`alKeDoc`, teks daftar (3 kasus), dan teks dasbor (3 filter tahun). Satu perbedaan ditemukan dan disengaja: bila `payload` rusak, versi lama membiarkan hp/email/tautan `undefined`, versi baru memberi teks kosong. Perbedaan lain: rata-rata aspek hanya menghitung angka (kode lama juga menerima teks angka).
+- `Pill` mendapat varian `dasar` (tanpa warna, seperti `.pill` polos) dan `bad`.
+- Tanpa dependensi baru. Lingkungan terpisah: `tsc` bersih, lint bersih, 21 uji lolos (6 berkas), build tiga bundel berhasil.
+- Belum dicoba: tampilan di peramban. Belum ada uji untuk formulir tracer, impor/ekspor Excel, pengingat WhatsApp (tetap di `js/alumni.js`).
+- Pasang: `cd react && npm run lint && npm test && npm run build`, lalu `up.sh`.
+
 ## 16 Des 2026 (20): React-TS tahap C, komponen bersama
 - Folder baru `react/src/components/ui/`: `TombolAksi` (nada biasa/utama/bahaya, ukuran kecil; atribut `data-*` untuk penangan di pkl.js diteruskan), `Pill` (+ `nadaPill` untuk nilai dari data luar, nilai tak dikenal jadi `plain`), `KeadaanKosong`, `PesanStatus`, `KeadaanGalat`.
 - Dipakai ulang di fitur PKL: Koreksi, Jurnal, Tugas, Nilai, Kunjungan, Cek, Tempat, Tempatkan, AbsenForm, Rangka (Ingat, Tombol, Draf), dan ErrorBoundary. Kelas CSS dan urutan atribut sama dengan markup lama, jadi tampilan dan klik tidak berubah.

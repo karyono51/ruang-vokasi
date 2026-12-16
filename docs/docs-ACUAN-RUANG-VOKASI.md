@@ -41,4 +41,5 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - Belum: modul lain di luar PKL; akses database PKL: sudah di `js/pkl-repo.js`. Judul, menu tab, pengingat jurnal, alat lokasi dan PKS sudah React; logika masih JavaScript
 - Tahap B selesai: skema Zod dokumen PKL (laporan saja); uji Vitest 8 dari 8 dan build lolos di Termux (16 Des 2026); lint bersih setelah perbaikan efek kamera Peta.
 - Tahap C selesai (lingkungan terpisah; uji di Termux menyusul): `react/src/components/ui/` berisi TombolAksi, Pill, KeadaanKosong, PesanStatus, KeadaanGalat, dipakai fitur PKL. Modal, Toast, ConfirmDialog menunggu konsumen pertama.
-- Berikutnya (usulan): Tahap D, modul Alumni dulu lalu Akademik.
+- Tahap D1 selesai (lingkungan terpisah): inti, komponen Daftar/Dasbor, dan skema Zod Alumni di `react/src/features/alumni/`, terbukti sama dengan `js/alumni.js` lewat uji perbandingan; belum dipasang ke layar.
+- Berikutnya (usulan): D2 pasang Daftar dan Dasbor Alumni lewat bundel malas `js/alumni-react.js` (daftar di `muat-malas`, pages.yml, vite config baru; React ikut di bundel ini, sekitar 200 KB, dimuat hanya saat menu Alumni dibuka), lalu formulir tracer; setelah itu Akademik.
