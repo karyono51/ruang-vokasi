@@ -1,3 +1,6 @@
+## 16 Des 2026 (17): Perhitungan PKL ke TypeScript
+- Jarak, baca koordinat, dan aturan pengingat jurnal pindah ke `react/src/features/pkl/inti.ts` (dibangun menjadi `js/pkl-inti.js`), dengan uji Vitest.
+
 ## 16 Des 2026 (16): Tombol formulir dan kartu draf PKL ke React
 - Simpan/Batal dan "Isian belum disimpan" kini komponen React.
 

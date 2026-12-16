@@ -1,6 +1,7 @@
 // Uji alat koordinat Tempat PKL: tempel angka/tautan Maps, saringan "belum berkoordinat", isian cepat
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const inti = fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8');
 const potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 const pesan = [], disimpan = [];
 const T = { t1: { id: 't1', nama: 'Bengkel A' }, t2: { id: 't2', nama: 'Bengkel B', lat: -6.9, lng: 107.6 } };
@@ -8,7 +9,7 @@ const PK = { kq: {}, flt: {} };
 const c = { PK, isLihat: () => false, toast: m => pesan.push(m), render() {}, pkById: (k, id) => T[id],
   pkPut: async (k, o) => { disimpan.push(o); return true; }, esc: x => String(x) };
 vm.createContext(c);
-vm.runInContext(potong('function pkLokTempel(', 'function pkLeaflet(') + potong('function pkTempatBerkoordinat', 'function pkTempatBerkoordinat') + 'function pkTempatBerkoordinat(tp){return !!(tp&&tp.lat&&tp.lng&&!isNaN(+tp.lat)&&!isNaN(+tp.lng))}', c);
+vm.runInContext(inti + '\n' + potong('function pkLokTempel(', 'function pkLeaflet(') + potong('function pkTempatBerkoordinat', 'function pkTempatBerkoordinat') + 'function pkTempatBerkoordinat(tp){return !!(tp&&tp.lat&&tp.lng&&!isNaN(+tp.lat)&&!isNaN(+tp.lng))}', c);
 
 const eq = (v, h) => assert.strictEqual(JSON.stringify(c.pkLokTempel(v)), JSON.stringify(h), String(v));
 eq('-6.9175, 107.6191', [-6.9175, 107.6191]);

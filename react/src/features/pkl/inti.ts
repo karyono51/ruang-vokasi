@@ -1,0 +1,35 @@
+// Perhitungan murni PKL (tanpa DOM dan tanpa data global). Dibangun menjadi js/pkl-inti.js, dimuat sebelum pkl.js.
+
+/** Jarak dua koordinat dalam meter (haversine). */
+export function jarak(a: number, b: number, c: number, d: number): number {
+  const R = 6371000, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
+  const h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(h))));
+}
+
+/** "-6.9175, 107.6191" atau tautan Google Maps lengkap menjadi [lintang, bujur]; null bila tidak terbaca. */
+export function lokTempel(v: unknown): [number, number] | null {
+  let t = String(v || '').replace(/[()]/g, '').trim();
+  const h = /https?:\/\/\S+/i.exec(t);
+  if (h) t = h[0];
+  let m: RegExpExecArray | null = null;
+  if (/^https?:\/\//i.test(t)) {
+    let u = t;
+    try { u = decodeURIComponent(t); } catch { /* tautan tidak utuh: pakai apa adanya */ }
+    m = /!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/.exec(u)
+      || /@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/.exec(u)
+      || /[?&](?:q|ll|query|center|destination)=(-?\d{1,2}(?:\.\d+)?)[,+](-?\d{1,3}(?:\.\d+)?)/.exec(u);
+  } else m = /^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(t);
+  if (!m) return null;
+  const la = +m[1].replace(',', '.'), ln = +m[2].replace(',', '.');
+  return Math.abs(la) <= 90 && Math.abs(ln) <= 180 ? [la, ln] : null;
+}
+
+type Tugas = { status?: string; mulai?: string; selesai?: string };
+
+/** Jurnal perlu diingatkan: PKL aktif hari ini, sudah absen masuk, tidak izin/sakit, belum ada jurnal. */
+export function perluJurnal(g: Tugas | null | undefined, hari: string, tipeAbsen: string[], adaJurnal: boolean): boolean {
+  if (!g || g.status !== 'aktif' || (g.mulai && hari < g.mulai) || (g.selesai && hari > g.selesai)) return false;
+  if (tipeAbsen.includes('izin') || tipeAbsen.includes('sakit') || !tipeAbsen.includes('masuk')) return false;
+  return !adaJurnal;
+}

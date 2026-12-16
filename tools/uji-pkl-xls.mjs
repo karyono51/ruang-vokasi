@@ -48,7 +48,7 @@ function boot(opt = {}) {
   };
   ctx.XLSX = XLSX;
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n' + baca('js/pkl-xls.js') + '\n;this.PK=PK;this.PKX=PKX;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n' + baca('js/pkl-xls.js') + '\n;this.PK=PK;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkximp: '' }, files: [f], value: 'x' } }));
   return { ctx, log, hs, store, dbDocs, klik, ubah };
@@ -222,6 +222,6 @@ async function siap(opt = {}, data = []) {
     const t = baca('js/' + fl); nama.forEach((n) => { if (new RegExp('(?:^|[;\\n])\\s*(?:async\\s+)?(?:function|var|let|const)\\s+' + n + '\\b').test(t)) bentrok.push(fl + ':' + n); });
   }
   T('nama global pkl-xls.js (pkx*, PKX*) tidak bentrok dengan berkas lain', nama.length > 20 && bentrok.length === 0, bentrok);
-  T('pkl.js hanya memanggil pkxBar bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxBar==='function'\?pkxBar\(\):''/.test((baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'))));
+  T('pkl.js hanya memanggil pkxBar bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxBar==='function'\?pkxBar\(\):''/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'))));
   console.log(`\nUji PKL Excel: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);
 })();

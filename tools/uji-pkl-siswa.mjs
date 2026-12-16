@@ -33,7 +33,7 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   return { ctx, log, hs, store, dbDocs, klik };
 }

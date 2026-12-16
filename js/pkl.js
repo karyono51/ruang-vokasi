@@ -192,7 +192,7 @@ function pkTugasSiswa(sid){var L=pkList('tugas').filter(function(t){return t.sid
 function pkNm(o){var u=pkUser(o.sid);return (u&&u.nama)||o.nama||'(siswa tidak ditemukan)'}
 function pkKl(o){var u=pkUser(o.sid);return (u&&u.kelas)||o.kelas||''}
 function pkTempatNama(id){var t=pkById('tempat',id);return t?t.nama:'(tempat dihapus)'}
-function pkJarak(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return Math.round(2*R*Math.asin(Math.min(1,Math.sqrt(h))))}
+function pkJarak(a,b,c,d){return PklInti.jarak(a,b,c,d)}
 function pkPksStatus(t){
  if(!t.pks&&!t.pksMitra)return ['bad','Perjanjian belum diisi'];
  if(t.pksSelesai&&t.pksSelesai<pkToday())return ['bad','Perjanjian berakhir'];
@@ -474,17 +474,7 @@ function pkLokGps(){
 }
 /* "-6.9175, 107.6191" atau tautan Google Maps lengkap (…@-6.9,107.6,17z, …!3d-6.9!4d107.6, ?q=-6.9,107.6) di kolom Lintang dipecah otomatis ke Lintang dan Bujur.
    Tautan pendek (maps.app.goo.gl) tidak bisa dibaca dari peramban: pkLokPendek memberi tahu agar koordinatnya disalin dari Maps. */
-function pkLokTempel(v){
- var t=String(v||'').replace(/[()]/g,'').trim(),m=null,h=/https?:\/\/\S+/i.exec(t);
- if(h)t=h[0];
- if(/^https?:\/\//i.test(t)){
-  var u=t;try{u=decodeURIComponent(t)}catch(e){}
-  m=/!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/.exec(u)||/@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/.exec(u)||/[?&](?:q|ll|query|center|destination)=(-?\d{1,2}(?:\.\d+)?)[,+](-?\d{1,3}(?:\.\d+)?)/.exec(u);
- }else m=/^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(t);
- if(!m)return null;
- var la=+m[1].replace(',','.'),ln=+m[2].replace(',','.');
- return Math.abs(la)<=90&&Math.abs(ln)<=180?[la,ln]:null;
-}
+function pkLokTempel(v){return PklInti.lokTempel(v)}
 function pkLokPendek(v){return /https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(v||''))}
 /* tautan pendek dibaca lewat fungsi foto-drive */
 function pkLokBuka(v){
@@ -1441,12 +1431,9 @@ async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
    Tanpa server push: spanduk di halaman PKL, notifikasi selagi aplikasi masih terbuka, dan pengingat kalender HP (jalan walau aplikasi ditutup). */
 function pkJamPulang(tp){var m=/(\d{1,2})[.:](\d{2})\s*$/.exec(String(tp&&tp.jam||''));return m&&+m[1]<24&&+m[2]<60?('0'+m[1]).slice(-2)+':'+m[2]:'16:00'}
 function pkPerluJurnal(sid){
- var g=pkTugasSiswa(sid),d=pkToday();
- if(!g||g.status!=='aktif'||(g.mulai&&d<g.mulai)||(g.selesai&&d>g.selesai))return null;
- var A=pkList('absen').filter(function(x){return x.sid===sid&&x.tanggal===d&&!x.uji}),ada=function(t){return A.some(function(x){return x.tipe===t})};
- if(ada('izin')||ada('sakit')||!ada('masuk'))return null;
- if(pkList('jurnal').some(function(x){return x.sid===sid&&x.tanggal===d}))return null;
- return {tugas:g,tempat:pkById('tempat',g.tempatId)};
+ var g=pkTugasSiswa(sid),d=pkToday(),sama=function(x){return x.sid===sid&&x.tanggal===d};
+ var tipe=pkList('absen').filter(function(x){return sama(x)&&!x.uji}).map(function(x){return x.tipe});
+ return PklInti.perluJurnal(g,d,tipe,pkList('jurnal').some(sama))?{tugas:g,tempat:pkById('tempat',g.tempatId)}:null;
 }
 function pkIngatData(){return {perlu:!!pkPerluJurnal(S.user.id),izin:typeof Notification!=='undefined'&&Notification.permission==='default'}}
 function pkIngatHtml(){
