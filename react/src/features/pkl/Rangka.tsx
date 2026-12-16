@@ -1,3 +1,4 @@
+import TombolAksi from '../../components/ui/TombolAksi';
 import { useLayoutEffect, useRef } from 'react';
 
 // Rangka layar PKL: judul, menu tab, pengingat jurnal. Klik ditangani delegasi data-act di pkl.js.
@@ -27,9 +28,9 @@ export function Menu({ tab, daftar }: DataMenu) {
 
 export function Ingat({ perlu, izin }: DataIngat) {
   return <div className="card"><b>{perlu ? 'Jurnal hari ini belum diisi' : 'Pengingat jurnal'}</b><div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-    {perlu && <button type="button" className="btn small primary" data-act="pkl-new" data-k="jurnal">Isi jurnal sekarang</button>}
-    {izin && <button type="button" className="btn small" data-act="pkl-ingat-izin">Aktifkan notifikasi</button>}
-    <button type="button" className="btn small" data-act="pkl-ingat-kal">Pasang pengingat di kalender HP</button>
+    {perlu && <TombolAksi kecil nada="utama" data-act="pkl-new" data-k="jurnal">Isi jurnal sekarang</TombolAksi>}
+    {izin && <TombolAksi kecil data-act="pkl-ingat-izin">Aktifkan notifikasi</TombolAksi>}
+    <TombolAksi kecil data-act="pkl-ingat-kal">Pasang pengingat di kalender HP</TombolAksi>
   </div></div>;
 }
 
@@ -38,14 +39,14 @@ export type DataDraf = { nama: string; jam: string };
 
 export function Tombol({ aksi, label, sibuk, pesan }: DataTombol) {
   return <><div className="row pk-aksi" style={{ gap: 8, flexWrap: 'wrap' }}>
-    <button type="button" className="btn primary" data-act={aksi} disabled={sibuk}>{sibuk ? 'Menyimpan…' : label}</button>
-    <button type="button" className="btn" data-act="pkl-cancel" disabled={sibuk}>Batal</button>
+    <TombolAksi nada="utama" data-act={aksi} disabled={sibuk}>{sibuk ? 'Menyimpan…' : label}</TombolAksi>
+    <TombolAksi data-act="pkl-cancel" disabled={sibuk}>Batal</TombolAksi>
   </div>{pesan && <div className="err">{pesan}</div>}</>;
 }
 
 export function Draf({ nama, jam }: DataDraf) {
   return <div className="card"><b>Isian belum disimpan</b><div className="note">{nama}{jam && ` · ${jam}`}</div><div className="row" style={{ gap: 8 }}>
-    <button type="button" className="btn primary" data-act="pkl-draf-lanjut">Lanjutkan</button>
-    <button type="button" className="btn" data-act="pkl-draf-buang">Buang</button>
+    <TombolAksi nada="utama" data-act="pkl-draf-lanjut">Lanjutkan</TombolAksi>
+    <TombolAksi data-act="pkl-draf-buang">Buang</TombolAksi>
   </div></div>;
 }

@@ -1,3 +1,4 @@
+import { KeadaanGalat } from '../components/ui/Keadaan';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 type Props = { children: ReactNode };
@@ -23,9 +24,9 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (!this.state.galat) return this.props.children;
     return (
-      <div role="alert" style={{ padding: '12px', border: '1px solid #c0392b', borderRadius: '8px' }}>
+      <KeadaanGalat>
         Bagian ini gagal ditampilkan. Muat ulang halaman, atau ketuk Perbarui aplikasi bila masih terjadi.
-      </div>
+      </KeadaanGalat>
     );
   }
 }

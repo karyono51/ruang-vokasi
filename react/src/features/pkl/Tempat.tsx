@@ -1,3 +1,6 @@
+import Pill, { nadaPill } from '../../components/ui/Pill';
+import { KeadaanKosong } from '../../components/ui/Keadaan';
+import TombolAksi from '../../components/ui/TombolAksi';
 export type BarisTempat = {
   id: string; nama: string; bidang: string; alamat: string; instruktur: string; instrTelp: string; jam: string; hari: string;
   pks: [string, string]; jumlah: string; info: string; fasilitas: string; monitor: string; perluMonitor: boolean;
@@ -5,11 +8,11 @@ export type BarisTempat = {
 };
 export type DataTempat = { tempat: BarisTempat[]; kosong: string };
 
-const Pil = ({ c, t }: { c: string; t: string }) => <span className={'pill ' + c}>{t}</span>;
+const Pil = ({ c, t }: { c: string; t: string }) => <Pill nada={nadaPill(c)}>{t}</Pill>;
 
 // Tombol memakai data-act, jadi tetap ditangani penangan klik di pkl.js
 export default function Tempat({ tempat, kosong }: DataTempat) {
-  if (!tempat.length) return <div className="note">{kosong}</div>;
+  if (!tempat.length) return <KeadaanKosong>{kosong}</KeadaanKosong>;
   return <>{tempat.map(t => (
     <div key={t.id} style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
       <div className="note">
@@ -27,10 +30,10 @@ export default function Tempat({ tempat, kosong }: DataTempat) {
           <div className="row" style={{ gap: 6, marginTop: 6 }}>
             <input type="text" autoComplete="off" data-pkkoord={t.id} defaultValue={t.isi} style={{ flex: 1, minWidth: 0 }}
               placeholder="Tempel koordinat atau tautan Google Maps" aria-label={'Koordinat ' + t.nama} />
-            <button type="button" className="btn small primary" data-act="pkl-koord-simpan" data-v={t.id}>Simpan</button>
+            <TombolAksi kecil nada="utama" data-act="pkl-koord-simpan" data-v={t.id}>Simpan</TombolAksi>
           </div>
         )}
-        {t.surat && <><br /><button type="button" className="btn small" data-act="pkl-surat-lihat" data-v={t.id}>Surat perjanjian (PDF)</button></>}
+        {t.surat && <><br /><TombolAksi kecil data-act="pkl-surat-lihat" data-v={t.id}>Surat perjanjian (PDF)</TombolAksi></>}
       </div>
       <div dangerouslySetInnerHTML={{ __html: t.aksi }} />
     </div>

@@ -1,3 +1,12 @@
+## 16 Des 2026 (20): React-TS tahap C, komponen bersama
+- Folder baru `react/src/components/ui/`: `TombolAksi` (nada biasa/utama/bahaya, ukuran kecil; atribut `data-*` untuk penangan di pkl.js diteruskan), `Pill` (+ `nadaPill` untuk nilai dari data luar, nilai tak dikenal jadi `plain`), `KeadaanKosong`, `PesanStatus`, `KeadaanGalat`.
+- Dipakai ulang di fitur PKL: Koreksi, Jurnal, Tugas, Nilai, Kunjungan, Cek, Tempat, Tempatkan, AbsenForm, Rangka (Ingat, Tombol, Draf), dan ErrorBoundary. Kelas CSS dan urutan atribut sama dengan markup lama, jadi tampilan dan klik tidak berubah.
+- Uji baru `ui.test.tsx` (4 uji, tanpa dependensi baru: `renderToStaticMarkup`) membandingkan markup komponen dengan markup lama.
+- Tanpa dependensi baru. Hasil di lingkungan terpisah: `tsc` bersih, lint bersih, 12 uji lolos (4 berkas), build berhasil untuk tiga bundel.
+- Belum dibuat (sengaja): Modal, Toast, ConfirmDialog, Drawer, DataTable. Belum ada layar yang memakainya; ditambahkan saat konsumen pertama ada, agar tidak jadi kode mati.
+- Belum dicoba: tampilan di peramban HP.
+- Pasang: `cd react && npm run lint && npm test && npm run build`, lalu `up.sh`.
+
 ## 16 Des 2026 (19): React-TS tahap B selesai diuji, peringatan lint dibereskan
 - Hasil di Termux (16 Des 2026): `npm run lint` 0 galat dan 1 peringatan, `npm test` 8 dari 8 lolos (3 berkas), `npm run build` berhasil untuk tiga bundel.
 - Peringatan `react-hooks/exhaustive-deps` di `Peta.tsx` (efek kamera) dibereskan dengan `useEffectEvent` (React 19.2): isi terbaru dibaca tanpa membuat kamera berpindah tiap render; kamera tetap hanya bergerak saat `kunci` berubah. Perilaku peta tidak berubah.

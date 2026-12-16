@@ -1,3 +1,5 @@
+import { PesanStatus } from '../../components/ui/Keadaan';
+import TombolAksi from '../../components/ui/TombolAksi';
 import { useState } from 'react';
 type Pilihan = { id: string; nama: string; sisa?: number | null };
 export type DataTempatkan = {
@@ -24,8 +26,8 @@ export default function Tempatkan({ hariIni, siswa, bengkel, guru, simpan }: Dat
     setPesan(await simpan(dipilih, f.tempat, f.guru, f.mulai, f.selesai));
     setSibuk(false);
   };
-  if (!buka) return <div className="pp"><button type="button" className="btn small" onClick={() => setBuka(true)}>
-    Penempatan cepat ({siswa.length} belum ditempatkan)</button></div>;
+  if (!buka) return <div className="pp"><TombolAksi kecil onClick={() => setBuka(true)}>
+    Penempatan cepat ({siswa.length} belum ditempatkan)</TombolAksi></div>;
   return (
     <div className="pp pp-kotak">
       <label className="f">Bengkel<select value={f.tempat} onChange={ubah('tempat')}><option value="">(pilih bengkel)</option>
@@ -36,17 +38,17 @@ export default function Tempatkan({ hariIni, siswa, bengkel, guru, simpan }: Dat
       <label className="f">Selesai PKL<input type="date" value={f.selesai} onChange={ubah('selesai')} /></label>
       {daftarKelas.length > 1 && <label className="f">Rombel<select value={aktif} onChange={e => setKelas(e.target.value)}>
         <option value="">Semua rombel</option>{daftarKelas.map(k => <option key={k} value={k}>{k || '(tanpa rombel)'}</option>)}</select></label>}
-      {tampil.length > 0 && <button type="button" className="btn small" onClick={pilihSemua}>{semua ? 'Batalkan pilihan' : `Pilih semua (${tampil.length})`}</button>}
+      {tampil.length > 0 && <TombolAksi kecil onClick={pilihSemua}>{semua ? 'Batalkan pilihan' : `Pilih semua (${tampil.length})`}</TombolAksi>}
       <div className="pp-daftar">
         {tampil.map(s => <label key={s.id}><input type="checkbox" checked={pilih.includes(s.id)}
           onChange={e => setPilih(e.target.checked ? [...pilih, s.id] : pilih.filter(x => x !== s.id))} />{s.nama} <small>{s.kelas}</small></label>)}
         {siswa.length === 0 && <p className="note">Semua siswa sudah ditempatkan.</p>}
       </div>
-      {pesan && <p className="note" role="status">{pesan}</p>}
+      {pesan && <PesanStatus>{pesan}</PesanStatus>}
       <div className="pp-status">
-        <button type="button" className="btn primary" disabled={sibuk || !dipilih.length} onClick={kirim}>
-          {sibuk ? 'Menyimpan…' : `Tempatkan ${dipilih.length} siswa`}</button>
-        <button type="button" className="btn" onClick={() => setBuka(false)}>Tutup</button>
+        <TombolAksi nada="utama" disabled={sibuk || !dipilih.length} onClick={kirim}>
+          {sibuk ? 'Menyimpan…' : `Tempatkan ${dipilih.length} siswa`}</TombolAksi>
+        <TombolAksi onClick={() => setBuka(false)}>Tutup</TombolAksi>
       </div>
     </div>
   );

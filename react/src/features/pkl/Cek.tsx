@@ -1,9 +1,10 @@
+import { KeadaanKosong } from '../../components/ui/Keadaan';
 export type BarisCek = { sid: string; nama: string; tempat: string; items: boolean[] };
 export type DataCek = { siswa: BarisCek[]; daftar: [string, string][]; kosong: string };
 
 // Kotak centang memakai data-pkcek, disimpan oleh penangan 'change' di pkl.js
 export default function Cek({ siswa, daftar, kosong }: DataCek) {
-  if (!siswa.length) return <div className="note">{kosong}</div>;
+  if (!siswa.length) return <KeadaanKosong>{kosong}</KeadaanKosong>;
   return <>{siswa.map(s => {
     const n = s.items.filter(Boolean).length;
     return (

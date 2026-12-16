@@ -1,9 +1,11 @@
+import { KeadaanKosong } from '../../components/ui/Keadaan';
+import TombolAksi from '../../components/ui/TombolAksi';
 export type BarisJurnal = { id: string; tanggal: string; unit: string; nama: string; uraian: string; cat: string; diketahui: string; terkirim: boolean; foto: string };
 export type DataJurnal = { jurnal: BarisJurnal[]; kosong: string };
 
 // Tombol memakai data-act, jadi tetap ditangani penangan klik di pkl.js
 export default function Jurnal({ jurnal, kosong }: DataJurnal) {
-  if (!jurnal.length) return <div className="note">{kosong}</div>;
+  if (!jurnal.length) return <KeadaanKosong>{kosong}</KeadaanKosong>;
   return <>{jurnal.map(j => (
     <div key={j.id} style={{ padding: '6px 0', borderTop: '1px solid var(--line)' }}>
       <div className="pk-row">
@@ -16,8 +18,8 @@ export default function Jurnal({ jurnal, kosong }: DataJurnal) {
         </div>
       </div>
       <div className="row" style={{ gap: 6 }}>
-        <button type="button" className="btn small" data-act="pkl-edit" data-k="jurnalcat" data-v={j.id}>Beri catatan</button>
-        <button type="button" className="btn small danger" data-act="pkl-del" data-k="jurnal" data-v={j.id}>Hapus</button>
+        <TombolAksi kecil data-act="pkl-edit" data-k="jurnalcat" data-v={j.id}>Beri catatan</TombolAksi>
+        <TombolAksi kecil nada="bahaya" data-act="pkl-del" data-k="jurnal" data-v={j.id}>Hapus</TombolAksi>
       </div>
     </div>
   ))}</>;

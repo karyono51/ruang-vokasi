@@ -1,8 +1,9 @@
+import { KeadaanKosong } from '../../components/ui/Keadaan';
 export type BarisKunjungan = { id: string; tanggal: string; tempat: string; daring: boolean; guru: string; temuan: string; tindak: string; aksi: string };
 export type DataKunjungan = { kunjungan: BarisKunjungan[]; kosong: string };
 
 export default function Kunjungan({ kunjungan, kosong }: DataKunjungan) {
-  if (!kunjungan.length) return <div className="note">{kosong}</div>;
+  if (!kunjungan.length) return <KeadaanKosong>{kosong}</KeadaanKosong>;
   return <>{kunjungan.map(k => (
     <div key={k.id} style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
       <div className="note">

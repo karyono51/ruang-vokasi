@@ -40,4 +40,5 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - Keamanan: penempatan PKL dikunci di server (koleksi `pkl_tugas`).
 - Belum: modul lain di luar PKL; akses database PKL: sudah di `js/pkl-repo.js`. Judul, menu tab, pengingat jurnal, alat lokasi dan PKS sudah React; logika masih JavaScript
 - Tahap B selesai: skema Zod dokumen PKL (laporan saja); uji Vitest 8 dari 8 dan build lolos di Termux (16 Des 2026); lint bersih setelah perbaikan efek kamera Peta.
-- Berikutnya (usulan, belum dikerjakan): Tahap C komponen bersama (Button, Modal, Toast, EmptyState, ErrorState, ConfirmDialog).
+- Tahap C selesai (lingkungan terpisah; uji di Termux menyusul): `react/src/components/ui/` berisi TombolAksi, Pill, KeadaanKosong, PesanStatus, KeadaanGalat, dipakai fitur PKL. Modal, Toast, ConfirmDialog menunggu konsumen pertama.
+- Berikutnya (usulan): Tahap D, modul Alumni dulu lalu Akademik.

@@ -1,3 +1,4 @@
+import TombolAksi from '../../components/ui/TombolAksi';
 // Layar Absen PKL milik siswa. Kamera, GPS, validasi, dan pengiriman tetap di js/pkl.js; komponen ini hanya menggambar isian.
 // Ketikan catatan dibaca penangan 'input' di pkl.js lewat data-pkl="cat". Isian tak terkontrol, jadi key=sesi dipakai agar
 // tiap sesi absen baru mulai dari kolom kosong (komponen dipakai ulang antarlayar).
@@ -11,8 +12,8 @@ function Isi(d: DataAbsenForm) {
   return (
     <div className="card"><b>Absen PKL</b>
       <div className="row pk-aksi" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="btn primary" data-act="pkl-absen-kirim" disabled={d.kirim || !!d.kunci[d.tipe]}>{d.tombolKirim}</button>
-        <button type="button" className="btn" data-act="pkl-cancel" disabled={d.kirim}>Batal</button>
+        <TombolAksi nada="utama" data-act="pkl-absen-kirim" disabled={d.kirim || !!d.kunci[d.tipe]}>{d.tombolKirim}</TombolAksi>
+        <TombolAksi data-act="pkl-cancel" disabled={d.kirim}>Batal</TombolAksi>
       </div>
       {d.pesan && <div className="err">{d.pesan}</div>}
       <div className="note">{d.tanggal} · {d.jam}{d.tempat && ` · ${d.tempat}`}</div>
@@ -23,14 +24,14 @@ function Isi(d: DataAbsenForm) {
       <div className="pk-row">
         {d.foto ? <img className="pk-pv" src={d.foto} alt="Selfie absen" /> : <div className="pk-pv pk-kosong">{d.kosong}</div>}
         <div style={{ display: 'grid', gap: 8 }}>
-          <button type="button" className="btn primary" data-act="pkl-selfie" disabled={d.kirim}>
-            <span dangerouslySetInnerHTML={{ __html: d.ikonKamera }} /> {d.tombol}</button>
+          <TombolAksi nada="utama" data-act="pkl-selfie" disabled={d.kirim}>
+            <span dangerouslySetInnerHTML={{ __html: d.ikonKamera }} /> {d.tombol}</TombolAksi>
           <input type="file" accept="image/*" capture="user" data-pklfoto="" hidden />
         </div>
       </div>
       <div className="note">
         {d.lokasi}{d.jarak != null && ` Jarak ke tempat PKL ±${d.jarak} m.`}{' '}
-        <button type="button" className="btn small" data-act="pkl-gps" disabled={d.kirim}>Muat ulang lokasi</button>
+        <TombolAksi kecil data-act="pkl-gps" disabled={d.kirim}>Muat ulang lokasi</TombolAksi>
         {d.zona && <><br />{d.zona}</>}
       </div>
       <label className="f">{d.labelCat}<textarea rows={2} data-pkl="cat" defaultValue={d.cat} /></label>
