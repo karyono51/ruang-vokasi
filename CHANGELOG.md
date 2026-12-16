@@ -1,3 +1,7 @@
+## 16 Des 2026 (11): Lapisan repository PKL
+- `js/pkl-repo.js` baru: peta koleksi, kueri muat, dan pembuatan dokumen dipindah dari `js/pkl.js`. Perilaku tidak berubah.
+- Belum dipindah: kirim, ubah, dan hapus (`pkRemote`, `pkDel`).
+
 ## 16 Des 2026 (10): Penempatan dikunci di server
 - Penempatan pindah ke koleksi `pkl_tugas`: hanya label `admin`, `hubinmedina`, `hubindarulfatwa` yang boleh menulis. Entri `tugas` di koleksi `pkl` disimpan sebagai cadangan dan tidak dibaca lagi.
 - Pasang berurutan: `setup-appwrite.mjs --only=pkl_tugas`, `label-sekolah.mjs --terapkan`, `pindah-tugas.mjs --terapkan`, `up.sh`, lalu pasang ulang fungsi `foto-drive`.

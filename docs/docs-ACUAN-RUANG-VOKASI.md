@@ -38,4 +38,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - Sudah React-TS: Peta PKL, Kehadiran bulanan, Penempatan cepat, Ringkasan PKL, Pengaturan PKL, Koreksi absen.
 - Tahap A selesai: struktur folder dan ErrorBoundary (lihat CHANGELOG).
 - Keamanan: penempatan PKL dikunci di server (koleksi `pkl_tugas`).
-- Belum: modul lain di luar PKL; akses database PKL masih di `js/pkl.js`.
+- Belum: modul lain di luar PKL; akses database PKL: baca dan buat sudah di `js/pkl-repo.js`; kirim, ubah, hapus masih di `js/pkl.js`.

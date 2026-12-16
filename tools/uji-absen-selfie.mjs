@@ -430,7 +430,7 @@ console.log('Hemat kuota baca (siswa)');
  T('tanggal berganti: segera membaca lagi walau jeda belum habis',calls.some(x=>x.col==='pkl_catat'),calls.length);
  calls.length=0;await X.muat(true);
  T('muat paksa (force) tetap membaca',calls.some(x=>x.col==='pkl_catat'),calls.length);
- const sp=fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8');
+ const sp=(fs.readFileSync(new URL('../js/pkl-repo.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'));
  T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',/\['pkl_catat',\[Q\.equal\('sid',\[me\]\),Q\.equal\('jenis',\['absen','jurnal'\]\)\]\]/.test(sp),null);
  T('pkLoad siswa tidak mengosongkan absen kelas dan setelan kelas yang dimuat absen-selfie.js',/if\(!staf&&\(k==='absenkelas'\|\|k==='selfiekelas'\)\)return;/.test(sp),null);
  ctx.Cloud={on:false};

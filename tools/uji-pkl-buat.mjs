@@ -1,7 +1,7 @@
 /* Uji pkBuat (js/pkl.js): izin dokumen yang dibuat staf dari aplikasi. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
-const blok = src.slice(src.indexOf('async function pkBuat('), src.indexOf('async function pkRemote'));
+const src = (fs.readFileSync(new URL('../js/pkl-repo.js', import.meta.url), 'utf8') + '/* pkl.js-mulai */');
+const blok = src.slice(src.indexOf('async function pkBuat('), src.indexOf('/* pkl.js-mulai */'));
 const ar = (x) => JSON.parse(JSON.stringify(x));
 let panggil = [], tolakDenganLabel = false, tolakSemua = false;
 const R = { label: (l) => 'label:' + l, user: (u) => 'user:' + u };

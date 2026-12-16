@@ -34,7 +34,7 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + baca('js/pkl.js') + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   return { ctx, log, hs, store, dbDocs, klik };
 }
@@ -492,7 +492,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   }
   console.log('Semua <select> PKL lewat pembangun yang sama');
   {
-    const src = baca('js/pkl.js');
+    const src = (baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'));
     T('pkl.js tidak merakit <select> manual: semua lewat bpSelect/bpField (js/komponen.js)', (src.match(/'<select/g) || []).length === 0, (src.match(/'<select/g) || []).length);
     T('komponen.js punya tepat satu perakit <select>', (baca('js/komponen.js').match(/'<select/g) || []).length === 1);
     const x = boot().ctx;
