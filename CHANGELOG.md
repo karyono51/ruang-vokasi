@@ -1,3 +1,8 @@
+## 16 Des 2026 (7): Nama situs di Google
+- Hasil Google masih menampilkan "GitHub" sebagai nama situs. Ditambah `karyono51.github.io` sebagai alternateName terakhir (cadangan yang disarankan Google bila nama pilihan belum dipakai).
+- tools/bangun-seo.mjs kini mempertahankan canonical, hreflang, dan og:url beranda di akar domain, serta tidak lagi memasukkan /ruang-vokasi/ ke sitemap (sebelumnya menjalankannya mengembalikan setelan lama).
+- Setelah up.sh, jalankan `sh tools/akar.sh` agar halaman depan akar ikut diperbarui.
+
 ## 16 Des 2026 (6): PKL bagian 3: cek izin dari sisi server
 - Baru: `node tools/cek-izin-guru.mjs --email=guru@... --akun=<ID akun>` masuk sebagai akun itu lewat REST dan menghitung dokumen pkl_catat dan pkl_nilai yang benar-benar terbaca (bukan penyaring tampilan). Dengan --akun, dokumen siswa di luar bimbingan dihitung sebagai kebocoran (keluar dengan kode 2).
 - tools/kunci-pkl.mjs kini menampilkan izin koleksi lengkap dan memperingatkan bila masih terbuka untuk `any` atau `users`.

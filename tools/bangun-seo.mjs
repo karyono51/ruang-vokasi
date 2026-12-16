@@ -428,7 +428,7 @@ fs.writeFileSync(path.join(root, 'business-center.html'), bcStatis());
 fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + 'sitemap.xml\n');
 
 /* sitemap.xml: beranda, tentang, semua panduan (404.html sengaja tidak ada) */
-const urls = [BASE, BASE + 'tefa.html', BASE + 'business-center.html', BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
+const urls = [BASE + 'tefa.html', BASE + 'business-center.html', BASE + 'tentang.html', ...PAGES.map((p) => BASE + p[0]), ...PINTU.map((p) => BASE + p[0] + '/')];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => ` <url><loc>${u}</loc><lastmod>${[BASE, BASE + 'tefa.html', BASE + 'business-center.html', BASE + 'tentang.html'].includes(u) ? TGL2 : TGL}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
 /* index.html: kepala SEO, JSON-LD (penulis, FAQ, daftar panduan, halaman) dan isi <noscript> disamakan dengan data di atas. Aman dijalankan berulang */
@@ -439,11 +439,11 @@ function patchIndex() {
   const desk = 'Platform belajar SMK untuk LKPD digital, praktik, UKK, ujian CBT, PKL, dan portofolio, plus Ruang TeFa dan Business Center Otomotif.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
   if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
-  h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }) + '\n');
+  h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }).replace(/(rel="canonical" href=|hreflang="(?:id|x-default)" href=|og:url" content=)"[^"]*"/g, '$1"https://karyono51.github.io/"') + '\n'); /* aplikasi menunjuk ke halaman depan di akar domain */
   const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h);
   const j = JSON.parse(m[1]);
   const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage', 'HighSchool'].includes(x['@type']));
-  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { alternateName: ['Ruang Vokasi SMK', 'RuangVokasi', 'Ruang Vokasi Teknik Sepeda Motor'], description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
+  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { alternateName: ['Ruang Vokasi SMK', 'RuangVokasi', 'Ruang Vokasi Teknik Sepeda Motor', 'karyono51.github.io'], description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
   const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
   g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL2, author: { '@id': PERSON_ID } },
