@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sisipCsp } from './csp.mjs';
 import { gabungHtml, gabungSw, BUNDEL } from './gabung.mjs';
+import { sisipPratata } from './pratata.mjs';
 
 /* esbuild dipasang oleh GitHub Actions; tanpa itu bundel tetap dibuat, hanya tidak diperkecil */
 let perkecil;
@@ -54,7 +55,7 @@ export function bangun() {
   const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const g = gabungHtml(idx, perkecil);
   fs.writeFileSync(path.join(dist, BUNDEL), g.kode); n++;
-  fs.writeFileSync(path.join(dist, 'index.html'), sisipCsp(g.html, 'index.html'));
+  fs.writeFileSync(path.join(dist, 'index.html'), sisipCsp(sisipPratata(g.html), 'index.html'));
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
   fs.writeFileSync(path.join(dist, 'service-worker.js'), gabungSw(sw, idx, g.berkas, g.v));
   /* GitHub Pages memakai Jekyll bila tidak ada .nojekyll; Jekyll bisa membuang berkas berawalan _ atau mengolah Markdown */
