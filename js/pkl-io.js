@@ -377,6 +377,7 @@ async function pkoTerapkan(sp,items){
 async function pkoImpor(tab,file){
  var sp=pkoSpec(tab);if(!sp||!file)return;
  if(pkoKepsek()||!isStaff()){toast('Hanya Guru atau Admin yang dapat mengimpor data PKL.');return}
+ if(tab==='tugas'&&!pkBolehTempatkan()){toast('Penempatan hanya diatur Admin atau Wakasek Hubin.');return}
  if(PKO.busy||PKX.busy)return;
  if(!needX())return;
  if(PK.loading||!PK.loaded){toast('Data PKL masih dimuat. Coba lagi sebentar.');return}
@@ -410,6 +411,7 @@ async function pkoImpor(tab,file){
 /* ---------- Tombol dan peristiwa ---------- */
 function pkoBar(tab){
  var A=PKO_AKSI[tab]||[],lihat=pkoKepsek(),h='';
+ if(tab==='tugas'&&!pkBolehTempatkan())lihat=true;
  if(A.indexOf('imp')>-1&&!lihat)h+='<label class="btn small" style="cursor:pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" data-pkoimp="'+tab+'" hidden></label>';
  if(A.indexOf('tpl')>-1&&!lihat)h+='<button type="button" class="btn small" data-act="pkl-tpl-tab" data-v="'+tab+'">Template</button>';
  if(A.indexOf('xls')>-1)h+='<button type="button" class="btn small" data-act="pkl-xls-tab" data-v="'+tab+'">'+(tab==='rekap'?'Excel tabel ini':'Ekspor Excel')+'</button>';

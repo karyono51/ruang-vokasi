@@ -83,12 +83,14 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   const tombol = (v, tab) => ({ imp: new RegExp('data-pkoimp="' + tab + '"').test(v), tpl: new RegExp('pkl-tpl-tab" data-v="' + tab + '"').test(v), xls: new RegExp('pkl-xls-tab" data-v="' + tab + '"').test(v), pdf: new RegExp('pkl-pdf-tab" data-v="' + tab + '"').test(v) });
   const jj = (o) => JSON.stringify(o);
   const semua = { imp: true, tpl: true, xls: true, pdf: true };
-  T('Penempatan: impor, template, ekspor, PDF', jj(tombol(tampil('tugas'), 'tugas')) === jj(semua));
+  T('Penempatan (guru): hanya ekspor dan PDF, tanpa tombol tambah', jj(tombol(tampil('tugas'), 'tugas')) === jj({ imp: false, tpl: false, xls: true, pdf: true }) && !/Penempatan baru/.test(tampil('tugas')));
+  const ba = await siap({ peran: 'admin' }), bh = await siap({ peran: 'hubin' });
+  T('Penempatan (admin, hubin): impor, template, ekspor, PDF', [ba, bh].every((k) => { k.ctx.PK.tab = 'tugas'; return jj(tombol(k.ctx.viewPkl(), 'tugas')) === jj(semua); }));
   T('Monitoring, Nilai, Kelengkapan: impor, template, ekspor, PDF', ['kunjungan', 'nilai', 'cek'].every((t) => jj(tombol(tampil(t), t)) === jj(semua)));
   T('Absensi dan Jurnal: hanya ekspor dan PDF (tanpa impor/template)', ['absen', 'jurnal'].every((t) => jj(tombol(tampil(t), t)) === jj({ imp: false, tpl: false, xls: true, pdf: true })));
   T('Rekap: Excel tabel ini + PDF, tombol Unduh Excel lama tetap ada', (() => { const v = tampil('rekap'); return jj(tombol(v, 'rekap')) === jj({ imp: false, tpl: false, xls: true, pdf: true }) && /Excel tabel ini/.test(v) && /data-act="pkl-xls"/.test(v); })());
   T('Tempat PKL: impor/template/ekspor lama + tombol PDF', (() => { const v = tampil('tempat'); return /data-pkximp/.test(v) && /pkl-xls-tempat/.test(v) && jj(tombol(v, 'tempat')) === jj({ imp: false, tpl: false, xls: false, pdf: true }); })());
-  T('tombol berada setelah tombol tambah dan sebelum daftar', (() => { const v = tampil('tugas'); return v.indexOf('Penempatan baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('id="pk-tugas"'); })());
+  T('tombol berada setelah tombol tambah dan sebelum daftar', (() => { ba.ctx.PK.tab = 'tugas'; const v = ba.ctx.viewPkl(); return v.indexOf('Penempatan baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('id="pk-tugas"'); })());
   T('catatan Jurnal menyebut Excel/PDF memuat semua yang tampil', /Excel dan PDF memuat semua/.test(tampil('jurnal')));
   b = await siap({ peran: 'kepsek', me: { id: 'k1', nama: 'Kepsek', peran: 'kepsek', sekolah: 'MEDINA' } }); x = b.ctx;
   T('kepsek: hanya ekspor dan PDF di semua tab', ['tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap'].every((t) => { x.PK.tab = t; const o = tombol(x.viewPkl(), t); return !o.imp && !o.tpl && o.xls && o.pdf; }));
@@ -160,7 +162,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   T('tab tanpa template (absen, jurnal) tidak punya spesifikasi impor', b.ctx.pkoSpec('absen') === null && b.ctx.pkoSpec('jurnal') === null && b.ctx.PK_CEK.length === b.ctx.PKO_PENDEK.length);
 
   console.log('Impor Penempatan');
-  b = await siap(); x = b.ctx;
+  b = await siap({ peran: 'admin' }); x = b.ctx;
   await pasang(b, 'tugas', [
     { 'Nama siswa': 'Eka', 'NIS/Username': 26030395, 'Tempat PKL': 'PT Maju Motor', 'Kota tempat': 'Bandung', 'Guru pembimbing': 'bu  sari', Mulai: serial(2026, 11, 2), Selesai: '02/05/2027' },
     { 'NIS/Username': '2603.0393', 'Tempat PKL': 'PT Maju Motor', Mulai: '2026-11-02', Selesai: '2027-05-02' },
@@ -180,23 +182,23 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   T('tombol pratinjau: Terapkan 1', b.log.conf[0][1].ok === 'Terapkan 1');
   const nt = x.PK.D.tugas.filter((t) => t.sid === 's6')[0];
   T('tersimpan: Eka di PT Maju Motor, guru Bu Sari, tanggal serial dan dd/mm/yyyy terbaca, status aktif, sekolah terisi', x.PK.D.tugas.length === 3 && nt && nt.tempatId === 't1' && nt.guruId === 'g2' && nt.guruNama === 'Bu Sari' && nt.mulai === '2026-11-02' && nt.selesai === '2027-05-02' && nt.status === 'aktif' && nt.sekolah === 'MEDINA' && nt.instruktur === 'Pak Dedi' && !('nama' in nt) && !('kelas' in nt), nt);
-  b = await siap(); x = b.ctx; b.log.conf.length = 0;
+  b = await siap({ peran: 'admin' }); x = b.ctx; b.log.conf.length = 0;
   await pasang(b, 'tugas', [{ 'Nama siswa': 'Ani', 'Tempat PKL': 'PT Maju Motor', 'Guru pembimbing': 'Bu Sari', Selesai: '2027-06-30' }]);
   const up = x.pkById('tugas', 'g1x');
   T('perbarui penempatan yang ada (siswa+tempat sama): guru dan selesai berubah, mulai/instruktur tetap', /1 diperbarui/.test(b.log.conf[0][0]) && up.guruNama === 'Bu Sari' && up.selesai === '2027-06-30' && up.mulai === '2026-11-02' && up.instruktur === 'Pak Dedi' && x.PK.D.tugas.length === 2, up);
   b.log.conf.length = 0; b.log.info.length = 0;
   await pasang(b, 'tugas', [{ 'Nama siswa': 'Ani', 'Tempat PKL': 'PT Maju Motor', 'Guru pembimbing': 'Bu Sari', Selesai: '2027-06-30', Status: 'Aktif' }]);
   T('impor ulang sama: tidak berubah', b.log.conf.length === 0 && /1 baris sama/.test(b.log.info[0]));
-  b = await siap(); x = b.ctx;
+  b = await siap({ peran: 'admin' }); x = b.ctx;
   await pasang(b, 'tugas', [
     { 'Nama siswa': 'Ani', 'Tempat PKL': 'PT Baru Jaya', Mulai: '2026-12-01', Selesai: '2027-06-01', Status: 'Aktif' },
     { 'Nama siswa': 'Ani', 'Tempat PKL': 'PT Maju Motor', Status: 'Selesai' },
     { 'Nama siswa': 'Budi', 'Tempat PKL': 'PT Baru Jaya', Mulai: '2026-12-01', Selesai: '2027-06-01' }]);
   T('pindah tempat dalam satu berkas: baris Selesai diproses lebih dulu; Budi (masih aktif di tempat lain) ditolak', /1 penempatan baru, 1 diperbarui, 1 ditolak/.test(b.log.conf[0][0]) && /Baris 4: Budi sudah punya penempatan aktif di CV Bintang – Jaya/.test(b.log.conf[0][0]), b.log.conf[0][0]);
   T('hasil pindah: lama Selesai, baru Aktif di PT Baru Jaya', x.pkById('tugas', 'g1x').status === 'selesai' && x.PK.D.tugas.some((t) => t.sid === 's1' && t.tempatId === 't3' && t.status === 'aktif'));
-  b = await siap({ tolak: true }); x = b.ctx; await pasang(b, 'tugas', [{ 'Nama siswa': 'Eka', 'Tempat PKL': 'PT Baru Jaya', Mulai: '2026-11-02', Selesai: '2027-05-02' }]);
+  b = await siap({ peran: 'admin', tolak: true }); x = b.ctx; await pasang(b, 'tugas', [{ 'Nama siswa': 'Eka', 'Tempat PKL': 'PT Baru Jaya', Mulai: '2026-11-02', Selesai: '2027-05-02' }]);
   T('Batal pada pratinjau: tidak ada perubahan, tidak terkunci', x.PK.D.tugas.length === 2 && x.PKO.busy === false);
-  b = await siap({ cloud: true, docs: [{ $id: 'g1x', _col: 'pkl', jenis: 'tugas', sekolah: 'MEDINA', ts: 1, sid: 's1', nama: 'Ani', tanggal: '', payload: JSON.stringify({ sid: 's1', tempatId: 't1', guruId: 'g1', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }) },
+  b = await siap({ peran: 'admin', cloud: true, docs: [{ $id: 'g1x', _col: 'pkl', jenis: 'tugas', sekolah: 'MEDINA', ts: 1, sid: 's1', nama: 'Ani', tanggal: '', payload: JSON.stringify({ sid: 's1', tempatId: 't1', guruId: 'g1', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }) },
    { $id: 't1', _col: 'pkl', jenis: 'tempat', sekolah: 'MEDINA', ts: 1, sid: '', nama: 'PT Maju Motor', tanggal: '', payload: JSON.stringify({ nama: 'PT Maju Motor', kota: 'Bandung', kuota: 5 }) }] }); x = b.ctx;
   await pasang(b, 'tugas', [{ 'Nama siswa': 'Ani', 'Tempat PKL': 'PT Maju Motor', Selesai: '2027-07-01' }, { 'Nama siswa': 'Eka', 'Tempat PKL': 'PT Maju Motor', Mulai: '2026-11-02', Selesai: '2027-05-02' }]);
   const cr = b.log.create.filter((c) => c.col === 'pkl'), uu = b.log.update.filter((c) => c.col === 'pkl');

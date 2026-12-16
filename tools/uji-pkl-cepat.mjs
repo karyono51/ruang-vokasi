@@ -4,7 +4,7 @@ const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
 const D = { absen: [{ sid: 's1', tanggal: 'd', tipe: 'masuk', lokasi: 'tidak' }, { sid: 's1', tanggal: 'e', tipe: 'sakit' }], tugas: [{ id: 'g', sid: 's1', tempatId: 't', status: 'aktif' }] };
 const tp = { id: 't', nama: 'A', kuota: 2 }; const put = [];
 const c = { pkHariTempat: () => '12345', S: { user: { id: 'x' } }, pkList: k => D[k], pkTempatSaya: () => null, pkNm: g => g.sid, pkKl: () => 'XII', pkTempatNama: () => 'A', pkToday: () => 'd', pkAkunUmum: () => false,
-  isStaff: () => true, isLihat: () => false, pkById: () => tp, pkAktifTugas: s => D.tugas.find(g => g.sid === s), pkTerisi: () => D.tugas.length, pkUser: () => null, uid: () => 'u', render() {},
+  isStaff: () => true, pkBolehTempatkan: () => true, isLihat: () => false, pkById: () => tp, pkAktifTugas: s => D.tugas.find(g => g.sid === s), pkTerisi: () => D.tugas.length, pkUser: () => null, uid: () => 'u', render() {},
   pkPut: async (k, o) => { put.push(o); return true; } };
 vm.createContext(c); vm.runInContext(src.slice(src.indexOf('var PK_REACT'), src.indexOf('/* ---------- Pengingat jurnal harian')), c);
 assert.strictEqual(JSON.stringify(c.pkBulananData().siswa[0].catat), '{"d":"L","e":"S"}');

@@ -1,3 +1,8 @@
+## 16 Des 2026 (8): Form PKL guru hanya berisi bimbingannya
+- Penyebab: daftar di tab sudah disaring, tetapi pilihan di form Nilai, Monitoring, dan Penempatan masih memuat semua siswa, bengkel, dan guru.
+- Guru: Nilai hanya siswa bimbingan (simpan ditolak di luar itu); Monitoring hanya bengkel yang ia bimbing atau tambahkan; Guru pembimbing hanya dirinya (terisi otomatis), Penempatan (tambah, ubah, hapus, penempatan cepat, impor, template) hanya untuk Admin dan Wakasek Hubin; guru hanya melihat dan mengekspor bimbingannya. Admin dan Hubin tidak berubah.
+- Ada keterangan di form bila guru belum membimbing siswa. Ini penyaring tampilan, bukan izin server.
+
 ## 16 Des 2026 (7): Nama situs di Google
 - Hasil Google masih menampilkan "GitHub" sebagai nama situs. Ditambah `karyono51.github.io` sebagai alternateName terakhir (cadangan yang disarankan Google bila nama pilihan belum dipakai).
 - tools/bangun-seo.mjs kini mempertahankan canonical, hreflang, dan og:url beranda di akar domain, serta tidak lagi memasukkan /ruang-vokasi/ ke sitemap (sebelumnya menjalankannya mengembalikan setelan lama).

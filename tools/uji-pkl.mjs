@@ -111,8 +111,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   x.PK.fk = 'jurnal'; x.PK.f = { tanggal: '2026-11-26', unit: '', uraian: '' }; x.pkSimpan();
   T('jurnal wajib diisi', /Lengkapi/.test(x.PK.msg));
 
-  console.log('Guru: tempat, penempatan, nilai, kelengkapan');
-  b = boot({ peran: 'guru' }); x = b.ctx;
+  console.log('Admin: tempat, penempatan, nilai, kelengkapan');
+  b = boot({ peran: 'admin' }); x = b.ctx;
   x.PK.fk = 'tempat'; x.PK.f = { nama: '', negeri: 'dalam' }; x.pkSimpan();
   T('tempat: nama wajib', /Lengkapi/.test(x.PK.msg));
   x.PK.f = { nama: 'CV Bintang', negeri: 'dalam', lat: '-6,9', lng: 'abc', radius: '' }; x.pkSimpan();
@@ -140,7 +140,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   T('kelengkapan: centang tersimpan per siswa (cek_<sid>)', x.PK.D.cek.length === 1 && x.PK.D.cek[0].id === 'cek_s1' && x.PK.D.cek[0].items.laporan === true && x.PK.D.cek[0].items.pks === false);
   x.PK.fk = 'kunjungan'; x.PK.f = { tanggal: '2026-11-20', tempatId: tb.id, guruId: 'g1', mode: 'luring', temuan: 'Sesuai' }; x.pkSimpan(); await Promise.resolve(); await Promise.resolve();
   T('kunjungan tersimpan dan jadi kunjungan terakhir (6 hari lalu)', x.PK.D.kunjungan.length === 1 && x.pkKunjunganAkhir(tb.id).tanggal === '2026-11-20' && x.pkHariSejak('2026-11-20') === 6);
-  for (const tab of ['tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap']) { x.PK.tab = tab; const v = x.viewPkl(); T('tampilan guru tab ' + tab + ' tampil tanpa galat', typeof v === 'string' && /pkl-tab/.test(v) && v.length > 400); }
+  for (const tab of ['tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap']) { x.PK.tab = tab; const v = x.viewPkl(); T('tampilan admin tab ' + tab + ' tampil tanpa galat', typeof v === 'string' && /pkl-tab/.test(v) && v.length > 400); }
   x.PK.tab = 'rekap'; T('rekap memuat siswa, tempat, nilai 100, kelengkapan 1/11', !!x.viewPkl() && /"Ani"/.test(JSON.stringify(x.pkRekapData())) && x.pkRekapData().baris.some((b) => b.angka.includes(100) && b.angka.includes('1/11')));
   x.PK.tab = 'tempat'; T('tempat berkuota penuh, perjanjian, dan perlu monitoring tampil', !!x.viewPkl() && /Perjanjian/.test(JSON.stringify(x.pkTempatData())) && /CV Bintang/.test(JSON.stringify(x.pkTempatData())));
   b.klik('pkl-new', { k: 'tugas' }); T('klik + Penempatan membuka form', x.PK.mode === 'form' && x.PK.fk === 'tugas');
@@ -393,6 +393,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     x.PK.D.nilai.push({ id: 'n1', sid: 's1', nama: 'Ani', tempatId: 'tp2', tp1: 80, tp2: 80, tp3: 80, tp4: 80 });
     const kol = (k) => x.PK.formulir.find((c) => c.k === k);
     const sel = (h, k) => { const c = kol(k); return x.pkSelectHtml(' data-pkl="' + k + '"', c.opsi, c.cur, { judul: c.judul, cari: c.cari }).html; };
+    x.actRole = () => 'admin'; /* form penempatan hanya Admin dan Hubin */
     b.klik('pkl-new', { k: 'tugas' });
     const f1 = x.viewPkl(), ss = sel(f1, 'sid'), st = sel(f1, 'tempatId');
     T('penempatan baru: judul lembar, kotak Cari paksa, dan kelompok siswa', /data-judul="Pilih siswa"/.test(ss) && /data-cari/.test(ss) && /<optgroup label="Belum ditempatkan">/.test(ss) && /<optgroup label="Sudah punya penempatan aktif">/.test(ss), ss);
@@ -410,9 +411,10 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const f3 = x.viewPkl();
     T('nilai yang tidak ada lagi tetap tampil sebagai pilihan terpilih (tidak dikosongkan diam-diam)', /value="zz"[^>]* selected>\(siswa tidak ditemukan\)/.test(sel(f3, 'sid')) && /value="hilang"[^>]* selected>\(tempat dihapus\)/.test(sel(f3, 'tempatId')), [sel(f3, 'sid'), sel(f3, 'tempatId')]);
     b.klik('pkl-cancel');
+    x.actRole = () => 'guru';
     b.klik('pkl-new', { k: 'nilai' });
     const fn = sel(x.viewPkl(), 'sid');
-    T('nilai: siswa dikelompokkan belum dinilai / sudah dinilai (dengan nilai akhir) / belum ditempatkan', /<optgroup label="Sudah dinilai"><option value="s1" data-ket="Nilai akhir 80 · CV Bintang">/.test(fn) && /<optgroup label="Belum ditempatkan">/.test(fn) && /value="s3" data-ket="Belum ditempatkan"/.test(fn), fn);
+    T('nilai (guru): hanya siswa bimbingan, tanpa kelompok belum ditempatkan', /<optgroup label="Sudah dinilai"><option value="s1" data-ket="Nilai akhir 80 · CV Bintang">/.test(fn) && !/Belum ditempatkan/.test(fn) && !/value="s3"/.test(fn), fn);
     b.klik('pkl-cancel');
     b.klik('pkl-new', { k: 'kunjungan' });
     const fk = x.viewPkl(), sk = sel(fk, 'tempatId');
@@ -499,7 +501,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   }
 
   console.log('Konfigurasi');
-  { const bb = boot({ peran: 'guru', cloud: true }); bb.ctx.PK.fk = 'tugas'; bb.ctx.PK.D.tempat.push(tempat({ id: 'tz', kuota: 5 })); bb.ctx.PK.f = { sid: 's2', tempatId: 'tz', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }; bb.ctx.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  { const bb = boot({ peran: 'admin', cloud: true }); bb.ctx.PK.fk = 'tugas'; bb.ctx.PK.D.tempat.push(tempat({ id: 'tz', kuota: 5 })); bb.ctx.PK.f = { sid: 's2', tempatId: 'tz', mulai: '2026-11-02', selesai: '2027-05-02', status: 'aktif' }; bb.ctx.pkSimpan(); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
     const cd = bb.log.create[0]; T('penempatan terkirim ke pkl tanpa nama siswa (kolom nama kosong, payload tanpa nama)', cd && cd.col === 'pkl' && cd.doc.nama === '' && !/Budi/.test(cd.doc.payload) && cd.doc.sid === 's2', cd); }
   const aw = JSON.parse(baca('appwrite.json')), K = Object.fromEntries(aw.collections.map((c) => [c.$id, c]));
   const P = (id) => K[id].$permissions.map((p) => p.replace(/\\"/g, '"'));
