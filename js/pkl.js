@@ -95,13 +95,20 @@ async function pkLewatServer(p){
  try{await ldCall(p);return true}
  catch(e){if(/Aksi tidak dikenal|could not be found/.test(e.message||''))return false;if(e.status===409)e.code=409;throw e}
 }
-/* staf: catatan dan nilai PKL baru membawa izin label sekolahnya */
+/* staf: catatan dan nilai PKL baru membawa izin label sekolahnya, dan pembuatnya tetap bisa membaca dokumennya sendiri
+   (penting setelah izin koleksi guru dikunci, tools/kunci-pkl.mjs). Izin per pembimbing disetel server: izin-sekolah.mjs --pkl-bimbing. */
 async function pkBuat(col,id,data){
- var l=(col==='pkl_catat'||col==='pkl_nilai')&&isStaff()&&{MEDINA:'medina',DF:'darulfatwa'}[schNorm(data.sekolah)];
- if(l){
-  var P=Appwrite.Permission,r=Appwrite.Role.label(l);
-  /* 401 = login staf belum berlabel sekolah: simpan seperti biasa, alat izin-sekolah melengkapinya */
-  try{return await Cloud.db.createDocument(CFG.DB,col,id,data,[P.read(r),P.update(r),P.delete(r)])}catch(e){if(!e||e.code!==401)throw e}
+ var st=(col==='pkl_catat'||col==='pkl_nilai')&&isStaff();
+ var l=st&&{MEDINA:'medina',DF:'darulfatwa'}[schNorm(data.sekolah)];
+ if(st){
+  var P=Appwrite.Permission,R=Appwrite.Role,sek=[],diri=[];
+  if(l){var r=R.label(l);sek=[P.read(r),P.update(r),P.delete(r)]}
+  if(Cloud.authId&&R.user){var u=R.user(Cloud.authId);diri=[P.read(u),P.update(u),P.delete(u)]}
+  if(sek.length||diri.length){
+   /* 401 = login staf belum berlabel sekolah: coba izin pembuat saja, lalu simpan seperti biasa; alat izin-sekolah melengkapinya */
+   try{return await Cloud.db.createDocument(CFG.DB,col,id,data,sek.concat(diri))}catch(e){if(!e||e.code!==401)throw e}
+   if(sek.length&&diri.length){try{return await Cloud.db.createDocument(CFG.DB,col,id,data,diri)}catch(e2){if(!e2||e2.code!==401)throw e2}}
+  }
  }
  return Cloud.db.createDocument(CFG.DB,col,id,data);
 }

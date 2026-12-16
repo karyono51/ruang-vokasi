@@ -5,7 +5,7 @@ Tujuan: guru hanya bisa MEMBACA dokumen PKL siswa bimbingannya, bukan seluruh se
 ## Tahap
 1. **Label hubin per sekolah** (selesai): `hubinmedina`, `hubindarulfatwa` lewat `tools/label-sekolah.mjs`.
 2. **Dokumen baru mengikuti pembimbing** (dokumen ini): label pembimbing `pb<ID akun guru>` dan izin dokumen baru.
-3. **Dokumen lama dan penguncian koleksi** (belum): `izin-sekolah.mjs --pkl-bimbing`, lalu izin koleksi `read(label:guru)` dicabut. JANGAN mencabut izin koleksi sebelum tahap 3 selesai: guru akan kehilangan akses ke dokumen yang belum diberi izin per dokumen.
+3. **Dokumen lama dan penguncian koleksi** (selesai di kode, belum dijalankan): `izin-sekolah.mjs --pkl-bimbing`, lalu `kunci-pkl.mjs`. JANGAN mengunci sebelum migrasi dokumen selesai: guru akan kehilangan akses ke dokumen yang belum diberi izin per dokumen.
 
 ## Aturan izin dokumen (functions/foto-drive/src/izin-pkl.js)
 | Jenis dokumen | Izin baca/ubah/hapus |
@@ -26,3 +26,19 @@ Siswa tetap `read(user:<id login>)` pada dokumennya. Admin membaca lewat izin ko
 1. `sh up.sh "pkl bagian 3 tahap 2: izin dokumen mengikuti pembimbing"`
 2. Deploy ulang fungsi `foto-drive` (paket `foto-drive.tar.gz`, v1.3.1).
 3. `node tools/label-sekolah.mjs` (laporan), lalu `--terapkan`. Pastikan guru dan hubin muncul dengan label baru.
+
+## Tahap 3: urutan menjalankan (di Termux, dari ~/tbsm)
+Siapkan API key Appwrite (databases.read, databases.write, users.read, users.write). Tiap alat menanyakannya dan tidak menyimpannya.
+1. `node tools/label-sekolah.mjs --terapkan` (label sekolah, hubin, dan pb untuk semua guru).
+2. `node tools/izin-sekolah.mjs --pkl-bimbing` (laporan). Daftar "guru pembimbing yang belum berlabel" harus kosong.
+3. `node tools/izin-sekolah.mjs --pkl-bimbing --terapkan`.
+4. Uji dengan akun guru (koleksi belum dikunci, jadi semua masih terbaca): pastikan nilai dan absen siswa bimbingan tampil.
+5. `node tools/kunci-pkl.mjs` (laporan kesiapan; "tanpa izin label" harus 0), lalu `node tools/kunci-pkl.mjs --terapkan`.
+6. Cek: akun guru hanya melihat siswa bimbingannya DI DATA (bukan hanya tampilan); akun hubin melihat semua di sekolahnya; akun admin melihat semua; siswa tetap bisa absen dan menulis jurnal.
+7. Balik ke sebelum langkah 5 bila ada masalah: `node tools/kunci-pkl.mjs --cabut`.
+
+## Pembimbing diganti atau guru baru
+Jalankan ulang langkah 1 (guru baru) dan 3 (menyetel izin dokumen dari riwayat penempatan). Pembimbing lama tetap bisa membaca dokumen siswa yang pernah dibimbingnya; pembimbing baru ikut mendapat akses.
+
+## Dokumen yang dibuat staf dari aplikasi
+Berizin label sekolah dan pembuat. Setelah dikunci, seluruh staf sekolah itu masih bisa membacanya sampai `--pkl-bimbing --terapkan` dijalankan lagi. Jadwalkan menjalankannya berkala (misalnya sebelum rekap atau tiap minggu).

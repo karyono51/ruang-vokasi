@@ -1,3 +1,10 @@
+## 16 Des 2026 (5): PKL bagian 3, tahap 3: dokumen lama per pembimbing dan kunci koleksi
+- Baru: `node tools/izin-sekolah.mjs --pkl-bimbing` (laporan; `--terapkan`; `--cabut` kembali ke izin sekolah). Menyetel ulang izin SEMUA dokumen pkl_catat dan pkl_nilai: absen, jurnal, nilai, kelengkapan, koreksi = semua guru pembimbing siswa itu (aktif dan selesai, tanpa yang dibatalkan) + hubin sekolah; kunjungan = guru kunjungan + guru di tempat itu + hubin; tanpa pembimbing = izin sekolah + hubin; absenkelas dan refleksi tetap izin sekolah. Aman diulang (setelah pembimbing diganti). Melaporkan guru pembimbing yang belum berlabel `pb<ID>`.
+- Baru: `node tools/kunci-pkl.mjs` (laporan; `--terapkan`; `--cabut`). Mencabut read/update/delete label guru di izin koleksi pkl_catat dan pkl_nilai dan mengaktifkan documentSecurity. Menolak bila ada dokumen tanpa izin label (kecuali `--paksa`).
+- js/pkl.js `pkBuat`: dokumen PKL yang dibuat staf kini juga berizin baca/ubah/hapus untuk pembuatnya sendiri, agar tetap terbaca setelah koleksi dikunci (login tanpa label sekolah mencoba ulang dengan izin pembuat saja).
+- appwrite.json BELUM diubah: perbarui sesudah kunci berhasil dan dicoba (kalau tidak, `appwrite push` membuka kunci lagi).
+- Uji: uji-izin-bimbing, uji-kunci-pkl, uji-pkl-buat (baru). Lihat docs/docs-IZIN-PKL.md.
+
 ## 16 Des 2026 (4): PKL bagian 3, tahap 2: izin dokumen baru mengikuti pembimbing
 - Baru: functions/foto-drive/src/izin-pkl.js. Absen PKL dan jurnal baru dari siswa diberi izin label pembimbing (`pb<ID akun>`) dan label hubin sekolah; tanpa pembimbing tetap izin sekolah + hubin. absenkelas dan refleksi tidak berubah (wali kelas membacanya).
 - tools/label-sekolah.mjs: akun berperan guru mendapat label `pb<ID akun>`; --cabut melepasnya.
