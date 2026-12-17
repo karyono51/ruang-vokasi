@@ -24,10 +24,11 @@ function arHitung(j,senin){
  return Object.keys(M).map(function(id){return M[id]}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
 }
 function arUji(m){return pkList('absen').filter(function(a){return a.uji&&a.tanggal>=m&&a.tanggal<=arAkhir(m)}).length}
+function arTgl(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
 function arKartu(j){
  var m=AR.m[j]||(AR.m[j]=arSenin()),L=arHitung(j,m);
  return '<div class="card"><b>Evaluasi mingguan '+(j==='pkl'?'PKL':'harian')+'</b><label class="f">Pilih tanggal dalam minggu<input type="date" data-ar="'+j+'" value="'+m+'"></label>'+
-  '<div class="note">'+m+' s.d. '+arAkhir(m)+' · '+L.length+' siswa tercatat'+(j==='pkl'&&arUji(m)?' (+'+arUji(m)+' data uji, ikut diarsipkan)':'')+(j==='pkl'?'. Alpa PKL tidak dihitung di sini.':'')+'</div>'+
+  '<div class="note">'+arTgl(m)+' s.d. '+arTgl(arAkhir(m))+' · '+L.length+' siswa tercatat'+(j==='pkl'&&arUji(m)?' (+'+arUji(m)+' data uji, ikut diarsipkan)':'')+(j==='pkl'?'. Alpa PKL tidak dihitung di sini.':'')+'</div>'+
   (j==='harian'&&AR.pesan?'<div class="note" role="status">'+AR.pesan+'</div>':'')+
   '<div class="row"><button type="button" class="btn small primary" data-arxls="'+j+'">Ekspor Excel minggu</button>'+
   (S.role==='admin'&&Cloud.on?'<button type="button" class="btn small" data-arkirim="'+j+'">Arsipkan ke Drive</button>'+(j==='pkl'?'<button type="button" class="btn small danger" data-arpklhapus="'+m+'">Hapus dari Appwrite</button>':'')+(j==='harian'?'<button type="button" class="btn small danger" data-arhapus="'+m+'">Hapus dari Appwrite</button>':''):'')+'</div></div>';

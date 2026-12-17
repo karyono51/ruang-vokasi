@@ -1,3 +1,9 @@
+## 17 Des 2026: Pemeriksaan layar Rekap PKL (Evaluasi mingguan dan Kehadiran bulanan)
+- **Evaluasi mingguan** (`js/arsip-absen.js`): rentang minggu tampil dalam bahasa Indonesia ("14 Desember 2026 s.d. 20 Desember 2026"), bukan 2026-12-14.
+- **Kehadiran bulanan** (`Rekap.tsx`): pada bulan berjalan tabel otomatis menggeser ke kolom hari ini (sebelumnya selalu mulai dari tanggal 1, sehingga hari ini tidak terlihat di HP); garis tabel dan kolom Siswa yang menempel tidak lagi terpotong; pesan "Pustaka Excel belum termuat" memakai PesanStatus, bukan `alert` bawaan peramban.
+- Tidak diubah: tombol "Hapus dari Appwrite" (sudah memakai dialog konfirmasi), perhitungan H/I/S/A.
+- Belum dicoba di peramban HP (tidak ada peramban di lingkungan kerja); perbaikan gulir dan garis tabel diperiksa dari kode saja.
+
 ## 17 Des 2026: Beranda PKL, komunikasi pembimbing-siswa, dan cetak jurnal mingguan
 - **Regulasi dicek** (`docs/docs-REGULASI-PKL.md`): dasar Permendikbud 50/2020 dan Panduan PKL sebagai Mapel (Ditjen Vokasi, 2024). Panduan SMK **tidak** memuat formulir jurnal mingguan; yang resmi adalah Jurnal Kegiatan PKL (Lampiran 2: No, Hari/Tanggal, Unit Kerja/Pekerjaan, Catatan). Tabel Lampiran 2 pada PDF tidak dapat diekstrak; kolom diambil dari salinan formulir dan perlu dicocokkan dengan PDF resmi.
 - **Cetak jurnal mingguan** (`js/pkl-mingguan.js`): PDF terisi per minggu (satu halaman per minggu; pilih satu minggu, semua minggu, atau satu minggu untuk semua siswa bimbingan) dan **format kosong** (5/6/7 baris, identitas terisi bila satu siswa dipilih). Kolom mengikuti Lampiran 2 ditambah rekap kehadiran minggu itu dan tanda tangan peserta didik, instruktur, guru pembimbing. Kartu ada di Beranda siswa dan tab Jurnal/Beranda guru. Siswa hanya dirinya; guru hanya bimbingannya.
