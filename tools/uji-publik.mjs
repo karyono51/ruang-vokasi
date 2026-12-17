@@ -40,15 +40,15 @@ ctx.location.hash = '#tefa'; const ht = ctx.viewLogin(); const jtf = ctx.window.
 ok(ht.includes('pb-tf') && ht.includes('<h1 id="pb-jd">Ruang TeFa</h1>') && ht.includes('data-pb="beranda"') && /Ruang TeFa: Teaching Factory SMK \| Ruang Vokasi/.test(jtf) && (ht.match(/<h1/g) || []).length === 1, 'Ruang TeFa: halaman sendiri dengan satu h1 dan judul tab ikut');
 ok(['tf-apa', 'tf-isi', 'tf-alur', 'tf-peran', 'unit', 'tf-tanya'].every((x) => ht.includes('id="' + x + '"') && ht.includes('data-v="' + x + '"')) && ht.includes('class="pb-jump"') && (ht.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 4 && ht.includes('class="pb-steps"') && (ht.match(/<em>/g) || []).length === 6, 'Ruang TeFa: navigasi lompat, alur kerja enam langkah, peran, dan FAQ tampil');
 ok(ht.includes('class="pb-sub pb-bcc"') && ht.includes('class="pb-bcs"') && ht.includes('href="business-center.html" data-pb="bc"') && !ht.includes('id="alat"') && !ht.includes('class="pb-tips"') && !/gratis/i.test(ht), 'Ruang TeFa memuat kartu Business Center (tautan sungguhan) tanpa isi otomotifnya');
-ok(!h.includes('pb-tf"') && !h.includes('id="tf-alur"') && !h.includes('class="pb-sub pb-bcc"') && !h.includes('id="tefa-ringkas"') && !h.includes('Buka halaman Ruang TeFa') && h.includes('data-pb="tefa">TeFa</button>'), 'beranda: ringkasan dan tombol TeFa dihapus, menu TeFa tetap ada');
+ok(!h.includes('pb-tf"') && !h.includes('id="tf-alur"') && !h.includes('class="pb-sub pb-bcc"') && !h.includes('id="tefa-ringkas"') && !h.includes('Buka halaman Ruang TeFa') && h.includes('data-pb="tefa">TeFa</a>'), 'beranda: ringkasan dan tombol TeFa dihapus, menu TeFa tetap ada');
 ok(hb.includes('href="tefa.html" data-pb="tefa"') && hb.includes('data-pb="tefabalik"') && !hb.includes('<button type="button" class="pb-back" data-pb="beranda">'), 'Business Center: remah roti dan tombol kembali menuju Ruang TeFa');
 ok(js.includes("else if(a==='tefa'") && js.includes("a==='tefabalik'") && js.includes("history.state.pg") && js.includes('e.preventDefault()') && /metaKey\|\|e\.ctrlKey/.test(js), 'rute #tefa: tombol, kembali, guard riwayat, dan klik dengan Ctrl/Cmd tetap ke halaman statis');
 ok(h.includes('<main>') && hb.includes('kamus-otomotif.html') && h.includes('<details '), 'beranda semantik: main, tautan panduan, FAQ');
-ok(/class="pb( pb-pribadi)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 && !h.includes('name="nama"'), 'awal: beranda publik hanya memuat form masuk (tanpa formulir daftar)');
+ok(/class="pb( pb-pribadi( rv)?)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 && !h.includes('name="nama"'), 'awal: beranda publik hanya memuat form masuk (tanpa formulir daftar)');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => hb.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
-ok(h.includes('assets/kang-nono.jpg') && fs.existsSync(root + '/assets/kang-nono.jpg'), 'profil Kang Nono: foto figur tampil dan berkasnya ada');
-ok(h.includes('class="pb-qt"') && !h.includes('<dl class="pb-fk">') && !h.includes('Mengajar di'), 'profil Kang Nono: kutipan, tanpa daftar fakta ganda dan tanpa identitas sekolah');
+ok(h.includes('Karyono, S.T. (Kang Nono), Guru Teknik Bisnis Sepeda Motor') && h.includes('Supported by @pakar1501'), 'kaki halaman: informasi pengelola asli dan kredit tampil');
+ok(!h.includes('Mengajar di') && !h.includes('<dl class="pb-fk">'), 'beranda: tanpa identitas sekolah dan tanpa daftar fakta ganda');
 ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 6 && (hb.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 8 && h.includes('class="pb-pl"'), 'lipatan FAQ: 6 platform di beranda + 8 otomotif di Business Center, satu terbuka sekaligus, tanda plus berputar');
 ok(hb.includes('Tips rawat'), 'tanpa link sekolah: dua sekolah tampil, ada tips');
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
@@ -56,14 +56,18 @@ ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu 
 ok(!h.includes('class="pb-pts"') && hb.includes('Tanpa login') && h.includes('data-pb="pasang"'), 'tanpa chip ganda di kartu utama; tombol Pasang tampil');
 ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).some((f) => /<header>[^]*?<img/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis tanpa logo');
 /* tombol login dikurangi: satu tombol besar di kartu utama + satu tombol kecil di bilah atas (hanya tampak setelah kartu utama tergulir) */
-{ const n = (h.match(/data-pb="masuk"/g) || []).length;
+{ const n = (h.match(/class="btn small primary" data-pb="masuk"/g) || []).length;
   ok(n === 1, 'beranda pribadi (tanpa ?s=): satu tombol Masuk di bilah atas yang selalu tampak (ada ' + n + ')');
   ok(!h.includes('Masuk warga sekolah') && !h.includes('masuksek'), 'tombol Masuk di kartu sekolah dihapus');
-  ok((h.match(/class="pb-w"|pb-w"/g) || []).length === 1, 'hanya satu tombol Masuk besar');
+  ok(h.includes('Jelajahi Tiga Pilar') && h.includes('Masuk ke Platform') && h.includes('Mulai Jelajahi Ruang Vokasi'), 'CTA hero (Jelajahi Tiga Pilar, Masuk ke Platform) dan penutup ada');
   ok(/class="pb-top"[^>]*id="pb-top"|id="pb-top"/.test(h) && css.includes('.pb-top.on') && js.includes("getBoundingClientRect().bottom<0"), 'bilah atas muncul setelah kartu utama tergulir');
   ok(!h.includes('pb-fab') && !css.includes('pb-fab'), 'tombol melayang lama sudah dibuang');
   ok(h.includes('data-pb="tefa"') && hb.includes('class="pb-tips"') && hb.includes('class="pb-nav"'), 'tautan ke alat, tips geser, dan daftar panduan ada');
-  ok(h.includes('pb-pribadi') && h.includes('Belajar. Berkarya. Berkompetensi.') && !h.includes('Digital Learning') && h.includes('Satu platform, semua kebutuhan vokasi') && !h.includes('Infrastruktur bersama') && h.includes('Ruang TeFa') && !h.includes('data-pb="bc"') && !h.includes('Tiga langkah') && !h.includes('Dibuat untuk semua peran') && h.includes('Kang Nono, pengembang Ruang Vokasi') && !/gratis/i.test(h), 'tanpa ?s=: konsep platform (judul dan 10 modul) dan profil Kang Nono tampil, tanpa kata gratis');
+  ok(h.includes('pb-pribadi rv') && h.includes('Belajar. Berkarya. Berkompetensi.') && !h.includes('Digital Learning') && !h.includes('Satu platform, semua kebutuhan vokasi') && !h.includes('Sepuluh modul') && !h.includes('pb-gh') && !h.includes('class="pb-mod"') && !/gratis/i.test(h), 'beranda utama: tanpa katalog modul, tagline tampil, tanpa kata gratis');
+  ok(['Memahami sebelum melakukan.', 'Belajar melalui pengalaman nyata.', 'Membuktikan kemampuan secara profesional.', 'Masa Depan Vokasi Dimulai dari Kompetensi.', 'Pengetahuan', 'Produksi dan Proyek', 'Portofolio Kompetensi', 'Kesiapan Kerja'].every((t) => h.includes(t)), 'beranda utama: tiga pilar, ekosistem, dan penutup sesuai acuan');
+  ok(!/Kartu|Manajemen Pengguna|Pengaturan Sistem|Manajemen Sekolah/.test(h) && h.includes('id="pilar"') && h.includes('id="ekosistem"') && h.includes('id="industri"'), 'beranda utama: tidak ada kartu modul; bagian pilar, ekosistem, industri ada');
+  ok(['Beranda', 'Tiga Pilar', 'TeFa', 'Tentang'].every((t) => h.includes('>' + t + '<')) && h.includes('href="business-center.html"') && h.includes('href="tefa.html"') && h.includes('href="tentang.html"'), 'navbar dan tautan TeFa, Business Center, Tentang tersedia');
+  ok(['belajar', 'berkarya', 'berkompetensi'].every((k) => fs.existsSync(root + '/assets/pilar-' + k + '.jpg') && h.includes('assets/pilar-' + k + '.jpg')), 'foto tiga pilar ada dan dipakai');
   ok((hb.match(/class="pb-tk"/g) || []).length === 16 && hb.indexOf('id="alat"') < hb.indexOf('id="teknologi"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => hb.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil sesudah alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
@@ -232,4 +236,4 @@ ok(/kaki|pointerdown/.test(js) && js.includes('scroll') && !/localStorage/.test(
 console.log(`publik dan SEO: ${lulus} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);
 // tiga pilar (Belajar, Berkarya, Berkompetensi)
 { const fs = await import('node:fs'); const js = fs.readFileSync(new URL('../js/publik.js', import.meta.url), 'utf8');
-  if (!/role="tablist" aria-label="Tiga pilar/.test(js) || !/pilPilih\(/.test(js) || !/data-v="pilar"/.test(js)) { console.log('  GAGAL tiga pilar'); process.exitCode = 1 } else console.log('  lulus tiga pilar: tab, panel, tombol hero') }
+  if (!/id="pilar"/.test(js) || !/data-v="pilar"/.test(js) || !/function ekosistemHtml/.test(js)) { console.log('  GAGAL tiga pilar'); process.exitCode = 1 } else console.log('  lulus tiga pilar: bagian pilar, ekosistem, tombol hero') }

@@ -435,8 +435,8 @@ fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="
 function patchIndex() {
   const fp = path.join(root, 'index.html');
   let h = fs.readFileSync(fp, 'utf8');
-  const ttl = 'Ruang Vokasi SMK: Platform Belajar, Praktik, Asesmen';
-  const desk = 'Platform belajar untuk SMK di seluruh Indonesia: LKPD digital, praktik, UKK, ujian CBT, PKL, portofolio, dan Teaching Factory.';
+  const ttl = 'Ruang Vokasi SMK: Belajar, Berkarya, Berkompetensi';
+  const desk = 'Ekosistem pendidikan vokasi SMK: belajar, berkarya, dan berkompetensi lewat pembelajaran, praktik, Teaching Factory, asesmen, dan portofolio.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
   if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
   h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }).replace(/(rel="canonical" href=|hreflang="(?:id|x-default)" href=|og:url" content=)"[^"]*"/g, '$1"https://karyono51.github.io/"') + '\n'); /* aplikasi menunjuk ke halaman depan di akar domain */
