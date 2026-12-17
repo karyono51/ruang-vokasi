@@ -96,6 +96,8 @@ function bkBack(){
  window.addEventListener('popstate',function(e){
   var s=e.state;
   if(s&&(s.tbsm==='guard'||s.sheet))return;
+  /* belum masuk: pindah alamat (#masuk) juga memicu popstate; menambah penjaga di situ membuat back HP terjebak di layar Masuk */
+  if(window.S&&!S.user&&!(s&&s.tbsm==='base'))return;
   try{history.pushState({tbsm:'guard'},'')}catch(x){}
   bkBack();
  });

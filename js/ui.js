@@ -72,7 +72,7 @@ function viewLogin(){
  '<label class="f">Kata sandi<input name="pw" type="password" required minlength="'+(reg?8:1)+'" autocomplete="'+(reg?'new-password':'current-password')+'"></label>'+
  (A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+
  '<button class="btn primary" type="submit">'+(reg?'Daftar':'Masuk')+'</button>'+
- (Cloud.on?'<button type="button" class="link" data-act="togglereg">'+(reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar')+'</button>':'')+
+ (Cloud.on&&CFG.PENDAFTARAN_TERBUKA!==false?'<button type="button" class="link" data-act="togglereg">'+(reg?'Sudah punya akun? Masuk':'Belum punya akun? Daftar')+'</button>':'')+
  '</form>'+(Cloud.on?'':'<p class="note center">Mode lokal, data tersimpan di peramban ini. Akun awal: <b>admin</b> / <b>admin123</b>. Ganti sandinya di menu Akun.</p>')+dev+(c?'':'<p class="note center"><a href="tentang.html">Tentang Ruang Vokasi</a></p>')+'</div>';
 }
 
@@ -99,7 +99,7 @@ function viewAkun(){
   '<label class="f">Nama<input name="nama" required value="'+esc(e.nama)+'"></label>'+
   '<div class="two"><label class="f">Username<input name="username" value="'+esc(unAngka(e.username))+'" placeholder="otomatis"></label><label class="f">Email<input name="email" type="email" value="'+esc(e.email)+'"'+(Cloud.on?' required':'')+'></label></div>'+
   '<fieldset class="roles"><legend>Peran (boleh lebih dari satu)</legend>'+URUT.map(function(r){return '<label class="chk"><input type="checkbox" name="peran" value="'+r+'"'+(hasRole(e,r)?' checked':'')+'> '+PERAN[r]+'</label>'}).join('')+'</fieldset><label class="f">Kelas (jika siswa)<select name="kelas">'+opt(KLS,e.kelas||'X')+'</select></label><label class="f">Sekolah<select name="sekolah">'+schOpt(String(e.sekolah||'').toUpperCase()||(e.id?'':schKode()),true)+'</select></label>'+
-  (Cloud.on?'<label class="f">Sandi login (opsional, minimal 8 karakter)'+(e.id?' · kosongkan jika tidak diubah':'')+'<input name="pw" type="password" autocomplete="new-password" minlength="8"></label><p class="note">Diisi: sandi diatur admin lewat fungsi server. Dikosongkan: pengguna membuat sandi sendiri lewat Daftar memakai email di atas.</p>':'<label class="f">Sandi'+(e.id?' (kosongkan jika tidak diubah)':'')+'<input name="pw" type="password" autocomplete="new-password"'+(e.id?'':' required')+' minlength="6"></label>')+
+  (Cloud.on?'<label class="f">Sandi login (opsional, minimal 8 karakter)'+(e.id?' · kosongkan jika tidak diubah':'')+'<input name="pw" type="password" autocomplete="new-password" minlength="8"></label><p class="note">Diisi: sandi diatur admin lewat fungsi server. Akun baru tanpa sandi belum bisa dipakai masuk, jadi isi sandinya.</p>':'<label class="f">Sandi'+(e.id?' (kosongkan jika tidak diubah)':'')+'<input name="pw" type="password" autocomplete="new-password"'+(e.id?'':' required')+' minlength="6"></label>')+
   '<label class="chk"><input type="checkbox" name="aktif"'+(e.aktif!==false?' checked':'')+'> Akun aktif</label>'+
   (A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+
   '<div class="row"><button type="button" class="btn" data-act="akuncancel">Batal</button><button type="submit" class="btn primary grow">Simpan akun</button></div></form>':'';
@@ -115,7 +115,7 @@ function viewAkun(){
   '<div class="row"><label class="btn small filebtn">Impor Excel<input id="impfile" type="file" accept=".xlsx,.xls,.csv" hidden></label><button type="button" class="btn small" data-act="akuntpl">Template</button><button type="button" class="btn small" data-act="akunxls">Ekspor Excel</button><button type="button" class="btn small" data-act="akunsiswa">Ekspor siswa per kelas</button>'+(nGanda?'<button type="button" class="btn small danger" data-act="akunganda">Hapus akun ganda ('+nGanda+')</button>':'')+'</div>'+
   (A.msg?'<div class="card job '+(A.msg.ok?'st-ok':'st-bad')+'" role="status"><p>'+esc(A.msg.m)+'</p><button type="button" class="btn small" data-act="akunmsg">Tutup</button></div>':'')+im+(form?'<div class="ui-ov bp-ov akn-ov"><div class="bp-sheet akn-sheet" role="dialog" aria-modal="true" aria-label="Formulir akun"><div class="bp-h"><span>'+(e.id?'Ubah akun · '+esc(e.nama||''):'Akun baru')+'</span><button type="button" class="bp-x" data-u="x" data-act="akuncancel">Tutup</button></div><div class="akn-body">'+form+'</div></div></div>':'')+'<input id="akunq" type="search" placeholder="Cari nama, username, atau email" value="'+esc(A.q)+'" aria-label="Cari akun"><div class="chips" role="group" aria-label="Filter peran">'+chips+'</div>'+
   (rows||'<div class="card"><p class="muted">Tidak ada akun yang cocok.</p></div>')+
-  '<p class="note">'+(Cloud.on?'Akun login dibuat pengguna lewat Daftar atau Google. Impor menyiapkan peran dan kelas berdasarkan email.':'Mode lokal: sandi disimpan sebagai hash di peramban ini.')+' Admin: kelola akun dan KKM. Guru: menilai dan melihat semua rekap. Siswa: latihan dan melihat nilai sendiri.</p>';
+  '<p class="note">'+(Cloud.on?'Sandi login diatur admin. Impor menyiapkan peran dan kelas berdasarkan email.':'Mode lokal: sandi disimpan sebagai hash di peramban ini.')+' Admin: kelola akun dan KKM. Guru: menilai dan melihat semua rekap. Siswa: latihan dan melihat nilai sendiri.</p>';
 }
 
 async function saveAkun(d){
@@ -148,8 +148,8 @@ document.addEventListener('submit',async function(e){
   }else if(k==='register'){await Cloud.register(d.nama.trim(),d.id.trim(),d.pw);await Cloud.enter(await Cloud.me())}
   else if(k==='akun')await saveAkun(d);
  }catch(err){A.err=err&&err.message?err.message:String(err);
-  if(/invalid credentials/i.test(A.err))A.err='Email atau kata sandi salah, atau akun login belum dibuat. Jika belum pernah mendaftar, ketuk Daftar dan pakai email yang sama dengan yang dicatat guru.';
-  else if(/user.*already exists|same id, email, or phone/i.test(A.err))A.err='Email ini sudah terdaftar. Ketuk Masuk, bukan Daftar.';
+  if(/invalid credentials/i.test(A.err))A.err='Email atau kata sandi salah, atau akun login belum dibuat. Minta guru atau admin memeriksa akun Anda atau mengatur ulang sandinya.';
+  else if(/user.*already exists|same id, email, or phone/i.test(A.err))A.err='Email ini sudah terdaftar. Silakan masuk.';
   else if(/password must be/i.test(A.err))A.err='Kata sandi minimal 8 karakter.'
   else if(/failed to fetch|networkerror|load failed|network request failed/i.test(A.err))A.err='Tidak terhubung ke server. Periksa internet, tunggu sebentar, lalu coba lagi. Bila banyak yang masuk bersamaan, coba bergantian.'
   else if(/rate limit/i.test(A.err)||(err&&err.code===429))A.err='Terlalu banyak percobaan masuk dari jaringan ini. Tunggu sekitar satu menit, lalu coba lagi.'}

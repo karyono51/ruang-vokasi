@@ -454,7 +454,7 @@ window.addEventListener('popstate',function(){var adaLembar=!!(P.lg||P.tool);if(
 if(window.visualViewport){window.visualViewport.addEventListener('resize',fitLg);window.visualViewport.addEventListener('scroll',fitLg)}
 /* ganti halaman (beranda, Ruang TeFa, Business Center): kembali dari halaman anak menggulir ke tempat asalnya, selain itu ke atas */
 function bcHash(){var dari=P.halSebelum||'',kini=halAktif();P.halSebelum=kini;render();var t=null;if(dari==='tf'&&!kini)t=document.getElementById('pb-top');else if(dari==='bc'&&kini==='tf')t=document.getElementById('unit');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
-window.addEventListener('hashchange',function(){if(S.user)return;if(pilHash()>=0){P.pilGulir=0;P.pl=pilHash()}bcHash()});
+window.addEventListener('hashchange',function(){if(S.user)return;if(location.hash!=='#masuk'&&A){A.err='';A.reg=false}if(pilHash()>=0){P.pilGulir=0;P.pl=pilHash()}bcHash()});
 document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.getAttribute||f.getAttribute('id')!=='pb-login')return;P.bf=1;var i=f.querySelector('[name=id]');P.id=i?i.value:'';var b=f.querySelector('button[type=submit]');if(b){b.classList.add('load');b.setAttribute('aria-busy','true')}},true);
 /* setelah berhasil masuk: bersihkan keadaan popup dan email yang tersisa */
 if(window.MutationObserver)new MutationObserver(function(){if(S.user&&(P.lg||P.id)){P.lg=0;P.id=''}}).observe(document.body,{childList:true,subtree:true});

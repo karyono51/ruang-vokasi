@@ -1,3 +1,8 @@
+## 17 Des 2026: perbaikan dari cek sisi pengguna
+- Tombol kembali HP di layar Masuk kembali ke beranda (sebelumnya terjebak).
+- Layar Masuk: tautan "Belum punya akun? Daftar" disembunyikan selama `PENDAFTARAN_TERBUKA` bernilai false; pesan terkait disesuaikan.
+- Tabel halaman panduan tidak melebar di HP 360px.
+
 ## 17 Des 2026: Kartu alumni sejajar (nama di kiri, tombol di kanan)
 - Perbaikan tata letak daftar Alumni: kartu `card row sb` ikut `flex-direction:column` dari `.card` (css/app.css baris 28), sehingga nama bergeser ke tengah dan tombol Buka turun ke baris bawah. Kini kartu diberi `flex-direction:row` (inline) di `alBaris()` (cadangan) dan `Daftar.tsx` (React). Tampilan lama dan baru sama.
 - Uji baru memastikan arah baris ada di kedua versi (Vitest 38 lolos, `uji-semua` 121 dari 121 lolos).
