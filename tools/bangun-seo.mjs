@@ -360,7 +360,7 @@ fs.writeFileSync(path.join(root, '404.html'), halaman404());
 function tefaStatis() {
   const file = 'tefa.html', url = BASE + file, judul = 'Ruang TeFa';
   const ttl = 'Ruang TeFa: Teaching Factory SMK' + BRAND;
-  const desk = 'Ruang TeFa (Teaching Factory) di Ruang Vokasi: alur kerja dari order sampai penilaian, peran peserta didik, dan unit usaha Business Center Otomotif.';
+  const desk = 'Ruang TeFa (Teaching Factory) di Ruang Vokasi: alur kerja dari order sampai penilaian, peran peserta didik, dan unit usaha sesuai program keahlian SMK.';
   if (ttl.length > 60 || desk.length < 110 || desk.length > 160) throw new Error('tefa.html: judul/deskripsi di luar batas (' + ttl.length + '/' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: 'Ruang TeFa: Teaching Factory SMK', description: desk, url, inLanguage: 'id', datePublished: TGL2, dateModified: TGL2, image: GAMBAR, isPartOf: { '@type': 'WebSite', '@id': SITUS_ID, name: 'Ruang Vokasi', url: BASE }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
@@ -380,8 +380,8 @@ function tefaStatis() {
 <h2>Peran peserta didik</h2>
 <p>Contoh pembagian tugas yang dijalankan bergiliran agar semua peserta didik merasakan tiap peran.</p>
 <ul>${TFPERAN.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
-<h2>Unit usaha: Business Center Otomotif</h2>
-<p>Unit usaha otomotif di dalam Ruang TeFa. Peserta didik belajar lewat pekerjaan nyata, ditambah pustaka alat bantu hitung, ${G.length} panduan gejala, dan ${KM.length} istilah kamus otomotif. Selengkapnya ada di halaman <a href="business-center.html">Business Center Otomotif</a>.</p>`);
+<h2>Unit usaha di dalam Ruang TeFa</h2>
+<p>Unit usaha disesuaikan dengan program keahlian sekolah. Contoh di bidang otomotif adalah Business Center Otomotif. Peserta didik belajar lewat pekerjaan nyata, ditambah pustaka alat bantu hitung, ${G.length} panduan gejala, dan ${KM.length} istilah kamus otomotif. Selengkapnya ada di halaman <a href="business-center.html">Business Center Otomotif</a>.</p>`);
   const toc = `<nav class="toc" aria-label="Isi halaman"><b>Isi halaman</b><ul>${hs.map((h) => `<li><a href="#${h[0]}">${h[1]}</a></li>`).join('')}<li><a href="#pertanyaan-umum">Pertanyaan umum</a></li></ul></nav>`;
   const faq = `<h2 id="pertanyaan-umum">Pertanyaan umum</h2><div class="faq">${TFFAQ.map((x) => `<h3>${e(x[0])}</h3><p>${e(x[1])}</p>`).join('')}</div>`;
   return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL2, ubah: TGL2, bagian: 'Ruang TeFa' }), ld, isiBody: `<main class="w">
@@ -394,7 +394,7 @@ ${badan}
 ${faq}
 <div class="cta"><p><b>Versi interaktifnya berjalan di ponsel.</b> Bisa dibuka tanpa login.</p><a class="btn" href="./#tefa">Buka Ruang TeFa</a></div>
 <h2>Halaman terkait</h2>
-<ul class="l"><li><a href="business-center.html">Business Center Otomotif: alat bantu dan panduan motor</a></li><li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li><li><a href="./">Beranda Ruang Vokasi</a></li></ul>
+<ul class="l"><li><a href="business-center.html">Contoh unit usaha: Business Center Otomotif</a></li><li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li><li><a href="./">Beranda Ruang Vokasi</a></li></ul>
 </main>` });
 }
 fs.writeFileSync(path.join(root, 'tefa.html'), tefaStatis());

@@ -1,3 +1,6 @@
+## 17 Des 2026 (3): Ruang TeFa untuk semua program keahlian
+- Hero TeFa tanpa gambar motor dan tanpa tombol Business Center. Business Center Otomotif ditempatkan sebagai contoh di bagian Unit usaha; tautannya di kaki beranda dihapus.
+
 ## 17 Des 2026 (2): Kalimat beranda untuk semua SMK
 - Kalimat beranda, deskripsi SEO, dan data terstruktur tidak lagi merujuk satu program keahlian. FAQPage hanya memuat pertanyaan yang tampil di beranda. Halaman panduan tidak diubah.
 
