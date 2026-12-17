@@ -203,11 +203,9 @@ function loginModal(){
   '<form class="pb-lf" id="pb-login" data-form="login"><label class="f">'+(c?'Email':'Username atau email')+'<input name="id" '+(c?'type="email" inputmode="email" ':'')+'value="'+esc(P.id||'')+'" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label><label class="f">Kata sandi<input name="pw" type="password" required autocomplete="current-password"></label>'+(A.err?'<p class="err" role="alert">'+esc(A.err)+'</p>':'')+'<button class="btn primary" type="submit"><span>Masuk</span></button></form></div></div>';
 }
 function profilHtml(){
- var fokus=['Pembelajaran digital','Praktik dan TeFa','Asesmen kompetensi','Portofolio'].map(function(x){return '<li>'+x+'</li>'}).join('');
  return '<section class="pb-prof" aria-labelledby="pb-pj"><figure class="pb-foto"><img src="assets/kang-nono.jpg" width="1000" height="558" alt="Figur karikatur Kang Nono berseragam bengkel, memegang kunci T di depan mesin motor dan kotak perkakas" loading="lazy" decoding="async"></figure><header class="pb-pk"><div><h2 id="pb-pj">Kang Nono, pengembang Ruang Vokasi</h2><p class="role"><b>Karyono, S.T.</b>Guru Teknik Bisnis Sepeda Motor</p></div></header>'+
   '<blockquote class="pb-qt"><p>Vokasi itu belajar sambil mengerjakan. Alatnya harus ikut membantu, bukan menambah repot.</p></blockquote>'+
-  '<div class="pb-bio"><p>Aku membangun Ruang Vokasi supaya belajar, praktik, asesmen, dan portofolio peserta didik SMK ada dalam satu platform yang rapi dan mudah dipakai dari HP.</p><p>Dari lembar kerja digital, ujian, dan rekap nilai, sampai Ruang TeFa dan Business Center Otomotif untuk belajar lewat pekerjaan nyata. Semuanya dirancang agar guru lebih ringan dan peserta didik punya bukti kompetensi yang jelas.</p></div>'+
-  '<dl class="pb-fk"><div><dt>Panggilan</dt><dd>Kang Nono<small>@pakar1501</small></dd></div><div><dt>Peran</dt><dd>Pengembang platform</dd></div><div><dt>Bidang</dt><dd>Teknik Bisnis Sepeda Motor</dd></div><div><dt>Fokus</dt><dd><ul class="pb-fc">'+fokus+'</ul></dd></div></dl></section>';
+  '<div class="pb-bio"><p>Aku membangun Ruang Vokasi supaya belajar, praktik, asesmen, dan portofolio peserta didik SMK ada dalam satu platform yang rapi dan mudah dipakai dari HP.</p><p>Dari lembar kerja digital, ujian, dan rekap nilai, sampai Ruang TeFa dan Business Center Otomotif untuk belajar lewat pekerjaan nyata. Semuanya dirancang agar guru lebih ringan dan peserta didik punya bukti kompetensi yang jelas.</p></div>'+'</section>';
 }
 
 /* ---------- beranda ---------- */
@@ -219,10 +217,6 @@ var MOD_GRUP=[['Belajar dan praktik',['Pembelajaran','LKPD Digital','Praktik &am
 function modList(only){return '<ul class="pb-mod">'+MOD.filter(function(m){return !only||only.indexOf(m[0])>=0}).map(function(m){return '<li><i class="pb-mi">'+micon(m[2])+'</i><b>'+m[0]+'</b><small>'+m[1]+'</small></li>'}).join('')+'</ul>'}
 function stepList(a){return '<ol class="pb-steps">'+a.map(function(x,i){return '<li><em>'+(i+1)+'</em><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div></li>'}).join('')+'</ol>'}
 function faqHtml(a){return '<div class="pb-faq">'+a.map(function(x){return '<details class="pb-fq" name="pb-faq"><summary><span>'+x[0]+'</span><i class="pb-pl" aria-hidden="true"></i></summary><p>'+x[1]+'</p></details>'}).join('')+'</div>'}
-function tefaRingkas(){
- return '<h2 class="pb-h" id="tefa-ringkas">Ruang TeFa<small>Teaching Factory: belajar lewat produk dan jasa nyata</small></h2><p class="pb-cat">Ruang TeFa membantu mencatat, mengelola, dan menilai kegiatan Teaching Factory SMK. Isinya dibuka di halaman tersendiri.</p>'+
-  '<ul class="pb-mod pb-mod4">'+TFU.map(function(m){return '<li><i class="pb-mi">'+micon(m[2])+'</i><b>'+m[0]+'</b><small>'+m[1]+'</small></li>'}).join('')+'</ul>'+
-  '<a class="btn primary pb-tfb" href="tefa.html" data-pb="tefa">Buka halaman Ruang TeFa'+svg(IC.panah,18)+'</a>'}
 /* tiga pilar: tiap pilar punya langkah peserta didik dan guru, contoh nyata TBSM, hasil, acuan, modul. Tautan langsung: #belajar #berkarya #berkompetensi */
 var PIL=[
  {id:'belajar',n:'Belajar',q:'Paham konsep dan prosedur sebelum menyentuh motor.',
@@ -256,8 +250,7 @@ function pilPilih(i,fokus){P.pl=i;var w=document.getElementById('pb-ppw');if(w)w
 function platformHtml(){
  var grup=MOD_GRUP.map(function(g){return '<h3 class="pb-gh">'+g[0]+'</h3>'+modList(g[1])}).join('');
  return '<h2 class="pb-h" id="fitur">Satu platform, semua kebutuhan vokasi<small>Sepuluh modul yang saling terhubung</small></h2>'+grup+
-  '<h2 class="pb-h">Infrastruktur bersama<small>Dipakai oleh semua modul</small></h2><ul class="pb-chips">'+['Database','Storage','PWA','Offline','Sinkronisasi'].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><p class="pb-cat">Pasang di HP seperti aplikasi. Data tersimpan di perangkat saat sinyal lemah, lalu tersinkron otomatis ketika koneksi kembali.</p>'+
-  pilarHtml()+tefaRingkas()+
+  pilarHtml()+
   '<h2 class="pb-h" id="tanya">Pertanyaan umum<small>Seputar Ruang Vokasi</small></h2>'+faqHtml(PFAQ)}
 function sekolahHtml(k){
  return '<h2 class="pb-h" id="fitur">Layanan aplikasi<small>Yang tersedia untuk warga '+k.nama+'</small></h2>'+modList(MOD_SEKOLAH)+
@@ -270,10 +263,10 @@ function pubBeranda(){
  var stat=[[TOOLS.length,'alat bantu'],[G.length,'panduan gejala'],[KM.length,'istilah kamus']].map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join('');
  var saran=['busi','aki','torsi','CVT','rem'].map(function(x){return '<button type="button" data-pb="saran" data-v="'+x+'">'+x+'</button>'}).join('');
  return '<div class="pb'+(k?' pb-sekolah pb-'+sp:' pb-pribadi')+'"><div class="pb-top" id="pb-top"><div class="pb-topin">'+(k?'<span class="pb-topb pb-sch"><img src="'+k.logo+'" alt="" width="28" height="28">'+k.nama+'</span>':'<span class="pb-topb pb-rv"><img src="assets/logo-ruang-vokasi.svg" alt="Ruang Vokasi" width="110" height="38" decoding="async"></span><span class="pb-tn"><button type="button" data-pb="fitur">Fitur</button><button type="button" data-pb="tefa">TeFa</button></span>')+'<button type="button" class="btn small primary" data-pb="masuk">Masuk</button></div></div><main>'+
-  '<section class="pb-hero" aria-labelledby="pb-jd">'+(k?'<h1 id="pb-jd">'+k.nama+'</h1><p>Portal belajar dan penilaian praktik untuk warga '+k.nama+'. Masuk untuk membuka lembar kerja, ujian, dan nilai Anda.</p><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button></div>':'<h1 id="pb-jd">Belajar. Berkarya. Berkompetensi.</h1><p>Platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK.</p><ul class="pb-pts" aria-label="Fokus platform">'+['Digital Learning','Practical Learning','Assessment','Portfolio'].map(function(x){return '<li>'+svg(IC.cek,14)+x+'</li>'}).join('')+'</ul><div class="pb-cta"><a class="btn pb-w" href="tefa.html" data-pb="tefa">Ruang TeFa'+svg(IC.panah,16)+'</a><button type="button" class="btn pb-w2" data-pb="lompat" data-v="pilar">Lihat tiga pilar'+svg(IC.turun,16)+'</button></div>')+'</section>'+
+  '<section class="pb-hero" aria-labelledby="pb-jd">'+(k?'<h1 id="pb-jd">'+k.nama+'</h1><p>Portal belajar dan penilaian praktik untuk warga '+k.nama+'. Masuk untuk membuka lembar kerja, ujian, dan nilai Anda.</p><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="masuk">Masuk aplikasi sekolah</button></div>':'<h1 id="pb-jd">Belajar. Berkarya. Berkompetensi.</h1><p>Platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK.</p><div class="pb-cta"><button type="button" class="btn pb-w" data-pb="lompat" data-v="pilar">Lihat tiga pilar'+svg(IC.turun,16)+'</button></div>')+'</section>'+
   (k?sekolahHtml(k):platformHtml())+
   (k?'<h2 class="pb-h">Profil sekolah</h2>'+sek:profilHtml())+'</main>'+
-  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+(k?'':'<a class="btn small" href="tefa.html" data-pb="tefa">Ruang TeFa</a><a class="btn small" href="business-center.html" data-pb="bc">Business Center Otomotif</a><a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a>')+'</div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
+  '<footer class="pb-ft"><div class="pb-act"><button type="button" class="btn small" data-pb="bagi">'+svg(IC.bagi,16)+'Bagikan</button>'+pasang+(k?'':'<a class="btn small" href="business-center.html" data-pb="bc">Business Center Otomotif</a><a class="btn small" href="tentang.html">Tentang Ruang Vokasi</a>')+'</div><p class="note">'+(k?'© 2026 '+k.nama+' | supported by @pakar1501':'© 2026 Karyono, S.T. · Ruang Vokasi · Kang Nono')+'</p></footer></div>'+sheet()+(P.lg&&!k?loginModal():'')
 }
 
 
@@ -460,7 +453,7 @@ window.addEventListener('popstate',function(){var adaLembar=!!(P.lg||P.tool);if(
  if(!S.user&&!adaLembar&&halAktif()&&!(history.state&&history.state.pg)){P.bcDari=0;P.tfDari=0;try{history.replaceState({tbsm:'guard'},'',location.pathname+location.search)}catch(x){}bcHash()}});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',fitLg);window.visualViewport.addEventListener('scroll',fitLg)}
 /* ganti halaman (beranda, Ruang TeFa, Business Center): kembali dari halaman anak menggulir ke tempat asalnya, selain itu ke atas */
-function bcHash(){var dari=P.halSebelum||'',kini=halAktif();P.halSebelum=kini;render();var t=null;if(dari==='tf'&&!kini)t=document.getElementById('tefa-ringkas');else if(dari==='bc'&&kini==='tf')t=document.getElementById('unit');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
+function bcHash(){var dari=P.halSebelum||'',kini=halAktif();P.halSebelum=kini;render();var t=null;if(dari==='tf'&&!kini)t=document.getElementById('pb-top');else if(dari==='bc'&&kini==='tf')t=document.getElementById('unit');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
 window.addEventListener('hashchange',function(){if(S.user)return;if(pilHash()>=0){P.pilGulir=0;P.pl=pilHash()}bcHash()});
 document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.getAttribute||f.getAttribute('id')!=='pb-login')return;P.bf=1;var i=f.querySelector('[name=id]');P.id=i?i.value:'';var b=f.querySelector('button[type=submit]');if(b){b.classList.add('load');b.setAttribute('aria-busy','true')}},true);
 /* setelah berhasil masuk: bersihkan keadaan popup dan email yang tersisa */

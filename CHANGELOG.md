@@ -1,3 +1,8 @@
+## 17 Des 2026: Beranda publik dirapikan
+- Dihapus isi ganda: daftar 4 fokus di kartu utama, blok Infrastruktur bersama, kotak Panggilan/Peran/Bidang/Fokus di profil, tombol Ruang TeFa di kaki beranda.
+- Dihapus juga: tombol Ruang TeFa di kartu utama dan ringkasan Ruang TeFa di beranda; menu TeFa di bilah atas tetap.
+- Fitur, halaman, dan menu tidak berubah. `tools/uji-publik.mjs` disesuaikan; 118 dari 118 uji lolos. Belum dicoba di peramban HP.
+
 ## 16 Des 2026 (21): React-TS tahap D1, inti Alumni (belum dipasang ke layar)
 - Folder baru `react/src/features/alumni/`: `inti.ts` (status turunan, saringan, dasbor, nomor HP/NISN, pemetaan dokumen Appwrite), `Daftar.tsx` dan `Dasbor.tsx` (komponen React), `skema.ts` (Zod untuk koleksi `alumni`, hanya melaporkan).
 - Sengaja belum dipasang: `js/alumni.js`, index.html, dan bundel `js/` tidak berubah, jadi perilaku aplikasi sama persis. Pemasangan (D2) dilakukan setelah kesamaan terbukti.
