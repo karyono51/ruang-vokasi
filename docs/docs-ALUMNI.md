@@ -30,3 +30,7 @@ Berisi data pribadi alumni (kontak, kontak atasan, kisaran gaji). Semua akun ber
 
 ## Dropdown
 Semua dropdown di modul ini dibuat lewat `alSel(kunci, atribut, daftar, nilai)` dan terdaftar di `AL_PIL` (judul lembar dan teks pilihan kosong). Lembar pilihannya digambar `js/bank-pilihan.js` (huruf seperti menu, kolom Cari untuk 8 pilihan atau lebih, nama lengkap jurusan sebagai keterangan). Menambah dropdown baru: satu baris di `AL_PIL`, lalu panggil `alSel`. Nilai tetap ditulis ke `<select>` dengan peristiwa input dan change, jadi penyimpanan tidak berubah.
+
+
+## React-TS (Tahap D)
+Daftar alumni dan ringkasan dasbor digambar `js/alumni-react.js` (sumber `react/src/features/alumni`, dimuat malas). Logika turunan ada di `inti.ts` dan diuji terhadap `js/alumni.js` (`react/src/features/alumni/inti.test.tsx`); pemasangan diuji `tools/uji-alumni-react.mjs`. HTML lama tetap cadangan bila modul gagal dimuat.

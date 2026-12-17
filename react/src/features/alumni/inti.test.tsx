@@ -82,7 +82,7 @@ describe('alumni: inti TypeScript sama dengan js/alumni.js', () => {
   it('tampilan Dasbor: teks sama dengan viewAlumniDasbor (tanpa kartu filter tahun)', () => {
     for (const th of ['', '2024', '2023']) {
       L.ALM.rows = data.map((r) => ({ ...r })); Object.assign(L.ALM, { q: '', th, pr: '', st: '' });
-      const lamaHtml: string = L.viewAlumniDasbor().replace(/^<section class="card">.*?<\/section>/s, '');
+      const lamaHtml: string = L.viewAlumniDasbor().replace(/^<section class="card">.*?<\/section>/s, '').replace(/^<div id="al-dasbor">/, '').replace(/<\/div>$/, '');
       expect(teksDari(html(<Dasbor d={I.ringkasDasbor(data, th)} />))).toBe(teksDari(lamaHtml));
     }
   });

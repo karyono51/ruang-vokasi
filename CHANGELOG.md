@@ -1,3 +1,12 @@
+## 17 Des 2026: React-TS tahap D2, daftar dan dasbor Alumni dipasang
+- Daftar alumni dan ringkasan dasbor kini digambar React-TS lewat bundel malas `js/alumni-react.js` (global `AlumniReact`, sekitar 200 KB, 63 KB gzip). Diunduh hanya saat menu Alumni dibuka, lalu masuk cache offline.
+- `js/alumni.js` memberi data mentah (baris alumni dan nilai saringan); penyaringan dan perhitungan dasbor dikerjakan `inti.ts`. Kolom cari, filter (lembar pilihan `bank-pilihan`), formulir tracer, impor/ekspor Excel, dan WhatsApp tetap di `js/alumni.js`; klik tombol tetap lewat `data-act`.
+- Aman bila modul gagal: HTML lama (`alDaftarHtml()`, isi dasbor lama dalam `#al-dasbor`) tetap menjadi isi awal dan cadangan, jadi layar tidak kosong saat offline pada kunjungan pertama. Rollback: pasang zip sebelumnya lewat `up.sh`.
+- Pendaftaran: `muat-malas` di index.html (hash diisi `tools/rilis.mjs`), `vite.alumni.config.ts`, skrip build, dan pemeriksaan hasil build di `pages.yml`.
+- Uji baru `tools/uji-alumni-react.mjs` (19 pemeriksaan: tanpa modul, modul gagal, modul siap, pemicu, pendaftaran berkas). Hasil lokal di atas zip 17 Des: `uji-semua` 121 dari 121 lolos, Vitest 24 lolos, lint dan `tsc` bersih, build empat bundel berhasil (tiga bundel PKL sama persis dengan yang sudah ada di repo).
+- Belum dicoba: tampilan di peramban HP asli, dan waktu muat di jaringan lambat.
+- Pasang: `cd react && npm run lint && npm test && npm run build`, lalu `up.sh` (rilis mengisi hash `alumni-react.js`).
+
 ## 17 Des 2026: Pemeriksaan layar Rekap PKL (Evaluasi mingguan dan Kehadiran bulanan)
 - **Evaluasi mingguan** (`js/arsip-absen.js`): rentang minggu tampil dalam bahasa Indonesia ("14 Desember 2026 s.d. 20 Desember 2026"), bukan 2026-12-14.
 - **Kehadiran bulanan** (`Rekap.tsx`): pada bulan berjalan tabel otomatis menggeser ke kolom hari ini (sebelumnya selalu mulai dari tanggal 1, sehingga hari ini tidak terlihat di HP); garis tabel dan kolom Siswa yang menempel tidak lagi terpotong; pesan "Pustaka Excel belum termuat" memakai PesanStatus, bukan `alert` bawaan peramban.

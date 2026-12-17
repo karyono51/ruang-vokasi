@@ -189,6 +189,24 @@ function viewAlumniDaftar(){
   '<section class="card"><input id="al-q" type="search" placeholder="Cari nama atau NISN" value="'+esc(ALM.q)+'" autocomplete="off"><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">'+alSel('fProdi','id="al-pr"',alProdiItem(alSek()),ALM.pr)+alSel('fTahun','id="al-th"',th.map(function(t){return [t,t]}),ALM.th)+alSel('fStatus','id="al-st"',[['belum','Tracer belum diisi']].concat(AL_STATUS),ALM.st)+'</div></section>'+
   '<div id="al-list">'+alDaftarHtml()+'</div>';
 }
+/* Daftar dan ringkasan dasbor digambar React-TS (js/alumni-react.js, dimuat malas lewat muatMalas). HTML lama dari alDaftarHtml()/viewAlumniDasbor()
+   tetap menjadi isi awal dan cadangan bila modul belum atau gagal dimuat (mis. offline pada kunjungan pertama). */
+function alReact(metode,id,data){
+ var el=document.getElementById(id);if(!el)return;
+ if(window.AlumniReact){window.AlumniReact[metode](el,data());return}
+ if(typeof muatMalas!=='function')return;
+ muatMalas('js/alumni-react.js').then(function(){
+  var e2=document.getElementById(id);
+  if(e2&&window.AlumniReact)window.AlumniReact[metode](e2,data());
+ },function(){});
+}
+function alIsiDaftar(){
+ var l=document.getElementById('al-list');if(!l)return;
+ if(!window.AlumniReact)l.innerHTML=alDaftarHtml();
+ alReact('daftar','al-list',function(){return {rows:alKolom(),f:{q:ALM.q,th:ALM.th,pr:ALM.pr,st:ALM.st},boleh:alTulis()}});
+}
+function alIsiDasbor(){alReact('dasbor','al-dasbor',function(){return {rows:alKolom(),th:ALM.th}})}
+
 function alPct(n,t){return t?Math.round(n*1000/t)/10:0}
 function viewAlumniDasbor(){
  var rows=alKolom().filter(function(r){return !ALM.th||String(r.tahun)===ALM.th}),th=alTahun(alKolom());
@@ -201,6 +219,7 @@ function viewAlumniDasbor(){
  var bar=function(p,c){return '<div style="height:8px;border-radius:99px;background:var(--line);overflow:hidden"><div style="height:100%;width:'+Math.min(100,p)+'%;background:'+(c||'var(--accent)')+'"></div></div>'};
  var belum=rows.filter(function(r){return !alSudah(r)}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
  var h='<section class="card"><div class="row sb" style="gap:8px"><b>Filter tahun lulus</b>'+alSel('fTahun','id="al-dth" style="max-width:160px"',th.map(function(t){return [t,t]}),ALM.th)+'</div></section>';
+ h+='<div id="al-dasbor">';
  h+='<section class="card"><b>Ringkasan</b><p class="note" style="margin:6px 0">'+n+' alumni · tracer terisi '+sudah+' ('+alPct(sudah,n)+'%)</p>'+bar(alPct(sudah,n))+'</section>';
  h+='<section class="card"><b>Status alumni</b>'+AL_STATUS.map(function(s){return '<div style="margin-top:10px"><div class="row sb"><span>'+esc(s[1])+'</span><span class="muted">'+stc[s[0]]+' · '+alPct(stc[s[0]],n)+'%</span></div>'+bar(alPct(stc[s[0]],n))+'</div>'}).join('')+(tanpa?'<p class="note">'+tanpa+' alumni belum punya status.</p>':'')+'</section>';
  h+='<section class="card"><b>Kesesuaian pekerjaan dengan keahlian</b><p class="note" style="margin:6px 0">'+(ber.length?ses+' dari '+ber.length+' alumni yang bekerja/berwirausaha menjawab sesuai ('+alPct(ses,ber.length)+'%)':'Belum ada jawaban.')+'</p>'+(ber.length?bar(alPct(ses,ber.length),'var(--ok)'):'')+'</section>';
@@ -209,7 +228,7 @@ function viewAlumniDasbor(){
   var wa=alHp(r.hp);
   return '<div class="row sb" style="align-items:center;gap:8px;margin-top:8px"><span style="min-width:0">'+esc(r.nama)+'<br><small class="muted">'+esc(r.prodi||'-')+' · '+esc(r.tahun||'-')+'</small></span>'+(wa?'<button type="button" class="btn small" data-act="al-wa" data-id="'+esc(r.id)+'">WhatsApp</button>':'<small class="muted">tanpa HP</small>')+'</div>';
  }).join('')+(belum.length>60?'<p class="note">Menampilkan 60 pertama.</p>':''):'<p class="note">Semua sudah mengisi.</p>')+'</section>';
- return h;
+ return h+'</div>';
 }
 function alField(q,t){
  var v=t[q.k],id='alq-'+q.k,h='<div class="card al-q" style="margin-bottom:8px"><b style="display:block;margin-bottom:6px">'+esc(q.l)+'</b>';
@@ -270,6 +289,7 @@ viewKatalog=function(){
 var _renderAl=render;
 render=function(){
  _renderAl.apply(this,arguments);
+ try{if(ALM.loaded){if(document.getElementById('al-list'))alIsiDaftar();if(document.getElementById('al-dasbor'))alIsiDasbor()}}catch(e){}
  try{
   if(!S.user||!alLihat())return;
   var sb=document.querySelector('.sbody');if(!sb||sb.querySelector('[data-v="alumni"]'))return;
@@ -384,9 +404,9 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.dataset)return;
  if(t.dataset.act==='al-imp'){var f=t.files&&t.files[0];t.value='';alImpor(f);return}
- if(t.id==='al-th'){ALM.th=t.value;var l=document.getElementById('al-list');if(l)l.innerHTML=alDaftarHtml();return}
- if(t.id==='al-pr'){ALM.pr=t.value;var l3=document.getElementById('al-list');if(l3)l3.innerHTML=alDaftarHtml();return}
- if(t.id==='al-st'){ALM.st=t.value;var l2=document.getElementById('al-list');if(l2)l2.innerHTML=alDaftarHtml();return}
+ if(t.id==='al-th'){ALM.th=t.value;alIsiDaftar();return}
+ if(t.id==='al-pr'){ALM.pr=t.value;alIsiDaftar();return}
+ if(t.id==='al-st'){ALM.st=t.value;alIsiDaftar();return}
  if(t.id==='al-dth'){ALM.th=t.value;render();return}
  if(!ALM.cur||!alTulis())return;
  if(t.dataset.alf){ALM.cur[t.dataset.alf]=t.value;return}
@@ -398,7 +418,7 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('input',function(e){
  var t=e.target;if(!t)return;
- if(t.id==='al-q'){ALM.q=t.value;var l=document.getElementById('al-list');if(l)l.innerHTML=alDaftarHtml();return}
+ if(t.id==='al-q'){ALM.q=t.value;alIsiDaftar();return}
  if(!ALM.cur||!alTulis()||!t.dataset)return;
  if(t.dataset.alf)ALM.cur[t.dataset.alf]=t.value;
  else if(t.dataset.alt&&(t.type==='text'||t.type==='number'))(ALM.cur.t=ALM.cur.t||{})[t.dataset.alt]=t.type==='number'?(t.value===''?'':Number(t.value)):t.value;
