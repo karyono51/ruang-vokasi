@@ -4,24 +4,21 @@ import TombolAksi from '../../components/ui/TombolAksi';
 
 // Beranda PKL: pusat komunikasi pembimbing dan siswa. Data disiapkan js/pkl-beranda.js; semua tombol memakai data-act dan ditangani di pkl.js / pkl-beranda.js.
 export type Pesan = { id: string; judul: string; isi: string; dari: string; tanggal: string; penting: boolean; baru: boolean };
-export type Kontak = { label: string; nama: string; wa: string; tel: string };
-export type Templat = { label: string; href: string };
 export type DataBerandaSiswa = {
-  peran: 'siswa'; ditempatkan: boolean; ringkas: string; kontak: Kontak[]; templat: Templat[]; pesan: Pesan[]; baru: number;
+  peran: 'siswa'; ditempatkan: boolean; ringkas: string; pesan: Pesan[]; baru: number;
   catatan: { tanggal: string; cat: string; dari: string }[];
 };
 export type BarisStaf = { sid: string; nama: string; kelas: string; tempat: string; status: string; tone: string; jurnal: string; menunggu: number };
 export type Perhatian = { kunci: string; teks: string; tab?: string; item?: { id?: string; sid?: string; nama: string; ket: string }[] };
 export type PesanTerkirim = { grup: string; judul: string; untuk: string; tanggal: string; penting: boolean; jml: number };
 export type DataBerandaStaf = {
-  peran: 'staf'; tanggal: string; boleh: boolean; hp: string;
+  peran: 'staf'; tanggal: string; boleh: boolean;
   ringkas: { siswa: number; hadir: number; belum: number; menunggu: number; kendala: number };
   perhatian: Perhatian[]; baris: BarisStaf[]; sisa: number; terkirim: PesanTerkirim[]; kosong: string;
 };
 export type DataBeranda = DataBerandaSiswa | DataBerandaStaf;
 
 const garis = { padding: '6px 0', borderTop: '1px solid var(--line)' } as const;
-const aman = (u: string) => (/^https:\/\/wa\.me\//.test(u) ? u : undefined);
 
 function PesanKartu({ p }: { p: Pesan }) {
   return (
@@ -44,20 +41,6 @@ function Siswa(d: DataBerandaSiswa) {
       {d.catatan.length > 0 && <div style={garis}><b>Catatan terbaru di jurnal</b>
         {d.catatan.map((c, i) => <div key={i} className="note"><b>{c.tanggal}</b>{c.dari && ` · ${c.dari}`}<br />{c.cat}</div>)}
       </div>}
-      {d.ditempatkan && <div style={garis}><b>Hubungi</b>
-        {d.kontak.map(k => (
-          <div key={k.label} className="note">{k.label}: <b>{k.nama}</b>{' '}
-            {k.wa && <a className="btn small" href={aman('https://wa.me/' + k.wa)} target="_blank" rel="noopener noreferrer">WhatsApp</a>}{' '}
-            {k.tel && <a className="btn small" href={'tel:' + k.tel}>Telepon</a>}
-            {!k.wa && !k.tel && <span className="note">kontak belum tersedia</span>}
-          </div>
-        ))}
-        <div className="note">Kirim kabar ke pembimbing (WhatsApp, teks sudah disiapkan):</div>
-        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-          {d.templat.map(t => <a key={t.label} className="btn small" href={aman(t.href)} target="_blank" rel="noopener noreferrer">{t.label}</a>)}
-        </div>
-        <div className="note">Kendala atau pertanyaan yang tidak mendesak: tulis di kolom <i>Kendala / pertanyaan</i> pada jurnal, pembimbing akan menjawabnya sebagai catatan jurnal.</div>
-      </div>}
     </div>
   );
 }
@@ -76,9 +59,6 @@ function Staf(d: DataBerandaStaf) {
         {d.boleh && <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <TombolAksi nada="utama" data-act="pkl-pesan-baru">Tulis pesan ke siswa</TombolAksi>
         </div>}
-        <label className="f">Nomor WhatsApp saya (disimpan di perangkat ini, ikut pada pesan agar siswa bisa menghubungi)
-          <input data-pkbhp inputMode="tel" placeholder="mis. 081234567890" defaultValue={d.hp} />
-        </label>
       </div>
       {d.perhatian.length > 0 && <div className="card"><b>Perlu perhatian</b>
         {d.perhatian.map(p => (

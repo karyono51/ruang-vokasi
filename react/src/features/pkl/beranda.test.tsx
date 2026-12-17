@@ -4,13 +4,11 @@ import Beranda, { type DataBerandaSiswa, type DataBerandaStaf } from './Beranda'
 
 const siswa: DataBerandaSiswa = {
   peran: 'siswa', ditempatkan: true, ringkas: 'Minggu ke-2 · CV Maju', baru: 1,
-  kontak: [{ label: 'Guru pembimbing', nama: 'Pak Budi', wa: '6281234567890', tel: '' }, { label: 'Kantor/bengkel', nama: 'CV Maju', wa: '', tel: '' }],
-  templat: [{ label: 'Izin', href: 'https://wa.me/6281234567890?text=a' }, { label: 'Jahat', href: 'javascript:alert(1)' }],
   pesan: [{ id: 'p1', judul: '<b>Besok</b> kunjungan', isi: 'Bawa jurnal', dari: 'Pak Budi', tanggal: '2026-12-17', penting: true, baru: true }],
   catatan: [{ tanggal: '2026-12-16', cat: 'Rapikan tulisan', dari: 'Pak Budi' }],
 };
 const staf: DataBerandaStaf = {
-  peran: 'staf', tanggal: '2026-12-17', boleh: true, hp: '0812',
+  peran: 'staf', tanggal: '2026-12-17', boleh: true,
   ringkas: { siswa: 2, hadir: 1, belum: 1, menunggu: 1, kendala: 1 },
   perhatian: [{ kunci: 'kendala', teks: '1 siswa menulis kendala', item: [{ id: 'j1', nama: 'Ani', ket: 'oli bocor' }] }],
   baris: [{ sid: 's1', nama: 'Ani', kelas: 'XII TBSM 1', tempat: 'CV Maju', status: 'Belum absen', tone: 'warn', jurnal: '', menunggu: 0 }],
@@ -18,13 +16,12 @@ const staf: DataBerandaStaf = {
 };
 
 describe('Beranda PKL', () => {
-  it('siswa: pesan di-escape, tautan hanya wa.me, penanda Baru dan Penting', () => {
+  it('siswa: pesan di-escape, penanda Baru dan Penting, tanpa blok Hubungi', () => {
     const h = renderToStaticMarkup(<Beranda {...siswa} />);
     expect(h).toContain('&lt;b&gt;Besok&lt;/b&gt;');
-    expect(h).toContain('href="https://wa.me/6281234567890"');
-    expect(h).not.toContain('javascript:');
+    expect(h).not.toContain('Hubungi');
+    expect(h).not.toContain('wa.me');
     expect(h).toContain('pk-bd-msg penting baru');
-    expect(h).toContain('kontak belum tersedia');
   });
   it('staf: tombol memakai data-act yang ditangani pkl.js', () => {
     const h = renderToStaticMarkup(<Beranda {...staf} />);

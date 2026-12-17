@@ -25,18 +25,12 @@ vm.createContext(c);
 vm.runInContext(potong('function pkIso(', 'function pkRekap('), c);
 vm.runInContext(src('pkl-beranda.js'), c);
 
-console.log('Nomor WhatsApp');
-T('08xx -> 62xx, +62, 8xx, spasi dan tanda hubung', c.pkbWa('0812-3456-7890') === '6281234567890' && c.pkbWa('+62 812 3456 7890') === '6281234567890' && c.pkbWa('81234567890') === '6281234567890');
-T('nomor tidak masuk akal ditolak', c.pkbWa('123') === '' && c.pkbWa('abc') === '' && c.pkbWa('') === '' && c.pkbWa(null) === '');
-T('tel: menolak karakter aneh', c.pkbTel('022 123456') === '022123456' && c.pkbTel('javascript:1') === '');
-
 console.log('Pesan pembimbing -> siswa');
-mem['tbsm-pkl-hp.gr'] = '081234500000';
 c.PK.mode = 'form';
 await c.pkbKirim({ untuk: 'semua', judul: 'Jadwal', isi: 'Kunjungan Senin', prioritas: 'penting' });
 await new Promise((r) => setTimeout(r, 0));
 T('satu dokumen per siswa bimbingan (2), bukan siswa guru lain', D.info.length === 2 && D.info.every((x) => x.dari === 'gr') && !D.info.some((x) => x.sid === 's3'), JSON.stringify(D.info.map((x) => x.sid)));
-T('semua dokumen satu grup, memuat nomor WA pembimbing dan prioritas', new Set(D.info.map((x) => x.grup)).size === 1 && D.info[0].hp === '6281234500000' && D.info[0].penting === 1);
+T('semua dokumen satu grup dan memuat prioritas', new Set(D.info.map((x) => x.grup)).size === 1 && D.info[0].penting === 1);
 await c.pkbKirim({ untuk: 't:t2', judul: 'Khusus', isi: 'Tempat dua', prioritas: 'biasa' }); await new Promise((r) => setTimeout(r, 0));
 T('kirim per tempat: hanya siswa di tempat itu milik guru ini (Budi)', D.info.filter((x) => x.judul === 'Khusus').map((x) => x.sid).join() === 's2', c.PK.msg + JSON.stringify(D.info.map((x) => [x.judul, x.sid])));
 await c.pkbKirim({ untuk: 's3', judul: 'x', isi: 'y' }); T('siswa guru lain ditolak sebagai penerima', c.PK.msg.indexOf('Tidak ada siswa penerima') === 0 && !D.info.some((x) => x.sid === 's3'));
@@ -46,11 +40,9 @@ peran = 'siswa'; uid_ = 's1'; await c.pkbKirim({ untuk: 'semua', judul: 'x', isi
 console.log('Beranda siswa');
 const sd = c.pkbSiswaData();
 T('siswa hanya melihat pesan untuk dirinya; ditandai Baru sebelum dibaca; penting terbawa', sd.pesan.length === 1 && sd.pesan[0].judul === 'Jadwal' && sd.pesan[0].baru && sd.pesan[0].penting && sd.baru === 1);
-T('kontak: guru (WA dari pesan), instruktur (WA dan telepon), bengkel (telepon)', sd.kontak.length === 3 && sd.kontak[0].wa === '6281234500000' && sd.kontak[1].wa === '6281234567890' && sd.kontak[2].tel === '022123456', JSON.stringify(sd.kontak));
-T('templat WhatsApp: tautan wa.me ke nomor guru, teks memuat nama dan tempat', sd.templat.length === 3 && sd.templat.every((t) => t.href.startsWith('https://wa.me/6281234500000?text=')) && decodeURIComponent(sd.templat[0].href).includes('Ani (XII A)') && decodeURIComponent(sd.templat[0].href).includes('Bengkel Maju'));
 c.pkbTandaiBaca(5000); T('setelah ditandai dibaca, tidak ada pesan baru', c.pkbSiswaData().baru === 0 && !c.pkbSiswaData().pesan[0].baru);
 D.jurnal = [{ id: 'j1', sid: 's1', tanggal: '2027-01-13', unit: 'Mesin', uraian: 'x', cat: 'Rapi', diberi: 'Pak Ins', ts: 1 }]; T('catatan terbaru dari jurnal tampil', c.pkbSiswaData().catatan[0].cat === 'Rapi');
-uid_ = 's3'; T('siswa tanpa pesan: kosong, tanpa kontak guru bohong', c.pkbSiswaData().pesan.length === 0);
+uid_ = 's3'; T('siswa tanpa pesan: daftar kosong', c.pkbSiswaData().pesan.length === 0);
 
 console.log('Beranda pembimbing');
 peran = 'guru'; uid_ = 'gr'; D.jurnal = [{ id: 'j2', sid: 's1', tanggal: '2027-01-13', unit: 'Rem', uraian: 'servis', kendala: 'Kampas tipis, bagaimana?', ts: 3 }, { id: 'j3', sid: 's2', tanggal: '2027-01-13', unit: 'Mesin', uraian: 'oli', ts: 2 }, { id: 'j4', sid: 's3', tanggal: '2027-01-13', unit: 'Mesin', uraian: 'milik guru lain', kendala: 'rahasia', ts: 2 }];
@@ -60,7 +52,6 @@ T('hanya siswa bimbingan (2), 1 hadir, 1 belum absen', st.ringkas.siswa === 2 &&
 T('kendala belum dijawab muncul pertama di Perlu perhatian, memuat ID jurnal; kendala siswa guru lain tidak bocor', st.perhatian[0].kunci === 'kendala' && st.perhatian[0].item[0].id === 'j2' && !JSON.stringify(st).includes('rahasia'));
 T('yang belum absen diurutkan paling atas', st.baris[0].status === 'Belum absen' && st.baris[0].nama === 'Budi');
 T('pesan terkirim dikelompokkan per grup dengan jumlah penerima', st.terkirim.length === 2 && st.terkirim.some((t) => t.judul === 'Jadwal' && t.jml === 2 && t.untuk === 'Semua siswa bimbingan'));
-T('nomor WA tersimpan tampil di kolom', st.hp === '081234500000');
 D.jurnal[0].cat = 'Ganti kampas'; T('kendala yang sudah dijawab (ada catatan) hilang dari Perlu perhatian', c.pkbStafData().ringkas.kendala === 0);
 
 console.log('Hapus pesan');
