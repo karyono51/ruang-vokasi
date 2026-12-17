@@ -1,3 +1,6 @@
+## 17 Des 2026 (2): Kalimat beranda untuk semua SMK
+- Kalimat beranda, deskripsi SEO, dan data terstruktur tidak lagi merujuk satu program keahlian. FAQPage hanya memuat pertanyaan yang tampil di beranda. Halaman panduan tidak diubah.
+
 ## 17 Des 2026: Beranda publik dirapikan
 - Dihapus isi ganda: daftar 4 fokus di kartu utama, blok Infrastruktur bersama, kotak Panggilan/Peran/Bidang/Fokus di profil, tombol Ruang TeFa di kaki beranda.
 - Dihapus juga: tombol Ruang TeFa di kartu utama dan ringkasan Ruang TeFa di beranda; menu TeFa di bilah atas tetap.

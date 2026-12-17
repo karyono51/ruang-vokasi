@@ -436,25 +436,25 @@ function patchIndex() {
   const fp = path.join(root, 'index.html');
   let h = fs.readFileSync(fp, 'utf8');
   const ttl = 'Ruang Vokasi SMK: Platform Belajar, Praktik, Asesmen';
-  const desk = 'Platform belajar SMK untuk LKPD digital, praktik, UKK, ujian CBT, PKL, dan portofolio, plus Ruang TeFa dan Business Center Otomotif.';
+  const desk = 'Platform belajar untuk SMK di seluruh Indonesia: LKPD digital, praktik, UKK, ujian CBT, PKL, portofolio, dan Teaching Factory.';
   if (ttl.length > 60 || desk.length > 160) throw new Error('index.html: judul atau deskripsi terlalu panjang');
   if (!/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/.test(h)) throw new Error('index.html: blok judul sampai JSON-LD tidak ditemukan');
   h = h.replace(/<title>[\s\S]*?(?=<script type="application\/ld\+json">)/, metaSeo({ url: BASE, ttl, desk, tipe: 'website' }).replace(/(rel="canonical" href=|hreflang="(?:id|x-default)" href=|og:url" content=)"[^"]*"/g, '$1"https://karyono51.github.io/"') + '\n'); /* aplikasi menunjuk ke halaman depan di akar domain */
   const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h);
   const j = JSON.parse(m[1]);
   const g = j['@graph'].filter((x) => !['Person', 'Organization', 'FAQPage', 'WebPage', 'HighSchool'].includes(x['@type']));
-  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { alternateName: ['Ruang Vokasi SMK', 'RuangVokasi', 'Ruang Vokasi Teknik Sepeda Motor', 'karyono51.github.io'], description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
-  const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
+  const web = g.find((x) => x['@type'] === 'WebSite'); Object.assign(web, { alternateName: ['Ruang Vokasi SMK', 'RuangVokasi', 'karyono51.github.io'], description: desk, publisher: { '@id': ORG_ID }, author: { '@id': PERSON_ID } });
+  const app = g.find((x) => x['@type'] === 'WebApplication'); Object.assign(app, { description: desk, image: OG, featureList: MOD.map((x) => x[0].replace(/&amp;/g, '&')), author: { '@id': PERSON_ID }, offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' } });
   const kol = g.find((x) => x['@type'] === 'CollectionPage'); kol.mainEntity.itemListElement = PAGES.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[1], url: BASE + x[0] }));
   g.push({ '@type': 'WebPage', '@id': BASE + '#beranda', url: BASE, name: ttl, description: desk, inLanguage: 'id', isPartOf: { '@id': SITUS_ID }, about: { '@id': PERSON_ID }, primaryImageOfPage: GAMBAR, dateModified: TGL2, author: { '@id': PERSON_ID } },
-    { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: PFAQ.concat(FAQ).map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
+    { '@type': 'FAQPage', '@id': BASE + '#faq', mainEntity: PFAQ.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) },
     PENULIS, ORG);
   /* Ruang Vokasi berdiri sendiri: tidak ada rujukan ke sekolah di data terstruktur beranda */
   { const bersih = JSON.stringify(g).replace(/,?\{\\?"@id\\?":\\?"[^"]*#(df|medina)\\?"\}/g, '').replace(/\s*untuk warga SMKS Darul Fatwa dan SMKS Medina Bandung dengan akun dari sekolah\./g, ' dengan akun dari sekolah masing-masing.');
     g.length = 0; g.push(...JSON.parse(bersih)); }
   j['@graph'] = g;
   h = h.replace(m[0], () => `<script type="application/ld+json">${JSON.stringify(j)}</script>`);
-  const ul = '<ul><li><a href="tefa.html">Ruang TeFa: Teaching Factory SMK</a></li><li><a href="business-center.html">Business Center Otomotif: alat bantu dan panduan motor</a></li>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
+  const ul = '<ul><li><a href="tefa.html">Ruang TeFa: Teaching Factory SMK</a></li><li><a href="business-center.html">Business Center Otomotif: contoh unit usaha TeFa</a></li>' + PAGES.map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang aplikasi dan sekolah</a></li></ul>';
   if (!/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/.test(h)) throw new Error('index.html: isi noscript tidak ditemukan');
   h = h.replace(/(<noscript><main[^>]*><h1>[^<]*<\/h1><p>[\s\S]*?<\/p>)<ul>[\s\S]*?<\/ul>/, (a, b) => b + ul);
   fs.writeFileSync(fp, h);

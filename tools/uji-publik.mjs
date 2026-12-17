@@ -150,7 +150,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   ok(tI.length <= 60 && dI.length >= 110 && dI.length <= 160, 'beranda: judul <= 60 dan deskripsi 110 sampai 160 huruf (' + tI.length + '/' + dI.length + ')');
   ok(hd(idx).includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-ruang-vokasi.jpg"') && hd(idx).includes('summary_large_image') && hd(idx).includes('twitter:image"') && hd(idx).includes('og:image:alt') && hd(idx).includes('hreflang="x-default"'), 'beranda: gambar pratinjau besar, Twitter, hreflang');
   const gi = idxJ['@graph'], fqI = gi.find((x) => x['@type'] === 'FAQPage');
-  ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === T.FAQ.length + 6, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
+  ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === 6, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
   ok(!fs.readFileSync(root + '/assets/og-ruang-vokasi.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/assets/og-ruang-vokasi.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
   const ns = /<noscript><main[\s\S]*?<\/noscript>/.exec(idx)[0];
   ok(T.PAGES.every((x) => ns.includes('href="' + x[0] + '"')) && ns.includes('tentang.html'), 'noscript beranda menaut ke semua panduan dan tentang');
