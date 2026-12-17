@@ -1,5 +1,5 @@
 /* pkl-repo.js: akses koleksi PKL (pola Repository, acuan Ruang Vokasi). Dimuat sebelum pkl.js. */
-var PKC={tempat:'pkl',tugas:'pkl_tugas',absen:'pkl_catat',jurnal:'pkl_catat',kunjungan:'pkl_nilai',nilai:'pkl_nilai',cek:'pkl_nilai',koreksi:'pkl_nilai',setelan:'pkl'};
+var PKC={tempat:'pkl',tugas:'pkl_tugas',absen:'pkl_catat',jurnal:'pkl_catat',kunjungan:'pkl_nilai',nilai:'pkl_nilai',cek:'pkl_nilai',koreksi:'pkl_nilai',setelan:'pkl',info:'pkl'};
 var PK_KOLEKSI=['pkl','pkl_tugas','pkl_catat','pkl_nilai'];
 /* Daftar [koleksi, kueri] sekali muat. Staf: semua koleksi, hanya yang berubah bila sejak diisi. Siswa: miliknya saja. */
 function pkRepoKueri(staf,me,sejak){

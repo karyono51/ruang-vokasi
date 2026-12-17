@@ -126,7 +126,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   b = await siap({}, (d) => { d.jurnal = Array.from({ length: 70 }, (_, i) => base({ id: 'jj' + i, sid: 's1', tanggal: '2026-10-' + String(1 + (i % 28)).padStart(2, '0'), uraian: 'u' + i, tempatId: 't1' })); }); x = b.ctx; b.klik('pkl-xls-tab', { v: 'jurnal' });
   T('Jurnal: semua 70 baris diekspor (layar hanya 60)', sheet(b.log.files[0], 'Jurnal').length === 71);
   b = await siap({ peran: 'admin' }); x = b.ctx; b.klik('pkl-xls-tab', { v: 'jurnal' }); w = sheet(b.log.files[0], 'Jurnal');
-  T('Jurnal: kolom, urut tanggal, label verifikasi', w[0].join() === 'Tanggal,Siswa,Kelas,Tempat PKL,Unit kerja,Uraian kegiatan,Catatan,Diketahui oleh,Diberi catatan oleh' && w[1][0] === '2026-11-25' && w[2][7] === 'Instruktur', w);
+  T('Jurnal: kolom, urut tanggal, label verifikasi', w[0].join() === 'Tanggal,Siswa,Kelas,Tempat PKL,Unit kerja,Uraian kegiatan,Catatan,Diketahui oleh,Diberi catatan oleh,Kendala/pertanyaan siswa' && w[1][0] === '2026-11-25' && w[2][7] === 'Instruktur', w);
   b.klik('pkl-xls-tab', { v: 'kunjungan' }); w = sheet(b.log.files[1], 'Monitoring');
   T('Monitoring: Kunjungan langsung, kota, guru, temuan', w[1].join() === '2026-11-20,PT Maju Motor,Bandung,Pak Guru,Kunjungan langsung,Baik,Tambah variasi', w[1]);
   b.klik('pkl-xls-tab', { v: 'nilai' }); w = sheet(b.log.files[2], 'Nilai');

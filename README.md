@@ -172,6 +172,8 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 ### Arah pengembangan
 - `docs-ACUAN-RUANG-VOKASI.md`: Acuan pengembangan React + TypeScript (ringkasan, kondisi repo, daftar migrasi); naskah lengkap di `docs/acuan/`
 - `docs-HUBIN.md`: Peran Wakasek Hubin (kelola PKL seluruh sekolah, cara membuat akun, batas izin)
+- `docs-REGULASI-PKL.md`: Regulasi PKL yang dirujuk, format Lampiran 2 jurnal, dan dasar cetak jurnal mingguan (terisi dan kosong)
+- `docs-PKL-BERANDA.md`: Beranda PKL (pesan pembimbing ke siswa, kendala siswa, kontak, perlu perhatian) dan batasnya
 - `docs-IZIN-PKL.md`: Izin dokumen PKL per guru pembimbing (tiga tahap, aturan izin, urutan menjalankan alat, batas)
 - `docs-AUDIT-REACT-TS.md`: Phase 1 audit sumber dan blueprint migrasi React-TS
 

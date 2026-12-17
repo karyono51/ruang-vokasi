@@ -476,6 +476,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   console.log('Judul, tombol Simpan di atas, basmalah');
   {
     const b = boot({ peran: 'guru', ctx: { schNama: () => 'SMKS Medina Bandung' } }), x = b.ctx;
+    x.PK.tab = 'tempat'; // tab bawaan staf kini Beranda; uji ini memeriksa judul tab Tempat PKL
     const v = x.viewPkl();
     const j = x.pkJudulData();
     T('judul PKL di paling atas: nama tab, sekolah, dan menu tab', v.indexOf('<div id="pk-kepala">') === 0 && /id="pk-menu"/.test(v) && j.judul === 'Tempat PKL' && j.pil.some((p) => p.t === 'SMKS Medina Bandung') && x.pkMenuData().daftar.length > 5, v.slice(0, 300));
@@ -575,7 +576,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('surat dibuka lewat getpks dengan docId tempat dan fileId', calls.some((c) => c.action === 'getpks' && c.docId === 'T1' && c.fileId === 'PKSFILE12345') && /^data:application\/pdf/.test(dibuka || ''), calls);
     y.PK.tab = 'tempat'; y.PK.D.tempat.push(tempat({ pksFile: 'drive:Q' }));
     T('daftar tempat guru: tombol Surat perjanjian (PDF) untuk surat lama', y.viewPkl().includes('id="pk-tempat"') && y.pkTempatData().tempat.some((t) => t.surat));
-    T('daftar tempat guru: tempat tanpa koordinat diberi peringatan', (() => { const g2 = boot({ peran: 'guru' }).ctx; g2.PK.D.tempat.push(tempat({ lat: '', lng: '' })); g2.viewPkl(); return g2.pkTempatData().tempat.some((t) => !t.koord); })());
+    T('daftar tempat guru: tempat tanpa koordinat diberi peringatan', (() => { const g2 = boot({ peran: 'guru' }).ctx; g2.PK.D.tempat.push(tempat({ lat: '', lng: '' })); g2.PK.tab = 'tempat'; g2.viewPkl(); return g2.pkTempatData().tempat.some((t) => !t.koord); })());
     // Guru hanya melihat bengkel bimbingannya; admin melihat semua
     const tg = (o) => ({ id: 'tg_' + o.sid + o.tempatId, status: 'aktif', sekolah: 'MEDINA', r: 1, d: 0, ...o });
     const gu = boot({ peran: 'guru' }).ctx;

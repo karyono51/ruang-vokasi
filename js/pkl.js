@@ -5,13 +5,14 @@
    Penyimpanan: mode lokal di localStorage 'tbsm-pkl'; mode Appwrite di koleksi pkl (tempat, penempatan), pkl_catat (absen, jurnal; dibuat siswa),
    pkl_nilai (kunjungan, nilai, kelengkapan; hanya guru/admin). Selfie dikecilkan (maks 480 px, sekitar 40 KB). Bila fungsi foto-drive terpasang, selfie diunggah ke Google Drive dan payload hanya menyimpan
    'drive:<fileId>' (ditampilkan lewat aksi getpkl); bila belum terpasang, selfie tetap disimpan di payload absen.
-   PDF (jsPDF): Daftar Nilai PKL per siswa (Lampiran 5) dan Jurnal PKL (Lampiran 2).
+   PDF (jsPDF): Daftar Nilai PKL per siswa (Lampiran 5) dan Jurnal PKL (Lampiran 2); jurnal per minggu (terisi dan kosong) ada di js/pkl-mingguan.js.
+   Beranda PKL (pesan pembimbing ke siswa, kendala siswa, kontak, perlu perhatian): js/pkl-beranda.js + react/src/features/pkl/Beranda.tsx.
    Excel dan PDF daftar per tab: js/pkl-xls.js (Tempat PKL), js/pkl-io.js (tab lain), js/pkl-pdf.js. */
 var PKKEY='tbsm-pkl',PKFOTO=40000;
 var PKD={cache:{},loading:{},failed:{},q:[],run:0,off:false,tm:0};
 /* tab PKL diingat selama sesi peramban, agar muat ulang tidak kembali ke Tempat PKL */
-function pkTabTersimpan(){try{return sessionStorage.getItem('pkTab')||'tempat'}catch(e){return 'tempat'}}
-var PK={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
+function pkTabTersimpan(){try{return sessionStorage.getItem('pkTab')||'beranda'}catch(e){return 'beranda'}}
+var PK={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[],info:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
 ICO.pkl='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>';
 var PK_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var PK_CEK=[['pembekalan','Pembekalan PKL selesai'],['pks','Naskah perjanjian kerja sama ditandatangani'],['jaminan','Jaminan kesehatan dan keselamatan kerja tercantum di naskah'],
@@ -332,7 +333,8 @@ function pkSchema(k){
    PF('radius','Radius lokasi absen (meter)','number',{ph:'200'}),PF('cat','Catatan','textarea')],
   tugas:[PF('sid','Siswa','select',Object.assign({r:1},S1('tugas'))),PF('tempatId','Tempat PKL','select',Object.assign({r:1},T1('tugas'))),PF('guruId','Guru pembimbing','select',G1('tugas')),PF('instruktur','Instruktur (kosongkan = ikut tempat)'),
    PF('mulai','Mulai PKL','date',{r:1}),PF('selesai','Selesai PKL','date',{r:1}),PF('status','Status','select',{o:PK_STATUS,jd:'Status penempatan'})],
-  jurnal:[PF('tanggal','Tanggal','date',{r:1}),PF('unit','Unit kerja / pekerjaan','text',{r:1}),PF('uraian','Uraian kegiatan','textarea',{r:1}),PF('foto','Foto kegiatan','foto')],
+  jurnal:[PF('tanggal','Tanggal','date',{r:1}),PF('unit','Unit kerja / pekerjaan','text',{r:1}),PF('uraian','Uraian kegiatan','textarea',{r:1}),PF('kendala','Kendala / pertanyaan untuk pembimbing (opsional)','textarea',{ph:'Tulis bila ada hambatan atau hal yang ingin ditanyakan'}),PF('foto','Foto kegiatan','foto')],
+  info:[PF('untuk','Kepada','select',{r:1,o:function(){return pkbOptUntuk()},jd:'Kepada siapa',fb:'(penerima tidak ditemukan)'}),PF('judul','Judul pesan','text',{r:1,ph:'mis. Jadwal kunjungan pembimbing'}),PF('isi','Isi pesan','textarea',{r:1}),PF('prioritas','Prioritas','select',{o:[['biasa','Biasa'],['penting','Penting']],jd:'Prioritas'})],
   jurnalcat:[PF('cat','Catatan instruktur / pembimbing','textarea'),PF('verif','Diketahui oleh','select',{o:PK_VERIF,jd:'Diketahui oleh'})],
   kunjungan:[PF('tanggal','Tanggal','date',{r:1}),PF('tempatId','Tempat PKL','select',Object.assign({r:1},T1('kunjungan'))),PF('guruId','Guru pembimbing','select',G1('kunjungan')),
    PF('mode','Cara','select',{o:PK_MODE,jd:'Cara monitoring'}),PF('temuan','Temuan (penempatan, kesesuaian pekerjaan, kondisi siswa)','textarea'),PF('tindak','Tindak lanjut','textarea')],
@@ -417,10 +419,11 @@ function pkDefault(k){
  if(k==='tempat')return {negeri:'dalam',radius:200};
  if(k==='tugas')return {status:'aktif',mulai:t};
  if(k==='koreksi')return {tanggal:PK.ft||t,tipe:'masuk'};
+ if(k==='info'){var un=PK.pesanUntuk||'semua';PK.pesanUntuk='';return {untuk:un,prioritas:'biasa'}}
  if(k==='jurnal'||k==='kunjungan')return {tanggal:t,mode:'luring'};
  return {};
 }
-var PK_JUDUL={koreksi:'Koreksi absen',tempat:'Tempat PKL',tugas:'Penempatan siswa',jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',kunjungan:'Monitoring PKL',nilai:'Nilai PKL'};
+var PK_JUDUL={koreksi:'Koreksi absen',tempat:'Tempat PKL',tugas:'Penempatan siswa',jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',kunjungan:'Monitoring PKL',nilai:'Nilai PKL',info:'Pesan ke siswa'};
 /* Tombol Simpan/Batal ada di atas formulir (tidak perlu menggulir), disusul pesan galat tepat di bawahnya. */
 function pkTombolData(aksi,label){return {aksi:aksi,label:label,sibuk:!!PK.simpan,pesan:PK.msg||''}}
 function pkAksiAtas(aksi,label){return pkReact('tombol','pk-tombol',function(){return pkTombolData(aksi,label)})}
@@ -428,7 +431,8 @@ function pkFormView(){
  var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
  var h='<div class="card"><b>'+esc(PK_JUDUL[k]||k)+(f.id?' · ubah':' · baru')+'</b>';
  if((k==='nilai'||k==='kunjungan')&&!f.id&&pkHanyaBimbingan()&&!(k==='nilai'?Object.keys(pkSidSaya()).length:pkTempatSaya().length))h+='<div class="note">Anda belum membimbing siswa, jadi belum ada pilihan. Minta Admin atau Wakasek Hubin menetapkan siswa bimbingan Anda.</div>';
- if(k==='jurnalcat'&&f.uraian)h+='<div class="note">'+esc(f.tanggal)+' · '+esc(f.unit||'')+' · '+esc(f.uraian)+'</div>';
+ if(k==='jurnalcat'&&f.uraian)h+='<div class="note">'+esc(f.tanggal)+' · '+esc(f.unit||'')+' · '+esc(f.uraian)+(f.kendala?'<br><b>Kendala/pertanyaan siswa:</b> '+esc(f.kendala):'')+'</div>';
+ if(k==='info')h+='<div class="note">Pesan tampil di Beranda PKL siswa penerima. Jangan menulis data pribadi atau hal rahasia: pesan ini bukan percakapan tertutup.</div>';
  var kolom=[];
  F.forEach(function(fl){
   kolom.push(pkKolom(fl,f[fl.k],f));
@@ -789,7 +793,7 @@ function pkSiswaData(){
    cat:a.cat||'',terkirim:!!a.r,luarPeriode:luar(a),uji:!!a.uji,nama:a.nama||''};
  });
  d.jurnal=jr.slice(0,15).map(function(j){
-  return {id:j.id,tanggal:j.tanggal||'',unit:j.unit||'',uraian:j.uraian||'',cat:j.cat||'',
+  return {id:j.id,tanggal:j.tanggal||'',unit:j.unit||'',uraian:j.uraian||'',kendala:j.kendala||'',cat:j.cat||'',
    diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',
    terkirim:!!j.r,foto:pkFotoSrc(j),fotoAda:!!(j.foto||j.fotoAda),bolehUbah:!j.verif&&Date.now()-j.ts<7*86400000};
  });
@@ -797,7 +801,7 @@ function pkSiswaData(){
 }
 /* Layar siswa digambar React-TS (js/pkl-siswa-react.js). Daftar tempat PKL tetap HTML karena memuat saringan bersama. */
 function pkSiswaView(){
- var tg=pkTugasSiswa(S.user.id),h=pkIngatHtml()+pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',pkSiswaData());
+ var tg=pkTugasSiswa(S.user.id),h=(typeof pkbSiswaView==='function'?pkbSiswaView():'')+pkIngatHtml()+pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',pkSiswaData())+(typeof pkMingguKartu==='function'?pkMingguKartu():'');
  var T0=pkList('tempat').sort(pkUrutNama),Z=pkSaring('daftar',T0),T=Z.list,sd=pkSet().daftar;
  if(sd==='selalu'||(sd==='belum'&&!tg))h+='<div class="card"><details data-pkd="daftar"'+(PK.tOpen?' open':'')+'><summary><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b></summary>'+Z.bar+(T.length?T.map(function(x){return pkTempatCard(x,false)}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</details></div>';
  return h;
@@ -805,7 +809,7 @@ function pkSiswaView(){
 function pkThumb(a){var src=pkFotoSrc(a);return src?'<img class="pk-th" data-act="pkl-zoom" data-v="'+esc(a.id)+'" src="'+src+'" alt="Foto">':((a.foto||a.fotoAda)?'<div class="pk-th pk-kosong">foto</div>':'')}
 
 /* ---------- Tampilan guru dan admin ---------- */
-var PK_TABS=[['tempat','Tempat PKL'],['tugas','Penempatan'],['absen','Absensi'],['peta','Peta'],['jurnal','Jurnal'],['kunjungan','Monitoring'],['nilai','Nilai'],['cek','Kelengkapan'],['rekap','Rekap']];
+var PK_TABS=[['beranda','Beranda'],['tempat','Tempat PKL'],['tugas','Penempatan'],['absen','Absensi'],['peta','Peta'],['jurnal','Jurnal'],['kunjungan','Monitoring'],['nilai','Nilai'],['cek','Kelengkapan'],['rekap','Rekap']];
 /* Judul dan menu mengikuti tampilan Administrasi Akademik (kelas akd-*). Urutan tab = urutan tahap PKL. */
 var PK_IKON={tempat:'<path d="M12 21s-6.5-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.4-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
  tugas:'<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M16 11l2 2 3.500-4"/>',
@@ -815,6 +819,7 @@ var PK_IKON={tempat:'<path d="M12 21s-6.5-5.600-6.500-11a6.500 6.500 0 0 1 13 0c
  nilai:'<path d="m12 4 2.400 5 5.400.700-4 3.800 1 5.400-4.800-2.700L7.200 19l1-5.400-4-3.800 5.400-.700z"/>',
  cek:'<path d="M4 7l1.700 1.700L9 5.500M4 16l1.700 1.700L9 14.500M12 7h8M12 16h8"/>',
  rekap:'<path d="M5 20V10M12 20V4M19 20v-7"/>',saya:'<circle cx="12" cy="8" r="3.500"/><path d="M5 20c0-3.900 3.100-7 7-7s7 3.100 7 7"/>'};
+PK_IKON.beranda='<path d="M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5"/>';
 PK_IKON.peta='<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>';
 PK_IKON.setelan='<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>';
 function pkTabs(){return PK_TABS.concat(actRole()==='admin'?[['setelan','Pengaturan']]:[])}
@@ -835,7 +840,7 @@ function pkRingkas(){return pkReact('ringkas','pk-r-ringkas',pkRingkasData)}
 function pkStaffView(){
  if(PK.tab==='setelan'&&actRole()!=='admin')PK.tab='tempat';
  try{sessionStorage.setItem('pkTab',PK.tab)}catch(e){}
- var f={tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
+ var f={beranda:function(){return typeof pkTabBeranda==='function'?pkTabBeranda():''},tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
  return pkReact('menu','pk-menu',pkMenuData)+f()+pkRingkas();
 }
 /* Guru hanya melihat bengkel yang dibimbingnya (ada penempatan siswa atas namanya) dan bengkel yang ia tambahkan sendiri. Admin melihat semua. */
@@ -864,6 +869,7 @@ function pkListSaya(k){
   return L.filter(function(x){return k==='tempat'?m[x.id]:(m[x.tempatId]||x.guruId===id)});
  }
  if(k==='absen'||k==='jurnal'||k==='nilai'){var s=pkSidSaya();return L.filter(function(x){return s[x.sid]})}
+ if(k==='info')return L.filter(function(x){return x.dari===id});
  return L;
 }
 function pkKoordBanner(L){
@@ -962,13 +968,13 @@ function pkUjiBuat(){
 function pkJurnalData(){
  var L=PK._jurnal||{J:[],kosong:''};
  return {kosong:L.kosong,jurnal:L.J.map(function(j){
-  return {id:j.id,tanggal:j.tanggal||'',unit:j.unit||'',nama:j.nama||'',uraian:j.uraian||'',cat:j.cat||'',diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',terkirim:!!j.r,foto:pkThumb(j)};
+  return {id:j.id,tanggal:j.tanggal||'',unit:j.unit||'',nama:j.nama||'',uraian:j.uraian||'',kendala:j.kendala||'',cat:j.cat||'',diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',terkirim:!!j.r,foto:pkThumb(j)};
  })};
 }
 function pkTabJurnal(){
  var J0=pkListSaya('jurnal').sort(function(a,b){return (a.verif?1:0)-(b.verif?1:0)||String(b.tanggal).localeCompare(String(a.tanggal))}),Z=pkSaring('jurnal',J0),J=Z.list.slice(0,60);
  PK._jurnal={J:J,kosong:J0.length?'Tidak ada jurnal yang cocok dengan saringan.':'Belum ada jurnal.'};
- return '<div class="card"><b>Jurnal kegiatan siswa ('+(Z.aktif?Z.list.length+' dari ':'')+J0.length+')</b><div class="note">Yang belum diberi catatan tampil lebih dulu. Maksimal 60 terbaru di layar; Excel dan PDF memuat semua yang tampil sesuai saringan.</div>'+(typeof pkoBar==='function'?pkoBar('jurnal'):'')+Z.bar+pkReact('jurnal','pk-jurnal')+'</div>';
+ return (typeof pkMingguKartu==='function'?pkMingguKartu():'')+'<div class="card"><b>Jurnal kegiatan siswa ('+(Z.aktif?Z.list.length+' dari ':'')+J0.length+')</b><div class="note">Yang belum diberi catatan tampil lebih dulu. Maksimal 60 terbaru di layar; Excel dan PDF memuat semua yang tampil sesuai saringan.</div>'+(typeof pkoBar==='function'?pkoBar('jurnal'):'')+Z.bar+pkReact('jurnal','pk-jurnal')+'</div>';
 }
 function pkKunjunganData(){
  var L=PK._kunjungan||{K:[],kosong:''};
@@ -1141,6 +1147,7 @@ PK_CSS.textContent='.pk-judul{display:flex;flex-direction:column;gap:10px;margin
  '.pk-row{display:flex;gap:10px;align-items:flex-start}.pk-pv{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--line);flex:none}'+
  '.pk-th{width:44px;height:58px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex:none;border:1px solid var(--line)}.pk-kosong{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);background:var(--surface)}'+
  '.pk-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.pk-bar .f{margin:0}.pk-ket{display:block;margin-top:4px;font-size:12px;color:var(--muted)}.pk-ket[hidden]{display:none}'+
+ '.pk-bd-msg{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:8px;background:var(--surface)}.pk-bd-msg.penting{border-left-color:#c2410c}.pk-bd-msg.baru{border-left-color:#0b6b3a}.pk-bd-msg b{display:block}'+
  '.pk-zoom{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:14px}.pk-zoom img{max-width:100%;max-height:100%;border-radius:12px}';
 document.head.appendChild(PK_CSS);
 /* Jadwal penyelenggaraan: peserta tingkat XII; Darul Fatwa semester 6, Medina semester 5. */
@@ -1184,6 +1191,7 @@ function pkSimpan(){
  if(pkHanyaBimbingan()){
   if(k==='nilai'&&!pkSidSaya()[o.sid]){PK.msg='Nilai hanya untuk siswa bimbingan Anda.';return render()}
  }
+ if(k==='info')return pkbKirim(o);
  if(!o.id)o.id=(k==='nilai'?'':uid())||uid();
  if(k==='nilai'){
   for(var i=1;i<=4;i++){var v=o['tp'+i];if(v===''||v==null){o['tp'+i]=''}else{v=+v;if(isNaN(v)||v<0||v>100){PK.msg='Nilai TP harus 0 sampai 100.';return render()}o['tp'+i]=v}}

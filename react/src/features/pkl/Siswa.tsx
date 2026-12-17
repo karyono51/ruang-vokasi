@@ -6,7 +6,7 @@ export type BarisAbsenSiswa = {
   lokasi: [string, string] | null; cat: string; terkirim: boolean; luarPeriode: boolean; uji: boolean; nama: string;
 };
 export type BarisJurnalSiswa = {
-  id: string; tanggal: string; unit: string; uraian: string; cat: string; diketahui: string;
+  id: string; tanggal: string; unit: string; uraian: string; kendala: string; cat: string; diketahui: string;
   terkirim: boolean; foto: string; fotoAda: boolean; bolehUbah: boolean;
 };
 export type RekapSiswa = { hadir: number; izin: number; sakit: number; alpa: number; mulai: string; selesai: string; luarPeriode: number };
@@ -48,6 +48,7 @@ function Jurnal({ j }: { j: BarisJurnalSiswa }) {
         <Thumb id={j.id} foto={j.foto} ada={j.fotoAda} alt="Foto" />
         <div className="note" style={{ flex: 1 }}>
           <b>{j.tanggal}</b> · {j.unit}<br />{j.uraian}
+          {j.kendala && <><br /><i>Pertanyaan saya: {j.kendala}</i></>}
           {j.cat && <><br /><i>Catatan: {j.cat}</i></>}
           {j.diketahui && <><br /><span className="pill ok">Diketahui: {j.diketahui}</span></>}
           {!j.terkirim && <> <span className="pill warn">Belum terkirim</span></>}

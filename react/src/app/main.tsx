@@ -16,6 +16,7 @@ import Tempatkan, { type DataTempatkan } from '../features/pkl/Tempatkan';
 import Ringkas, { type DataRingkas } from '../features/pkl/Ringkas';
 import Setelan, { type DataSetelan } from '../features/pkl/Setelan';
 import Koreksi, { type DataKoreksi } from '../features/pkl/Koreksi';
+import Beranda, { type DataBeranda } from '../features/pkl/Beranda';
 import { pasang } from './pasang';
 import { Judul, Menu, Tombol, Draf, type DataJudul, type DataMenu, type DataTombol, type DataDraf } from '../features/pkl/Rangka';
 import type { DataPeta } from '../types/tipe';
@@ -43,6 +44,7 @@ document.head.appendChild(style);
   saring: (el: Element, d: DataSaring) => pasang(el, <Saring {...d} />),
   ringkas: (el: Element, d: DataRingkas) => pasang(el, <Ringkas {...d} />),
   setelan: (el: Element, d: DataSetelan) => pasang(el, <Setelan {...d} />),
+  beranda: (el: Element, d: DataBeranda) => pasang(el, <Beranda {...d} />),
   koreksi: (el: Element, d: DataKoreksi) => pasang(el, <Koreksi {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

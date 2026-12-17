@@ -1,3 +1,12 @@
+## 17 Des 2026: Beranda PKL, komunikasi pembimbing-siswa, dan cetak jurnal mingguan
+- **Regulasi dicek** (`docs/docs-REGULASI-PKL.md`): dasar Permendikbud 50/2020 dan Panduan PKL sebagai Mapel (Ditjen Vokasi, 2024). Panduan SMK **tidak** memuat formulir jurnal mingguan; yang resmi adalah Jurnal Kegiatan PKL (Lampiran 2: No, Hari/Tanggal, Unit Kerja/Pekerjaan, Catatan). Tabel Lampiran 2 pada PDF tidak dapat diekstrak; kolom diambil dari salinan formulir dan perlu dicocokkan dengan PDF resmi.
+- **Cetak jurnal mingguan** (`js/pkl-mingguan.js`): PDF terisi per minggu (satu halaman per minggu; pilih satu minggu, semua minggu, atau satu minggu untuk semua siswa bimbingan) dan **format kosong** (5/6/7 baris, identitas terisi bila satu siswa dipilih). Kolom mengikuti Lampiran 2 ditambah rekap kehadiran minggu itu dan tanda tangan peserta didik, instruktur, guru pembimbing. Kartu ada di Beranda siswa dan tab Jurnal/Beranda guru. Siswa hanya dirinya; guru hanya bimbingannya.
+- **Beranda PKL** (`js/pkl-beranda.js`, `react/src/features/pkl/Beranda.tsx`): siswa melihat pesan pembimbing, catatan jurnal terbaru, kontak, dan kabar WhatsApp siap kirim; pembimbing melihat Perlu perhatian, siswa hari ini, menulis pesan (semua/tempat/siswa), dan menghapus pesan. Pesan = dokumen `info` di koleksi `pkl` (tanpa koleksi baru, tanpa deploy fungsi). Tab bawaan staf kini Beranda.
+- Jurnal: kolom opsional **Kendala / pertanyaan untuk pembimbing** (tampil di Beranda pembimbing, formulir Catatan jurnal, dan Excel Jurnal kolom baru di paling kanan).
+- BATAS: koleksi `pkl` terbaca semua pengguna login, jadi isi pesan bukan rahasia secara teknis (lihat `docs-PKL-BERANDA.md`).
+- Uji: `uji-pkl-mingguan` (21), `uji-pkl-beranda` (24), `beranda.test.tsx` (3), `uji-pkl` dan `uji-pkl-io` disesuaikan (tab bawaan, kolom Excel). Belum dicoba: tampilan di peramban HP dan PDF di jsPDF asli (uji memakai tiruan).
+- Pasang: `sh up.sh "beranda pkl dan jurnal mingguan"` (bundel `js/pkl-*.js` sudah dibangun ulang).
+
 ## 17 Des 2026 (3): Ruang TeFa untuk semua program keahlian
 - Hero TeFa tanpa gambar motor dan tanpa tombol Business Center. Business Center Otomotif ditempatkan sebagai contoh di bagian Unit usaha; tautannya di kaki beranda dihapus.
 
