@@ -115,6 +115,7 @@ function alLocalBaca(){try{var a=JSON.parse(localStorage.getItem(AL_LOCAL)||'[]'
 function alLocalTulis(){try{localStorage.setItem(AL_LOCAL,JSON.stringify(ALM.rows||[]))}catch(e){toast('Gagal menyimpan di perangkat ini')}}
 async function alMuat(){
  if(ALM.loaded||ALM.busy)return;ALM.busy=true;ALM.msg='';
+ if(typeof muatMalas==='function')muatMalas('js/alumni-react.js').catch(function(){}); /* unduh lebih awal agar formulir tidak berganti saat diketik */
  try{
   if(Cloud.on)ALM.rows=(await Cloud.list(AL_KOL)).map(alDariDoc);
   else ALM.rows=alLocalBaca();
@@ -193,11 +194,12 @@ function viewAlumniDaftar(){
    tetap menjadi isi awal dan cadangan bila modul belum atau gagal dimuat (mis. offline pada kunjungan pertama). */
 function alReact(metode,id,data){
  var el=document.getElementById(id);if(!el)return;
- if(window.AlumniReact){window.AlumniReact[metode](el,data());return}
+ if(window.AlumniReact){var d0=data();if(d0)window.AlumniReact[metode](el,d0);return}
  if(typeof muatMalas!=='function')return;
  muatMalas('js/alumni-react.js').then(function(){
   var e2=document.getElementById(id);
-  if(e2&&window.AlumniReact)window.AlumniReact[metode](e2,data());
+  if(!e2||!window.AlumniReact)return;
+  var d1=data();if(d1)window.AlumniReact[metode](e2,d1);
  },function(){});
 }
 function alIsiDaftar(){
@@ -205,6 +207,10 @@ function alIsiDaftar(){
  if(!window.AlumniReact)l.innerHTML=alDaftarHtml();
  alReact('daftar','al-list',function(){return {rows:alKolom(),f:{q:ALM.q,th:ALM.th,pr:ALM.pr,st:ALM.st},boleh:alTulis()}});
 }
+function alIsiForm(){alReact('form','al-form',function(){
+ var c=ALM.cur;if(!c||ALM.v!=='form')return null;
+ return {step:ALM.step,c:c,t:c.t||{},pil:AL_PIL,tanya:ALM.step>0?AL_Q[ALM.step-1]:[],prodi:alProdiItem(c.sekolah||alSek()),status:AL_STATUS,dudi:AL_DUDI,ambang:AL_AMBANG_DROPDOWN};
+})}
 function alIsiDasbor(){alReact('dasbor','al-dasbor',function(){return {rows:alKolom(),th:ALM.th}})}
 
 function alPct(n,t){return t?Math.round(n*1000/t)/10:0}
@@ -247,6 +253,7 @@ function viewAlumniForm(){
  h+='<div class="row sb"><h2>'+esc(c.nama||'Alumni baru')+'</h2>'+(w?'':'<span class="pill">Hanya lihat</span>')+'</div>';
  h+='<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">'+AL_LANGKAH.map(function(l,i){return '<button type="button" class="btn small'+(ALM.step===i?' primary':'')+'" data-act="al-step" data-v="'+i+'">'+(i+1)+'. '+l+'</button>'}).join('')+'</div>';
  h+='<fieldset'+(w?'':' disabled')+' style="border:0;padding:0;margin:0">';
+ h+='<div id="al-form">';
  if(ALM.step===0){
   h+='<section class="card">'+
    '<label class="f">NISN (10 digit)<input data-alf="nisn" inputmode="numeric" maxlength="10" value="'+esc(c.nisn)+'"></label>'+
@@ -264,7 +271,7 @@ function viewAlumniForm(){
   if(ALM.step===3)h+='<p class="note">Skala: 1 terendah, 4 tertinggi.</p>';
   h+=AL_Q[ALM.step-1].map(function(q){return alField(q,t)}).join('');
  }
- h+='</fieldset>';
+ h+='</div></fieldset>';
  h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">'+
   (ALM.step>0?'<button type="button" class="btn" data-act="al-step" data-v="'+(ALM.step-1)+'">Sebelumnya</button>':'')+
   (ALM.step<3?'<button type="button" class="btn" data-act="al-step" data-v="'+(ALM.step+1)+'">Berikutnya</button>':'')+
@@ -289,7 +296,7 @@ viewKatalog=function(){
 var _renderAl=render;
 render=function(){
  _renderAl.apply(this,arguments);
- try{if(ALM.loaded){if(document.getElementById('al-list'))alIsiDaftar();if(document.getElementById('al-dasbor'))alIsiDasbor()}}catch(e){}
+ try{if(ALM.loaded){if(document.getElementById('al-list'))alIsiDaftar();if(document.getElementById('al-dasbor'))alIsiDasbor();if(document.getElementById('al-form'))alIsiForm()}}catch(e){}
  try{
   if(!S.user||!alLihat())return;
   var sb=document.querySelector('.sbody');if(!sb||sb.querySelector('[data-v="alumni"]'))return;

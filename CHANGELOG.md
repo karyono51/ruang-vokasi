@@ -1,3 +1,14 @@
+## 17 Des 2026: React-TS tahap D3, isian formulir tracer Alumni
+- Isian formulir tracer (langkah 1 sampai 4: identitas, data lulusan, bekerja, umpan balik; sekitar 35 pertanyaan) kini digambar React-TS (`Formulir.tsx`, bundel `js/alumni-react.js`, naik sekitar 3,5 KB menjadi 203 KB). Tombol langkah, Sebelumnya/Berikutnya, Simpan, dan Hapus tetap dari `js/alumni.js`.
+- Isian tidak dikendalikan React (`defaultValue`): penangan `change`/`input` di `js/alumni.js` tetap menulis ke `ALM.cur`, dan lembar pilihan `bank-pilihan.js` tetap bekerja pada `<select>` lewat penangan globalnya. Data pertanyaan `AL_Q`, `AL_PIL`, daftar status/dudi/prodi tetap satu sumber di `js/alumni.js` dan dikirim ke React sebagai data.
+- Digambar ulang tanpa kehilangan isian: node isian dipertahankan (fokus dan kursor tidak lompat), dicek di jsdom. Modul diunduh lebih awal saat menu Alumni dibuka, supaya formulir tidak berganti saat sedang diketik.
+- Cadangan: HTML formulir lama tetap menjadi isi awal di dalam `#al-form`; bila modul gagal dimuat, formulir lama tetap berfungsi.
+- Validasi dan penyimpanan (`alSimpan`: NISN 10 digit, nama, tahun, tautan, NISN ganda), impor/ekspor Excel, dan WhatsApp sengaja tetap di `js/alumni.js` (belum ada alasan memindahkannya tanpa uji penyimpanan ke Appwrite).
+- Uji: `Formulir.test.tsx` (13 uji) membandingkan markup React dengan `viewAlumniForm()` lama untuk 3 kondisi data dan 4 langkah (atribut, teks, urutan); pemasangan diuji `tools/uji-alumni-react.mjs` (25 pemeriksaan). Hasil lokal: Vitest 37 lolos, `uji-semua` 121 dari 121 lolos, lint dan `tsc` bersih, build empat bundel berhasil.
+- Dua perbedaan yang disengaja: `<option>` kosong kini ditandai terpilih oleh React (lama: tidak ditandai, peramban memilih yang pertama; tampilan sama), dan nama atribut memakai huruf campuran (`inputMode`), yang setara di HTML.
+- Belum dicoba: formulir di peramban HP asli (keyboard, lembar pilihan, simpan ke Appwrite). Uji ini perlu dilakukan sebelum D4.
+- Pasang: `cd react && npm run lint && npm test && npm run build`, lalu `up.sh`.
+
 ## 17 Des 2026: React-TS tahap D2, daftar dan dasbor Alumni dipasang
 - Daftar alumni dan ringkasan dasbor kini digambar React-TS lewat bundel malas `js/alumni-react.js` (global `AlumniReact`, sekitar 200 KB, 63 KB gzip). Diunduh hanya saat menu Alumni dibuka, lalu masuk cache offline.
 - `js/alumni.js` memberi data mentah (baris alumni dan nilai saringan); penyaringan dan perhitungan dasbor dikerjakan `inti.ts`. Kolom cari, filter (lembar pilihan `bank-pilihan`), formulir tracer, impor/ekspor Excel, dan WhatsApp tetap di `js/alumni.js`; klik tombol tetap lewat `data-act`.

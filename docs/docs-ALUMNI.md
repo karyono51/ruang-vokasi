@@ -33,4 +33,4 @@ Semua dropdown di modul ini dibuat lewat `alSel(kunci, atribut, daftar, nilai)` 
 
 
 ## React-TS (Tahap D)
-Daftar alumni dan ringkasan dasbor digambar `js/alumni-react.js` (sumber `react/src/features/alumni`, dimuat malas). Logika turunan ada di `inti.ts` dan diuji terhadap `js/alumni.js` (`react/src/features/alumni/inti.test.tsx`); pemasangan diuji `tools/uji-alumni-react.mjs`. HTML lama tetap cadangan bila modul gagal dimuat.
+Daftar alumni dan ringkasan dasbor digambar `js/alumni-react.js` (sumber `react/src/features/alumni`, dimuat malas). Logika turunan ada di `inti.ts` dan diuji terhadap `js/alumni.js` (`react/src/features/alumni/inti.test.tsx`); pemasangan diuji `tools/uji-alumni-react.mjs`. Isian formulir tracer (`Formulir.tsx`) juga dari bundel ini; nilainya disimpan penangan di `js/alumni.js` seperti semula. HTML lama tetap cadangan bila modul gagal dimuat.
