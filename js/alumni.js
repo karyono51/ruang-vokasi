@@ -168,7 +168,7 @@ function alTahun(rows){var m={};rows.forEach(function(r){if(r.tahun)m[r.tahun]=1
 function alBaris(r){
  var st=r.status?alLabel(AL_STATUS,r.status):'Belum diisi';
  var cls=r.status==='bekerja'||r.status==='wirausaha'||r.status==='kuliah'?'ok':r.status?'warn':'';
- return '<div class="card row sb" style="align-items:center;gap:10px"><div style="min-width:0"><b>'+esc(r.nama)+'</b><br><small class="muted">NISN '+esc(r.nisn)+' · '+esc(r.prodi||'-')+' · lulus '+esc(r.tahun||'-')+'</small><br>'+
+ return '<div class="card row sb" style="flex-direction:row;align-items:center;gap:10px"><div style="min-width:0"><b>'+esc(r.nama)+'</b><br><small class="muted">NISN '+esc(r.nisn)+' · '+esc(r.prodi||'-')+' · lulus '+esc(r.tahun||'-')+'</small><br>'+
   '<span class="pill '+cls+'">'+esc(st)+'</span> '+(alSudah(r)?'<span class="pill ok">Tracer terisi</span>':'<span class="pill">Tracer belum</span>')+
   (r.dudiStatus?' <span class="pill">'+esc(alLabel(AL_DUDI,r.dudiStatus))+'</span>':'')+'</div>'+
   '<div class="row" style="gap:6px;flex:none"><button type="button" class="btn small" data-act="al-edit" data-id="'+esc(r.id)+'">'+(alTulis()?'Buka':'Lihat')+'</button></div></div>';

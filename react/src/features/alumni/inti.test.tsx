@@ -62,6 +62,11 @@ describe('alumni: inti TypeScript sama dengan js/alumni.js', () => {
     L.ALM.rows = []; Object.assign(L.ALM, { q: '', th: '', pr: '', st: '' });
     expect(teksDari(html(<Daftar semua={[]} tampil={[]} boleh />))).toBe(teksDari(L.alDaftarHtml()));
   });
+  it('kartu alumni: arah baris (bukan kolom bawaan .card) di versi lama dan baru', () => {
+    L.ALM.rows = data.map((r) => ({ ...r })); Object.assign(L.ALM, { q: '', th: '', pr: '', st: '' });
+    expect(L.alDaftarHtml()).toContain('flex-direction:row');
+    expect(html(<Daftar semua={data} tampil={data} boleh />)).toContain('flex-direction:row');
+  });
   it('tampilan Dasbor: teks sama dengan viewAlumniDasbor (tanpa kartu filter tahun)', () => {
     for (const th of ['', '2024', '2023']) {
       L.ALM.rows = data.map((r) => ({ ...r })); Object.assign(L.ALM, { q: '', th, pr: '', st: '' });

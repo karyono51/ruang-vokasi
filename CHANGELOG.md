@@ -1,3 +1,8 @@
+## 17 Des 2026: Kartu alumni sejajar (nama di kiri, tombol di kanan)
+- Perbaikan tata letak daftar Alumni: kartu `card row sb` ikut `flex-direction:column` dari `.card` (css/app.css baris 28), sehingga nama bergeser ke tengah dan tombol Buka turun ke baris bawah. Kini kartu diberi `flex-direction:row` (inline) di `alBaris()` (cadangan) dan `Daftar.tsx` (React). Tampilan lama dan baru sama.
+- Uji baru memastikan arah baris ada di kedua versi (Vitest 38 lolos, `uji-semua` 121 dari 121 lolos).
+- Belum dicoba di HP; bagian yang sama sengaja tidak diubah di `js/hapus-nilai.js` baris 152 (`card row sb` serupa, di luar permintaan). Periksa tampilannya bila perlu.
+
 ## 17 Des 2026: React-TS tahap D3, isian formulir tracer Alumni
 - Isian formulir tracer (langkah 1 sampai 4: identitas, data lulusan, bekerja, umpan balik; sekitar 35 pertanyaan) kini digambar React-TS (`Formulir.tsx`, bundel `js/alumni-react.js`, naik sekitar 3,5 KB menjadi 203 KB). Tombol langkah, Sebelumnya/Berikutnya, Simpan, dan Hapus tetap dari `js/alumni.js`.
 - Isian tidak dikendalikan React (`defaultValue`): penangan `change`/`input` di `js/alumni.js` tetap menulis ke `ALM.cur`, dan lembar pilihan `bank-pilihan.js` tetap bekerja pada `<select>` lewat penangan globalnya. Data pertanyaan `AL_Q`, `AL_PIL`, daftar status/dudi/prodi tetap satu sumber di `js/alumni.js` dan dikirim ke React sebagai data.

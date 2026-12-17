@@ -9,7 +9,7 @@ function Baris({ r, boleh }: { r: Alumni; boleh: boolean }) {
   const st = r.status ? label(STATUS, r.status) : 'Belum diisi';
   const nada = r.status === 'bekerja' || r.status === 'wirausaha' || r.status === 'kuliah' ? 'ok' : r.status ? 'warn' : 'dasar';
   return (
-    <div className="card row sb" style={{ alignItems: 'center', gap: 10 }}>
+    <div className="card row sb" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <div style={{ minWidth: 0 }}>
         <b>{r.nama}</b><br /><small className="muted">NISN {r.nisn} · {r.prodi || '-'} · lulus {r.tahun || '-'}</small><br />
         <Pill nada={nada}>{st}</Pill> {sudah(r) ? <Pill nada="ok">Tracer terisi</Pill> : <Pill nada="dasar">Tracer belum</Pill>}
