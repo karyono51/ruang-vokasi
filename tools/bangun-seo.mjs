@@ -199,7 +199,7 @@ const metaSeo = ({ url, ttl, desk, tipe = 'article', robots = 'index,follow,max-
 const kakiHalaman = `<footer><div class="w"><b>Ruang Vokasi</b>: platform pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Alat bantu dan panduan motor oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.<a href="./">Beranda</a> · <a href="tefa.html">Ruang TeFa</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a> · © 2026 Ruang Vokasi | supported by @pakar1501</div></footer>`;
 const kepalaHalaman = `<header><div class="w"><b>Ruang Vokasi</b><a class="btn" href="./">Beranda</a></div></header>`;
 const ikon = '<meta name="theme-color" content="#0F2B50">\n<link rel="icon" href="assets/favicon.png">\n<link rel="apple-touch-icon" href="assets/icon-192.png">';
-const bungkus = ({ meta, ld, isiBody, css = CSS2, ikonHtml = ikon }) => `<!doctype html>
+const bungkus = ({ meta, ld, isiBody, css = CSS2, ikonHtml = ikon, kepala = kepalaHalaman, kaki = kakiHalaman }) => `<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -210,9 +210,9 @@ ${ikonHtml}
 <style>${css}</style>
 </head>
 <body>
-${kepalaHalaman}
+${kepala}
 ${isiBody}
-${kakiHalaman}
+${kaki}
 </body>
 </html>
 `;
@@ -356,6 +356,26 @@ function halaman404() {
 }
 fs.writeFileSync(path.join(root, '404.html'), halaman404());
 
+/* Ruang TeFa statis: satu bahasa desain dengan beranda Ruang Vokasi (css/publik.css, .rv); warna Berkarya (oranye) sebagai penanda */
+const CSS_TEFA = CSS2 + ':root{--navy:#0F2A5C;--or:#EA580C;--or-t:#C2410C;--bl:#2563EB}@media(prefers-color-scheme:dark){:root{--navy:#9DB7F5;--or:#FB923C;--or-t:#FDBA74;--bl:#60A5FA;--bg:#0B1220;--sf:#121B2E;--ln:#22304A}}'
+  + 'body{background:var(--bg)}header{border:0;border-bottom:1px solid var(--ln);background:var(--bg)}header .w{max-width:1000px}header a.lg{display:flex;flex:1;line-height:0}header a.lg img{height:36px;width:auto}header .btn{background:var(--navy);color:var(--bg);border-radius:99px;padding:10px 20px}'
+  + 'main.tf{max-width:1000px;margin:0 auto;padding:0 18px}.tf nav.bc{padding-top:18px}.tf h1,.tf h2{font-family:Newsreader,Georgia,serif;font-weight:400}'
+  + '.tf .hero{padding:26px 0 8px}.tf .hero .kk{display:block;margin:0 0 16px;font:800 13px/1 Manrope,"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--navy)}.tf .hero .kk::before{content:"";display:block;width:64px;height:4px;margin-bottom:16px;border-radius:4px;background:linear-gradient(90deg,var(--bl) 0 33.3%,var(--or) 33.3% 66.6%,var(--navy) 66.6%)}'
+  + '.tf h1{font-size:clamp(38px,10vw,64px);line-height:1.04;letter-spacing:-.03em;margin:0 0 16px;text-wrap:balance}.tf .lead{max-width:36em;font-size:17px;line-height:1.7;color:var(--mu);margin:0}'
+  + '.tf .pil{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}.tf .pil li{margin:0;padding:7px 12px;border:1px solid var(--ln);border-radius:99px;background:var(--sf);font-size:13px;font-weight:600}'
+  + '.tf .meta{margin:18px 0 0}.tf h2{font-size:clamp(26px,6vw,38px);line-height:1.12;letter-spacing:-.02em;margin:56px 0 12px;padding-top:0;border-top:0;text-wrap:balance}'
+  + '.tf h2::before{content:"";display:block;width:36px;height:4px;margin-bottom:14px;border-radius:4px;background:var(--or)}'
+  + '.tf .toc{border-radius:18px}.tf ul.kt{list-style:none;padding:0;display:grid;gap:0;margin:18px 0 0}.tf ul.kt li{margin:0;padding:16px 0;border-top:1px solid var(--ln);color:var(--mu)}.tf ul.kt li b{display:block;margin-bottom:3px;font:400 21px/1.25 Newsreader,Georgia,serif;color:var(--ink)}'
+  + '.tf ol.alur{list-style:none;counter-reset:a;margin:18px 0 0;padding:26px 20px;border-radius:26px;background:#0F2A5C;color:#F2F5FB}.tf ol.alur li{position:relative;counter-increment:a;margin:0;padding:12px 0 12px 52px;color:#C3CEE6}.tf ol.alur li::before{content:counter(a);position:absolute;left:0;top:12px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--or);box-shadow:0 0 0 3px rgba(255,255,255,.9);color:#fff;font:700 14px/1 Manrope,"Plus Jakarta Sans",system-ui,sans-serif}.tf ol.alur li:last-child::before{background:#4F6FC4}'
+  + '.tf ol.alur li:not(:last-child)::after{content:"";position:absolute;left:17px;top:54px;bottom:-12px;width:2px;background:rgba(255,255,255,.3)}.tf ol.alur li b{display:block;font:400 21px/1.25 Newsreader,Georgia,serif;color:#fff}'
+  + '@media(min-width:760px){.tf ul.kt{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.tf ol.alur{padding:38px 40px}}@media(min-width:960px){.tf ul.kt.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}'
+  + '.tf .faq h3{font:700 16px/1.4 Manrope,"Plus Jakarta Sans",system-ui,sans-serif;margin:0;padding:16px 0 4px;border-top:1px solid var(--ln)}.tf .faq p{margin:0;padding-bottom:12px;color:var(--mu)}'
+  + '.tf .cta{margin:56px 0 0;padding:44px 22px;border-radius:28px;border:0;background:#E7EDF8;text-align:center;color:#0E1B33}.tf .cta p{max-width:30em;margin:0 auto 18px;font-size:16.5px;line-height:1.7;color:#4F5A73}.tf .cta p b{display:block;margin-bottom:6px;font:400 clamp(24px,6vw,34px)/1.15 Newsreader,Georgia,serif;color:#0F2A5C}.tf .cta .btn{background:#0F2A5C;color:#fff;border-radius:99px;padding:13px 26px}'
+  + '.tf ul.l a{font-weight:600}footer{max-width:1000px;margin:56px auto 0;padding:30px 18px 40px;text-align:center}footer .fb{display:block;margin:0 0 12px;font:800 15px/1.2 Manrope,"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink)}footer .fb i{font-style:normal;font-weight:400;color:var(--mu);margin:0 .4em}footer .fb span{font:italic 400 17px Newsreader,Georgia,serif;letter-spacing:0;color:var(--mu)}'
+  + '@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}';
+const kepalaTefa = `<header><div class="w"><a class="lg" href="./" aria-label="Ruang Vokasi, ke beranda"><img src="assets/logo-ruang-vokasi.svg" alt="Ruang Vokasi" width="104" height="36"></a><a class="btn" href="./">Beranda</a></div></header>`;
+const kakiTefa = `<footer><span class="fb">RUANG VOKASI<i>|</i><span>Ekosistem digital pendidikan vokasi.</span></span><a href="./">Beranda</a> · <a href="tefa.html">Ruang TeFa</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a><br>© 2026 Ruang Vokasi | supported by @pakar1501</footer>`;
+
 /* tefa.html: halaman statis yang bisa diindeks untuk Ruang TeFa (versi interaktifnya di ./#tefa). Isi dari TFU, TFALUR, TFPERAN, TFFAQ di js/publik.js (satu sumber) */
 function tefaStatis() {
   const file = 'tefa.html', url = BASE + file, judul = 'Ruang TeFa';
@@ -374,21 +394,22 @@ function tefaStatis() {
   const badan = tambahId(`<h2>Apa itu Teaching Factory?</h2>
 <p>Teaching Factory (TeFa) adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Berbeda dari PKL yang berlangsung di dunia usaha atau industri, TeFa berjalan di sekolah dengan suasana dan standar kerja yang meniru industri.</p>
 <h2>Yang dikelola Ruang TeFa</h2>
-<ul>${TFU.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
+<ul class="kt k4">${TFU.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
 <h2>Alur kerja TeFa</h2>
-<ol>${TFALUR.map((m) => `<li><b>${e(m[0])}.</b> ${e(m[1])}</li>`).join('')}</ol>
+<ol class="alur">${TFALUR.map((m) => `<li><b>${e(m[0])}.</b> ${e(m[1])}</li>`).join('')}</ol>
 <h2>Peran peserta didik</h2>
 <p>Contoh pembagian tugas yang dijalankan bergiliran agar semua peserta didik merasakan tiap peran.</p>
-<ul>${TFPERAN.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
+<ul class="kt k4">${TFPERAN.map((m) => `<li><b>${e(m[0])}:</b> ${e(m[1])}</li>`).join('')}</ul>
 <h2>Unit usaha di dalam Ruang TeFa</h2>
 <p>Unit usaha disesuaikan dengan program keahlian sekolah. Contoh di bidang otomotif adalah Business Center Otomotif. Peserta didik belajar lewat pekerjaan nyata, ditambah pustaka alat bantu hitung, ${G.length} panduan gejala, dan ${KM.length} istilah kamus otomotif. Selengkapnya ada di halaman <a href="business-center.html">Business Center Otomotif</a>.</p>`);
   const toc = `<nav class="toc" aria-label="Isi halaman"><b>Isi halaman</b><ul>${hs.map((h) => `<li><a href="#${h[0]}">${h[1]}</a></li>`).join('')}<li><a href="#pertanyaan-umum">Pertanyaan umum</a></li></ul></nav>`;
   const faq = `<h2 id="pertanyaan-umum">Pertanyaan umum</h2><div class="faq">${TFFAQ.map((x) => `<h3>${e(x[0])}</h3><p>${e(x[1])}</p>`).join('')}</div>`;
-  return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL2, ubah: TGL2, bagian: 'Ruang TeFa' }), ld, isiBody: `<main class="w">
+  return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL2, ubah: TGL2, bagian: 'Ruang TeFa' }), ld, css: CSS_TEFA, kepala: kepalaTefa, kaki: kakiTefa, isiBody: `<main class="tf">
 <nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › ${e(judul)}</nav>
-<h1>${e(judul)}</h1>
-${bylineHtml(TGL2, TGL2_ID)}
-<p>Teaching Factory: peserta didik SMK belajar lewat produk dan jasa nyata, dengan standar dan prosedur kerja industri.</p>
+<section class="hero"><span class="kk">Teaching Factory</span><h1>${e(judul)}</h1>
+<p class="lead">Teaching Factory: peserta didik SMK belajar lewat produk dan jasa nyata, dengan standar dan prosedur kerja industri.</p>
+<ul class="pil" aria-label="Ciri Teaching Factory"><li>Pesanan nyata</li><li>Standar industri</li><li>Dinilai kompetensinya</li></ul>
+${bylineHtml(TGL2, TGL2_ID)}</section>
 ${toc}
 ${badan}
 ${faq}

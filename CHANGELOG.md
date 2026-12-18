@@ -1,3 +1,8 @@
+## 18 Des 2026: Ruang TeFa diselaraskan dengan beranda Ruang Vokasi
+- Halaman interaktif (`#tefa`, `tefaPage()` di js/publik.js): kini memakai bahasa desain beranda (`.rv`): navbar berlogo dan menu, hero serif dengan penanda tiga warna, bagian `rv-sec` (kicker oranye Berkarya), alur kerja enam langkah sebagai blok biru tua bernomor seperti Ekosistem, peran dan bagian dalam kolom `rv-tr`, FAQ, penutup `rv-cta`, dan kaki halaman sama dengan beranda. Tampilan lama (`pb-bch`, `pb-steps`, `pb-jump`) dibuang dari halaman ini; Business Center tidak diubah.
+- Halaman statis `tefa.html` (dibangun `tools/bangun-seo.mjs`): gaya selaras (logo, huruf serif, warna navy dan oranye, blok alur, penutup, kaki), isi, JSON-LD, dan SEO tetap.
+- Uji: `uji-publik` 338 lulus, `uji-semua` 121 dari 121, `periksa` lolos. Tangkapan layar HP dicek di Chrome tanpa jaringan font.
+
 ## 17 Des 2026: perbaikan dari cek sisi pengguna
 - Tombol kembali HP di layar Masuk kembali ke beranda (sebelumnya terjebak).
 - Layar Masuk: tautan "Belum punya akun? Daftar" disembunyikan selama `PENDAFTARAN_TERBUKA` bernilai false; pesan terkait disesuaikan.
