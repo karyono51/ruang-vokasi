@@ -1565,3 +1565,9 @@ Prodi `PKL` dengan empat elemen CP (SFT, HSP, HSG, WIR) ditambahkan ke matriks (
 ## 2026-12-18 — Pemantauan baca bertahap dan Cek sinkronisasi hemat
 - Sinkronisasi bertahap ($updatedAt) untuk akun, hasil, LKPD, modul LKPD, dan observasi sudah ada di core.js; kini tiap pemuatan mencatat apakah koleksi dibaca bertahap atau penuh beserta alasannya, ditampilkan di kartu "Penggunaan database perangkat ini".
 - Cek sinkronisasi: membandingkan jumlah dokumen di server lebih dulu (1 dokumen dibaca per koleksi). Daftar ID penuh hanya dibaca bila jumlah tidak cocok. Observasi tetap dibaca penuh karena izin per dokumen ikut diperiksa.
+
+## 2026-12-18 — Arsip semester (Admin)
+- Menu baru Sistem dan acuan > Arsip semester (js/arsip-semester.js): arsipkan hasil penilaian dan observasi/absensi yang lebih lama dari tanggal batas untuk satu sekolah. Alur: unduh arsip JSON (dan Excel ringkas) lalu hapus dari server dengan kata konfirmasi (ARSIP DF dst.). Tombol hapus baru aktif setelah arsip untuk pilihan yang sama diunduh.
+- Dokumen yang sekolahnya tidak pasti atau belum terkirim dilewati. Tidak ada pembacaan server tambahan (memakai data yang sudah termuat).
+- Pulihkan dari arsip: berkas JSON dikirim kembali lewat jalur sinkron biasa; id yang sudah ada dilewati.
+- Hash berkas di index.html dan service-worker.js diselaraskan.

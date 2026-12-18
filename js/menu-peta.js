@@ -16,7 +16,7 @@ var MENU_KELOMPOK=[
  {key:'obs',label:'Supervisi',ic:'observasi',keys:['observasi','observasi-siswa']},
  {key:'akd',label:'Administrasi Akademik',ic:'akdTata',keys:['akd-guru','akd-kelas','akd-siswa','akd-mapel','akd-lkpd','akd-tata'],compact:true},
  {key:'alm',label:'Alumni dan Tracer',ic:'alumni',keys:['alumni'],compact:true},
- {key:'sys',label:'Sistem dan acuan',ic:'acuan',keys:['acuan','akun','hapusnilai','logaudit','cadangan','sinkron']},
+ {key:'sys',label:'Sistem dan acuan',ic:'acuan',keys:['acuan','akun','hapusnilai','arsipsemester','logaudit','cadangan','sinkron']},
  {key:'app',label:'Pengaturan',ic:'gear',keys:['tampilan','gantisandi','segarkan','perbarui'],compact:true},
  {key:'keluar',label:'',keys:['keluar'],compact:true}
 ];
@@ -29,14 +29,14 @@ var MENU_ITEM={
  observasi:['observasi-guru','Observasi guru'],'observasi-siswa':['observasi-lkpd','Observasi LKPD Praktik'],
  'akd-guru':['akademik-guru','Akademik: Guru'],'akd-kelas':['akademik-rombel','Akademik: Rombel'],'akd-siswa':['akademik-siswa','Akademik: Siswa'],
  'akd-mapel':['akademik-mapel','Akademik: Mata pelajaran'],'akd-lkpd':['akademik-lkpd','Akademik: LKPD'],'akd-tata':['akademik-tata','Akademik: Tata kelola'],
- alumni:['alumni','Alumni dan Tracer'],acuan:['acuan','Acuan dan aturan'],akun:['akun','Akun'],hapusnilai:['hapus-nilai','Hapus nilai'],
+ alumni:['alumni','Alumni dan Tracer'],acuan:['acuan','Acuan dan aturan'],akun:['akun','Akun'],hapusnilai:['hapus-nilai','Hapus nilai'],arsipsemester:['arsip-semester','Arsip semester'],
  logaudit:['log-audit','Log audit'],cadangan:['backup','Backup'],sinkron:['cek-sinkronisasi','Cek sinkronisasi']
 };
 /* kata lain untuk Cari menu: orang tidak selalu ingat nama menu. Dipakai menu-dasbor.js (saring). id => kata dipisah spasi */
 var MENU_KATA={
  tampilan:'tema gelap terang dark mode huruf ukuran font sudut jarak header basmalah label warna',
  gantisandi:'password kata sandi ubah sandi keamanan',segarkan:'refresh muat ulang sinkron data',perbarui:'update versi aplikasi cache pembaruan',
- akun:'pengguna user siswa guru login impor akun',hapusnilai:'bersihkan reset hapus hasil',logaudit:'riwayat aktivitas catatan perubahan',cadangan:'backup cadangan unduh data drive pulihkan',
+ akun:'pengguna user siswa guru login impor akun',hapusnilai:'bersihkan reset hapus hasil',arsipsemester:'arsip semester data lama bersihkan server unduh pulihkan hemat baca',logaudit:'riwayat aktivitas catatan perubahan',cadangan:'backup cadangan unduh data drive pulihkan',
  sinkron:'sinkronisasi offline antrean server data tertunda',acuan:'aturan regulasi panduan bantuan cp tp',
  rekap:'nilai laporan hasil unduh excel',kompetensi:'nilai capaian ketuntasan',banksoal:'soal butir impor ujian latihan',
  cbtonline:'ujian latihan token jadwal',ruangujian:'ujian token masuk kerjakan',pkl:'magang prakerin dudi industri jurnal absen selfie',
