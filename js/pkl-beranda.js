@@ -68,7 +68,7 @@ function pkbStafData(){
  baris.sort(function(a,b){var ra=rank[a.status]==null?3:rank[a.status],rb=rank[b.status]==null?3:rank[b.status];return ra-rb||a.nama.localeCompare(b.nama,'id')});
  var belum=baris.filter(function(r){return r.status==='Belum absen'}),
   telat=pkListSaya('tempat').filter(function(t){
-   if(!G.some(function(g){return g.tempatId===t.id}))return false;
+   if(!G.some(function(g){return g.tempatId===t.id&&!((g.mulai&&g.mulai>tgl)||(g.selesai&&g.selesai<tgl))}))return false;
    var k=pkKunjunganAkhir(t.id),h=k?pkHariSejak(k.tanggal):999;return h>30}),
   P=[];
  if(kendala.length)P.push({kunci:'kendala',teks:kendala.length+' siswa menulis kendala/pertanyaan yang belum dijawab',

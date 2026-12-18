@@ -6,7 +6,7 @@ const D = { tempat: [{ id: 't1', nama: 'A' }, { id: 't2', nama: 'B' }], nilai: [
 let guru = true;
 const c = { S: { user: { id: 'g1' } }, pkList: (k) => D[k], pkHanyaBimbingan: () => guru, pkO: (v, l) => ({ v, l }), pkG: (g, o) => ({ g, o }), pkUrutNama: () => 0, pkPeserta: () => true,
   pkSiswaAll: () => [{ id: 's1', nama: 'Ani' }, { id: 's2', nama: 'Budi' }, { id: 's3', nama: 'Cici' }], pkGuruAll: () => [{ id: 'g1', nama: 'G1' }, { id: 'g2', nama: 'G2' }],
-  pkTempatNama: (id) => id, pkTugasSiswa: (s) => D.tugas.find((t) => t.sid === s), pkKunjunganAkhir: () => null, pkHariSejak: () => 0, pkPksStatus: () => [''], pkUser: () => null,
+  pkTempatNama: (id) => id, pkTugasSiswa: (s) => D.tugas.find((t) => t.sid === s), pkKunjunganAkhir: () => null, pkHariSejak: () => 0, pkToday: () => '2026-12-18', pkSedangJalan: () => true, pkPksStatus: () => [''], pkUser: () => null,
   pkTempatSaya: () => (guru ? [D.tempat[0]] : null), pkSidSaya: () => (guru ? { s1: 1 } : null) };
 vm.createContext(c);
 vm.runInContext(potong('function pkAktifTugas', 'var PK_NEGERI'), c);

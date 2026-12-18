@@ -549,6 +549,14 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     const sd = y.pkSetelanData(), tsx = fs.readFileSync(new URL('../react/src/features/pkl/Setelan.tsx', import.meta.url), 'utf8');
     T('tampilan pengaturan: zona, foto wajib per item, daftar tempat', /pk-r-setelan/.test(v) && sd.tolak && sd.daftar && sd.foto.some((x) => x[0] === 'jurnal') && sd.foto.some((x) => x[0] === 'masuk' && x[2]) && /kunci="tolak"/.test(tsx) && /data-pksetf=\{k\}/.test(tsx) && /kunci="daftar"/.test(tsx));
     const rk = y.pkRingkasData().kartu; T('ringkasan PKL: enam kartu angka', rk.flat().length === 6 && rk.flat().every((k) => typeof k[1] === 'string'));
+    {
+      const z = boot({ peran: 'admin', me: USERS[3], cloud: true }).ctx;
+      z.PK.D.tempat.push(tempat({ id: 'tf' })); z.PK.D.tugas.push(tugas({ id: 'gf', tempatId: 'tf', mulai: '2099-01-11', selesai: '2099-04-30', status: 'aktif' }));
+      T('ringkasan: penempatan yang belum mulai tidak dihitung "perlu dimonitor" dan bukan wajib hadir', z.pkRingkasData().kartu[1][1][1] === '0' && z.pkRingkasData().kartu[0][2][1] === '0/0', z.pkRingkasData().kartu);
+      z.PK.D.tugas[0].mulai = '2020-01-01';
+      T('ringkasan: penempatan yang sedang berjalan dan belum pernah dikunjungi dihitung', z.pkRingkasData().kartu[1][1][1] === '1', z.pkRingkasData().kartu[1]);
+      T('periode penempatan di daftar: 11 Jan 2027 s.d. 30 Apr 2027', z.pkPeriodeTeks({ mulai: '2027-01-11', selesai: '2027-04-30' }) === '11 Jan 2027 s.d. 30 Apr 2027' && z.pkPeriodeTeks({}) === '- s.d. -');
+    }
     y.pkSetSimpan({ tolak: 'tandai' }); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
     T('pengaturan tersimpan sebagai dokumen jenis setelan di koleksi pkl', b.log.create.some((c) => c.col === 'pkl' && c.doc.jenis === 'setelan' && /^setelan_/.test(c.id) && JSON.parse(c.doc.payload).tolak === 'tandai'), b.log.create.map((c) => c.id));
     y.pkSetSimpan({ foto: { jurnal: 0 } }); for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
