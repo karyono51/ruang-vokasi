@@ -1571,3 +1571,8 @@ Prodi `PKL` dengan empat elemen CP (SFT, HSP, HSG, WIR) ditambahkan ke matriks (
 - Dokumen yang sekolahnya tidak pasti atau belum terkirim dilewati. Tidak ada pembacaan server tambahan (memakai data yang sudah termuat).
 - Pulihkan dari arsip: berkas JSON dikirim kembali lewat jalur sinkron biasa; id yang sudah ada dilewati.
 - Hash berkas di index.html dan service-worker.js diselaraskan.
+
+## 2026-12-18 — Beranda sekolah (?s=) diselaraskan dengan beranda utama
+- publik.js: `rvSekolah` menggantikan susunan lama portal sekolah; hero tiga pilar, bagian rv-sec, penutup, dan footer sama dengan `rvBeranda`. Popup masuk kini juga dipakai di beranda sekolah.
+- sekolah.js: judul tab sebelum masuk `<Sekolah> | Ruang Vokasi`.
+- index.html: splash `?s=` menampilkan "Ruang Vokasi", nama sekolah, dan tiga kata pilar.

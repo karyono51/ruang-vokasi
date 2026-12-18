@@ -43,3 +43,10 @@ Perbaikan untuk gejala: siswa Darul Fatwa muncul di akun Medina, dan "SMKS Darul
 - **Akun yang kolom Sekolah-nya kosong tetap tampil di kedua sekolah** (aturan sejak v98). Bila masih ada siswa sekolah lain di daftar, isi Sekolah akun itu lewat **Akun > Ubah**
   atau impor Excel (kolom `Sekolah`: DF atau MEDINA). Akun Kepala Sekolah juga harus berisi sekolahnya; bila kosong, filter ikut tautan terakhir yang dibuka di perangkat itu.
 - Hasil lama tanpa `sid` dicocokkan lewat nama dan kelas, dan hanya disaring bila nama itu tidak ambigu antar sekolah.
+
+## Beranda sekolah selaras dengan beranda utama (18 Des 2026)
+Beranda `?s=df` dan `?s=medina` kini memakai susunan yang sama dengan beranda utama Ruang Vokasi (`rvBeranda`): navbar bertombol menu, hero (nama sekolah + "Belajar. Berkarya. Berkompetensi." + tiga kartu pilar), bagian isi, penutup, dan kaki halaman "RUANG VOKASI | Ekosistem digital pendidikan vokasi." Beda hanya identitas: logo dan nama sekolah, bagian Layanan, Cara masuk, Profil sekolah, dan hak cipta sekolah.
+- Tombol Masuk membuka popup masuk yang sama dengan beranda utama (bukan lagi pindah ke layar masuk lama).
+- Judul tab sebelum masuk: `<Nama sekolah> | Ruang Vokasi`; setelah masuk tetap `<Nama sekolah> | Portal Pembelajaran`.
+- Splash `?s=`: "Ruang Vokasi", nama sekolah, dan tiga kata pilar.
+- Halaman pratinjau WhatsApp (`smk-darul-fatwa/`, `smk-medina/`) dibuat oleh `tools/bangun-seo.mjs` dan belum disentuh.
