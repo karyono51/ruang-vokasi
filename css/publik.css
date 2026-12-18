@@ -536,3 +536,8 @@ body:has(.pb-pribadi.rv) .ux-top:active{background:#E7EDF8}
 
 /* beranda sekolah: identitas (logo dan nama) hanya di bilah atas, ukuran lebih jelas */
 .pb-sekolah .pb-topb.pb-sch{gap:10px;font-size:15px;font-weight:700;white-space:normal;line-height:1.15;overflow:visible;text-overflow:clip;min-width:0}.pb-sekolah .pb-topb.pb-sch img{width:36px;height:36px;border-radius:8px;background:#fff;flex:none}
+/* beranda sekolah: tiga pilar ringkas tanpa tautan, profil sekolah di kaki halaman */
+.rv-tk.rv-sk-tk{cursor:default}.rv-tk.rv-sk-tk:hover img{transform:none}
+.rv-ftsk{margin-top:44px;border-top:1px solid var(--line)}
+.rv-ftsk #profil{margin:0 0 20px}.rv-ftsk #profil .rv-kk{margin:0 0 12px}
+.rv-ftsk #profil,.rv-ftsk #profil .pb-sk{text-align:left}
