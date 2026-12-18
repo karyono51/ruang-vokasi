@@ -1,3 +1,4 @@
+import Pill from '../../components/ui/Pill';
 import { KeadaanKosong } from '../../components/ui/Keadaan';
 export type BarisCek = { sid: string; nama: string; tempat: string; items: boolean[] };
 export type DataCek = { siswa: BarisCek[]; daftar: [string, string][]; kosong: string };
@@ -8,10 +9,10 @@ export default function Cek({ siswa, daftar, kosong }: DataCek) {
   return <>{siswa.map(s => {
     const n = s.items.filter(Boolean).length;
     return (
-      <details key={s.sid} style={{ padding: '6px 0', borderTop: '1px solid var(--line)' }}>
-        <summary><b>{s.nama}</b> <span className="note">{s.tempat}</span> <span className={'pill ' + (n === daftar.length ? 'ok' : 'plain')}>{n}/{daftar.length}</span></summary>
+      <details key={s.sid} className="dv rapat">
+        <summary><b>{s.nama}</b> <span className="note">{s.tempat}</span> <Pill nada={n === daftar.length ? 'ok' : 'plain'}>{n}/{daftar.length}</Pill></summary>
         {daftar.map(([k, label], i) => (
-          <label key={k} className="row" style={{ gap: 8, padding: '4px 0' }}>
+          <label key={k} className="row">
             <input type="checkbox" data-pkcek={s.sid} data-i={k} defaultChecked={s.items[i]} /><span className="note">{label}</span>
           </label>
         ))}

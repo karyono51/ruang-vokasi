@@ -10,7 +10,7 @@ export function PesanStatus({ children }: { children: ReactNode }) {
   return <p className="note" role="status">{children}</p>;
 }
 
-/** Bagian yang gagal digambar. */
+/** Bagian yang gagal digambar. Memakai kelas `.err` (token --bad dan --bad-bg), jadi ikut mode gelap. */
 export function KeadaanGalat({ children }: { children: ReactNode }) {
-  return <div role="alert" style={{ padding: '12px', border: '1px solid #c0392b', borderRadius: '8px' }}>{children}</div>;
+  return <div role="alert" className="err">{children}</div>;
 }

@@ -1,3 +1,4 @@
+import BarisDaftar from '../../components/ui/BarisDaftar';
 import Pill, { nadaPill } from '../../components/ui/Pill';
 import { KeadaanKosong } from '../../components/ui/Keadaan';
 import TombolAksi from '../../components/ui/TombolAksi';
@@ -14,7 +15,7 @@ const Pil = ({ c, t }: { c: string; t: string }) => <Pill nada={nadaPill(c)}>{t}
 export default function Tempat({ tempat, kosong }: DataTempat) {
   if (!tempat.length) return <KeadaanKosong>{kosong}</KeadaanKosong>;
   return <>{tempat.map(t => (
-    <div key={t.id} style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
+    <BarisDaftar key={t.id}>
       <div className="note">
         <b>{t.nama}</b>{t.bidang && ` · ${t.bidang}`}<br />{t.alamat}
         {t.instruktur && <><br />Instruktur: {t.instruktur}{t.instrTelp && ` (${t.instrTelp})`}</>}
@@ -27,8 +28,8 @@ export default function Tempat({ tempat, kosong }: DataTempat) {
         <br />{t.monitor} {t.perluMonitor && <Pil c="warn" t="Perlu monitoring" />}
         {' · '}{t.koord ? <Pil c="plain" t="Koordinat terisi" /> : <Pil c="warn" t="Koordinat belum diisi: lokasi absen tidak bisa dicek" />}
         {!t.koord && t.bolehIsi && (
-          <div className="row" style={{ gap: 6, marginTop: 6 }}>
-            <input type="text" autoComplete="off" data-pkkoord={t.id} defaultValue={t.isi} style={{ flex: 1, minWidth: 0 }}
+          <div className="btn-row">
+            <input type="text" autoComplete="off" data-pkkoord={t.id} defaultValue={t.isi} className="grow"
               placeholder="Tempel koordinat atau tautan Google Maps" aria-label={'Koordinat ' + t.nama} />
             <TombolAksi kecil nada="utama" data-act="pkl-koord-simpan" data-v={t.id}>Simpan</TombolAksi>
           </div>
@@ -36,6 +37,6 @@ export default function Tempat({ tempat, kosong }: DataTempat) {
         {t.surat && <><br /><TombolAksi kecil data-act="pkl-surat-lihat" data-v={t.id}>Surat perjanjian (PDF)</TombolAksi></>}
       </div>
       <div dangerouslySetInnerHTML={{ __html: t.aksi }} />
-    </div>
+    </BarisDaftar>
   ))}</>;
 }

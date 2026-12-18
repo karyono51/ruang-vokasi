@@ -1147,7 +1147,7 @@ PK_CSS.textContent='.pk-judul{display:flex;flex-direction:column;gap:10px;margin
  '.pk-row{display:flex;gap:10px;align-items:flex-start}.pk-pv{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--line);flex:none}'+
  '.pk-th{width:44px;height:58px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex:none;border:1px solid var(--line)}.pk-kosong{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);background:var(--surface)}'+
  '.pk-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.pk-bar .f{margin:0}.pk-ket{display:block;margin-top:4px;font-size:12px;color:var(--muted)}.pk-ket[hidden]{display:none}'+
- '.pk-bd-msg{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:8px;background:var(--surface)}.pk-bd-msg.penting{border-left-color:#c2410c}.pk-bd-msg.baru{border-left-color:#0b6b3a}.pk-bd-msg b{display:block}'+
+ '.pk-bd-msg{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:8px;background:var(--surface)}.pk-bd-msg.penting{border-left-color:var(--warn)}.pk-bd-msg.baru{border-left-color:var(--ok)}.pk-bd-msg b{display:block}'+
  '.pk-zoom{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:14px}.pk-zoom img{max-width:100%;max-height:100%;border-radius:12px}';
 document.head.appendChild(PK_CSS);
 /* Jadwal penyelenggaraan: peserta tingkat XII; Darul Fatwa semester 6, Medina semester 5. */

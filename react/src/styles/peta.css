@@ -19,3 +19,8 @@
 .pp .libur{background:var(--line)}
 .pp-daftar{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:4px 10px}
 .pp-daftar label{display:flex;gap:8px;align-items:center;padding:7px 0}
+/* Kode absen di Rekap bulanan: token tema, bukan hex tetap (terbaca di mode gelap) */
+.pp{--k-izin:#1D5FA8;--k-sakit:#7A3E9D}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pp{--k-izin:#7DB2FF;--k-sakit:#CC9BEF}}
+:root[data-theme=dark] .pp{--k-izin:#7DB2FF;--k-sakit:#CC9BEF}
+.pp .k-H{color:var(--ok)}.pp .k-L{color:var(--bad)}.pp .k-A{color:var(--warn)}.pp .k-I{color:var(--k-izin)}.pp .k-S{color:var(--k-sakit)}

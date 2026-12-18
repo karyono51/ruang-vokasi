@@ -39,3 +39,13 @@ Kelompokkan dengan `.btn-row` (turun baris bila sempit; `.btn-row.end` rata kana
 1. Pilihan, tombol, kartu, dan lipatan baru ditulis lewat pembangun di atas atau kelas bakunya, bukan gaya inline.
 2. Satu aksi utama (`primary`) per kartu.
 3. Jangan menaruh `style="..."` pada tombol; tambah varian di `css/komponen.css` bila perlu.
+
+## Padanan di React (`react/src/components/ui/`)
+| HTML (js/komponen.js) | React | Kelas |
+|---|---|---|
+| `uiBtn`, `uiBtns` | `TombolAksi` (nada: biasa, utama, bahaya; `kecil`), `KelompokTombol` | `.btn`, `.btn-row` |
+| `uiCard` | `Kartu` (judul, aksi, nada: biasa, ok, warn, bad, id) | `.card`, `.card-h`, `.card-t`, `.card-a` |
+| butir daftar di kartu | `BarisDaftar` (`rapat` = 6 px) | `.dv`, `.dv.rapat` |
+| status | `Pill`, `KeadaanKosong`, `PesanStatus`, `KeadaanGalat` | `.pill`, `.note`, `.err` |
+
+Aturan: jangan menulis `style` untuk garis pemisah, jarak tombol, atau warna; pakai kelas di atas dan token (`--ok`, `--bad`, `--warn`, `--accent`). `memo` pada butir daftar memakai `samaProps` (`bandingkan.ts`) karena data dari `js/pkl.js` berupa objek baru di tiap gambar ulang.

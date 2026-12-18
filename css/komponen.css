@@ -59,3 +59,8 @@ details.lip.card>.lip-b{padding:0 16px 14px}
 @media print{details.lip,details:not([class]){break-inside:avoid}}
 /* pengecualian: tombol kecil di bilah atas/status tetap ramping */
 .top .btn,.netslot .btn{min-height:0}
+
+/* ---- baris daftar dan keadaan (dipakai komponen React PKL, react/src/components/ui) ---- */
+.dv{padding:8px 0;border-top:1px solid var(--line)}
+.dv.rapat{padding:6px 0}
+.opsi{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}

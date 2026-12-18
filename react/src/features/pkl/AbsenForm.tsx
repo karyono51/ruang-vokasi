@@ -1,3 +1,5 @@
+import Kartu from '../../components/ui/Kartu';
+import KelompokTombol from '../../components/ui/KelompokTombol';
 import TombolAksi from '../../components/ui/TombolAksi';
 // Layar Absen PKL milik siswa. Kamera, GPS, validasi, dan pengiriman tetap di js/pkl.js; komponen ini hanya menggambar isian.
 // Ketikan catatan dibaca penangan 'input' di pkl.js lewat data-pkl="cat". Isian tak terkontrol, jadi key=sesi dipakai agar
@@ -10,11 +12,11 @@ export type DataAbsenForm = {
 
 function Isi(d: DataAbsenForm) {
   return (
-    <div className="card"><b>Absen PKL</b>
-      <div className="row pk-aksi" style={{ gap: 8, flexWrap: 'wrap' }}>
+    <Kartu judul="Absen PKL">
+      <KelompokTombol kelas="pk-aksi">
         <TombolAksi nada="utama" data-act="pkl-absen-kirim" disabled={d.kirim || !!d.kunci[d.tipe]}>{d.tombolKirim}</TombolAksi>
         <TombolAksi data-act="pkl-cancel" disabled={d.kirim}>Batal</TombolAksi>
-      </div>
+      </KelompokTombol>
       {d.pesan && <div className="err">{d.pesan}</div>}
       <div className="note">{d.tanggal} · {d.jam}{d.tempat && ` · ${d.tempat}`}</div>
       <div className="chips" role="group" aria-label="Jenis absen">
@@ -23,7 +25,7 @@ function Isi(d: DataAbsenForm) {
       {d.kunciTeks.map(k => <div key={k} className="note">{k}</div>)}
       <div className="pk-row">
         {d.foto ? <img className="pk-pv" src={d.foto} alt="Selfie absen" /> : <div className="pk-pv pk-kosong">{d.kosong}</div>}
-        <div style={{ display: 'grid', gap: 8 }}>
+        <div className="btn-row">
           <TombolAksi nada="utama" data-act="pkl-selfie" disabled={d.kirim}>
             <span dangerouslySetInnerHTML={{ __html: d.ikonKamera }} /> {d.tombol}</TombolAksi>
           <input type="file" accept="image/*" capture="user" data-pklfoto="" hidden />
@@ -35,7 +37,7 @@ function Isi(d: DataAbsenForm) {
         {d.zona && <><br />{d.zona}</>}
       </div>
       <label className="f">{d.labelCat}<textarea rows={2} data-pkl="cat" defaultValue={d.cat} /></label>
-    </div>
+    </Kartu>
   );
 }
 
