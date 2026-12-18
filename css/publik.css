@@ -533,3 +533,7 @@ body:has(.pb-pribadi.rv) .ux-top:active{background:#E7EDF8}
 .pb-pribadi.rv-bc .pb-h small{margin-top:6px;font:400 15.5px/1.65 var(--f);color:var(--muted);max-width:38em}
 .pb-pribadi.rv-bc .pb-tk::before{color:var(--t-berkarya)}
 .rv-bc .pb-bcn{margin-top:14px}
+
+/* beranda sekolah: logo besar dan nama sekolah jelas di hero */
+.pb-sekolah .rv-hero .pb-hlogo{display:block;width:76px;height:76px;object-fit:contain;margin:0 0 14px}
+.pb-sekolah .rv-hero .rv-nm.rv-sk{font-size:clamp(17px,5.2vw,24px);line-height:1.25;letter-spacing:.05em}
