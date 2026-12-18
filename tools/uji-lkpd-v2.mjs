@@ -324,6 +324,7 @@ KELAS.XI={judul:'Kelas XI'};
 S.users=[{id:'s1',nama:'Siti Aminah',kelas:'X',aktif:true,roles:['siswa']},{id:'s2',nama:'Deni',kelas:'X',aktif:true,roles:['siswa']}];
 S.user={id:'g1',nama:'Pak Guru',kelas:'',username:'guru'};S.tab='observasi-siswa';
 `, 'stub-obs');
+run(src('akun-contoh.js'), 'akun-contoh.js');
 run(src('observasi.js'), 'observasi.js');
 run(src('observasi-v2.js'), 'observasi-v2.js');
 const O = M.v2.obs;

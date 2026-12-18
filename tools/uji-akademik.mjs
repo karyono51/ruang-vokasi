@@ -42,6 +42,7 @@ function boot(opt = {}) {
   };
   ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/core.js',import.meta.url),'utf8').match(/function unAngka[^\n]*/)[0],ctx);
+  vm.runInContext(baca('js/akun-contoh.js'), ctx);
   vm.runInContext(baca('js/akademik-data.js'), ctx);
   vm.runInContext(baca('js/akademik.js'), ctx);
   const klik = async (a, extra = {}) => { await hs.click({ target: { closest: () => ({ dataset: { akd: a, ...extra }, tagName: 'BUTTON' }) } }); };

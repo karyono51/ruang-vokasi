@@ -192,7 +192,7 @@ function akTugasMapelAktif(id){return akTugasMapel(id).filter(akBerlaku)}
 function akJp(uid){return akTugasGuruAktif(uid).reduce(function(s,t){return s+(+t.jp||0)},0)}
 function akById(k,id){return AKD.D[k].filter(function(x){return x.id===id})[0]||null}
 function akNamaUser(id){var u=S.users.filter(function(x){return x.id===id})[0];return u?u.nama:'(akun tidak ditemukan)'}
-function akSiswaAktif(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&akOk(u)})}
+function akSiswaAktif(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&akOk(u)&&akunTampil(u)})}
 function akAnggotaPeta(){var m={};AKD.D.kelas.forEach(function(k){if(k.aktif===false)return;(k.anggota||[]).forEach(function(id){m[id]=k.id})});return m}
 function akLeaf(m){return !AKD.D.mapel.some(function(x){return x.induk===m.id&&x.aktif!==false})}
 function akMapelNamaMaster(){if(!AKD.loaded&&!AKD.D.mapel.length)akLoadLocal();return akAktif(AKD.D.mapel).filter(function(m){return !akBukanMapel(m)&&akProduktif(m)}).map(function(m){return m.nama})}
@@ -278,7 +278,7 @@ async function akSinkron(){
   for(var s=0;s<SCH_URUT.length;s++){
    for(var t=0;t<AKTK.length;t++){
     var sk=SCH_URUT[s],tk=AKTK[t];
-    var sw=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&String(u.sekolah||'').toUpperCase()===sk&&u.kelas===tk});
+    var sw=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)&&String(u.sekolah||'').toUpperCase()===sk&&u.kelas===tk});
     if(!sw.length)continue;
     var ada=AKD.D.kelas.filter(function(k){return k.aktif!==false&&k.sekolah===sk&&k.tingkat===tk})[0];
     var belum=sw.filter(function(u){return !pet[u.id]}).map(function(u){return u.id});
@@ -402,7 +402,7 @@ function akUrutNis(a,b){
 }
 function akSiswaRombel(k){
  var peta={};S.users.forEach(function(u){peta[u.id]=u});
- return (k.anggota||[]).map(function(id){return peta[id]}).filter(function(u){return u&&hasRole(u,'siswa')&&u.aktif!==false})
+ return (k.anggota||[]).map(function(id){return peta[id]}).filter(function(u){return u&&hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)})
   .sort(akUrutNis);
 }
 function viewAkdSiswa(){
@@ -427,7 +427,7 @@ function viewAkdSiswa(){
 function akAnggotaHtml(id){
  var k=akById('kelas',id);if(!k)return '';
  var ed=akEdit(),pet=akAnggotaPeta(),cur=AKD.memSel||(k.anggota||[]);
- var sw=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&u.kelas===k.tingkat&&(!k.sekolah||!SCH_LIST[String(u.sekolah||'').toUpperCase()]||String(u.sekolah).toUpperCase()===k.sekolah)}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
+ var sw=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)&&u.kelas===k.tingkat&&(!k.sekolah||!SCH_LIST[String(u.sekolah||'').toUpperCase()]||String(u.sekolah).toUpperCase()===k.sekolah)}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
  var h='<div class="card"><div class="row sb"><b>'+(ed?'Atur anggota':'Anggota')+' · '+esc(k.nama)+'</b>'+akBtn('ang-tutup',null,'Tutup')+'</div><p class="note">Siswa kelas '+esc(k.tingkat)+' '+(k.sekolah?'di '+esc(akSekLabel(k.sekolah)):'')+'. Siswa yang sudah masuk rombel lain tidak bisa dipilih.</p>';
  if(ed)h+='<div class="row">'+akBtn('ang-semua',null,'Pilih semua yang belum punya rombel')+'</div>';
  h+=sw.length?sw.map(function(u){var lain=pet[u.id]&&pet[u.id]!==k.id,on=cur.indexOf(u.id)>-1;
@@ -641,6 +641,7 @@ function viewAkdTata(){
   if(AKD.rep)h+='<p class="note">Terakhir: '+AKD.rep.mapel+' mapel/tahun ajaran baru, '+AKD.rep.bank+' mapel dari bank soal, '+AKD.rep.rombel+' rombel baru, '+AKD.rep.anggota+' siswa dimasukkan ke rombel'+(AKD.rep.tanpaSekolah?', '+AKD.rep.tanpaSekolah+' akun siswa belum diberi sekolah':'')+'.</p>';
   h+='</div>';
  }
+ if(ed&&typeof akunContohKartu==='function')h+=akunContohKartu();
  /* hak akses, regulasi, dan katalog SKKNI dalam satu kartu acuan */
  h+='<div class="card akd-ref"><b>Acuan dan referensi</b>'+
   '<details><summary>Hak akses data akademik</summary><div class="note">Admin: kelola tahun ajaran, rombel, mata pelajaran, profil dan tugas guru. Guru: melihat mata pelajaran, rombel, dan tugas mengajar. Siswa: tidak mengakses menu ini. NIP, NUPTK, dan data profil lain disimpan di koleksi terpisah yang hanya bisa dibaca dan diubah admin.</div></details>'+
@@ -799,7 +800,7 @@ document.addEventListener('click',async function(e){
  else if(a==='ang-tutup'){AKD.mem=null;AKD.memSel=null;render();window.scrollTo(0,0)}
  else if(a==='ang-semua'){
   var kk=akById('kelas',AKD.mem);if(!kk)return;var pet=akAnggotaPeta(),cur=(AKD.memSel||(kk.anggota||[])).slice();
-  S.users.forEach(function(u){if(hasRole(u,'siswa')&&u.aktif!==false&&u.kelas===kk.tingkat&&(!kk.sekolah||!SCH_LIST[String(u.sekolah||'').toUpperCase()]||String(u.sekolah).toUpperCase()===kk.sekolah)&&(!pet[u.id]||pet[u.id]===kk.id)&&cur.indexOf(u.id)<0)cur.push(u.id)});
+  S.users.forEach(function(u){if(hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)&&u.kelas===kk.tingkat&&(!kk.sekolah||!SCH_LIST[String(u.sekolah||'').toUpperCase()]||String(u.sekolah).toUpperCase()===kk.sekolah)&&(!pet[u.id]||pet[u.id]===kk.id)&&cur.indexOf(u.id)<0)cur.push(u.id)});
   AKD.memSel=cur;render();
  }
  else if(a==='ang-simpan'){var k2=akById('kelas',id);if(!k2)return;var pet2=akAnggotaPeta();k2.anggota=(AKD.memSel||k2.anggota||[]).filter(function(uid,ix,arr){return arr.indexOf(uid)===ix&&(!pet2[uid]||pet2[uid]===k2.id)});await akPut('kelas',k2);AKD.mem=null;AKD.memSel=null;toast('Anggota tersimpan');render()}

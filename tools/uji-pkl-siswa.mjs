@@ -33,7 +33,7 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/akun-contoh.js') + '\n' + baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   return { ctx, log, hs, store, dbDocs, klik };
 }
@@ -136,8 +136,11 @@ function siswa(tg, absen, opt = {}) {
     };
     const dataPeta = (x) => x.pkPetaData().bengkel.flatMap((b) => b.siswa.map((s) => s.nama));
     T('guru: siswa contoh tidak muncul di peta pantau', !dataPeta(mk('guru')).includes('Siswa XII') && dataPeta(mk('guru')).includes('Ani'), dataPeta(mk('guru')));
-    T('admin: siswa contoh muncul di peta pantau (untuk uji)', dataPeta(mk('admin')).includes('Siswa XII'));
-    T('pkContohTersembunyi: hanya akun contoh dan hanya untuk non-admin', mk('guru').pkContohTersembunyi({ nama: 'Siswa' }) === true && mk('guru').pkContohTersembunyi({ nama: 'Ani' }) === false && mk('admin').pkContohTersembunyi({ nama: 'Siswa XII' }) === false);
+    T('admin: siswa contoh disembunyikan di peta pantau secara bawaan (aturan sama untuk semua peran)', !dataPeta(mk('admin')).includes('Siswa XII') && dataPeta(mk('admin')).includes('Ani'));
+    { const xa = mk('admin'); xa.akunContohSet(true);
+      T('admin dengan saklar Tampilkan akun contoh: muncul di peta pantau', dataPeta(xa).includes('Siswa XII'));
+      xa.akunContohSet(false); }
+    T('pkContohTersembunyi: hanya akun contoh, untuk semua peran kecuali saklar admin menyala', mk('guru').pkContohTersembunyi({ nama: 'Siswa' }) === true && mk('guru').pkContohTersembunyi({ nama: 'Ani' }) === false && mk('admin').pkContohTersembunyi({ nama: 'Siswa XII' }) === true && mk('admin').pkContohTersembunyi({ nama: 'Siswa XIIdF' }) === true);
     T('rekap kelas tetap tidak memuat akun contoh (untuk semua peran)', ['guru', 'admin'].every((r) => !mk(r).pkRekapBaris().some((z) => /^Siswa\b/i.test(z.nama))));
   }
 

@@ -24,8 +24,8 @@ function can(p){return !!S.user&&(PERM[actRole()]||[]).indexOf(p)>-1}
 function isLihat(){try{var a=actRole();return !!S.user&&(a==='kepsek'||a==='pengawassek')}catch(e){return false}}
 function kelasBoleh(){var ks=Object.keys(KELAS);if(!S.user||actRole()!=='siswa'||hasRole(S.user,'admin'))return ks;return ks.indexOf(S.user.kelas)>-1?[S.user.kelas]:ks}
 function isStaff(){return !!S.user&&actRole()!=='siswa'&&actRole()!=='proktor'}
-function syncRoster(){S.roster=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)}).map(function(u){return {id:u.id,nama:u.nama,kelas:u.kelas}})}
-function visibleResults(){if(!isStaff())return S.results.filter(function(r){return r.sid===S.user.id});var m=schPeta();return S.results.filter(function(r){return schHasilOk(r,m)})}
+function syncRoster(){S.roster=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&akunTampil(u)}).map(function(u){return {id:u.id,nama:u.nama,kelas:u.kelas}})}
+function visibleResults(){if(!isStaff())return S.results.filter(function(r){return r.sid===S.user.id});var m=schPeta();return S.results.filter(function(r){return schHasilOk(r,m)&&akunContohHasil(r)})}
 function lastFor(id){return visibleResults().filter(function(x){return x.jobId===id}).sort(function(a,b){return b.ts-a.ts})[0]}
 function sidOf(n){var u=S.users.find(function(x){return hasRole(x,'siswa')&&x.nama===n});return u?u.id:(actRole()==='siswa'?S.user.id:'')}
 function slug(n){return String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'')}

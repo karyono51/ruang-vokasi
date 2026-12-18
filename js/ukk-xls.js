@@ -7,7 +7,7 @@ function ukxList(j){
 /* Siswa kelas unit yang belum punya penilaian (tipe Penilaian) untuk unit ini */
 function ukxBelum(j){
  var sudah={};schHasilList(S.results).forEach(function(r){if(r.jobId===j.id&&r.tipe==='Penilaian'&&r.sid)sudah[r.sid]=1});
- return (S.users||[]).filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&u.kelas===j.kelas&&!sudah[u.id]})
+ return (S.users||[]).filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&akunHitung(u)&&u.kelas===j.kelas&&!sudah[u.id]})
   .sort(function(a,b){return String(a.nama).localeCompare(String(b.nama))});
 }
 function ukkAnalisis(j){

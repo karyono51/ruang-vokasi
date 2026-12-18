@@ -21,11 +21,11 @@ function kpBangun(){
  function siswa(sid,nama,kelas){
   var u=sid?S.users.filter(function(x){return x.id===sid})[0]:kpAkunByNama(nama,kelas);
   var key=u?'s:'+u.id:'n:'+kpLow(nama)+'|'+(kelas||'');
-  if(!map[key])map[key]={key:key,sid:u?u.id:'',nama:u?u.nama:String(nama||'Tanpa nama'),kelas:u?(u.kelas||kelas||''):(kelas||''),units:{},obs:[],tka:[]};
+  if(!map[key])map[key]={key:key,c:u?akunContoh(u):akunContohNama(nama),sid:u?u.id:'',nama:u?u.nama:String(nama||'Tanpa nama'),kelas:u?(u.kelas||kelas||''):(kelas||''),units:{},obs:[],tka:[]};
   return map[key];
  }
  function unit(s,id,judul,kelas){return s.units[id]||(s.units[id]={id:id,judul:kpUnitJudul(id,judul),kelas:kelas||s.kelas,praktik:null,lkpd:null})}
- S.users.forEach(function(u){if(hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u))siswa(u.id,u.nama,u.kelas)});
+ S.users.forEach(function(u){if(hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&akunTampil(u))siswa(u.id,u.nama,u.kelas)});
  schHasilList(S.results||[]).forEach(function(r){
   if(r.tipe==='LKPD'||r.tipe==='Latihan')return;
   var s=siswa(r.sid,r.siswa,r.kelas),u=unit(s,r.jobId,'',r.kelas);
@@ -37,7 +37,7 @@ function kpBangun(){
   if(!u.lkpd||x.ts>u.lkpd.ts)u.lkpd={ts:x.ts,score:n,kompeten:n>=S.kkm,koreksi:lkHasK(x)};
  });
  (S.observasi||[]).forEach(function(r){
-  if(r.tipe!=='siswa')return;
+  if(r.tipe!=='siswa'||!akunTampilNama(r.guru))return;
   var s=siswa(r.guruId,r.guru,r.kelas);
   s.obs.push({id:r.id,tanggal:r.tanggal,mapel:r.mapel,skor:r.skor,kategori:r.kategori,ts:r.ts});
  });
@@ -73,7 +73,7 @@ function kpCell(x,unitLabel){
 function kpListHtml(list){
  if(!list.length)return '<div class="card"><p class="muted">Tidak ada siswa untuk filter ini.</p></div>';
  return list.map(function(s){
-  return '<article class="card" style="gap:6px"><div class="row sb"><b>'+esc(s.nama)+'</b><span class="pill '+kpCls(s.status)+'">'+kpLabel(s.status)+'</span></div>'+
+  return '<article class="card" style="gap:6px"><div class="row sb"><b>'+esc(s.nama)+(s.c?' <span class="pill">Contoh</span>':'')+'</b><span class="pill '+kpCls(s.status)+'">'+kpLabel(s.status)+'</span></div>'+
   '<p class="note">Kelas '+esc(s.kelas||'-')+' · '+(s.n?s.k+' dari '+s.n+' unit kompeten':'belum ada penilaian')+(s.obs.length?' · observasi '+s.obs.length+'× (rata-rata '+s.obsAvg+')':'')+(s.tka.length?' · ujian soal '+s.tkaK+' dari '+s.tka.length+' sesi kompeten':'')+'</p>'+
   '<div class="row"><button type="button" class="btn small" data-act="kp-open" data-v="'+encodeURIComponent(s.key)+'">Detail</button></div></article>';
  }).join('');
@@ -83,14 +83,14 @@ function viewKompetensi(){
  if(typeof BS!=='undefined'&&!BS.loaded&&!BS.loading&&typeof bsLoad==='function')setTimeout(bsLoad,0);
  var all=kpBangun();
  if(KP.key){var cur=all.filter(function(s){return s.key===KP.key})[0];if(cur)return kpDetailHtml(cur);KP.key=null}
- var list=kpFiltered(all),nK=list.filter(function(s){return s.status==='kompeten'}).length,nB=list.filter(function(s){return s.status==='belum'}).length;
+ var list=kpFiltered(all),lh=list.filter(function(s){return !s.c}),nK=lh.filter(function(s){return s.status==='kompeten'}).length,nB=lh.filter(function(s){return s.status==='belum'}).length;
  var ck=['ALL'].concat(Object.keys(KELAS)).map(function(c){return '<button type="button" data-act="kp-kelas" data-v="'+c+'" aria-pressed="'+(KP.kelas===c)+'">'+(c==='ALL'?'Semua kelas':'Kelas '+c)+'</button>'}).join('');
  var cs=[['ALL','Semua status'],['kompeten','Kompeten'],['belum','Belum kompeten'],['kosong','Belum dinilai']].map(function(c){return '<button type="button" data-act="kp-st" data-v="'+c[0]+'" aria-pressed="'+(KP.st===c[0])+'">'+c[1]+'</button>'}).join('');
  return '<h2>Rekap kompetensi siswa</h2>'+
   '<div class="chips" role="group" aria-label="Filter kelas">'+ck+'</div>'+
   '<div class="chips" role="group" aria-label="Filter status">'+cs+'</div>'+
   '<label class="f">Cari nama siswa<input id="kp-q" type="search" value="'+esc(KP.q)+'" placeholder="Ketik nama" autocomplete="off"></label>'+
-  '<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono" id="kp-n">'+list.length+'</b></div><div class="card"><span class="label">Kompeten</span><b class="mono" id="kp-k">'+nK+'</b></div><div class="card"><span class="label">Belum</span><b class="mono" id="kp-b">'+nB+'</b></div></div>'+
+  '<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono" id="kp-n">'+lh.length+'</b></div><div class="card"><span class="label">Kompeten</span><b class="mono" id="kp-k">'+nK+'</b></div><div class="card"><span class="label">Belum</span><b class="mono" id="kp-b">'+nB+'</b></div></div>'+
   '<div class="row"><button type="button" class="btn small" data-act="kp-xls">Unduh Excel</button></div>'+
   '<div id="kp-list" class="stack">'+kpListHtml(list)+'</div>'+
   '<p class="note">Status unit memakai nilai terbaru dari uji praktik dan LKPD mode Ujian. Unit Kompeten bila semua sumber yang ada Kompeten (LKPD: nilai akhir, termasuk koreksi guru, minimal KKM '+S.kkm+'). Nilai Latihan tidak dihitung. Ujian soal (TKA) dan observasi praktik hanya bukti pendukung dan tidak menentukan status unit'+(can('observasi-semua')?'.':' dan hanya memuat observasi yang Anda isi sendiri.')+'</p>';
@@ -130,7 +130,7 @@ function kpPdf(){
 }
 function kpXls(){
  if(!needX())return;
- var L=kpFiltered(kpBangun());if(!L.length){toast('Tidak ada data untuk diunduh');return}
+ var L=kpFiltered(kpBangun()).filter(function(s){return !s.c});if(!L.length){toast('Tidak ada data untuk diunduh');return}
  var A=[['No','Siswa','Kelas','Unit dinilai','Unit kompeten','Status','Jumlah observasi','Rata-rata observasi']],U=[['Siswa','Kelas','Kode unit','Unit','Praktik: nilai','Praktik: status','LKPD: nilai','LKPD: status','Status unit']],O=[['Siswa','Kelas','Tanggal','Unit/pekerjaan','Nilai','Kategori']],T=[['Siswa','Kelas','Sesi ujian','Tanggal','Benar','Total','Nilai','KKM sesi','Status']];
  L.forEach(function(s,i){
   A.push([i+1,s.nama,s.kelas,s.n,s.k,kpLabel(s.status),s.obs.length,s.obsAvg==null?'':s.obsAvg]);
@@ -155,5 +155,5 @@ document.addEventListener('input',function(e){
  var list=kpFiltered(kpBangun()),el=document.getElementById('kp-list');if(!el)return;
  el.innerHTML=kpListHtml(list);
  var n=document.getElementById('kp-n'),k=document.getElementById('kp-k'),bb=document.getElementById('kp-b');
- if(n)n.textContent=list.length;if(k)k.textContent=list.filter(function(s){return s.status==='kompeten'}).length;if(bb)bb.textContent=list.filter(function(s){return s.status==='belum'}).length;
+ var lh=list.filter(function(s){return !s.c});if(n)n.textContent=lh.length;if(k)k.textContent=lh.filter(function(s){return s.status==='kompeten'}).length;if(bb)bb.textContent=lh.filter(function(s){return s.status==='belum'}).length;
 });

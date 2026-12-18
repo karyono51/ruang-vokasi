@@ -132,6 +132,7 @@ const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8
  navigator:{onLine:true},
  document:{addEventListener:(t,f)=>{(listeners[t]=listeners[t]||[]).push(f)},body:{contains:()=>false,appendChild:noop},createElement:()=>({}),querySelector:()=>null}};
 ctx.window.AKSX=undefined;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/akun-contoh.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8'),ctx);
 const X=ctx.window.AKSX;
 T('modul terpasang (AKSX)',!!X,null);

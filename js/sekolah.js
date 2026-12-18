@@ -138,6 +138,8 @@ function schPetaNama(){
 }
 /* daftar hasil/LKPD yang hanya milik sekolah aktif (hasil tanpa sekolah yang dapat dipastikan tetap tampil) */
 function schHasilList(L){
+ /* akun contoh: hasilnya tidak ikut rekap, rata-rata, dan ekspor kecuali admin menyalakan saklar (akun-contoh.js) */
+ if(typeof akunContohHasil==='function')L=(L||[]).filter(akunContohHasil);
  var k=schKode();if(!k)return L||[];
  var m=schPeta(),n=schPetaNama();
  return (L||[]).filter(function(r){

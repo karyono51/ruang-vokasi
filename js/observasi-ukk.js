@@ -171,7 +171,7 @@ function obuHitung(src,lk){
  return {n:n,done:done,sum:sum,kom:kom,belum:done-kom,nilai:nilai,ok:nilai>=75,hasil:hasil,v2:v2};
 }
 function obuVisible(){
- var L=schObsList(S.observasi||[]).filter(function(r){return r.tipe==='ukk'&&(can('observasi-semua')||(!!S.user&&r.pengamatId===S.user.id))});
+ var L=schObsList(S.observasi||[]).filter(function(r){return r.tipe==='ukk'&&akunTampilNama(r.guru)&&(can('observasi-semua')||(!!S.user&&r.pengamatId===S.user.id))});
  return L.sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))||b.ts-a.ts});
 }
 /* Rombel/Kelas: memakai rombel aktif dari Administrasi Akademik (abPilihan); tanpa rombel, jatuh ke Kelas X, XI, XII */
@@ -550,7 +550,7 @@ function obuRoster(kel){
   if(op&&kel&&t===kel&&typeof abSiswa==='function')L=abSiswa(op.key);
   else if(typeof abSiswaAll==='function')L=abSiswaAll().filter(function(u){return !kel||u.kelas===kel});
  }catch(e){L=[]}
- return L.filter(function(u){return !obuAkunUmum(u.nama)})}
+ return L.filter(function(u){return akunTampil(u)})}
 function obuNisUrut(a,b){
  var x=String(a.nis||'').replace(/\D/g,''),y=String(b.nis||'').replace(/\D/g,'');
  if(x&&!y)return -1;if(!x&&y)return 1;
@@ -558,19 +558,21 @@ function obuNisUrut(a,b){
  return String(a.nama).localeCompare(String(b.nama),'id')}
 var OBU_BELUM='Belum dinilai';
 /* akun contoh bernama "Siswa" (juga "Siswa XII", "Siswa 1") tidak ikut rekap kelas */
-function obuAkunUmum(nama){return /^siswa(\s+(x|xi|xii|\d{1,2}))?$/i.test(String(nama||'').trim().replace(/\s+/g,' '))}
-function obuRekapData(kel,utuh){
+function obuAkunUmum(nama){return akunContohByNama(nama)}
+/* semua=true hanya untuk tampilan layar admin: baris akun contoh ikut tampil (berlencana, tidak dihitung). Ekspor dan statistik memakai bawaan (tanpa contoh). */
+function obuRekapData(kel,utuh,semua){
  var M={},arr=[];
  if(utuh)obuRoster(kel).forEach(function(u){
-  var o={key:u.id,nama:u.nama,nis:(typeof akNis==='function'?akNis(u):'')||'',kelas:u.kelas||kel||'',per:{}};
+  var o={key:u.id,nama:u.nama,nis:(typeof akNis==='function'?akNis(u):'')||'',kelas:u.kelas||kel||'',per:{},c:akunContoh(u)};
   M[u.id]=o;arr.push(o);
   var nk=String(u.nama).trim().toLowerCase()+'|'+o.kelas;if(!M[nk])M[nk]=o;
  });
- obuRekapSumber(kel).filter(function(r){return !utuh||!obuAkunUmum(r.guru)}).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts}).forEach(function(r){
+ obuRekapSumber(kel).filter(function(r){return akunTampilNama(r.guru)}).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))||a.ts-b.ts}).forEach(function(r){
   var key=r.guruId||(String(r.guru).trim().toLowerCase()+'|'+r.kelas),p=obsPay(r),lk=obuKey(r),o=M[key];
-  if(!o){o=M[key]={key:key,nama:r.guru,nis:'',kelas:r.kelas,per:{}};arr.push(o)}
+  if(!o){o=M[key]={key:key,nama:r.guru,nis:'',kelas:r.kelas,per:{},c:akunContohByNama(r.guru)};arr.push(o)}
   if(p.nis)o.nis=p.nis;o.kelas=r.kelas;o.per[lk]={r:r,nilai:+r.skor||0,kat:obuKat(r.skor)};
  });
+ if(!semua)arr=arr.filter(function(o){return !o.c});
  arr.forEach(function(o){var ks=Object.keys(o.per);o.n=ks.length;o.avg=o.n?Math.round(ks.reduce(function(t,k){return t+o.per[k].nilai},0)/o.n):0;o.kat=o.n?obuKat(o.avg):OBU_BELUM});
  return arr.sort(function(a,b){return utuh?(kel?obuNisUrut(a,b):(String(a.kelas).localeCompare(String(b.kelas))||obuNisUrut(a,b))):(String(a.kelas).localeCompare(String(b.kelas))||String(a.nama).localeCompare(String(b.nama)))});
 }
@@ -617,14 +619,14 @@ function obuLv(kat){for(var l=1;l<5;l++)if(OBU_LVL[l]&&OBU_LVL[l].k===kat)return
 function obuLbSingkat(LB){var a=LB.nama.split(' \u00b7 ');return a.length>1?a.slice(1).join(' \u00b7 '):LB.nama}
 /* Rekap nilai (12 Des 2026): kelas otomatis mengikuti rombel terpilih, hanya lembar dan siswa yang sudah bernilai ditampilkan, ada saring kesimpulan dan urutan */
 function obuRekapView(){
- var R=obuRekapData(OU.kel,true),n=R.length,nd=R.filter(function(o){return o.n}).length,obs=R.reduce(function(t,o){return t+o.n},0),avg=obuAvgKelas(R);
+ var RA=obuRekapData(OU.kel,true,true),R=RA.filter(function(o){return !o.c}),nContoh=RA.length-R.length,n=R.length,nd=R.filter(function(o){return o.n}).length,obs=R.reduce(function(t,o){return t+o.n},0),avg=obuAvgKelas(R);
  var op=obuRbPilih(),rbNama=op&&OU.kel&&obuTingkat(op)===OU.kel?op.nama:'',cnt={};
  R.forEach(function(o){cnt[o.kat]=(cnt[o.kat]||0)+1});if(OU.rk&&!cnt[OU.rk])OU.rk='';
  var kopt='<option value="">Semua kelas</option>'+Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(OU.kel===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
  var sopt=[['','Urut NIS'],['tinggi','Nilai tertinggi'],['rendah','Nilai terendah']].map(function(x){return '<option value="'+x[0]+'"'+(OU.rs===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('');
  var urut=[4,3,2,1].map(function(l){return OBU_LVL[l].k}).concat([OBU_BELUM]);
  var chips=n?'<div class="obr-chips" role="group" aria-label="Saring kesimpulan"><button type="button" class="obr-chip" data-act="obu-rk" data-v="" aria-pressed="'+!OU.rk+'">Semua <b>'+n+'</b></button>'+urut.filter(function(k){return cnt[k]}).map(function(k){return '<button type="button" class="obr-chip" data-act="obu-rk" data-v="'+esc(k)+'" aria-pressed="'+(OU.rk===k)+'">'+esc(k)+' <b>'+cnt[k]+'</b></button>'}).join('')+'</div>':'';
- var V=R.filter(function(o){return !OU.rk||o.kat===OU.rk});
+ var V=RA.filter(function(o){return !OU.rk||o.kat===OU.rk});
  if(OU.rs==='tinggi')V.sort(function(a,b){return (b.n?1:0)-(a.n?1:0)||b.avg-a.avg||obuNisUrut(a,b)});
  else if(OU.rs==='rendah')V.sort(function(a,b){return (b.n?1:0)-(a.n?1:0)||a.avg-b.avg||obuNisUrut(a,b)});
  var LBs=obuLembarDipakai(R);
@@ -632,11 +634,11 @@ function obuRekapView(){
   return '<div class="obr-l"><span class="n">'+esc(obuLbSingkat(LB))+'<small>'+esc(LB.nama.split(' \u00b7 ')[0])+'</small></span><span class="v">'+a+'<small>'+xs.length+' siswa</small></span><span class="obr-bar"><i data-s="'+obuLv(obuKat(a))+'" style="width:'+Math.max(2,Math.min(100,a))+'%"></i></span></div>'}).join('');
  var th='<th scope="col">No</th><th scope="col" class="obr-tx">NIS</th><th scope="col" class="obr-tx">Nama Lengkap</th><th scope="col">Kelas</th>'+LBs.map(function(LB){return '<th scope="col">'+esc(obuLbSingkat(LB))+'</th>'}).join('')+'<th scope="col">Rata-rata</th><th scope="col">Kesimpulan</th><th scope="col">PDF</th>';
  var tr=V.map(function(o,i){
-  return '<tr'+(o.n?'':' class="obr-kosong"')+'><td>'+(i+1)+'</td><td class="obr-tx mono">'+esc(o.nis||'-')+'</td><th scope="row" class="obr-tx">'+esc(o.nama)+'</th><td>'+esc(o.kelas)+'</td>'+
+  return '<tr'+(o.n?'':' class="obr-kosong"')+'><td>'+(i+1)+'</td><td class="obr-tx mono">'+esc(o.nis||'-')+'</td><th scope="row" class="obr-tx">'+esc(o.nama)+(o.c?' <span class="pill">Contoh</span>':'')+'</th><td>'+esc(o.kelas)+'</td>'+
    LBs.map(function(LB){var x=o.per[LB.k];return x?'<td data-s="'+obuLv(x.kat)+'">'+x.nilai+'</td>':'<td class="obr-na">-</td>'}).join('')+
    (o.n?'<td data-s="'+obuLv(o.kat)+'"><b>'+o.avg+'</b></td><td><span class="pill '+obuPill(o.kat)+'">'+esc(o.kat)+'</span></td><td><button type="button" class="btn small" data-act="obu-rekappdf-siswa" data-v="'+esc(o.key)+'">PDF</button></td>':'<td class="obr-na">-</td><td class="obr-na">Belum dinilai</td><td class="obr-na">-</td>')+'</tr>'}).join('');
  var tabel=V.length?'<div class="card"><div class="obr-tw"><table class="obr-bt obr-st"><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div></div>':'<div class="card"><p class="muted">Tidak ada siswa dengan kesimpulan ini.</p></div>';
- return '<div class="obr-head"><h2>Rekap nilai</h2><p class="note">Seluruh siswa kelas'+(rbNama?' \u00b7 Rombel <b>'+esc(rbNama)+'</b>':'')+' ditampilkan, termasuk yang belum ada nilainya (tanda -). Nilai terbaru tiap lembar per siswa.</p></div>'+
+ return '<div class="obr-head"><h2>Rekap nilai</h2><p class="note">Seluruh siswa kelas'+(rbNama?' \u00b7 Rombel <b>'+esc(rbNama)+'</b>':'')+' ditampilkan, termasuk yang belum ada nilainya (tanda -). Nilai terbaru tiap lembar per siswa.'+(nContoh?' <b>'+nContoh+' akun contoh</b> ikut tampil karena diaktifkan admin, tetapi tidak dihitung dalam rata-rata, sebaran, dan unduhan.':'')+'</p></div>'+
   '<div class="obr-filter"><label class="f">Kelas<select id="obukel">'+kopt+'</select></label><label class="f">Urutkan<select id="obusort">'+sopt+'</select></label></div>'+
   (n?'<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+n+'</b></div><div class="card"><span class="label">Sudah dinilai</span><b class="mono">'+nd+'</b></div><div class="card"><span class="label">Observasi</span><b class="mono">'+obs+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+(nd?avg:'-')+'</b></div></div>'+
   (LBs.length?'<div class="card"><span class="label">Rata-rata per lembar</span><div class="obr-lb">'+per+'</div></div>'+'<div class="card"><span class="label">Rincian per bagian</span>'+obuBagHtml(R,LBs)+'</div>':'')+
@@ -739,7 +741,7 @@ function obuRataBagian(r,lk){
 }
 function obuRekapPdfSiswa(key){
  if(!needP())return;
- var o=obuRekapData(OU.kel).filter(function(x){return x.key===key})[0];
+ var o=obuRekapData(OU.kel,false,true).filter(function(x){return x.key===key})[0];
  if(!o||!o.n){toast('Belum ada observasi untuk siswa ini');return}
  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),m=uoMeta(Object.keys(o.per)[0],''),LBs=obuLembarDipakai([o]);
  var y=obuRekapKop(doc,'REKAP HASIL OBSERVASI PESERTA',m,[['Nama Peserta',': '+o.nama],['Nomor Peserta (NIS)',': '+(o.nis||'-')],['Kelas',': '+o.kelas]]);

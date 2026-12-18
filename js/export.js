@@ -88,7 +88,7 @@ function xlsAkun(){
 /* Ekspor akun siswa: pilih dulu rombel atau kelas, baru berkas dibuat. Pilihan: satu rombel, satu tingkat (X, XI, XII), siswa yang belum punya rombel,
    atau semua (satu lembar per rombel). Rombel dibaca dari menu Akademik; bila belum ada rombel, pilihan memakai kelas pada akun. Hanya sekolah yang boleh dilihat. */
 function exSiswaGrup(){
- var L=S.users.filter(function(u){return schAkunOk(u)&&hasRole(u,'siswa')}),peta={},used={},tk=['X','XI','XII'];
+ var L=S.users.filter(function(u){return schAkunOk(u)&&hasRole(u,'siswa')&&akunHitung(u)}),peta={},used={},tk=['X','XI','XII'];
  L.forEach(function(u){peta[u.id]=u});
  var kl=[];try{if(typeof akKelasAll==='function'&&typeof AKD!=='undefined')kl=akKelasAll().filter(function(k){return k.aktif!==false})}catch(e){kl=[]}
  var ur=function(a,b){return (typeof akUrutNis==='function')?akUrutNis(a,b):String(a.nama).localeCompare(String(b.nama),'id')};

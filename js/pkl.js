@@ -181,11 +181,11 @@ async function pkDel(k,id){
 }
 
 /* ---------- Orang dan tempat ---------- */
-function pkSiswaAll(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
+function pkSiswaAll(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))&&akunTampil(u)}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
 /* Rekap kelas utuh: akun contoh (Siswa, Siswa X/XI/XII, Siswa 1) tidak ikut; urut kelas lalu NIS */
 /* Akun contoh (Siswa, Siswa XII, ...) tidak ikut rekap. Di peta, daftar belum absen, dan hitungan harian hanya admin yang melihatnya (aturan sama dengan absen selfie kelas), supaya guru tidak mengira ada siswa yang belum absen. */
-function pkContohTersembunyi(g){return pkAkunUmum(pkNm(g))&&actRole()!=='admin'}
-function pkAkunUmum(nama){return /^siswa(\s+(x|xi|xii|\d{1,2}))?$/i.test(String(nama||'').trim().replace(/\s+/g,' '))}
+function pkContohTersembunyi(g){return !akunTampilNama(pkNm(g))}
+function pkAkunUmum(nama){return akunContohByNama(nama)}
 function pkNisSiswa(u){if(!u)return '';var n='';try{n=typeof pkoNis==='function'?pkoNis(u):(typeof akNis==='function'?akNis(u):'')}catch(e){}return n||''}
 function pkBandingNis(a,b){
  var k=String(a.kelas||'').localeCompare(String(b.kelas||''));if(k)return k;
@@ -193,7 +193,7 @@ function pkBandingNis(a,b){
  if(x&&!y)return -1;if(!x&&y)return 1;
  if(x!==y)return x.length-y.length||(x<y?-1:1);
  return String(a.nama).localeCompare(String(b.nama),'id')}
-function pkRosterSiswa(){return pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkAkunUmum(u.nama)})}
+function pkRosterSiswa(){return pkSiswaAll().filter(pkPeserta)}
 function pkGuruAll(){return S.users.filter(function(u){return hasRole(u,'guru')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
 function pkUser(id){return S.users.filter(function(u){return u.id===id})[0]||null}
 function pkTugasSiswa(sid){var L=pkList('tugas').filter(function(t){return t.sid===sid&&t.status!=='dibatalkan'});return L.filter(function(t){return t.status!=='selesai'})[0]||L[0]||null}
@@ -928,7 +928,7 @@ function pkAbsenData(){
   })};
 }
 function pkTabAbsen(){
- var d=PK.ft||pkToday(),A0=pkListSaya('absen').filter(function(x){return x.tanggal===d&&!(pkAkunUmum(x.nama)&&actRole()!=='admin')}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
+ var d=PK.ft||pkToday(),A0=pkListSaya('absen').filter(function(x){return x.tanggal===d&&akunTampilNama(x.nama)}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
   sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&!(g.mulai&&d<g.mulai)&&!(g.selesai&&d>g.selesai)&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
  PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
  return pkUjiKartu()+pkKoreksiKartu(d)+'<div class="card"><b>Absensi harian</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(d)+'"></label>'+(typeof pkoBar==='function'?pkoBar('absen'):'')+Z.bar+
@@ -1022,7 +1022,7 @@ function pkHanyaBimbingan(){return actRole()==='guru'&&!!S.user}
 function pkRekapBaris(){
  var T=pkList('tugas').filter(function(x){return x.status!=='dibatalkan'}),ada={},kt=pkHanyaBimbingan();
  T.forEach(function(g){ada[g.sid]=1});
- var G=T.filter(function(g){return !pkAkunUmum(pkNm(g))&&(!kt||g.guruId===S.user.id)});
+ var G=T.filter(function(g){return akunTampilNama(pkNm(g))&&(!kt||g.guruId===S.user.id)});
  /* siswa kelas yang belum ditempatkan tetap muncul (baris tanpa tempat), kecuali bagi guru biasa */
  if(!kt)pkRosterSiswa().forEach(function(u){if(!ada[u.id])G.push({sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true})});
  return G.map(function(g){
@@ -1418,7 +1418,7 @@ function pkBulananData(){
   if(a.uji)return;var c={masuk:a.lokasi==='tidak'?'L':'H',izin:'I',sakit:'S'}[a.tipe];if(!c)return;
   var x=A[a.sid]=A[a.sid]||{};if(c==='I'||c==='S'||!x[a.tanggal])x[a.tanggal]=c;
  });
- var T=pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&!pkAkunUmum(pkNm(g))&&(!sy||g.guruId===S.user.id)});
+ var T=pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&akunTampilNama(pkNm(g))&&(!sy||g.guruId===S.user.id)});
  return {hariIni:pkToday(),siswa:T.map(function(g){return {id:g.id,nama:pkNm(g),kelas:pkKl(g),tempat:pkTempatNama(g.tempatId),mulai:g.mulai||'',selesai:g.selesai||'',hari:pkHariTempat(g.tempatId).split('|')[0],libur:(pkHariTempat(g.tempatId).split('|')[1]||'').split(','),catat:A[g.sid]||{}}}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id')})};
 }
 function pkCepatData(){

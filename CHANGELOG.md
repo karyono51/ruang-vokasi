@@ -1,3 +1,10 @@
+## 18 Des 2026 (6): Akun contoh satu aturan, tersembunyi dari semua rekap, dengan kartu admin
+Siswa XdF, XIdF, XIIdF, XmD, XImD, XIImD (dan Siswa, Siswa X/XI/XII, Siswa 1) tidak lagi bocor ke rekap kelas, hitungan "Semua", rata-rata, sebaran kompetensi, daftar hadir, ekspor, dan jumlah anggota rombel.
+- **Satu sumber aturan**: `js/akun-contoh.js` (`akunContoh`, `akunTampil`, `akunHitung`, `akunContohHasil`). Salinan lama di `pkl.js` dan `observasi-ukk.js` kini memanggilnya. Penanda tegas per akun (peta di perangkat admin) menang atas tebakan nama; tidak ada kolom baru di Appwrite.
+- **Bawaan**: disembunyikan untuk semua peran (admin di peta PKL tidak lagi pengecualian). Hasil/LKPD akun contoh disaring di `schHasilList` dan `visibleResults`; siswa contoh tetap melihat hasilnya sendiri.
+- **Kartu admin** (Administrasi Akademik > Tata kelola): daftar akun contoh, saklar "Tampilkan akun contoh di rekap" (hanya tampilan admin, per perangkat), tandai/lepas tanda, "Bersihkan data uji". Akun yang ditampilkan berlencana "Contoh" dan tidak ikut rata-rata, sebaran, maupun unduhan.
+- Uji: `tools/uji-akun-contoh.mjs` (34 lulus); pemuat uji lain diberi `akun-contoh.js`; dua uji PKL/pantau disesuaikan dengan aturan baru.
+
 ## 18 Des 2026 (5): Modul PKL React-TS diselaraskan dengan acuan dan beranda Ruang Vokasi, render dioptimalkan
 Mengikuti `docs-ACUAN-RUANG-VOKASI.md` (komponen bersama, design token, tanpa dependensi baru) dan bahasa desain beranda (`.card`, `.card-h`, `.btn-row`, token warna). Perilaku, `data-act`, ID data, dan penangan di `js/pkl.js` tidak berubah.
 - **Komponen bersama baru** (`react/src/components/ui/`): `Kartu` (setara `uiCard()`), `BarisDaftar` (kelas `.dv`), `KelompokTombol` (kelas `.btn-row`), `bandingkan.ts` (`samaIsi`, `samaProps`). Kelas `.dv` dan `.opsi` ditambah ke `css/komponen.css`.

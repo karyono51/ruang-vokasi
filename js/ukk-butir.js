@@ -36,7 +36,7 @@ function ukbMakeKey(){
   return 'n:'+(n||'tanpa nama')+'|'+(r.kelas||'');
  };
 }
-function ukbRoster(kelas){return (S.users||[]).filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&u.kelas===kelas})}
+function ukbRoster(kelas){return (S.users||[]).filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&akunTampil(u)&&u.kelas===kelas})}
 function ukbTerbaru(L,key){
  var m={};L.forEach(function(r){var k=key(r)+'#'+r.jobId;if(!m[k]||r.ts>m[k].ts)m[k]=r});
  return Object.keys(m).map(function(k){return m[k]});

@@ -46,7 +46,7 @@ function obsHitung(nl,t){
 function obsPay(r){try{var p=JSON.parse(r.payload||'{}');p.nilai=p.nilai||{};p.cat=p.cat||{};return p}catch(e){return {nilai:{},cat:{}}}}
 function obsBoleh(r){return can('observasi-semua')||(!!S.user&&r.pengamatId===S.user.id)}
 function obsVisible(t){
- var L=schObsList(S.observasi||[]).filter(function(r){return obsTipe(r)===t&&(can('observasi-semua')||r.pengamatId===S.user.id)});
+ var L=schObsList(S.observasi||[]).filter(function(r){return obsTipe(r)===t&&(t!=='siswa'||akunTampilNama(r.guru))&&(can('observasi-semua')||r.pengamatId===S.user.id)});
  return L.sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))||b.ts-a.ts});
 }
 function obsTgl(s){var p=String(s||'').split('-');if(p.length!==3)return s||'-';return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
@@ -55,7 +55,7 @@ function obsDraftDari(r){
  var p=obsPay(r),sel=(r.guruId&&S.users.some(function(u){return u.id===r.guruId}))?r.guruId:'__lain';
  return {id:r.id,tipe:obsTipe(r),guruSel:sel,guruNama:sel==='__lain'?r.guru:'',mapel:r.mapel||'',kelas:r.kelas||Object.keys(KELAS)[0],tanggal:r.tanggal||ymd(Date.now()),jam:p.jam||'',materi:p.materi||'',jenis:p.jenis||obsDef(obsTipe(r)).jenis[0],nilai:p.nilai,cat:p.cat,kekuatan:p.kekuatan||'',perbaikan:p.perbaikan||'',tindak:p.tindak||''};
 }
-function obsOrang(t){var role=t==='siswa'?'siswa':'guru';return S.users.filter(function(u){return hasRole(u,role)&&u.aktif!==false&&schAkunOk(u)}).sort(function(a,b){return (t==='siswa'?String(a.kelas).localeCompare(String(b.kelas)):0)||String(a.nama).localeCompare(String(b.nama))})}
+function obsOrang(t){var role=t==='siswa'?'siswa':'guru';return S.users.filter(function(u){return hasRole(u,role)&&u.aktif!==false&&schAkunOk(u)&&(role!=='siswa'||akunTampil(u))}).sort(function(a,b){return (t==='siswa'?String(a.kelas).localeCompare(String(b.kelas)):0)||String(a.nama).localeCompare(String(b.nama))})}
 
 /* ---- Tampilan ---- */
 function viewObservasi(){
@@ -148,7 +148,7 @@ function obsSync(){
 document.head.appendChild(st)})();
 
 function obsRoster(d){
- var m={};S.users.forEach(function(u){if(hasRole(u,'siswa')&&schAkunOk(u))m[u.id]={key:u.id,id:u.id,nama:u.nama,kelas:u.kelas||'',ak:u.aktif!==false}});
+ var m={};S.users.forEach(function(u){if(hasRole(u,'siswa')&&schAkunOk(u)&&akunTampil(u))m[u.id]={key:u.id,id:u.id,nama:u.nama,kelas:u.kelas||'',ak:u.aktif!==false}});
  (d.man||[]).forEach(function(x){m[x.key]={key:x.key,id:'',nama:x.nama,kelas:x.kelas||d.kelas,ak:true,man:true}});
  return m;
 }

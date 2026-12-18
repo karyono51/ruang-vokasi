@@ -24,7 +24,7 @@ const ctx = { console, JSON, Math, Date, Object, Array, String, Number, parseInt
   slug: (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '.'), schSatuan: () => 'SMKS Uji' };
 ctx.window = ctx; ctx.window.jspdf = { jsPDF: Doc }; ctx.addEventListener = function () {}; ctx.lkRefreshModules = function () {};
 vm.createContext(ctx); vm.runInContext(rd('js/data.js'), ctx);
-for (const f of ['js/observasi-ukk.js', 'js/observasi-editor.js', 'js/ukk-observasi.js']) vm.runInContext(rd(f), ctx);
+for (const f of ['js/akun-contoh.js', 'js/observasi-ukk.js', 'js/observasi-editor.js', 'js/ukk-observasi.js']) vm.runInContext(rd(f), ctx);
 let ok = 0, bad = 0; const T = (n, c) => { c ? ok++ : (bad++, console.log('GAGAL', n)); };
 const R = (s) => vm.runInContext(s, ctx);
 const isi = (nm, sid, lk, v, tgl) => { const LB = R("obuLb('" + lk + "')"), nilai = {}, lvl = {};

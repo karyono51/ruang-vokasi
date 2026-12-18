@@ -22,7 +22,7 @@ function abUrai(t){var p=String(t||'').trim().split('|');return(p.length===3&&p[
 function abTahunOk(k){
  try{var ta=typeof akTahunAktif==='function'?akTahunAktif():null;if(!ta)return true;var n=typeof akTahunNama==='function'?akTahunNama(k.tahunId):'';return !n||n===String(ta.nama||'')}catch(e){return true}
 }
-function abSiswaAll(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)})}
+function abSiswaAll(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&schAkunOk(u)&&akunTampil(u)})}
 function abUrut(a,b){return (typeof akUrutNis==='function')?akUrutNis(a,b):String(a.nama).localeCompare(String(b.nama),'id')}
 function abPilihan(){
  var kl=[],op=[],used={};

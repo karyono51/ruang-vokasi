@@ -31,7 +31,7 @@
  function roster(s){
   if(Array.isArray(s.pes)&&window.rgRoster)return rgRoster(s);
   return S.users.filter(function(u){
-   if(!hasRole(u,'siswa')||u.aktif===false)return false;
+   if(!hasRole(u,'siswa')||u.aktif===false||!akunTampil(u))return false;
    if(!bsKlsCocok(s,u.kelas))return false;
    var sk=String(s.sekolah||'').toUpperCase(),uk=String(u.sekolah||'').toUpperCase();
    if(sk&&uk&&uk!=='ALL'&&sk!==uk)return false;

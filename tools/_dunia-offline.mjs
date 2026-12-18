@@ -57,7 +57,7 @@ export function dunia(opsi = {}) {
   };
   ctx.addEventListener = () => {}; ctx.window = ctx; ctx.self = ctx;
   vm.createContext(ctx);
-  for (const f of ['js/core.js', 'js/pwa.js', 'js/pantau-db.js']) vm.runInContext(baca(f), ctx, { filename: f });
+  for (const f of ['js/akun-contoh.js', 'js/core.js', 'js/pwa.js', 'js/pantau-db.js']) vm.runInContext(baca(f), ctx, { filename: f });
   ctx.Cloud.init();
   ctx.Cloud.authId = 'auth1';
   ctx.S.user = { id: 'g1', nama: 'Guru Uji', peran: 'guru' }; ctx.S.act = 'guru'; ctx.S.role = 'guru';

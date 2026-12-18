@@ -247,7 +247,7 @@ function aksSetRb(rb){return pkList('selfiekelas').filter(function(x){return x.r
 function aksNamaSiswa(id){var u=pkUser(id);return u?u.nama:'(akun dihapus)'}
 /* NIS, nama, kelas untuk kolom awal rekap (No, NIS, Nama Lengkap, Kelas); akun contoh "Siswa" tidak ikut rekap */
 function aksInfo(id){var u=pkUser(id);return {nis:pkNisSiswa(u),nama:u?u.nama:'(akun dihapus)',kelas:(u&&u.kelas)||''}}
-function aksIdsRekap(ids){return ids.filter(function(id){var u=pkUser(id);return !(u&&pkAkunUmum(u.nama))})}
+function aksIdsRekap(ids){return ids.filter(function(id){var u=pkUser(id);return !u||akunTampil(u)})}
 function aksUrutNis(ids){return ids.slice().sort(function(a,b){return pkBandingNis(aksInfo(a),aksInfo(b))})}
 /* daftar hadir kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
 function aksTabelHari(urut,hr,tgl){

@@ -39,7 +39,7 @@ function pkoAbsenHari(){
  pkListSaya('tugas').filter(function(g){return g.status==='aktif'}).forEach(function(g){akt[g.sid]=g});
  /* seluruh siswa kelas (termasuk yang belum ditempatkan atau belum absen), tanpa akun contoh "Siswa", urut NIS */
  var G=R0.map(function(u){return akt[u.id]||{sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true}});
- Object.keys(akt).forEach(function(k){if(!R0.some(function(u){return u.id===k})&&!pkAkunUmum(pkNm(akt[k])))G.push(akt[k])});
+ Object.keys(akt).forEach(function(k){if(!R0.some(function(u){return u.id===k})&&akunTampilNama(pkNm(akt[k])))G.push(akt[k])});
  return G.filter(function(g){return (!F.tempat||g.tempatId===F.tempat)&&(!F.kelas||pkKl(g)===F.kelas)&&(!F.siswa||g.sid===F.siswa)}).map(function(g){
   var mine=A.filter(function(x){return x.sid===g.sid}),pick=function(tp){return mine.filter(function(x){return x.tipe===tp})[0]||null},m=pick('masuk'),p=pick('pulang'),iz=pick('izin'),sk=pick('sakit');
   var selesaiSiswa=g.stub&&pkList('tugas').some(function(x){return x.sid===g.sid&&x.status==='selesai'}),

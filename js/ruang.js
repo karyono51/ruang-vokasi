@@ -35,7 +35,7 @@ window.rgRombelList=function(f){
 window.rgDariRombel=function(f){
  var ok={};(f.rmb||[]).forEach(function(id){ok[id]=1});
  var ang={};(window.AKD&&AKD.D?AKD.D.kelas:[]).forEach(function(k){if(ok[k.id])(k.anggota||[]).forEach(function(id){ang[id]=1})});
- return rgUrut(S.users.filter(function(u){return ang[u.id]&&hasRole(u,'siswa')&&u.aktif!==false}));
+ return rgUrut(S.users.filter(function(u){return ang[u.id]&&hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)}));
 };
 /* siswa terdaftar untuk sesi (kelas dan sekolah) */
 window.rgRoster=function(s){
@@ -47,7 +47,7 @@ window.rgRoster=function(s){
 };
 window.rgDinamis=function(s){
  return rgUrut(S.users.filter(function(u){
-  if(!hasRole(u,'siswa')||u.aktif===false)return false;
+  if(!hasRole(u,'siswa')||u.aktif===false||!akunTampil(u))return false;
   if(!bsKlsCocok(s,u.kelas))return false;
   var sk=String(s.sekolah||'').toUpperCase(),uk=String(u.sekolah||'').toUpperCase();
   return !(sk&&uk&&uk!=='ALL'&&sk!==uk);
@@ -181,7 +181,7 @@ window.rgRombel=function(f){
  var L=rgRombelList(f),sel=f.rmb=(f.rmb||[]).filter(function(id){return L.some(function(k){return k.id===id})}),h='<div class="sf-rmb"><span class="label">Rombel kelas '+e(kl[0])+'</span>';
  if(!L.length)return h+'<p class="note">Belum ada rombel kelas '+e(kl[0])+' di sekolah ini (buat di Administrasi Akademik). Semua siswa kelas '+e(kl[0])+' ikut.</p></div>';
  h+='<p class="note">Centang rombel yang ikut. Tanpa centang, semua siswa kelas '+e(kl[0])+' ikut.</p><div class="sf-rl">';
- h+=L.map(function(k){var n=(k.anggota||[]).filter(function(id){var u=S.users.filter(function(x){return x.id===id})[0];return u&&hasRole(u,'siswa')&&u.aktif!==false}).length;return '<label class="bs-ck"><input type="checkbox" data-rgf="rmb" data-k="'+e(k.id)+'"'+(sel.indexOf(k.id)>-1?' checked':'')+'> '+e(k.nama)+' <small class="muted">'+n+' siswa</small></label>'}).join('')+'</div>';
+ h+=L.map(function(k){var n=(k.anggota||[]).filter(function(id){var u=S.users.filter(function(x){return x.id===id})[0];return u&&hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)}).length;return '<label class="bs-ck"><input type="checkbox" data-rgf="rmb" data-k="'+e(k.id)+'"'+(sel.indexOf(k.id)>-1?' checked':'')+'> '+e(k.nama)+' <small class="muted">'+n+' siswa</small></label>'}).join('')+'</div>';
  h+='<div class="btn-grid"><button type="button" class="btn small" data-rg="rmbsemua">Semua rombel</button><button type="button" class="btn small" data-rg="rmbkosong"'+(sel.length?'':' disabled')+'>Kosongkan</button></div>';
  if(sel.length)h+='<p class="note"><b class="mono">'+sel.length+'</b> rombel terpilih · <b class="mono">'+(Array.isArray(f.pes)?f.pes.length:0)+'</b> siswa</p>';
  return h+'</div>';
@@ -216,7 +216,7 @@ function pesInner(f){
 }
 function pesMan(f){
  var q=String(f.pesQ||'').toLowerCase().trim(),ada={};f.pes.forEach(function(x){ada[x]=1});
- var src=q?S.users.filter(function(u){return hasRole(u,'siswa')&&(String(u.nama).toLowerCase().indexOf(q)>-1||String(u.kelas||'').toLowerCase().indexOf(q)>-1)}):S.users.filter(function(u){return ada[u.id]});
+ var src=q?S.users.filter(function(u){return hasRole(u,'siswa')&&akunTampil(u)&&(String(u.nama).toLowerCase().indexOf(q)>-1||String(u.kelas||'').toLowerCase().indexOf(q)>-1)}):S.users.filter(function(u){return ada[u.id]});
  src=src.slice().sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
  var lm=40,h='<label class="f">Cari siswa (semua kelas)<input data-rgf="pesq" type="search" value="'+e(f.pesQ||'')+'" placeholder="Nama atau kelas, untuk menambah siswa susulan"></label><div>';
  h+=src.slice(0,lm).map(function(u){return '<label class="bs-ck"><input type="checkbox" data-rgf="pes" data-u="'+e(u.id)+'"'+(ada[u.id]?' checked':'')+'> '+e(u.nama)+' <small class="muted">'+e(u.kelas||'')+'</small></label>'}).join('');

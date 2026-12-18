@@ -17,6 +17,7 @@ ctx.window = ctx; vm.createContext(ctx);
 const bank = fs.readFileSync(path.join(root, 'js/banksoal.js'), 'utf8');
 vm.runInContext(bank.match(/var BS_TINGKAT[\s\S]*?function bsSfKls\(f\)\{return bsKls\(f\)\}/)[0], ctx);
 vm.runInContext(bank.match(/function bsPool\(mode,kelas\)\{[\s\S]*?\n\}/)[0], ctx);
+vm.runInContext(fs.readFileSync(path.join(root, 'js/akun-contoh.js'), 'utf8'), ctx, { filename: 'akun-contoh.js' });
 vm.runInContext(fs.readFileSync(path.join(root, 'js/ruang.js'), 'utf8'), ctx, { filename: 'ruang.js' });
 const run = (code) => vm.runInContext(code, ctx);
 const ids = (l) => l.map((q) => q.id).join('');
