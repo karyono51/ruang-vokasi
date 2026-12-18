@@ -239,7 +239,7 @@ const CSS_TEFA = CSS2 + ':root{--navy:#0F2A5C;--or:#EA580C;--or-t:#C2410C;--bl:#
   + '.tf.art{max-width:780px}.tf.art h1{font-size:clamp(30px,7vw,46px)}.tf .hero .meta{margin-top:14px}.tf table{display:block;max-width:100%;overflow-x:auto}.tf ul.l li b{display:block}.tf ul.l li span{display:block;font-size:14px;color:var(--mu)}'
   + '@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}';
 const kepalaTefa = `<header><div class="w"><a class="lg" href="./" aria-label="Ruang Vokasi, ke beranda"><img src="assets/logo-ruang-vokasi.svg" alt="Ruang Vokasi" width="104" height="36"></a><a class="btn" href="./">Beranda</a></div></header>`;
-const kakiTefa = `<footer><span class="fb">RUANG VOKASI<i>|</i><span>Ekosistem digital pendidikan vokasi.</span></span><a href="./">Beranda</a> · <a href="tefa.html">Ruang TeFa</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a><br>© 2026 Ruang Vokasi | supported by @pakar1501</footer>`;
+const kakiTefa = `<footer><span class="fb">RUANG VOKASI<i>|</i><span>Ekosistem digital pendidikan vokasi.</span></span><a href="./">Beranda</a> · <a href="tefa.html">Ruang TeFa</a> · <a href="business-center.html">Business Center Otomotif</a> · <a href="tentang.html">Tentang Ruang Vokasi</a> · <a href="sitemap.xml">Peta situs</a><br>© 2026 Ruang Vokasi. Hak cipta dilindungi.<br>Supported by @pakar1501</footer>`;
 
 function halaman(p) {
   const [file, judul, , alat] = p, url = BASE + file, [jd, desk] = SEO[file], ttl = jd + BRAND;
@@ -257,8 +257,8 @@ function halaman(p) {
     ...(fq.length ? [{ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: fq.map((x) => ({ '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } })) }] : []),
     PENULIS, ORG] };
   const lain = PAGES.filter((x) => x[0] !== file).map((x) => `<li><a href="${x[0]}">${e(x[1])}</a></li>`).join('') + '<li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li>';
-  const c = CTA[file], cta = c ? `<div class="cta"><p><b>Versi interaktifnya ada di beranda.</b> Berjalan di ponsel.</p><a class="btn" href="${c[0]}">${c[1]}</a></div>`
-    : alat ? `<div class="cta"><p><b>Lebih cepat dengan versi interaktif.</b> Tanpa login, berjalan di ponsel.</p><a class="btn" href="./#alat-${alat}">Buka alatnya</a></div>`
+  const c = CTA[file], cta = c ? `<div class="cta"><p><b>Versi interaktifnya ada di beranda.</b> Berjalan di HP.</p><a class="btn" href="${c[0]}">${c[1]}</a></div>`
+    : alat ? `<div class="cta"><p><b>Lebih cepat dengan versi interaktif.</b> Tanpa login, berjalan di HP.</p><a class="btn" href="./#alat-${alat}">Buka alatnya</a></div>`
       : `<div class="cta"><p><b>Alat bantu otomotif lainnya</b> tersedia di beranda.</p><a class="btn" href="./">Buka beranda</a></div>`;
   return bungkus({
     meta: metaSeo({ url, ttl, desk, terbit, bagian: BAGIAN[file] || 'Alat hitung motor' }), ld,
@@ -296,7 +296,7 @@ function tentang() {
 <section class="hero"><span class="kk">Tentang</span><h1>Tentang Ruang Vokasi</h1>
 <p class="lead">Ruang Vokasi adalah platform digital pembelajaran, praktik, asesmen, dan pengembangan kompetensi peserta didik SMK. Satu tempat untuk materi, lembar kerja, ujian, nilai, dan portofolio. Pustaka alat bantu dan panduan motor di dalamnya dibuat oleh Kang Nono (Karyono, S.T.), guru Teknik Bisnis Sepeda Motor.</p></section>
 ${kartu}
-<p><a class="btn blok" href="./#masuk">Masuk ke aplikasi</a></p>
+<p><a class="btn blok" href="./#masuk">Masuk ke Platform</a></p>
 <p>Akun diberikan oleh sekolah Anda. Belum punya akun? <a href="./">Buka beranda dengan alat bantu otomotif</a>.</p>
 <h2 id="pilar">Tiga pilar</h2>
 <ul class="pil2"><li class="p1"><b>Belajar</b>Memahami sebelum melakukan: materi, LKPD digital, dan literasi teknologi.</li><li class="p2"><b>Berkarya</b>Belajar melalui pengalaman nyata: praktik kejuruan, Teaching Factory, dan PKL.</li><li class="p3"><b>Berkompetensi</b>Membuktikan kemampuan: asesmen, ujian, nilai, dan portofolio.</li></ul>
@@ -305,7 +305,7 @@ ${kartu}
 <h2 id="fitur">Satu platform, sepuluh modul</h2>
 <ul class="kt">${MOD.map((m) => `<li><b>${m[0]}</b>${m[1]}</li>`).join('')}</ul>
 <h2 id="tefa">Ruang TeFa</h2>
-<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu. Business Center Otomotif menjadi sub Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif. <a href="tefa.html">Baca selengkapnya tentang Ruang TeFa</a>.</p>
+<p>Teaching Factory adalah model pembelajaran SMK berbasis produk atau jasa nyata dengan standar industri. Ruang TeFa mencatat, mengelola, dan menilai kegiatan itu. Business Center Otomotif menjadi unit usaha di Ruang TeFa, berisi layanan dan pustaka alat bantu serta panduan otomotif. <a href="tefa.html">Baca selengkapnya tentang Ruang TeFa</a>.</p>
 <h2 id="infra">Infrastruktur bersama</h2>
 <p>Database, penyimpanan, PWA, mode offline, dan sinkronisasi dipakai oleh semua modul. Aplikasi dapat dipasang di HP dan tetap bisa dipakai saat sinyal lemah.</p>
 <h2 id="panduan">Panduan dan alat bantu</h2>
@@ -419,18 +419,18 @@ ${bylineHtml(TGL2, TGL2_ID)}</section>
 ${toc}
 ${badan}
 ${faq}
-<div class="cta"><p><b>Versi interaktifnya berjalan di ponsel.</b> Bisa dibuka tanpa login.</p><a class="btn" href="./#tefa">Buka Ruang TeFa</a></div>
+<div class="cta"><p><b>Versi interaktifnya berjalan di HP.</b> Bisa dibuka tanpa login.</p><a class="btn" href="./#tefa">Buka Ruang TeFa</a></div>
 <h2>Halaman terkait</h2>
 <ul class="l"><li><a href="business-center.html">Contoh unit usaha: Business Center Otomotif</a></li><li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li><li><a href="./">Beranda Ruang Vokasi</a></li></ul>
 </main>` });
 }
 fs.writeFileSync(path.join(root, 'tefa.html'), tefaStatis());
 
-/* business-center.html: halaman statis yang bisa diindeks untuk sub Ruang TeFa (versi interaktifnya di ./#business-center) */
+/* business-center.html: halaman statis yang bisa diindeks untuk unit usaha Ruang TeFa (versi interaktifnya di ./#business-center) */
 function bcStatis() {
   const file = 'business-center.html', url = BASE + file, judul = 'Business Center Otomotif';
   const ttl = 'Business Center Otomotif: Alat Bantu Motor' + BRAND;
-  const desk = 'Business Center Otomotif adalah sub Ruang TeFa di Ruang Vokasi: alat bantu hitung, cek gejala, kamus, dan panduan motor untuk peserta didik SMK.';
+  const desk = 'Business Center Otomotif adalah unit usaha Ruang TeFa di Ruang Vokasi: alat bantu hitung, cek gejala, kamus, dan panduan motor untuk peserta didik SMK.';
   if (ttl.length > 60 || desk.length < 110 || desk.length > 160) throw new Error('business-center.html: judul/deskripsi di luar batas (' + ttl.length + '/' + desk.length + ')');
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': url + '#halaman', name: judul, headline: judul, description: desk, url, inLanguage: 'id', dateModified: TGL2, image: GAMBAR, isPartOf: { '@id': BASE + 'tefa.html#halaman' }, author: { '@id': PERSON_ID }, publisher: { '@id': ORG_ID },
@@ -439,11 +439,11 @@ function bcStatis() {
   const daftar = PAGES.map((x) => `<li><a href="${x[0]}"><b>${e(x[1])}</b><span>${e(x[2] || '')}</span></a></li>`).join('');
   return bungkus({ meta: metaSeo({ url, ttl, desk, terbit: TGL, ubah: TGL2, bagian: 'Ruang TeFa' }), ld, css: CSS_TEFA, kepala: kepalaTefa, kaki: kakiTefa, isiBody: `<main class="tf">
 <nav class="bc" aria-label="Jejak halaman"><a href="./">Beranda</a> › <a href="tefa.html">Ruang TeFa</a> › ${e(judul)}</nav>
-<section class="hero"><span class="kk">Sub Ruang TeFa</span><h1>${e(judul)}</h1>
+<section class="hero"><span class="kk" aria-hidden="true"></span><h1>${e(judul)}</h1>
 <ul class="pil" aria-label="Isi Business Center"><li>${G.length} panduan gejala</li><li>${KM.length} istilah kamus</li><li>Alat bantu hitung</li></ul>
 ${bylineHtml(TGL2, TGL2_ID)}</section>
 <p class="lead">Business Center Otomotif adalah unit usaha otomotif di dalam Ruang TeFa (Teaching Factory) pada Ruang Vokasi. Di sini peserta didik belajar lewat pekerjaan nyata: layanan servis yang tercatat rapi, ditambah pustaka alat bantu, panduan, dan kamus otomotif yang bisa dipakai kapan saja.</p>
-<div class="cta"><p><b>Versi interaktifnya berjalan di ponsel.</b> Pencarian cepat, ${G.length} panduan gejala, dan ${KM.length} istilah kamus.</p><a class="btn" href="./#business-center">Buka Business Center</a></div>
+<div class="cta"><p><b>Versi interaktifnya berjalan di HP.</b> Pencarian cepat, ${G.length} panduan gejala, dan ${KM.length} istilah kamus.</p><a class="btn" href="./#business-center">Buka Business Center</a></div>
 <h2 id="isi">Isi Business Center</h2>
 <ul class="kt"><li><b>Alat bantu hitung</b>untuk cc, rasio kompresi, BBM, aki, rasio gir, torsi, dan konversi satuan.</li><li><b>Cek gejala</b>dengan langkah periksa berurutan untuk ${G.length} keluhan motor.</li><li><b>Kamus otomotif</b>berisi ${KM.length} istilah yang dijelaskan singkat.</li><li><b>Teknologi motor</b>terbaru: injeksi, listrik, ABS, dan fitur pintar.</li></ul>
 <h2 id="panduan">Panduan lengkap</h2>

@@ -1,3 +1,8 @@
+## 18 Des 2026 (4): Pemeriksaan penggunaan kata beranda dan halaman pendukung
+- Menu "TeFa" menjadi "Ruang TeFa" (beranda dan halaman TeFa); menu dan kaki halaman memakai nama lengkap "Business Center Otomotif".
+- Tombol "Masuk ke aplikasi" di Tentang menjadi "Masuk ke Platform" (sama dengan beranda dan TeFa); "ponsel" menjadi "HP"; "kamu" menjadi "Anda"; "teaching factory" menjadi "Teaching Factory".
+- Kaki halaman statis (TeFa, Tentang, Business Center, panduan) memakai dua baris yang sama dengan beranda: "Hak cipta dilindungi" dan "Supported by @pakar1501".
+
 ## 18 Des 2026 (3): Business Center dan panduan motor diselaraskan dengan beranda
 - Business Center interaktif (`#business-center`, `bcPage()`): navbar, hero serif (label Sub Ruang TeFa), judul bagian bergaris oranye, dan kaki halaman seperti beranda. Alat bantu, gejala, tips, teknologi, panduan, dan FAQ tetap memakai komponen lama; bilah lompat tetap ada.
 - `business-center.html` dan 17 halaman panduan motor (dibangun `tools/bangun-seo.mjs`): satu gaya dengan `tefa.html` dan `tentang.html` (logo di header, hero berkicker, judul serif, penutup, kaki halaman). Isi, JSON-LD, dan SEO tetap.
