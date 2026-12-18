@@ -11,7 +11,7 @@ const cut = (a, b, incl = true) => { const i = src.indexOf(a); const j = src.ind
 const kode = [
   cut('function fromDoc(d)', '\n', false),
   cut('function lkModDoc(d)', '\n', false),
-  cut('var INC_V=1', 'return {arr:[],st:null,n:0,inc:false}}}'),
+  cut('var INC_V=1', 'alasan:\'koleksi tidak terbaca\'}}}'),
   'var Cloud={ ' + cut('muatData:async function', 'obs:R.obs&&R.obs.arr}}') + ' };',
 ].join('\n');
 

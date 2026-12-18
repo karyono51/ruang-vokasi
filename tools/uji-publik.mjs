@@ -72,8 +72,8 @@ ok(fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
 { ctx._sp = 'MEDINA'; const hs = ctx.viewLogin(); ctx._sp = '';
-  ok(!hs.includes('pb-pribadi') && !hs.includes('Ruang Vokasi') && hs.includes('pb-sekolah') && hs.includes('Masuk aplikasi sekolah') && hs.includes('Layanan aplikasi') && !hs.includes('pb-pts') && !hs.includes('pb-eyebrow') && !hs.includes('Program Keahlian') && !hs.includes('Coba alat bantu') && !/gratis/i.test(hs), '?s=: tampilan sekolah mandiri (tanpa merek Ruang Vokasi, tanpa chip, eyebrow, dan tombol alat bantu)');
-  ok(!hs.includes('Kang Nono, pengembang Ruang Vokasi') && (hs.match(/data-pb="masuk"/g) || []).length === 2, '?s=: tanpa profil pribadi, dua tombol Masuk seperti semula');
+  ok(hs.includes('pb-sekolah') && hs.includes('Layanan aplikasi') && hs.includes('Profil sekolah') && hs.includes('id="pilar"') && !hs.includes('pb-pts') && !hs.includes('pb-eyebrow') && !hs.includes('Program Keahlian') && !hs.includes('Coba alat bantu') && !/gratis/i.test(hs), '?s=: beranda sekolah (V7) memakai susunan Ruang Vokasi dengan identitas sekolah, tanpa chip, eyebrow, dan tombol alat bantu');
+  ok(!hs.includes('Kang Nono, pengembang Ruang Vokasi') && (hs.match(/data-pb="masuk"/g) || []).length >= 2, '?s=: tanpa profil pribadi, tombol Masuk ada di atas dan di hero');
   ok(!hs.includes('id="teknologi"') && !hs.includes('id="alat"') && !hs.includes('id="pustaka"'), '?s=: pustaka otomotif Ruang Vokasi tidak ikut tampil'); }
 ctx._sp = 'MEDINA'; h = ctx.viewLogin();
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (satu sekolah): tidak ada <img> logo');
