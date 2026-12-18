@@ -1,3 +1,11 @@
+## 18 Des 2026 (3): Business Center dan panduan motor diselaraskan dengan beranda
+- Business Center interaktif (`#business-center`, `bcPage()`): navbar, hero serif (label Sub Ruang TeFa), judul bagian bergaris oranye, dan kaki halaman seperti beranda. Alat bantu, gejala, tips, teknologi, panduan, dan FAQ tetap memakai komponen lama; bilah lompat tetap ada.
+- `business-center.html` dan 17 halaman panduan motor (dibangun `tools/bangun-seo.mjs`): satu gaya dengan `tefa.html` dan `tentang.html` (logo di header, hero berkicker, judul serif, penutup, kaki halaman). Isi, JSON-LD, dan SEO tetap.
+- Uji `uji-publik`: header panduan kini wajib berlogo Ruang Vokasi (sebelumnya dilarang); penanda `pb-bc` diganti `rv-bc`.
+
+## 18 Des 2026 (2): Tentang Ruang Vokasi diselaraskan dengan beranda
+- `tentang.html` (dibangun `tools/bangun-seo.mjs`) memakai gaya yang sama dengan `tefa.html`: header berlogo, hero serif, kartu merek bersudut bulat, bagian Tiga Pilar baru, struktur nama, modul dalam kolom, dan kaki halaman beranda. Isi lama, JSON-LD, dan SEO tidak berubah. Blok gaya bersama dipindah ke atas agar dipakai kedua halaman.
+
 ## 18 Des 2026: Ruang TeFa diselaraskan dengan beranda Ruang Vokasi
 - Halaman interaktif (`#tefa`, `tefaPage()` di js/publik.js): kini memakai bahasa desain beranda (`.rv`): navbar berlogo dan menu, hero serif dengan penanda tiga warna, bagian `rv-sec` (kicker oranye Berkarya), alur kerja enam langkah sebagai blok biru tua bernomor seperti Ekosistem, peran dan bagian dalam kolom `rv-tr`, FAQ, penutup `rv-cta`, dan kaki halaman sama dengan beranda. Tampilan lama (`pb-bch`, `pb-steps`, `pb-jump`) dibuang dari halaman ini; Business Center tidak diubah.
 - Halaman statis `tefa.html` (dibangun `tools/bangun-seo.mjs`): gaya selaras (logo, huruf serif, warna navy dan oranye, blok alur, penutup, kaki), isi, JSON-LD, dan SEO tetap.

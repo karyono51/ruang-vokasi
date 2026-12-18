@@ -32,9 +32,9 @@ vm.runInContext(js, ctx);
 let h = ctx.viewLogin();
 /* halaman Business Center Otomotif (#business-center): alat bantu, teknologi, gejala, tips, panduan, FAQ otomotif */
 ctx.location.hash = '#business-center'; const hb = ctx.viewLogin(); ctx.location.hash = '';
-ok(hb.includes('Business Center Otomotif') && hb.includes('data-pb="beranda"') && hb.includes('pb-bc') && !/gratis/i.test(hb) && !h.includes('id="alat"') && !h.includes('id="teknologi"') && !h.includes('class="pb-tips"'), 'Business Center Otomotif: halaman sendiri berisi semua konten otomotif; beranda tidak lagi memuatnya');
+ok(hb.includes('Business Center Otomotif') && hb.includes('data-pb="beranda"') && hb.includes('rv-bc') && !/gratis/i.test(hb) && !h.includes('id="alat"') && !h.includes('id="teknologi"') && !h.includes('class="pb-tips"'), 'Business Center Otomotif: halaman sendiri berisi semua konten otomotif; beranda tidak lagi memuatnya');
 ok(hb.includes('class="pb-jump"') && ['alat', 'gejala', 'tips', 'teknologi', 'panduan', 'tanya-oto'].every((x) => hb.includes('data-v="' + x + '"') && hb.includes('id="' + x + '"')) && hb.includes('class="pb-tkl ring"') && hb.includes('data-pb="tkall"'), 'Business Center: navigasi lompat ke tiap bagian, daftar teknologi diringkas dengan tombol tampilkan semua');
-ctx.location.hash = '#gejala'; { const hg = ctx.viewLogin(); ok(hg.includes('pb-bc') && hg.includes('id="gejala"') && /Business Center Otomotif \| Ruang Vokasi/.test(ctx.window.pubJudul()), 'tautan dalam #gejala membuka halaman Business Center dan judul tab ikut'); } ctx.location.hash = '';
+ctx.location.hash = '#gejala'; { const hg = ctx.viewLogin(); ok(hg.includes('rv-bc') && hg.includes('id="gejala"') && /Business Center Otomotif \| Ruang Vokasi/.test(ctx.window.pubJudul()), 'tautan dalam #gejala membuka halaman Business Center dan judul tab ikut'); } ctx.location.hash = '';
 /* halaman Ruang TeFa (#tefa): halaman sendiri; beranda hanya memuat ringkasan dan tautan */
 ctx.location.hash = '#tefa'; const ht = ctx.viewLogin(); const jtf = ctx.window.pubJudul(); ctx.location.hash = '';
 ok(ht.includes('class="pb pb-pribadi rv rv-tf"') && ht.includes('<span class="rv-nm">Ruang TeFa</span>') && ht.includes('id="rv-nav"') && ht.includes('pb-hero rv-hero') && ht.includes('data-pb="beranda"') && /Ruang TeFa: Teaching Factory SMK \| Ruang Vokasi/.test(jtf) && (ht.match(/<h1/g) || []).length === 1 && !ht.includes('pb-bch') && !ht.includes('class="pb-steps"'), 'Ruang TeFa: halaman sendiri berdesain beranda (navbar, hero, rv-sec) dengan satu h1 dan judul tab ikut');
@@ -54,7 +54,7 @@ ok(hb.includes('Tips rawat'), 'tanpa link sekolah: dua sekolah tampil, ada tips'
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (dua sekolah): tidak ada <img> logo');
 ok(!h.includes('class="pb-pts"') && hb.includes('Tanpa login') && h.includes('data-pb="pasang"'), 'tanpa chip ganda di kartu utama; tombol Pasang tampil');
-ok(!fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).some((f) => /<header>[^]*?<img/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis tanpa logo');
+ok(fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).every((f) => /<header>[^]*?<img src="assets\/logo-ruang-vokasi\.svg"/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis memakai logo Ruang Vokasi seperti navbar beranda');
 /* tombol login dikurangi: satu tombol besar di kartu utama + satu tombol kecil di bilah atas (hanya tampak setelah kartu utama tergulir) */
 { const n = (h.match(/class="btn small primary" data-pb="masuk"/g) || []).length;
   ok(n === 1, 'beranda pribadi (tanpa ?s=): satu tombol Masuk di bilah atas yang selalu tampak (ada ' + n + ')');
@@ -186,7 +186,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
 ctx.A.err = ''; ctx.location.hash = '';
 ok(T.TOOLS.length === 12 && T.TOOLS.every((x) => x.length === 4), 'dua belas alat, tiap alat punya kata kunci pencarian');
 ok(['aki', 'gear', 'daya', 'konv', 'listrik', 'mil', 'rem', 'panas'].every((x) => hb.includes('data-v="' + x + '"') || ctx.viewLogin().includes('data-v="' + x + '"')), 'beranda menampilkan alat aki, gir, tenaga, konversi, kelistrikan, kode MIL, rem, pendingin');
-{ const b = hb; ok(b.includes('id="pb-cari"') && b.includes('data-cari="') && b.includes('data-pb="gj"') && b.includes('pb-bch') && b.includes('id="alat"') && b.includes('data-pb="saran"'), 'pencarian cepat, saran kata, pintasan gejala, bilah atas, dan jangkar alat tampil'); }
+{ const b = hb; ok(b.includes('id="pb-cari"') && b.includes('data-cari="') && b.includes('data-pb="gj"') && b.includes('id="pb-top"') && b.includes('id="rv-nav"') && b.includes('id="alat"') && b.includes('data-pb="saran"'), 'pencarian cepat, saran kata, pintasan gejala, bilah atas, dan jangkar alat tampil'); }
 /* alat baru: kelistrikan, kode MIL, jarak pengereman, panas pendingin */
 { const oh = hit('ohm', { ov: '12', or: '2,4' });
   ok(/5 A/.test(oh) && /60 W/.test(oh) && /2,4 ohm/.test(oh), 'Ohm: 12 V dan 2,4 ohm = 5 A, 60 W');
