@@ -79,28 +79,33 @@ function incMax(docs,prev){var m=prev?Date.parse(prev):0;docs.forEach(function(d
 function incGabung(arr,items){var idx={};arr.forEach(function(o,i){idx[o.id]=i});
  items.forEach(function(o){var i=idx[o.id];if(i===undefined){idx[o.id]=arr.length;arr.push(o)}else if(!arr[i]||(arr[i].r&&!arr[i].d))arr[i]=o});
  return arr}
+var incAlasanDasar='';
 function incBase(p,sc,mem){
- var s=null;
+ var s=null;incAlasanDasar='';
  if(mem)s={user:S.user,users:S.users,results:S.results,lkpd:S.lkpd,lkpdModules:S.lkpdModules,observasi:S.observasi,inc:S.inc};
  else{try{s=JSON.parse(localStorage.getItem('tbsm-snap')||'null')}catch(e){s=null}
   try{var ht=+localStorage.getItem('tbsm-hapus-ts')||0;if(s&&ht&&!(s.ts>ht))s=null}catch(e){}}
  var c=s&&s.inc;
- if(!s||!s.user||s.user.id!==p.id||!c||c.v!==INC_V||c.sc!==sc||c.uid!==p.id||c.db!==CFG.DB)return null;
+ if(!s||!s.user||s.user.id!==p.id||!c||c.v!==INC_V||c.sc!==sc||c.uid!==p.id||c.db!==CFG.DB){incAlasanDasar=!s?(mem?'tidak ada data di layar':'tidak ada salinan di perangkat (atau dibuang setelah penghapusan)'):(!c?'salinan belum punya penanda bertahap':'penanda bertahap tidak cocok dengan akun/versi'); return null}
  return {s:s,c:c.c||{},lim:INC_PENUH[sc]}}
 async function incMuat(cloud,col,extra,map,base,arr,kunci){
- var st=base&&arr&&base.c[kunci];
+ var st=base&&arr&&base.c[kunci],alasan='';
+ if(!base)alasan=incAlasanDasar||'dipaksa penuh';
+ else if(!arr)alasan='salinan koleksi ini kosong di perangkat';
+ else if(!(st&&st.s&&st.f))alasan='belum ada penanda baca terakhir koleksi ini';
+ else if(!(Date.now()-st.f<base.lim))alasan='melewati batas '+Math.round(base.lim/3600000)+' jam (pembacaan penuh berkala)';
  if(st&&st.s&&st.f&&Date.now()-st.f<base.lim){
   try{
    var d=await cloud.list(col,[Appwrite.Query.greaterThan('$updatedAt',incIso(Date.parse(st.s)-INC_MUNDUR))].concat(extra||[]));
-   return {arr:incGabung(arr.slice(),d.map(map)),st:{s:incMax(d,st.s),f:st.f},n:d.length,inc:true}
-  }catch(e){console.warn('Baca bertahap gagal ('+col+'), memuat penuh:',e)}
+   return {arr:incGabung(arr.slice(),d.map(map)),st:{s:incMax(d,st.s),f:st.f},n:d.length,inc:true,alasan:''}
+  }catch(e){alasan='baca bertahap gagal';console.warn('Baca bertahap gagal ('+col+'), memuat penuh:',e)}
  }
  var all=await cloud.list(col,extra||[]);
- return {arr:all.map(map),st:{s:incMax(all,null),f:Date.now()},n:all.length,inc:false}}
+ return {arr:all.map(map),st:{s:incMax(all,null),f:Date.now()},n:all.length,inc:false,alasan:alasan||'baca penuh'}}
 /* koleksi yang boleh belum ada/terbaca (observasi, modul LKPD): galat menghasilkan daftar kosong dan tidak dicatat sebagai pembacaan penuh */
 async function incMuatAman(cloud,col,extra,map,base,arr,kunci){
  try{return await incMuat(cloud,col,extra,map,base,arr,kunci)}
- catch(e){console.warn('Koleksi '+col+' belum dapat dibaca:',e);return {arr:[],st:null,n:0,inc:false}}}
+ catch(e){console.warn('Koleksi '+col+' belum dapat dibaca:',e);return {arr:[],st:null,n:0,inc:false,alasan:'koleksi tidak terbaca'}}}
 var Cloud={on:CLOUD_ON,busy:false,
  init:function(){var c=new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT);this.acc=new Appwrite.Account(c);this.db=new Appwrite.Databases(c);
   /* catat waktu penghapusan dokumen di perangkat ini: snapshot yang lebih tua tidak dipakai sebagai dasar pembacaan bertahap (dokumen terhapus akan muncul lagi) */
@@ -190,7 +195,8 @@ var Cloud={on:CLOUD_ON,busy:false,
   var ks=Object.keys(P),vs=await Promise.all(ks.map(function(k){return P[k]})),R={},c={},n=0,nPenuh=0;
   ks.forEach(function(k,i){R[k]=vs[i];n+=vs[i].n;if(!vs[i].inc)nPenuh++;if(vs[i].st)c[k]=vs[i].st});
   S.inc={v:INC_V,sc:sc,uid:p.id,db:CFG.DB,c:c};
-  S.bacaLog={ts:Date.now(),n:n,penuh:nPenuh,bertahap:ks.length-nPenuh};
+  var rinci={};ks.forEach(function(k,i){rinci[k]={inc:!!vs[i].inc,n:vs[i].n,alasan:vs[i].alasan||''}});
+  S.bacaLog={ts:Date.now(),n:n,penuh:nPenuh,bertahap:ks.length-nPenuh,mem:!!mem,paksa:!!paksa,rinci:rinci};
   return {users:R.akun&&R.akun.arr,results:R.hasil.arr,lkpd:R.lkpd.arr,mods:R.mods.arr,obs:R.obs&&R.obs.arr}},
  flush:async function(){this.lcBersih();
   if(!this.on||!S.user||this.busy)return;this.busy=true;

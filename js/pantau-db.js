@@ -45,6 +45,9 @@ function pdbKartu(){
   ((Cloud.dupN||Cloud.badN)?'<div class="row sb"><span class="note">Antrean dibersihkan (ganda · ID tidak sah)</span><b>'+(Cloud.dupN||0)+' · '+(Cloud.badN||0)+'</b></div>':'')+
   '</div>';
  if(r.kol.length)h+='<ul class="plain note" style="margin-top:8px">'+r.kol.slice(0,6).map(function(k){return '<li>'+esc(k.kol)+': '+k.r+' dibaca dalam '+k.q+' permintaan</li>'}).join('')+'</ul>';
+ var bl=(typeof S!=='undefined')&&S.bacaLog;
+ if(bl&&bl.rinci){var NM={hasil:'hasil',lkpd:'lkpd',mods:'modul LKPD',akun:'akun',obs:'observasi'};
+  h+='<p class="note" style="margin-top:8px"><b>Pemuatan data terakhir ('+(bl.paksa?'dipaksa penuh':bl.mem?'Segarkan':'login')+', pukul '+new Date(bl.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'):</b></p><ul class="plain note">'+Object.keys(bl.rinci).map(function(k){var r=bl.rinci[k];return '<li>'+esc(NM[k]||k)+': '+(r.inc?'bertahap, '+r.n+' dokumen berubah':'baca penuh '+r.n+' dokumen'+(r.alasan?' ('+esc(r.alasan)+')':''))+'</li>'}).join('')+'</ul>'}
  h+='<p class="note">Angka ini hanya dari perangkat ini. Total proyek ada di konsol Appwrite (Usage). Atur batas peringatan lewat DB_BATAS_BACA di config.js.</p>'+
   '<div class="row"><button type="button" class="btn small" data-act="pdb-reset">Atur ulang penghitung</button></div></section>';
  return h}

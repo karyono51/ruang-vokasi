@@ -70,6 +70,7 @@ async function ckListIds(col,extra){
  catch(e){docs=await Cloud.list(col,extra)}
  return docs;
 }
+var ckRinci=false;
 async function ckPeriksa(){
  if(CK.busy)return;
  if(!Cloud.on){toast('Mode lokal: tidak ada server untuk dibandingkan');return}
@@ -88,6 +89,13 @@ async function ckPeriksa(){
   for(var i=0;i<cols.length;i++){
    var col=cols[i][0],loc=cols[i][1],ex=cols[i][2],k={col:col,lokal:loc.length,server:0,tunggu:[],hilang:[],baru:0,izin:null,err:''};
    try{
+    /* hemat baca: minta jumlah di server saja (limit 1, 1 dokumen dibaca). Bila cocok dengan data lokal yang sudah terkirim dan tidak ada yang menunggu,
+       daftar ID penuh tidak dibaca. Observasi tetap dibaca penuh karena izin per dokumen ikut diperiksa. */
+    if(col!=='observasi'&&!ckRinci){
+     var rt=await Cloud.db.listDocuments(CFG.DB,col,[Qr.limit(1)].concat(ex)),tg=rt&&typeof rt.total==='number'?rt.total:-1,
+      sudah=loc.filter(function(o){return o.r&&!o.d}).length;
+     if(tg>=0&&tg===sudah&&sudah===loc.length){k.server=tg;k.cepat=true;res.kol.push(k);continue}
+    }
     var docs=await ckListIds(col,ex),sv={};
     docs.forEach(function(d){sv[d.$id]=d});k.server=docs.length;
     loc.forEach(function(o){

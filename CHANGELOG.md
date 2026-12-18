@@ -1561,3 +1561,7 @@ Prodi `PKL` dengan empat elemen CP (SFT, HSP, HSG, WIR) ditambahkan ke matriks (
 
 ## Rebranding tiga identitas
 - Ruang Vokasi, SMKS Medina Bandung, dan SMKS Darul Fatwa kini berdiri sendiri; tidak ada lagi identitas yang bercampur di beranda, layar muat, login, tentang, data terstruktur, manifest, dan judul tab. Lihat docs-IDENTITAS.md.
+
+## 2026-12-18 — Pemantauan baca bertahap dan Cek sinkronisasi hemat
+- Sinkronisasi bertahap ($updatedAt) untuk akun, hasil, LKPD, modul LKPD, dan observasi sudah ada di core.js; kini tiap pemuatan mencatat apakah koleksi dibaca bertahap atau penuh beserta alasannya, ditampilkan di kartu "Penggunaan database perangkat ini".
+- Cek sinkronisasi: membandingkan jumlah dokumen di server lebih dulu (1 dokumen dibaca per koleksi). Daftar ID penuh hanya dibaca bila jumlah tidak cocok. Observasi tetap dibaca penuh karena izin per dokumen ikut diperiksa.
