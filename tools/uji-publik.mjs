@@ -47,7 +47,7 @@ ok(h.includes('<main>') && hb.includes('kamus-otomotif.html') && h.includes('<de
 ok(/class="pb( pb-pribadi( rv)?)?"/.test(h) && (h.match(/<form/g) || []).length <= 1 && !h.includes('name="nama"'), 'awal: beranda publik hanya memuat form masuk (tanpa formulir daftar)');
 ok(['kalk', 'siap', 'gejala', 'kamus'].every((t) => hb.includes('data-v="' + t + '"')), 'empat alat bantu tampil');
 ok(h.includes('data-pb="masuk"') && !h.includes('google.com/maps') && !h.includes('Anak sekolah') && !h.includes('class="pb-sk"'), 'beranda pribadi: tombol Masuk ada; bagian "Anak sekolah?" dan kartu sekolah dihapus');
-ok(h.includes('Karyono, S.T. (Kang Nono), Guru Teknik Bisnis Sepeda Motor') && h.includes('Supported by @pakar1501'), 'kaki halaman: informasi pengelola asli dan kredit tampil');
+ok(h.includes('Ekosistem digital pendidikan vokasi.') && h.includes('© 2026 Ruang Vokasi. Hak cipta dilindungi.') && h.includes('Supported by @pakar1501'), 'kaki halaman: identitas satu baris, hak cipta, dan kredit tampil');
 ok(!h.includes('Mengajar di') && !h.includes('<dl class="pb-fk">'), 'beranda: tanpa identitas sekolah dan tanpa daftar fakta ganda');
 ok((h.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 6 && (hb.match(/<details class="pb-fq" name="pb-faq">/g) || []).length === 8 && h.includes('class="pb-pl"'), 'lipatan FAQ: 6 platform di beranda + 8 otomotif di Business Center, satu terbuka sekaligus, tanda plus berputar');
 ok(hb.includes('Tips rawat'), 'tanpa link sekolah: dua sekolah tampil, ada tips');

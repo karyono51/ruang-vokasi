@@ -506,3 +506,14 @@ body:has(.pb-pribadi.rv) .ux-top:active{background:#E7EDF8}
 .rv-ft{margin-top:40px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pb-pribadi.rv{--pn:#16233D}}
 :root[data-theme=dark] .pb-pribadi.rv{--pn:#16233D}
+/* kaki halaman ringkas: identitas satu baris, hak cipta, kredit */
+.rv .rv-ft{padding:30px 2px 0;text-align:center}
+.rv .rv-fb{display:flex;align-items:baseline;justify-content:center;gap:.5em;margin:0 0 14px;white-space:nowrap;font-size:clamp(10px,3vw,15px)}
+.rv .rv-fb b{font:800 1em/1.2 'Manrope',var(--f);letter-spacing:.06em}
+.rv .rv-fb i{font-style:normal;color:var(--muted)}
+.rv .rv-fb span{font:italic 400 1.1em/1.2 var(--pf);color:var(--muted)}
+.rv .rv-fc{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.rv .rv-ft .pb-act{justify-content:center;margin-top:14px}
+.rv .rv-fl2{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.8vw,18px);margin:0 -10px 6px;white-space:nowrap;font-size:clamp(10.5px,3.2vw,14.5px)}
+.rv .rv-fl2 a{display:flex;align-items:center;min-height:44px;color:var(--ink);font-size:inherit;font-weight:600;text-decoration:none}
+.rv .rv-fl2 a:hover{color:var(--accent);text-decoration:underline}
