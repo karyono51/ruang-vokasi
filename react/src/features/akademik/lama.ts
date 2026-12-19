@@ -20,6 +20,6 @@ export function lama(ganti: Record<string, unknown> = {}): any {
   ctx.window = { addEventListener() {} };
   // Kode lama berjalan dengan `ctx` sebagai lingkup global tiruan (tanpa pustaka node).
   new Function('ctx', 'with(ctx){' + kodeData + '\n' + kodeLama +
-    '\n;ctx.A={akJp,akTugasGuruAktif,akGuruCards,akRombelCards,akGuruList,akAkunGuru,akKelasTampil,akSiswaRombel,akNamaUser,AKD,AKX,AKTK,AK_URUT,AK_GRUP,AK_FULL_MS,AKD_PRODUKTIF_ID,akRetry,akParse,akPack,akIncIso,akIncMax,akAktif,akTahunAktif,akTahunNama,akById,akGrupTampil,akGrupKey,akBukanMapel,akProduktif,akMapelAll,akKelasAll,akTugasGuru,akTugasMapel,akTugasKelas,akBerlaku,akTugasGuruAktif,akTugasMapelAktif,akJp,akAnggotaPeta,akLeaf,akKataCocok,akNorm};}')(ctx);
+    '\n;ctx.A={akJp,akTugasGuruAktif,akGuruCards,akRombelCards,akGuruList,akAkunGuru,akKelasTampil,akSiswaRombel,akNamaUser,AKD,AKX,AKTK,AK_URUT,AK_GRUP,AK_FULL_MS,AKD_PRODUKTIF_ID,akRetry,akParse,akPack,akIncIso,akIncMax,akAktif,akTahunAktif,akTahunNama,akById,akGrupTampil,akGrupKey,akBukanMapel,akProduktif,akMapelAll,akKelasAll,akTugasGuru,akTugasMapel,akTugasKelas,akBerlaku,akTugasGuruAktif,akTugasMapelAktif,akJp,akAnggotaPeta,akLeaf,akKataCocok,akNorm,akFormHtml,akTugasHtml,akGuruListAll,akPetaSek,akFieldSet,akIsiForm};}')(ctx);
   return ctx.A;
 }

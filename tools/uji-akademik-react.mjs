@@ -7,7 +7,7 @@ let gagal = 0;
 const T = (n, c, i) => { console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' -> ' + JSON.stringify(i))); if (!c) gagal++; };
 const baca = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 /* elemen yang ada di layar menurut tab, seperti di aplikasi nyata */
-const ADA_TAB = { 'akd-guru': ['akd-dasbor', 'akd-list'], 'akd-kelas': ['akd-kdasbor', 'akd-rombel'], 'akd-mapel': ['akd-list'], 'akd-lkpd': ['akd-list'] };
+const ADA_TAB = { 'akd-guru': ['akd-dasbor', 'akd-list', 'akd-isian', 'akd-tugas'], 'akd-kelas': ['akd-kdasbor', 'akd-rombel', 'akd-isian'], 'akd-mapel': ['akd-list'], 'akd-lkpd': ['akd-list'] };
 
 function boot({ muat, peran = 'admin' }) {
   const hs = {}, els = {}, panggil = [], dimuat = [];
@@ -44,7 +44,7 @@ function boot({ muat, peran = 'admin' }) {
   D.tugas = [{ id: 't1', guruId: 'g1', mapelId: 'm1', kelasId: 'k1', jp: 3, tahunId: 't1' }];
   D.guru = [{ id: 'p1', akunId: 'g1', nip: '1999', nuptk: '2888', tugasTambahan: 'Kaprodi' }];
   ctx.AKD.loaded = true;
-  const modul = () => { ctx.AkademikReact = {}; for (const m of ['dasborGuru', 'daftarGuru', 'dasborRombel', 'daftarRombel']) ctx.AkademikReact[m] = (e, d) => panggil.push([m, e.id, d]); };
+  const modul = () => { ctx.AkademikReact = {}; for (const m of ['dasborGuru', 'daftarGuru', 'dasborRombel', 'daftarRombel', 'isianRombel', 'isianProfil', 'panelTugas']) ctx.AkademikReact[m] = (e, d) => panggil.push([m, e.id, d]); };
   return { ctx, hs, els, panggil, dimuat, modul };
 }
 const tunggu = () => new Promise((r) => setImmediate(r));
@@ -129,6 +129,38 @@ const ada = (b, m) => b.panggil.find((x) => x[0] === m);
   T('render() di tab Kelas menggambar dasbor dan daftar rombel lewat React', b.panggil.some((x) => x[0] === 'dasborRombel') && b.panggil.some((x) => x[0] === 'daftarRombel'), b.panggil.map((x) => x[0]));
   b.panggil.length = 0; b.ctx.S.tab = 'akd-mapel'; b.ctx.render();
   T('render() di tab lain tidak memanggil React', b.panggil.length === 0, b.panggil.map((x) => x[0]));
+
+  console.log('E3: isian formulir dan panel tugas lewat React, simpan tetap JavaScript');
+  const wrap = (h, id) => new RegExp('id="' + id + '"').test(h);
+  b = boot({ muat: () => Promise.resolve() }); b.modul(); b.ctx.S.tab = 'akd-kelas';
+  b.ctx.AKD.form = { k: 'kelas', o: { id: 'k9', nama: 'X Baru', tingkat: 'X', sekolah: 'MEDINA', tahunId: 't1', waliId: '', anggota: [] }, judul: 'Rombel baru' };
+  T('formulir rombel: HTML lama dibungkus #akd-isian (isi awal dan cadangan)', wrap(b.ctx.akFormHtml(), 'akd-isian') && /data-akf="nama"/.test(b.ctx.akFormHtml()));
+  b.ctx.akIsiForm();
+  const ir = ada(b, 'isianRombel');
+  T('formulir rombel: elemen akd-isian, rekaman, tingkat, sekolah, tahun, guru', ir && ir[1] === 'akd-isian' && ir[2].o.nama === 'X Baru' && ir[2].tingkat.join() === 'X,XI,XII' && ir[2].sekolah.length === 2 && ir[2].tahun.length === 1 && ir[2].guru.length === 2 && ir[2].guru[0].nama, ir && ir[2]);
+  b.ctx.AKD.form = { k: 'guru', o: { id: 'p9', akunId: 'g1', nama: 'Karyono', nip: '1' }, judul: 'Profil guru' }; b.panggil.length = 0;
+  b.ctx.S.tab = 'akd-guru'; b.ctx.akIsiForm();
+  const ip = ada(b, 'isianProfil');
+  T('profil guru: isianProfil menerima rekaman', ip && ip[1] === 'akd-isian' && ip[2].o.nip === '1', ip && ip[2]);
+  b.ctx.AKD.form = null; b.ctx.AKD.tg = 'g1'; b.ctx.AKD.tgf = { mapelId: 'm1' }; b.panggil.length = 0;
+  b.ctx.AKD.D.mapel = [{ id: 'm1', nama: 'Pengelolaan Bengkel', produktif: true }, { id: 'm2', nama: 'Matematika' }];
+  b.ctx.akIsiForm();
+  const pt = ada(b, 'panelTugas');
+  T('panel tugas: admin menerima pilihan mapel produktif saja, rombel aktif, tugas guru, isian sementara', pt && pt[1] === 'akd-tugas' && pt[2].edit === true && pt[2].mapel.length === 1 && pt[2].mapel[0].id === 'm1' && pt[2].rombel.length === 2 && pt[2].tugas.length === 1 && pt[2].f.mapelId === 'm1' && pt[2].sek.MEDINA === 'Medina', pt && pt[2]);
+  b.ctx.AKD.tg = 'g1'; b.panggil.length = 0;
+  b.ctx.S.user = { id: 'g2', role: 'guru' }; b.ctx.actRole = () => 'guru'; b.ctx.akIsiForm();
+  const pg = ada(b, 'panelTugas');
+  T('panel tugas: guru tanpa pilihan mapel dan rombel (hanya lihat)', pg && pg[2].edit === false && pg[2].mapel.length === 0 && pg[2].rombel.length === 0, pg && pg[2]);
+  b.ctx.actRole = () => 'admin'; b.ctx.S.user = { id: 'g1', role: 'admin' };
+  b.ctx.AKD.tg = null; b.ctx.AKD.form = null; b.panggil.length = 0; b.ctx.akIsiForm();
+  T('tanpa formulir dan tanpa tugas, React tidak dipanggil', b.panggil.length === 0);
+  b.ctx.AKD.tg = 'g1'; b.ctx.AKD.tgf = {};
+  T('panel tugas lama dibungkus #akd-tugas', wrap(b.ctx.akTugasHtml('g1'), 'akd-tugas') && /data-aktg="mapelId"/.test(b.ctx.akTugasHtml('g1')));
+  console.log('E3: bundel lama di cache (tanpa metode baru) tidak merusak layar');
+  b = boot({ muat: () => Promise.resolve() }); b.ctx.AkademikReact = { daftarGuru() {} }; b.ctx.S.tab = 'akd-kelas';
+  b.ctx.AKD.form = { k: 'kelas', o: { id: 'k9', nama: 'X', tingkat: 'X' }, judul: 'x' };
+  let galat = null; try { b.ctx.akIsiForm(); await tunggu(); } catch (e) { galat = e; }
+  T('metode isianRombel tidak ada di bundel lama: tanpa galat, HTML lama tetap', galat === null);
 
   console.log('Pendaftaran berkas');
   const idx = baca('index.html'), sw = baca('service-worker.js'), yml = baca('.github/workflows/pages.yml'), pk = baca('react/package.json');
