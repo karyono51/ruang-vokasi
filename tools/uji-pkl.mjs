@@ -443,6 +443,9 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     b.hs.change.forEach((fx) => fx({ target: { tagName: 'SELECT', value: 'selesai', dataset: { pkfilter: 'tugas:status' } } }));
     const t1 = x.viewPkl();
     T('saringan status: hanya yang cocok tampil, judul memuat "n dari total", ada tombol setel ulang', x.PK.flt.tugas.status === 'selesai' && /Penempatan siswa \(1 dari 2\)/.test(t1) && /Menampilkan 1 dari 2 penempatan/.test(t1) && /pkl-flt-reset/.test(t1) && x.pkTugasData().tugas.map((g) => g.nama).join() === 'Budi', x.PK.flt);
+    T('saringan dilipat dalam satu \"Saring\" (tertutup bawaan) dengan lencana jumlah yang aktif', /<details class="pk-sar" data-pksar="tugas">\s*<summary>Saring<span class="pk-sar-n">1 aktif<\/span><\/summary>/.test(t1) && !/data-pksar="tugas" open/.test(t1), t1.match(/<details class="pk-sar"[^>]*>/));
+    (b.hs.toggle || []).forEach((fx) => fx({ target: { getAttribute: (k) => (k === 'data-pksar' ? 'tugas' : null), open: true } }));
+    T('buka/tutup lipatan Saring diingat saat tab digambar ulang', x.PK.sarBuka && x.PK.sarBuka.tugas === true && /data-pksar="tugas" open/.test(x.viewPkl()), x.PK.sarBuka);
     b.klik('pkl-flt-reset', { v: 'tugas' });
     T('setel ulang mengosongkan saringan tab itu', Object.keys(x.PK.flt.tugas).length === 0);
     x.PK.flt.tugas = { tempat: 'tidak-ada' }; const t2 = x.viewPkl();

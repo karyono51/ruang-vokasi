@@ -1,3 +1,10 @@
+## 19 Des 2026 (2): Saringan PKL dilipat dalam satu "Saring" (butir 4)
+- Tiap tab daftar PKL (Tempat, Penempatan, Absen, Jurnal, Monitoring, Nilai, Cek, Rekap, dan Daftar tempat di layar siswa) tidak lagi menampilkan 3-5 pilihan penuh lebar di atas daftar (sekitar 330 px di HP). Semuanya masuk satu lipatan "Saring" yang tertutup bawaan; lencana "n aktif" muncul di barisnya bila ada saringan yang dipakai. Catatan "Menampilkan n dari total" dan tombol "Setel ulang saringan" tetap terlihat di luar lipatan.
+- Buka/tutup diingat per tab (`PK.sarBuka`), jadi lipatan yang sedang dibuka tidak menutup sendiri ketika pilihan diganti dan layar digambar ulang. Pilihan, `data-pkfilter`, dan penangan 'change' tidak berubah.
+- Dikerjakan di `js/pkl.js` (pembungkus `<details class="pk-sar">` di `pkSaring`, gaya di blok CSS PKL). Komponen `Saring.tsx` dan bundel React tidak diubah.
+- Uji: `uji-pkl` menambah dua pernyataan (lipatan tertutup bawaan dengan lencana; status buka diingat). Tampilan di HP belum dilihat di layar.
+- Belum dikerjakan: enam kartu ringkasan hanya di Beranda (butir 5).
+
 ## 19 Des 2026: Perapihan tampilan PKL di HP 360 px (hasil cek menu PKL sebagai admin)
 - **Kaki halaman**: di lebar sampai 420 px, "© 2026 nama sekolah" dan "supported by @pakar1501" turun menjadi dua baris rata tengah (sebelumnya satu baris yang terpotong di kiri dan kanan kapsul). Aturan di `css/rapi.css`.
 - **Pill panjang**: pill di dalam kartu dan catatan boleh membungkus bila lebih lebar dari kartu. Pill "Koordinat belum diisi" dipendekkan; penjelasan "Tanpa koordinat, lokasi absen tidak bisa dicek" pindah ke baris teks di bawahnya.

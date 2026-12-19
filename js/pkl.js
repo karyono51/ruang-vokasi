@@ -413,7 +413,7 @@ function pkSaring(tab,recs,get){
   item.push({kunci:a,label:PK_SL[a][0],judul:'Saring: '+PK_SL[a][0],cur:cur,opsi:[{v:'',l:PK_SL[a][1],ket:''}].concat(keys.map(function(v){return {v:v,l:String(lab[v]),ket:cnt[v]+' '+sat}}))});
  });
  (PK.sar=PK.sar||{})[tab]=item;
- return {list:out,aktif:aktif,bar:item.length?pkReact('saring','pk-saring-'+tab,{tab:tab,item:item})+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
+ return {list:out,aktif:aktif,bar:item.length?'<details class="pk-sar" data-pksar="'+tab+'"'+((PK.sarBuka||{})[tab]?' open':'')+'><summary>Saring'+(aktif?'<span class="pk-sar-n">'+aktif+' aktif</span>':'')+'</summary>'+pkReact('saring','pk-saring-'+tab,{tab:tab,item:item})+'</details>'+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
 }
 function pkDefault(k){
  var t=pkToday(),sy=pkHanyaBimbingan()?S.user.id:'';
@@ -1153,7 +1153,7 @@ PK_CSS.textContent='.pk-judul{display:flex;flex-direction:column;gap:10px;margin
  '.stats.pk-stats{gap:8px}.stats.pk-stats .card{padding:8px 10px;gap:0;align-content:start}.pk-stats .label,.pk-stats .note{font-size:12px;line-height:1.3;margin:0}.pk-stats b{font-size:18px;line-height:1.35}'+
  '.pk-row{display:flex;gap:10px;align-items:flex-start}.pk-pv{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--line);flex:none}'+
  '.pk-th{width:44px;height:58px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex:none;border:1px solid var(--line)}.pk-kosong{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);background:var(--surface)}'+
- '.pk-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.pk-bar .f{margin:0}.pk-ket{display:block;margin:4px 0 14px;font-size:12px;line-height:1.45;color:var(--muted)}#pk-tugas .dv>.note{line-height:1.65}#pk-tugas .dv>.note+div{margin-top:10px}.pk-ket[hidden]{display:none}'+
+ '.pk-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.pk-bar .f{margin:0}.pk-ket{display:block;margin:4px 0 14px;font-size:12px;line-height:1.45;color:var(--muted)}#pk-tugas .dv>.note{line-height:1.65}#pk-tugas .dv>.note+div{margin-top:10px}.pk-ket[hidden]{display:none}.pk-sar{margin:8px 0}.pk-sar>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600}.pk-sar>summary::-webkit-details-marker{display:none}.pk-sar>summary::after{content:"\\25BE";margin-left:auto;color:var(--muted);transition:transform .15s}.pk-sar[open]>summary::after{transform:rotate(180deg)}.pk-sar-n{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warn-bg,rgba(230,126,34,.15));color:var(--warn,#b8610f)}.pk-sar .pk-bar{margin:10px 0 4px}'+
  '.pk-bd-msg{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:8px;background:var(--surface)}.pk-bd-msg.penting{border-left-color:var(--warn)}.pk-bd-msg.baru{border-left-color:var(--ok)}.pk-bd-msg b{display:block}'+
  '.pk-zoom{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:14px}.pk-zoom img{max-width:100%;max-height:100%;border-radius:12px}';
 document.head.appendChild(PK_CSS);
@@ -1293,7 +1293,7 @@ document.addEventListener('input',function(e){
  if(t.dataset.pkl==='lat'&&PK.fk==='tempat'&&PK.f){var tp=pkLokTempel(t.value);if(tp){pkLokIsi(tp[0],tp[1],'Koordinat dari Google Maps terbaca.');return}}
   if(t.dataset.pkl&&PK.f){PK.f[t.dataset.pkl]=t.value;if(PK.mode==='form')pkDrafTunda();if(PK.fk==='nilai'&&/^tp[1-4]$/.test(t.dataset.pkl)){var el=document.getElementById('pk-na');if(el)el.innerHTML=pkNilaiTeks(PK.f)}}
 });
-document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-pkd')==='daftar')PK.tOpen=!!d.open},true);
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute){if(d.getAttribute('data-pkd')==='daftar')PK.tOpen=!!d.open;var ts=d.getAttribute('data-pksar');if(ts)(PK.sarBuka=PK.sarBuka||{})[ts]=!!d.open}},true);
 document.addEventListener('change',function(e){
  if(e.target&&e.target.dataset&&e.target.dataset.pksurat!==undefined){pkSuratUnggah(e.target.files&&e.target.files[0]);return}
  var t=e.target;if(!t||!t.dataset||!S.user)return;
