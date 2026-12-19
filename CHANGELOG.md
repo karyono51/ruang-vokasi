@@ -1,3 +1,14 @@
+## 19 Des 2026 (6): E1 Akademik: inti TypeScript, skema Zod, dan uji perbandingan dengan JS lama
+Sesuai acuan Ruang Vokasi, tahap migrasi E1. Belum dipasang ke layar: tidak ada bundel baru, `index.html` dan perilaku aplikasi tidak berubah.
+- Folder baru `react/src/features/akademik/`:
+  - `inti.ts`: logika murni padanan fungsi `ak*` di `js/akademik.js`, tanpa keadaan global (data dan penyaring akun dikirim lewat parameter): `layakUlang`, `urai` dan `kemas` (payload), `dariDokumen`, `mundurIso` dan `terbaruIso` (baca bertahap), `grupTampil`, `grupKunci`, `bukanMapel`, `produktif`, `mapelUrut`, `kelasUrut`, tugas per guru/mapel/kelas, `berlaku`, `jp`, `anggotaPeta`, `daun`, `norm`, `kataCocok`, serta konstanta (kolom koleksi, tingkat, urutan mapel, kelompok).
+  - `skema.ts`: Zod (`zod/v4-mini`, jitless) untuk koleksi `akademik` dan `akademik_sdm`; batas ukuran mengikuti `appwrite.json`; `guru` hanya sah di `akademik_sdm`. Hanya melaporkan, data tidak diubah (pola yang sama dengan PKL dan Alumni).
+  - `lama.ts`: menjalankan `js/akademik-data.js` dan `js/akademik.js` yang lama dengan lingkup global tiruan, untuk perbandingan.
+  - `inti.test.ts` (13 uji perbandingan: hasil TypeScript sama dengan kode lama pada data contoh, termasuk kasus tepi seperti payload rusak, tahun ajaran tidak ada, rombel nonaktif, judul LKPD/UKK) dan `skema.test.ts` (7 uji).
+- Yang sudah dijalankan di lingkungan terpisah (tanpa jaringan): `tsc` strict bersih (TypeScript 6.0.3 global, bukan 5.9.3 milik proyek); semua 20 uji lulus memakai tiruan sederhana `describe/it/expect` dan zod 3.25.76 (sama dengan proyek). Sebagai pembuktian uji mampu menangkap perbedaan, mengubah `>= 500` menjadi `> 500` di `layakUlang` membuat uji perbandingan gagal.
+- Belum dijalankan: `vitest` dan `eslint` sungguhan serta `npm run build` (tidak terpasang di lingkungan ini). Jalankan di Termux: `cd react && npm test && npm run lint && npm run build`. Bila ada uji yang gagal di vitest asli, kirim keluarannya.
+- Berikutnya (usulan): E2, pasang daftar dan dasbor lewat bundel malas; simpan dan impor/ekspor tetap di JavaScript.
+
 ## 19 Des 2026 (5): Persiapan Akademik: hak akses diperbarui, akses database lewat repository, bentrok AKD diperbaiki
 Sesuai acuan Ruang Vokasi, persiapan sebelum E1 (modul Akademik). Urutan yang dipilih: hak akses dulu, lalu repository, lalu E1.
 - **`docs/docs-HAK-AKSES.md` ditulis ulang.** Tabel dibangkitkan dari `appwrite.json` dengan `node tools/uji-hak-akses.mjs --matriks` (5 baris yang sebelumnya usang: `hasil`, `lkpd`, `banksoal`, `pkl_catat`, dan `pkl_tugas` yang belum ada). Teks aturan dan risiko disesuaikan: nilai siswa kini lewat fungsi `nilaiSimpan`, siswa hanya menambah di `lkpd_bukti`. Hanya dokumen; izin di server tidak diubah.

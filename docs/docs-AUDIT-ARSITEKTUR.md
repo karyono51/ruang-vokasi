@@ -194,7 +194,7 @@ Perlu ditinjau:
 Tahap A (fondasi), B (Zod), C (komponen bersama), dan D (Alumni D1 sampai D3) sudah selesai; penyelarasan UI PKL selesai 18 Des. Urutan berikutnya tetap bertahap, tanpa tulis ulang:
 
 1. **Persiapan Akademik (tanpa mengubah perilaku)**: `akademik.js` (851 baris, 110 simbol global) memakai `akademik-data.js` secara erat (20 simbol) dan `core.js` (8); ia dipakai 14 berkas lain (`absensi.js` 5, `export.js` 5, `observasi-ukk.js` 3, lainnya 1 sampai 2). Koleksi yang disentuh: `akademik` (guru baca, admin penuh) dan `akademik_sdm` (hanya admin). Operasi yang terdeteksi: `Cloud.list`, `Cloud.remove`, `createDocument`, `updateDocument`; `localStorage` 14 kali.
-2. **E1**: inti dan skema Zod Akademik beserta uji perbandingan dengan JS lama; belum dipasang ke layar.
+2. **E1** (selesai 19 Des 2026 (6)): inti dan skema Zod Akademik beserta uji perbandingan dengan JS lama; belum dipasang ke layar.
 3. **E2**: pasang daftar dan dasbor lewat bundel malas. **E3**: isian formulir. Simpan dan impor/ekspor tetap di JS.
 4. Sesudahnya, berurutan dari kecil ke besar: LKPD dan editor, Observasi, Bank soal, dan CBT paling akhir.
 5. Pustaka tambahan hanya bila ada kebutuhan nyata dan satu per satu (aturan acuan).
