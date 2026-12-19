@@ -1,3 +1,9 @@
+## 19 Des 2026 (4): Phase 1 dilengkapi: laporan audit arsitektur (`docs/docs-AUDIT-ARSITEKTUR.md`)
+Hanya dokumentasi, tidak ada perubahan kode atau perilaku. Sesuai acuan Ruang Vokasi, Phase 1: melengkapi `docs-AUDIT-REACT-TS.md` dengan peta dependensi, database, API, autentikasi, hak akses, modul React, JavaScript lama, analisis performa dan keamanan, dan risiko, dihitung dari kode di zip.
+- Temuan utama: `docs-HAK-AKSES.md` usang (5 dari 20 baris berbeda dari `appwrite.json`, baris `pkl_tugas` belum ada); 26 simbol global didefinisikan di lebih dari satu berkas; 32 berkas melakukan operasi data langsung dan baru PKL yang punya repository; 148 skrip lokal (2,4 MB) dimuat berurutan tanpa `defer`; 82 penugasan `innerHTML` perlu ditinjau per berkas; mode lokal membuat akun admin bawaan bila SDK Appwrite gagal dimuat; kode CBT ada di dua tempat.
+- Yang belum diaudit: izin dan data di server asli, Neon, Drive, fungsi yang terpasang, performa nyata di HP.
+- Usulan berikutnya: persiapan dan E1 modul Akademik.
+
 ## 19 Des 2026 (3): Enam kartu ringkasan PKL hanya di Beranda (butir 5)
 - Kartu Tempat PKL, Siswa PKL, Hadir hari ini, Jurnal baru, Perlu dimonitor, dan Nilai tidak lagi diulang di bawah setiap tab. Kartu kini tampil sekali, di Beranda PKL, langsung di bawah menu tab (sebelumnya di bagian paling bawah). Kartu tetap bisa diketuk untuk membuka tab terkait. Hitungan tidak berubah.
 - Dikerjakan di `pkStaffView` (`js/pkl.js`); komponen `Ringkas.tsx` dan bundel React tidak diubah. Layar siswa tidak terpengaruh.
