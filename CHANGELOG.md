@@ -1,3 +1,11 @@
+## 19 Des 2026 (7): Label wali kelas di kartu guru memuat nama sekolah
+Perbaikan kecil sebelum E2 (sesuai acuan Ruang Vokasi, perilaku lama dijaga).
+- Masalah: di daftar Guru (Akademik), pil wali hanya berbunyi "Wali X TSM-1". Untuk guru yang mengajar di dua sekolah (akun Karyono, S.T., cakupan Semua sekolah) tidak jelas rombel itu milik sekolah mana; padahal wali kelasnya di SMK Medina.
+- Perbaikan: `akGuruCards` (`js/akademik.js`) kini menulis "Wali X TSM-1 · Medina" (nama pendek sekolah dari rombel). Rombel tanpa sekolah tetap tanpa akhiran. Data, izin, dan penetapan wali tidak diubah.
+- Uji: `uji-akademik.mjs` +2 pernyataan (166 lulus); seluruh `uji-semua` 123 dari 123 lolos. Tampilan di HP belum dilihat di layar.
+- Perlu dicek di data nyata: kolom Sekolah pada rombel X TSM-1 harus terisi MEDINA (Kelas > Ubah rombel). Bila kosong, label tetap tanpa sekolah.
+- Berikutnya: E2 (daftar dan dasbor lewat bundel malas).
+
 ## 19 Des 2026 (6): E1 Akademik: inti TypeScript, skema Zod, dan uji perbandingan dengan JS lama
 Sesuai acuan Ruang Vokasi, tahap migrasi E1. Belum dipasang ke layar: tidak ada bundel baru, `index.html` dan perilaku aplikasi tidak berubah.
 - Folder baru `react/src/features/akademik/`:

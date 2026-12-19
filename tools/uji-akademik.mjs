@@ -107,6 +107,16 @@ const tugas = (id, g, m, k, jp, o = {}) => ({ id, guruId: g, mapelId: m, kelasId
   T('data bersih: ketiga cek baru bernilai OK', [g, b, h].every((_, i) => ['Siswa masuk lebih', 'Tingkat rombel berbeda', 'Anggota rombel yang akunnya'].every((t) => cek(t).n === 0)));
 }
 
+/* 3b. Label wali kelas memuat sekolah rombel (guru lintas sekolah) */
+{
+  const { ctx, AKD } = boot();
+  AKD.D.tahun = [tahun('t1', '2026/2027', 'Ganjil', true)];
+  AKD.D.kelas = [kelas('k1', 'X TSM-1', 'X', { waliId: 'g1', sekolah: 'MEDINA' }), kelas('k2', 'X TSM-2', 'X', { waliId: 'g2', sekolah: '' })];
+  const h = ctx.akGuruCards();
+  T('wali: label memuat nama sekolah rombel (Wali X TSM-1 · Medina)', /Wali X TSM-1 · Medina/.test(h), h);
+  T('wali: rombel tanpa sekolah tidak diberi akhiran', /Wali X TSM-2<\/span>/.test(h), h);
+}
+
 /* 4. Validasi tugas mengajar */
 {
   const { ctx, AKD, log, klik } = boot();

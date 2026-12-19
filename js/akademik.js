@@ -340,7 +340,7 @@ function akGuruCards(){
   var p=akProfil(u.id),tg=akTugasGuruAktif(u.id),mp={};tg.forEach(function(t){var m=akById('mapel',t.mapelId);if(m)mp[m.nama]=1});
   var mk=Object.keys(mp),wali=AKD.D.kelas.filter(function(k){return k.waliId===u.id&&k.aktif!==false});
   return '<div class="card"><div class="akd-gh"><span class="akd-av" aria-hidden="true">'+esc(String(u.nama||'?').trim().charAt(0).toUpperCase())+'</span><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.email||unAngka(u.username))+(p&&p.nip?' · NIP '+esc(p.nip):'')+(p&&p.nuptk?' · NUPTK '+esc(p.nuptk):'')+'</div></div>'+akPill(akSek(u.sekolah)?akSekLabel(u.sekolah):(String(u.sekolah||'').toUpperCase()==='ALL'?'Semua sekolah':'Sekolah belum diatur'),akSek(u.sekolah)||String(u.sekolah||'').toUpperCase()==='ALL'?'':'warn')+'</div>'+
-   '<div class="row">'+akPill(akJp(u.id)+' JP/minggu')+wali.map(function(k){return akPill('Wali '+k.nama,'ok')}).join('')+(p&&p.tugasTambahan?akPill(p.tugasTambahan):'')+'</div>'+
+   '<div class="row">'+akPill(akJp(u.id)+' JP/minggu')+wali.map(function(k){return akPill('Wali '+k.nama+(akSek(k.sekolah)?' · '+akSekLabel(k.sekolah):''),'ok')}).join('')+(p&&p.tugasTambahan?akPill(p.tugasTambahan):'')+'</div>'+
    (mk.length?'<div class="note">'+esc(mk.slice(0,4).join(', '))+(mk.length>4?' dan '+(mk.length-4)+' lainnya':'')+'</div>':'<div class="note">Belum ada tugas mengajar.</div>')+
    '<div class="row">'+akBtn('tugas',u.id,'Tugas mengajar')+(ed?akBtn('profil',u.id,'Ubah profil'):'')+'</div></div>';
  }).join('');
