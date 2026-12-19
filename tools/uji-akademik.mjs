@@ -44,6 +44,7 @@ function boot(opt = {}) {
 vm.runInContext(fs.readFileSync(new URL('../js/core.js',import.meta.url),'utf8').match(/function unAngka[^\n]*/)[0],ctx);
   vm.runInContext(baca('js/akun-contoh.js'), ctx);
   vm.runInContext(baca('js/akademik-data.js'), ctx);
+  vm.runInContext(baca('js/akademik-repo.js'), ctx);
   vm.runInContext(baca('js/akademik.js'), ctx);
   const klik = async (a, extra = {}) => { await hs.click({ target: { closest: () => ({ dataset: { akd: a, ...extra }, tagName: 'BUTTON' }) } }); };
   return { ctx, log, klik, AKD: ctx.AKD };

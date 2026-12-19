@@ -1,7 +1,7 @@
 /* akademik.js: Administrasi Akademik (Guru, Kelas, Mata pelajaran, Tata kelola).
    Koleksi Appwrite: akademik (tahun, kelas, mapel, tugas; dibaca guru dan admin) dan akademik_sdm (profil guru: NIP, NUPTK;
    dibaca dan ditulis admin saja). Mode lokal memakai localStorage. Data acuan ada di akademik-data.js. */
-var AKC={tahun:'akademik',kelas:'akademik',mapel:'akademik',tugas:'akademik',guru:'akademik_sdm'};
+/* AKC dan akses database: js/akademik-repo.js (dimuat sebelum berkas ini) */
 var AKK='tbsm-akd',AKQ='tbsm-akd-queue';
 var AKD={D:{tahun:[],kelas:[],mapel:[],tugas:[],guru:[]},loaded:false,loading:false,err:[],seeded:false,form:null,mem:null,tg:null,tgf:{},q:'',fl:'ALL',lf:'ALL',lg:'cp',lq:'',tf:'ALL',sk:'',rep:null,open:{},gopen:{},memSel:null,busy:false};
 ICO.akdGuru='<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>';
@@ -40,9 +40,7 @@ function akQueueAdd(k,id){var q=akQueueGet();if(q.indexOf(k+':'+id)<0)q.push(k+'
 async function akRemote(k,o){
  var col=AKC[k],data={jenis:k,sekolah:akSek(o.sekolah),nama:String(o.nama||'').slice(0,200),ts:o.ts||Date.now(),oleh:(S.user&&S.user.id)||'',payload:o.payload};
  try{
-  var db=Cloud.db;
-  if(!o.r){try{await db.createDocument(CFG.DB,col,o.id,data)}catch(e){if(e&&e.code===409)await db.updateDocument(CFG.DB,col,o.id,data);else throw e}}
-  else{try{await db.updateDocument(CFG.DB,col,o.id,data)}catch(e){if(e&&e.code===404)await db.createDocument(CFG.DB,col,o.id,data);else throw e}}
+  await akRepoSimpan(col,o.id,data,!!o.r);
   o.r=1;o.d=0;o.bad=0;o.err='';akSaveLocal();return true;
  }catch(e){
   o.err=((e&&e.code)?e.code+' · ':'')+((e&&e.message)||String(e));
@@ -71,7 +69,7 @@ function akPut(k,o){
 async function akDel(k,id){
  var a=AKD.D[k],i=a.findIndex(function(x){return x.id===id});if(i<0)return;
  var o=a[i];a.splice(i,1);akSaveLocal();
- if(Cloud.on&&o.r){var ok=await Cloud.remove(AKC[k],id);if(!ok){a.push(o);akSaveLocal()}}
+ if(Cloud.on&&o.r){var ok=await akRepoHapus(AKC[k],id);if(!ok){a.push(o);akSaveLocal()}}
 }
 /* Baca hemat: Appwrite menghitung tiap dokumen yang dibaca. Setelah pemuatan penuh, berikutnya hanya dokumen yang berubah sejak
    pembacaan terakhir ($updatedAt server) yang diambil dan digabung ke salinan di perangkat. Pemuatan penuh diulang tiap 6 jam
@@ -86,12 +84,12 @@ async function akBacaInc(col,kinds){
  var punya=kinds.some(function(k){return (AKD.D[k]||[]).some(function(x){return x.r&&!x.d})});
  if(st&&st.since&&punya&&Date.now()-st.full<AK_FULL_MS){
   try{
-   var d=await Cloud.list(col,[Appwrite.Query.greaterThan('$updatedAt',akIncIso(st.since))]);
+   var d=await akRepoDaftar(col,akIncIso(st.since));
    try{localStorage.setItem(key,JSON.stringify({since:akIncMax(d,st.since),full:st.full}))}catch(e){}
    return {full:false,docs:d};
   }catch(e){}
  }
- var all=await Cloud.list(col);
+ var all=await akRepoDaftar(col);
  try{localStorage.setItem(key,JSON.stringify({since:akIncMax(all,''),full:Date.now()}))}catch(e){}
  return {full:true,docs:all};
 }

@@ -143,7 +143,7 @@ Matriks di bawah dibangkitkan ulang dari `appwrite.json` (profil aman CBT) denga
 | `pkl_catat` | - | BTUH | BTUH | ya |
 | `pkl_nilai` | - | BTUH | BTUH | tidak |
 
-**Temuan: `docs-HAK-AKSES.md` sudah usang.** Tabelnya memuat 19 baris dan berbeda dari hasil pembangkit pada 5 baris: `hasil` (Siswa T → -, Guru BTU → T), `lkpd` (sama), `banksoal` (Siswa B → -), `pkl_catat` (Siswa T → -), dan baris `pkl_tugas` belum ada. Teks aturan di bawah tabelnya ("Siswa hanya menambah di `hasil`, `lkpd`, `lkpd_bukti`, `pkl_catat`", dan risiko nilai palsu) juga perlu ditinjau ulang. Nilai siswa kini lewat aksi `nilaiSimpan` di fungsi server. Dokumen itu belum saya ubah.
+**Temuan: `docs-HAK-AKSES.md` sudah usang.** Tabelnya memuat 19 baris dan berbeda dari hasil pembangkit pada 5 baris: `hasil` (Siswa T → -, Guru BTU → T), `lkpd` (sama), `banksoal` (Siswa B → -), `pkl_catat` (Siswa T → -), dan baris `pkl_tugas` belum ada. Teks aturan di bawah tabelnya ("Siswa hanya menambah di `hasil`, `lkpd`, `lkpd_bukti`, `pkl_catat`", dan risiko nilai palsu) juga perlu ditinjau ulang. Nilai siswa kini lewat aksi `nilaiSimpan` di fungsi server. Dokumen itu sudah diperbarui pada 19 Des 2026 (5): tabel dibangkitkan ulang dan teks aturan ditulis ulang.
 
 **Risiko izin yang diterima** (`tools/audit-izin.baseline.json`): `BACA-USERS:pkl` dan `BACA-USERS:pkl_tugas`, artinya semua pengguna login dapat membaca dokumen kedua koleksi itu. Penyempitan per pembimbing dan per sekolah dirancang di `docs-IZIN-PKL.md`; tahap 3-nya (penguncian koleksi) belum dijalankan. Status izin sebenarnya di server tidak bisa saya pastikan dari sini.
 
@@ -199,4 +199,4 @@ Tahap A (fondasi), B (Zod), C (komponen bersama), dan D (Alumni D1 sampai D3) su
 4. Sesudahnya, berurutan dari kecil ke besar: LKPD dan editor, Observasi, Bank soal, dan CBT paling akhir.
 5. Pustaka tambahan hanya bila ada kebutuhan nyata dan satu per satu (aturan acuan).
 
-Keputusan yang diperlukan sebelum E1: (1) memperbarui `docs-HAK-AKSES.md`, (2) memutuskan apakah akses database Akademik dipindah ke repository (seperti `pkl-repo.js`) lebih dulu atau bersamaan dengan E1, (3) menyelesaikan simbol ganda yang menyentuh Akademik (tidak ada di daftar bagian 2).
+Keputusan sebelum E1 (diputuskan dan dikerjakan 19 Des 2026 (5)): (1) `docs-HAK-AKSES.md` diperbarui; (2) akses database Akademik dipindah ke repository lebih dulu (`js/akademik-repo.js`), E1 sesudahnya; (3) simbol ganda yang menyentuh Akademik: satu ditemukan (`AKD`, bentrok dengan `absen-selfie.js`) dan sudah diperbaiki.

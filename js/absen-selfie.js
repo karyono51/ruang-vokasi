@@ -12,7 +12,7 @@ if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
 var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:'',hariN:null,hariErr:''};
-var AKD={keep:{},sibuk:false,hasil:''};/* alat rapikan catatan ganda (admin), lihat aksKelompokGanda */
+var AKG={keep:{},sibuk:false,hasil:''};/* alat rapikan catatan ganda (admin), lihat aksKelompokGanda */
 
 /* ---------- logika murni (diuji di tools/uji-absen-selfie.mjs) ---------- */
 var AKS_HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],AKS_BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -45,7 +45,7 @@ function aksToken(){
  return s+Date.now().toString(36).slice(-8);
 }
 function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1);return b+'laporan.html?t='+encodeURIComponent(tok)}
-window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKD,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
+window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -489,7 +489,7 @@ function aksKelompokGanda(recs,sk){
  });
  return urut.filter(function(k){return g[k].length>1}).map(function(k){
   var L=g[k].slice().sort(function(a,b){return String(a.jam||'').localeCompare(String(b.jam||''))||(a.ts||0)-(b.ts||0)||String(a.id).localeCompare(String(b.id))});
-  var pil=AKD.keep[k],kp=L.filter(function(x){return x.id===pil})[0]||L[0];
+  var pil=AKG.keep[k],kp=L.filter(function(x){return x.id===pil})[0]||L[0];
   return {key:k,sid:L[0].sid,tanggal:L[0].tanggal,tipe:L[0].tipe,recs:L,keep:kp.id,hapus:L.filter(function(x){return x.id!==kp.id})};
  }).sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))||aksNamaSiswa(a.sid).localeCompare(aksNamaSiswa(b.sid),'id')});
 }
@@ -497,7 +497,7 @@ function aksGandaAdmin(){return !!S.user&&typeof actRole==='function'&&actRole()
 function aksKartuGanda(recs){
  if(!aksGandaAdmin()||!Cloud.on)return '';
  var sk=typeof schKode==='function'?schKode():'',G=aksKelompokGanda(recs,sk),n=0;G.forEach(function(k){n+=k.hapus.length});
- if(!G.length&&!AKD.hasil)return '';
+ if(!G.length&&!AKG.hasil)return '';
  if(G.length&&AKS.buka.ganda===undefined)AKS.buka.ganda=true;
  var isi='<div class="note">Siswa, tanggal, dan jenis yang sama tercatat lebih dari sekali. Satu catatan dipertahankan per kelompok (bawaan: yang paling awal); ketuk <b>Pertahankan ini</b> untuk memilih yang lain. Foto selfie di Drive tidak ikut dihapus.</div>'+
   G.slice(0,30).map(function(k){
@@ -507,26 +507,26 @@ function aksKartuGanda(recs){
       '<span class="grow">'+esc(x.jam||'-')+(x.cat?' · '+esc(x.cat):'')+'</span>'+
       (ok?'<span class="pill ok">Dipertahankan</span>':'<span class="pill bad">Akan dihapus</span><button type="button" class="btn small" data-act="aks-gkeep" data-v="'+esc(x.id)+'">Pertahankan ini</button>')+'</div>'}).join('')+'</div>'}).join('')+
   (G.length>30?'<div class="note">Menampilkan 30 kelompok pertama; sisanya ikut terhapus bila diteruskan ('+(G.length-30)+' kelompok lagi).</div>':'')+
-  (G.length?'<button type="button" class="btn danger" data-act="aks-ghapus"'+(AKD.sibuk?' disabled aria-disabled="true"':'')+'>'+(AKD.sibuk?'Menghapus…':'Hapus '+n+' catatan ganda')+'</button>':'')+
-  (AKD.hasil?'<div class="note" role="status">'+esc(AKD.hasil)+'</div>':'');
+  (G.length?'<button type="button" class="btn danger" data-act="aks-ghapus"'+(AKG.sibuk?' disabled aria-disabled="true"':'')+'>'+(AKG.sibuk?'Menghapus…':'Hapus '+n+' catatan ganda')+'</button>':'')+
+  (AKG.hasil?'<div class="note" role="status">'+esc(AKG.hasil)+'</div>':'');
  return aksLipat('ganda','Catatan ganda',G.length?G.length+' kelompok · '+n+' akan dihapus':'tidak ada',isi,false);
 }
 function aksGandaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
 function aksGandaPilih(id){
  var sk=typeof schKode==='function'?schKode():'';
- if(!aksGandaAdmin()||AKD.sibuk)return;
+ if(!aksGandaAdmin()||AKG.sibuk)return;
  var k=aksKelompokGanda(pkList('absenkelas'),sk).filter(function(g){return g.recs.some(function(x){return x.id===id})})[0];
- if(!k)return;AKD.keep[k.key]=id;aksGandaRender();
+ if(!k)return;AKG.keep[k.key]=id;aksGandaRender();
 }
 async function aksGandaHapus(){
  if(!aksGandaAdmin()){toast('Hanya admin yang boleh menghapus catatan ganda.');return}
- if(AKD.sibuk||!Cloud.on)return;
+ if(AKG.sibuk||!Cloud.on)return;
  var sk=typeof schKode==='function'?schKode():'',ids=(aksSetRb(aksRbAktif())||{}).ids||[];
  var recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),G=aksKelompokGanda(recs,sk),n=0;
  G.forEach(function(k){n+=k.hapus.length});
  if(!n){toast('Tidak ada catatan ganda.');return}
  if(typeof uiOk==='function'&&!uiOk('aksghapus'+n+'-'+G.length,'Hapus '+n+' catatan ganda ('+G.length+' kelompok)?\nSatu catatan per kelompok dipertahankan. Penghapusan dari Appwrite tidak bisa dibatalkan; foto selfie di Drive tidak ikut dihapus.',function(){return aksGandaHapus()},{ok:'Hapus',cancel:'Batal',danger:true}))return;
- AKD.sibuk=true;AKD.hasil='Menghapus…';aksGandaRender();
+ AKG.sibuk=true;AKG.hasil='Menghapus…';aksGandaRender();
  var ok=0,gagal=0,tgl={},mgArsip={};
  try{
   for(var i=0;i<G.length;i++)for(var j=0;j<G[i].hapus.length;j++){
@@ -544,10 +544,10 @@ async function aksGandaHapus(){
   /* baca ulang tanggal yang berubah dari server untuk memastikan hasilnya */
   for(var t in tgl)await aksMuatHari(t);
   var sisa=aksKelompokGanda(pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),sk).length;
-  AKD.hasil=ok+' catatan ganda dihapus'+(gagal?', '+gagal+' GAGAL dihapus (cek izin hapus akun admin)':'')+'. '+(sisa?sisa+' kelompok masih ganda.':'Tidak ada ganda yang tersisa.')+(Object.keys(mgArsip).length?' Minggu yang sudah diarsipkan ('+Object.keys(mgArsip).join(', ')+') perlu diarsipkan ulang agar arsip Drive ikut bersih.':'');
-  AKD.keep={};
- }catch(e){AKD.hasil='Hapus berhenti: '+String((e&&e.message)||e)+' ('+ok+' sudah terhapus).'}
- AKD.sibuk=false;aksGandaRender();
+  AKG.hasil=ok+' catatan ganda dihapus'+(gagal?', '+gagal+' GAGAL dihapus (cek izin hapus akun admin)':'')+'. '+(sisa?sisa+' kelompok masih ganda.':'Tidak ada ganda yang tersisa.')+(Object.keys(mgArsip).length?' Minggu yang sudah diarsipkan ('+Object.keys(mgArsip).join(', ')+') perlu diarsipkan ulang agar arsip Drive ikut bersih.':'');
+  AKG.keep={};
+ }catch(e){AKG.hasil='Hapus berhenti: '+String((e&&e.message)||e)+' ('+ok+' sudah terhapus).'}
+ AKG.sibuk=false;aksGandaRender();
 }
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));

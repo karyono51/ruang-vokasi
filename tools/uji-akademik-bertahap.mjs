@@ -28,7 +28,7 @@ const ctx = {
     baca += rows.length; return JSON.parse(JSON.stringify(rows)); } },
 };
 ctx.window = ctx; vm.createContext(ctx);
-vm.runInContext(kode + '\nthis.akLoad=akLoad;', ctx);
+vm.runInContext(fs.readFileSync(path.join(root, 'js/akademik-repo.js'), 'utf8') + '\n' + kode + '\nthis.akLoad=akLoad;', ctx);
 const doc = (id, jenis, t, extra = {}) => Object.assign({ $id: id, $updatedAt: iso(t), payload: JSON.stringify({ jenis, nama: id }) }, extra);
 const T0 = NOW - 5 * 86400000;
 const buat = () => {
