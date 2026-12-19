@@ -107,14 +107,18 @@ const tugas = (id, g, m, k, jp, o = {}) => ({ id, guruId: g, mapelId: m, kelasId
   T('data bersih: ketiga cek baru bernilai OK', [g, b, h].every((_, i) => ['Siswa masuk lebih', 'Tingkat rombel berbeda', 'Anggota rombel yang akunnya'].every((t) => cek(t).n === 0)));
 }
 
-/* 3b. Label wali kelas memuat sekolah rombel (guru lintas sekolah) */
+/* 3b. Label wali kelas hanya dari rombel sekolah yang dibuka */
 {
   const { ctx, AKD } = boot();
   AKD.D.tahun = [tahun('t1', '2026/2027', 'Ganjil', true)];
   AKD.D.kelas = [kelas('k1', 'X TSM-1', 'X', { waliId: 'g1', sekolah: 'MEDINA' }), kelas('k2', 'X TSM-2', 'X', { waliId: 'g2', sekolah: '' })];
-  const h = ctx.akGuruCards();
-  T('wali: label memuat nama sekolah rombel (Wali X TSM-1 · Medina)', /Wali X TSM-1 · Medina/.test(h), h);
-  T('wali: rombel tanpa sekolah tidak diberi akhiran', /Wali X TSM-2<\/span>/.test(h), h);
+  const dibuka = (k) => { ctx.schAkunOk = (o) => { const s = String(o.sekolah || '').toUpperCase(); return (s !== 'DF' && s !== 'MEDINA') || s === k; }; };
+  AKD.D.kelas[1].waliId = 'g1';
+  dibuka('MEDINA'); let h = ctx.akGuruCards();
+  T('wali: sekolah Medina dibuka, rombel Medina dan rombel tanpa sekolah jadi label (tanpa akhiran)', /Wali X TSM-1<\/span>/.test(h) && /Wali X TSM-2<\/span>/.test(h) && !/Wali X TSM-\d ·/.test(h), h);
+  ctx.S.users.forEach((u) => { if (u.roles.includes('guru')) u.sekolah = 'ALL'; });
+  dibuka('DF'); h = ctx.akGuruCards();
+  T('wali: sekolah Darul Fatwa dibuka, rombel Medina tidak memberi label wali', !/Wali X TSM-1/.test(h) && /Wali X TSM-2<\/span>/.test(h), h);
 }
 
 /* 4. Validasi tugas mengajar */

@@ -308,6 +308,7 @@ function akBtn(act,id,label,cls,k){return '<button type="button" class="btn smal
 
 function viewAkd(){
  if(!AKD.loaded&&!AKD.loading)setTimeout(akLoad,0);
+ if((S.tab==='akd-guru'||S.tab==='akd-kelas')&&typeof muatMalas==='function')muatMalas('js/akademik-react.js').catch(function(){}); /* unduh lebih awal */
  var h=akHead(),b;
  if(!AKD.loaded)b='<p class="muted center" style="padding:32px 0">Memuat data akademik…</p>';
  else if(S.tab==='akd-guru')b=viewAkdGuru();
@@ -324,7 +325,7 @@ function akFormTop(){return AKD.form?akFormHtml():''}
 function viewAkdGuru(){
  var L=akGuruList(),h='',ed=akEdit();
  var jp=L.reduce(function(s,u){return s+akJp(u.id)},0),dg=L.filter(function(u){return akTugasGuruAktif(u.id).length}).length;
- h+='<div class="stats"><div class="card"><span class="label">Guru</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Sudah bertugas</span><b class="mono">'+dg+'</b></div><div class="card"><span class="label">Total JP/minggu</span><b class="mono">'+jp+'</b></div></div>';
+ h+='<div id="akd-dasbor"><div class="stats"><div class="card"><span class="label">Guru</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Sudah bertugas</span><b class="mono">'+dg+'</b></div><div class="card"><span class="label">Total JP/minggu</span><b class="mono">'+jp+'</b></div></div></div>';
  h+=akFormTop();
  if(AKD.tg)h+=akTugasHtml(AKD.tg);
  if(!AKD.form&&!AKD.tg){
@@ -338,9 +339,9 @@ function akGuruCards(){
  if(!L.length)return '<p class="muted center">Belum ada guru'+(AKD.q?' yang cocok':'')+(typeof can==='function'&&can('akun')?'. Tambah akun berperan Guru di menu Akun.':'. Akun guru dibuat oleh Admin.')+'</p>';
  return L.map(function(u){
   var p=akProfil(u.id),tg=akTugasGuruAktif(u.id),mp={};tg.forEach(function(t){var m=akById('mapel',t.mapelId);if(m)mp[m.nama]=1});
-  var mk=Object.keys(mp),wali=AKD.D.kelas.filter(function(k){return k.waliId===u.id&&k.aktif!==false});
+  var mk=Object.keys(mp),wali=AKD.D.kelas.filter(function(k){return k.waliId===u.id&&k.aktif!==false&&akOk(k)});
   return '<div class="card"><div class="akd-gh"><span class="akd-av" aria-hidden="true">'+esc(String(u.nama||'?').trim().charAt(0).toUpperCase())+'</span><div class="grow"><b>'+esc(u.nama)+'</b><div class="note">'+esc(u.email||unAngka(u.username))+(p&&p.nip?' · NIP '+esc(p.nip):'')+(p&&p.nuptk?' · NUPTK '+esc(p.nuptk):'')+'</div></div>'+akPill(akSek(u.sekolah)?akSekLabel(u.sekolah):(String(u.sekolah||'').toUpperCase()==='ALL'?'Semua sekolah':'Sekolah belum diatur'),akSek(u.sekolah)||String(u.sekolah||'').toUpperCase()==='ALL'?'':'warn')+'</div>'+
-   '<div class="row">'+akPill(akJp(u.id)+' JP/minggu')+wali.map(function(k){return akPill('Wali '+k.nama+(akSek(k.sekolah)?' · '+akSekLabel(k.sekolah):''),'ok')}).join('')+(p&&p.tugasTambahan?akPill(p.tugasTambahan):'')+'</div>'+
+   '<div class="row">'+akPill(akJp(u.id)+' JP/minggu')+wali.map(function(k){return akPill('Wali '+k.nama,'ok')}).join('')+(p&&p.tugasTambahan?akPill(p.tugasTambahan):'')+'</div>'+
    (mk.length?'<div class="note">'+esc(mk.slice(0,4).join(', '))+(mk.length>4?' dan '+(mk.length-4)+' lainnya':'')+'</div>':'<div class="note">Belum ada tugas mengajar.</div>')+
    '<div class="row">'+akBtn('tugas',u.id,'Tugas mengajar')+(ed?akBtn('profil',u.id,'Ubah profil'):'')+'</div></div>';
  }).join('');
@@ -366,14 +367,19 @@ function akTugasHtml(uid){
 function viewAkdKelas(){
  var ed=akEdit(),h='',kl=akAktif(akKelasAll()),sw=akSiswaAktif(),pet=akAnggotaPeta();
  var tanpa=sw.filter(function(u){return !pet[u.id]}).length;
- h+='<div class="stats"><div class="card"><span class="label">Rombel</span><b class="mono">'+kl.length+'</b></div><div class="card"><span class="label">Siswa aktif</span><b class="mono">'+sw.length+'</b></div><div class="card"><span class="label">Belum ber-rombel</span><b class="mono">'+tanpa+'</b></div></div>';
+ h+='<div id="akd-kdasbor"><div class="stats"><div class="card"><span class="label">Rombel</span><b class="mono">'+kl.length+'</b></div><div class="card"><span class="label">Siswa aktif</span><b class="mono">'+sw.length+'</b></div><div class="card"><span class="label">Belum ber-rombel</span><b class="mono">'+tanpa+'</b></div></div></div>';
  if(AKD.mem)return h+akAnggotaHtml(AKD.mem);
  if(AKD.form)return h+akFormHtml();
  if(ed)h+='<div class="row">'+akBtn('kelas-baru',null,'Tambah rombel','primary')+akBtn('sinkron',null,AKD.busy?'Menyinkronkan…':'Sinkron dari akun')+'</div>';
  h+='<div class="chips">'+['ALL'].concat(AKTK).map(function(c){return '<button type="button" data-akd="tf" data-id="'+c+'" aria-pressed="'+(AKD.tf===c)+'">'+(c==='ALL'?'Semua':'Kelas '+c)+'</button>'}).join('')+'</div>';
- var L=akKelasAll().filter(function(k){return AKD.tf==='ALL'||k.tingkat===AKD.tf});
- if(!L.length)return h+'<p class="muted center">Belum ada rombel. '+(ed?'Ketuk Sinkronkan dari akun untuk membuat rombel awal dari data siswa.':'')+'</p>';
- return h+L.map(function(k){
+ return h+'<div id="akd-rombel">'+akRombelCards()+'</div>';
+}
+function akKelasTampil(){return akKelasAll().filter(function(k){return AKD.tf==='ALL'||k.tingkat===AKD.tf})}
+function akKosongKelas(){return 'Belum ada rombel. '+(akEdit()?'Ketuk Sinkronkan dari akun untuk membuat rombel awal dari data siswa.':'')}
+function akRombelCards(){
+ var ed=akEdit(),L=akKelasTampil();
+ if(!L.length)return '<p class="muted center">'+esc(akKosongKelas())+'</p>';
+ return L.map(function(k){
   var tg=akTugasKelas(k.id),ta=akById('tahun',k.tahunId);
   return '<div class="card"'+(k.aktif===false?' style="opacity:.6"':'')+'><div class="row sb"><b>'+esc(k.nama)+'</b>'+akPill('Kelas '+k.tingkat)+'</div>'+
    '<div class="row">'+akPill(akSekLabel(k.sekolah))+akPill(akSiswaRombel(k).length+' siswa')+(ta?akPill(ta.nama):'')+(k.aktif===false?akPill('Arsip','warn'):'')+'</div>'+
@@ -726,7 +732,45 @@ function akFieldSet(t){
  if(t.dataset.akmulti){var a=o[key]||[];var i=a.indexOf(t.value);if(t.checked&&i<0)a.push(t.value);if(!t.checked&&i>-1)a.splice(i,1);o[key]=AKTK.filter(function(x){return a.indexOf(x)>-1});return}
  o[key]=t.type==='number'?(t.value===''?'':+t.value):t.value;
 }
-function akRerenderList(){var el=document.getElementById('akd-list');if(el)el.innerHTML=S.tab==='akd-guru'?akGuruCards():S.tab==='akd-lkpd'?akLkpdCards():akMapelCards()}
+/* Daftar dan angka ringkasan Guru dan Rombel digambar React-TS (js/akademik-react.js, dimuat malas lewat muatMalas). HTML lama dari
+   akGuruCards() dan akRombelCards() tetap menjadi isi awal dan cadangan bila modul belum atau gagal dimuat (mis. offline pada kunjungan pertama). */
+function akReact(metode,id,data){
+ var el=document.getElementById(id);if(!el)return;
+ if(window.AkademikReact){var d0=data();if(d0)window.AkademikReact[metode](el,d0);return}
+ if(typeof muatMalas!=='function')return;
+ muatMalas('js/akademik-react.js').then(function(){
+  var e2=document.getElementById(id);
+  if(!e2||!window.AkademikReact)return;
+  var d1=data();if(d1)window.AkademikReact[metode](e2,d1);
+ },function(){});
+}
+function akPetaSek(){var o={};Object.keys(SCH_LIST).forEach(function(k){o[k]=SCH_LIST[k].pendek});return o}
+function akAkunGuru(){return akGuruList().map(function(u){return {id:u.id,nama:u.nama,email:u.email||'',kontak:u.email||unAngka(u.username),sekolah:u.sekolah}})}
+function akIsiDaftarGuru(){
+ var l=document.getElementById('akd-list');if(!l)return;
+ if(!window.AkademikReact)l.innerHTML=akGuruCards();
+ akReact('daftarGuru','akd-list',function(){
+  var pr={},ed=akEdit();
+  if(ed)AKD.D.guru.forEach(function(x){pr[x.akunId]={nip:x.nip,nuptk:x.nuptk,tugasTambahan:x.tugasTambahan}});
+  return {d:AKD.D,guru:akAkunGuru(),q:AKD.q,edit:ed,tambahAkun:typeof can==='function'&&can('akun'),sek:akPetaSek(),profil:pr,kelasWali:AKD.D.kelas.filter(akOk)};
+ });
+}
+function akIsiGuru(){
+ akReact('dasborGuru','akd-dasbor',function(){return {d:AKD.D,guru:akAkunGuru()}});
+ akIsiDaftarGuru();
+}
+function akIsiKelas(){
+ akReact('dasborRombel','akd-kdasbor',function(){var sw=akSiswaAktif(),pet=akAnggotaPeta();return {rombel:akAktif(akKelasAll()).length,siswa:sw.length,tanpaRombel:sw.filter(function(u){return !pet[u.id]}).length}});
+ akReact('daftarRombel','akd-rombel',function(){
+  var L=akKelasTampil(),jumlah={},nama={};
+  L.forEach(function(k){jumlah[k.id]=akSiswaRombel(k).length;if(k.waliId)nama[k.waliId]=akNamaUser(k.waliId);akTugasKelas(k.id).forEach(function(t){nama[t.guruId]=akNamaUser(t.guruId)})});
+  return {d:AKD.D,kelas:L,jumlah:jumlah,nama:nama,edit:akEdit(),sek:akPetaSek(),kosong:akKosongKelas()};
+ });
+}
+function akRerenderList(){
+ if(S.tab==='akd-guru'){akIsiDaftarGuru();return}
+ var el=document.getElementById('akd-list');if(el)el.innerHTML=S.tab==='akd-lkpd'?akLkpdCards():akMapelCards();
+}
 document.addEventListener('input',function(e){
  var t=e.target;if(!t||!t.dataset)return;
  if(t.dataset.akd==='q'){AKD.q=t.value;akRerenderList();return}
@@ -827,6 +871,7 @@ viewKatalog=function(){
 var _akRender=render;
 render=function(){
  _akRender.apply(this,arguments);
+ try{if(AKD.loaded&&akOn()){if(document.getElementById('akd-dasbor'))akIsiGuru();if(document.getElementById('akd-kdasbor'))akIsiKelas()}}catch(e){}
  try{
   if(!S.user||!isStaff())return;
   var sb=document.querySelector('.sbody');

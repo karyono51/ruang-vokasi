@@ -1,3 +1,20 @@
+## 19 Des 2026 (9): Label wali difilter sesuai sekolah yang dibuka (menggantikan akhiran sekolah dari butir 7)
+- Keputusan pengguna: di aplikasi Darul Fatwa, rombel milik Medina tidak boleh memunculkan "Wali X TSM-1"; akhiran "· Medina" dihapus lagi. Kini label wali hanya berasal dari rombel yang lolos `akOk` (padanan `schAkunOk`: rombel sekolah yang dibuka, atau rombel tanpa sekolah). Di aplikasi Medina label tampil "Wali X TSM-1" tanpa akhiran.
+- `js/akademik.js` (`akGuruCards`) dan React (`kartuGuru(..., kelasWali)`, prop `kelasWali` di `DaftarGuru`) memakai aturan yang sama; JP dan tugas mengajar tidak diubah (tetap dihitung dari semua rombel).
+- Uji: `uji-akademik` 3b (Medina dibuka, DF dibuka), `uji-akademik-react` (kelasWali tersaring), Vitest 100/100 (perbandingan React dengan HTML lama untuk kedua sekolah); `uji-semua` 124/124; tsc, lint, build bersih; empat bundel lama tetap identik. Bundel `akademik-react.js` dibangun ulang.
+- Catatan: butir 7 dan 8 di atas menyebut akhiran sekolah; itu diganti oleh butir ini.
+
+## 19 Des 2026 (8): E2 Akademik: daftar dan dasbor Guru dan Rombel lewat bundel malas
+Sesuai acuan Ruang Vokasi, tahap migrasi E2. Perilaku lama dijaga; pola sama dengan D2 Alumni.
+- **Terpasang di layar:** tab Guru (tiga angka ringkasan dan kartu guru, termasuk pencarian) dan tab Kelas (tiga angka dan kartu rombel, termasuk saringan tingkat) kini digambar React-TS lewat `js/akademik-react.js` (global `AkademikReact`), dimuat malas oleh `js/akademik.js`. Tab Siswa, Mapel, Peta LKPD, Tata kelola, formulir, dan simpan tetap JavaScript.
+- **Berkas baru:** `react/src/features/akademik/Guru.tsx`, `Rombel.tsx`, penambahan di `inti.ts` (`ringkasGuru`, `saringGuru`, `kartuGuru`, `kartuRombel`, `sekLabel`), `react/src/app/main-akademik.tsx`, `react/vite.akademik.config.ts`; `npm run build` menjalankan bundel kelima.
+- **Perubahan di `js/akademik.js`:** `akReact` (muat malas, cadangan bila modul gagal), penampung `#akd-dasbor`, `#akd-list`, `#akd-kdasbor`, `#akd-rombel`; HTML lama tetap menjadi isi awal dan cadangan (offline kunjungan pertama); daftar rombel dipisah ke `akRombelCards`; `akRerenderList` memanggil React untuk tab Guru; kait `render()` menggambar ulang; modul diunduh lebih awal saat menu dibuka. Data diberikan mentah; penghitungan JP, tugas berlaku, dan label di `inti.ts`.
+- **Label wali** ("Wali X TSM-1 · Medina", butir 7) ikut di React; rombel tanpa sekolah tanpa akhiran.
+- **Pendaftaran:** `index.html` (muat-malas, hash 328da207), cache offline lewat `tools/rilis.mjs`, CI `pages.yml` ikut membandingkan hasil build `akademik-react.js`. Bundel ±199 KB (React ikut di bundel, sama seperti Alumni); hanya diunduh saat menu Akademik dibuka.
+- **Uji, dijalankan sungguhan di lingkungan terpisah (npm ci):** `tsc --noEmit` bersih; `eslint` bersih; Vitest 100 dari 100 (baru `tampil.test.tsx`: 13 uji perbandingan teks dan tombol React dengan `akGuruCards`/`akRombelCards` lama untuk peran admin dan guru, pencarian, tingkat, kosong, escape teks); `npm run build` lolos dan empat bundel lama identik byte-per-byte dengan sebelumnya; `tools/uji-akademik-react.mjs` baru (wiring, modul gagal, pencarian, peran guru, render); `uji-semua` 124 dari 124; `periksa`, `rilis --cek`, `audit-izin` bersih. Uji terbukti menangkap selisih: menghapus akhiran sekolah dari label wali di React membuat 4 uji gagal.
+- **Belum:** tampilan di HP belum dilihat di layar; Playwright tidak ada. Cek setelah dipasang: tab Guru dan Kelas tampil sama seperti sebelumnya, pencarian guru jalan, tombol Tugas mengajar, Ubah profil, Daftar siswa, Atur anggota tetap membuka layarnya.
+- Berikutnya (usulan): E3, isian formulir (rombel, tugas mengajar, profil); simpan tetap di JavaScript.
+
 ## 19 Des 2026 (7): Label wali kelas di kartu guru memuat nama sekolah
 Perbaikan kecil sebelum E2 (sesuai acuan Ruang Vokasi, perilaku lama dijaga).
 - Masalah: di daftar Guru (Akademik), pil wali hanya berbunyi "Wali X TSM-1". Untuk guru yang mengajar di dua sekolah (akun Karyono, S.T., cakupan Semua sekolah) tidak jelas rombel itu milik sekolah mana; padahal wali kelasnya di SMK Medina.

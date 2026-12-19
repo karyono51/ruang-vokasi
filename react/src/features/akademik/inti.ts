@@ -154,3 +154,62 @@ export const daun = (mapel: readonly Rekaman[], m: Rekaman): boolean => !mapel.s
 /** Kata kunci pendek (3 huruf atau kurang) harus kata utuh, yang lebih panjang cocok pada awal kata. `t` sudah dibungkus spasi (akKataCocok). */
 export const kataCocok = (t: string, k: string): boolean => (k.length <= 3 ? t.indexOf(' ' + k + ' ') > -1 : t.indexOf(' ' + k) > -1);
 export const norm = (s: unknown): string => teks(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- Tampilan daftar dan dasbor (E2) ---------- */
+/** Akun yang tampil di kartu guru. `kontak` = email, atau angka username bila email kosong (disiapkan js/akademik.js). */
+export type AkunGuru = { id: string; nama: string; email?: string; kontak: string; sekolah?: string };
+export type ProfilSdm = { nip?: string; nuptk?: string; tugasTambahan?: string };
+/** Kode sekolah ke nama pendek, mis. { DF: 'Darul Fatwa', MEDINA: 'Medina' } (padanan SCH_LIST[k].pendek). */
+export type PetaSekolah = Record<string, string>;
+
+const kode = (v: unknown): string => teks(v).toUpperCase();
+/** Kode sekolah yang dikenal, atau '' (akSek). */
+export const sekKode = (peta: PetaSekolah, v: unknown): string => (peta[kode(v)] ? kode(v) : '');
+/** Nama pendek sekolah; 'Semua sekolah' bila kosong atau tak dikenal (akSekLabel). */
+export const sekLabel = (peta: PetaSekolah, v: unknown): string => (sekKode(peta, v) ? peta[kode(v)] : 'Semua sekolah');
+
+export type KartuGuru = {
+  id: string; nama: string; kontak: string; sekolah: string; sekolahNada: 'dasar' | 'warn';
+  jp: number; wali: string[]; tambahan: string; mapel: string; adaTugas: boolean;
+};
+/** Ringkasan tiga angka di atas daftar guru: jumlah guru, yang sudah bertugas, total JP/minggu. */
+export function ringkasGuru(d: Pick<Data, 'tugas' | 'kelas' | 'tahun'>, guru: readonly AkunGuru[]): { guru: number; bertugas: number; jp: number } {
+  return {
+    guru: guru.length,
+    bertugas: guru.filter((u) => tugasGuruAktif(d, u.id).length).length,
+    jp: guru.reduce((s, u) => s + jp(d, u.id), 0),
+  };
+}
+/** Penyaring pencarian guru: nama atau email, huruf kecil dan tanda baca diabaikan. */
+export function saringGuru(guru: readonly AkunGuru[], q: string): AkunGuru[] {
+  const k = norm(q);
+  return guru.filter((u) => !k || norm(u.nama + ' ' + (u.email || '')).indexOf(k) > -1);
+}
+/** Isi satu kartu guru. `kelasWali` = rombel yang boleh dipakai untuk label wali (sudah disaring ke sekolah yang sedang dibuka, padanan akOk); bawaan semua rombel. */
+export function kartuGuru(d: Data, u: AkunGuru, profil: ProfilSdm | null, sek: PetaSekolah, kelasWali: readonly Rekaman[] = d.kelas): KartuGuru {
+  const tg = tugasGuruAktif(d, u.id), nm: string[] = [];
+  tg.forEach((t) => { const m = cariId(d.mapel, t.mapelId); if (m) { const n = teks(m.nama); if (nm.indexOf(n) < 0) nm.push(n); } });
+  const dikenal = !!sekKode(sek, u.sekolah), semua = kode(u.sekolah) === 'ALL';
+  const wali = kelasWali.filter((k) => k.waliId === u.id && k.aktif !== false).map((k) => 'Wali ' + teks(k.nama));
+  return {
+    id: u.id, nama: u.nama,
+    kontak: u.kontak + (profil && profil.nip ? ' · NIP ' + profil.nip : '') + (profil && profil.nuptk ? ' · NUPTK ' + profil.nuptk : ''),
+    sekolah: dikenal ? sekLabel(sek, u.sekolah) : semua ? 'Semua sekolah' : 'Sekolah belum diatur',
+    sekolahNada: dikenal || semua ? 'dasar' : 'warn',
+    jp: jp(d, u.id), wali, tambahan: profil && profil.tugasTambahan ? teks(profil.tugasTambahan) : '',
+    mapel: nm.slice(0, 4).join(', ') + (nm.length > 4 ? ' dan ' + (nm.length - 4) + ' lainnya' : ''), adaTugas: nm.length > 0,
+  };
+}
+
+export type KartuRombel = {
+  id: string; nama: string; tingkat: string; sekolah: string; siswa: number; tahun: string; arsip: boolean; wali: string; tugas: string;
+};
+/** Isi satu kartu rombel. `nama` memetakan id akun ke nama (js/akademik.js memberi '(akun tidak ditemukan)' bila tak ada). */
+export function kartuRombel(d: Data, k: Rekaman, jumlahSiswa: number, nama: Record<string, string>, sek: PetaSekolah): KartuRombel {
+  const tg = tugasKelas(d.tugas, k.id), ta = cariId(d.tahun, k.tahunId), nmAkun = (id: unknown): string => nama[teks(id)] || '(akun tidak ditemukan)';
+  return {
+    id: k.id, nama: teks(k.nama), tingkat: teks(k.tingkat), sekolah: sekLabel(sek, k.sekolah), siswa: jumlahSiswa, tahun: ta ? teks(ta.nama) : '', arsip: k.aktif === false,
+    wali: k.waliId ? nmAkun(k.waliId) : 'belum ditetapkan',
+    tugas: tg.length ? tg.slice(0, 5).map((t) => { const m = cariId(d.mapel, t.mapelId); return (m ? teks(m.nama) : '?') + ' (' + nmAkun(t.guruId) + ')'; }).join('; ') + (tg.length > 5 ? ' dan ' + (tg.length - 5) + ' lainnya' : '') : '',
+  };
+}
