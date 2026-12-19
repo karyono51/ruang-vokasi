@@ -106,3 +106,11 @@ main .tiles.n7 .tile:last-child{grid-column:auto;flex-direction:column}
 /* Rekap nilai UKK: tabel satu kelas utuh (No, NIS, Nama Lengkap, Kelas, nilai tiap lembar) */
 .obr-st{min-width:640px}.obr-st td{white-space:nowrap}.obr-st th.obr-tx,.obr-st td.obr-tx{text-align:left}.obr-st td.obr-tx{font-weight:400}
 .obr-st tbody th{font-weight:600;white-space:normal;min-width:140px}.obr-st tr.obr-kosong{opacity:.8}
+
+/* PKL dan kaki halaman di HP sempit (360 px): kaki halaman turun ke dua baris, pill panjang boleh membungkus */
+@media(max-width:420px){
+ footer.school{flex-wrap:wrap;white-space:normal;row-gap:2px;padding:12px 10px;font-size:12px;overflow:visible}
+ footer.school span{flex:0 0 100%;white-space:normal;text-align:center}
+ footer.school i{display:none}
+}
+.card .pill,.note .pill{max-width:100%;white-space:normal;text-align:left}

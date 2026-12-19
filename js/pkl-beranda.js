@@ -19,14 +19,15 @@ function pkbPesanSaya(){
  var me=S.user.id;
  return pkList('info').filter(function(x){return x.sid===me}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
 }
+function pkbTgl(s){return s?pkTglRingkas(s):''}
 function pkbSiswaData(){
  var me=S.user,tg=pkTugasSiswa(me.id),tp=tg&&pkById('tempat',tg.tempatId),P=pkbPesanSaya(),lastRead=pkbBaca(),
   J=pkList('jurnal').filter(function(x){return x.sid===me.id&&x.cat}).sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))||(b.ts||0)-(a.ts||0)}).slice(0,3),
   mg=(tg&&typeof pkmgNomor==='function')?'Minggu ke-'+pkmgNomor(me.id,pkmgSenin(pkToday())):'';
  return {peran:'siswa',ditempatkan:!!tg,ringkas:tg?[mg,tp?tp.nama:''].filter(Boolean).join(' · '):'',
-  pesan:P.slice(0,10).map(function(x){return {id:x.id,judul:x.judul||'',isi:x.isi||'',dari:x.dariNama||'Pembimbing',tanggal:x.tanggal||'',penting:!!x.penting,baru:(x.ts||0)>lastRead}}),
+  pesan:P.slice(0,10).map(function(x){return {id:x.id,judul:x.judul||'',isi:x.isi||'',dari:x.dariNama||'Pembimbing',tanggal:pkbTgl(x.tanggal),penting:!!x.penting,baru:(x.ts||0)>lastRead}}),
   baru:P.filter(function(x){return (x.ts||0)>lastRead}).length,
-  catatan:J.map(function(j){return {tanggal:j.tanggal||'',cat:j.cat||'',dari:j.diberi||''}})};
+  catatan:J.map(function(j){return {tanggal:pkbTgl(j.tanggal),cat:j.cat||'',dari:j.diberi||''}})};
 }
 /* Pesan dianggap terbaca setelah Beranda tampil beberapa detik; label "Baru" hilang pada tampilan berikutnya. */
 function pkbSiswaTandai(){
@@ -78,11 +79,11 @@ function pkbStafData(){
  if(telat.length)P.push({kunci:'monitor',teks:telat.length+' tempat PKL perlu dimonitor (lebih dari 30 hari)',tab:'kunjungan'});
  var me=S.user.id,adm=actRole()==='admin',grup={};
  pkList('info').filter(function(x){return adm||x.dari===me}).forEach(function(x){
-  var k=x.grup||x.id,e=grup[k]||(grup[k]={grup:k,judul:x.judul||'',untuk:x.untuk||'',tanggal:x.tanggal||'',penting:!!x.penting,jml:0,ts:x.ts||0});
+  var k=x.grup||x.id,e=grup[k]||(grup[k]={grup:k,judul:x.judul||'',untuk:x.untuk||'',tanggal:pkbTgl(x.tanggal),penting:!!x.penting,jml:0,ts:x.ts||0});
   e.jml++;if((x.ts||0)>e.ts)e.ts=x.ts||0;
  });
  var T=Object.keys(grup).map(function(k){return grup[k]}).sort(function(a,b){return b.ts-a.ts}).slice(0,8);
- return {peran:'staf',tanggal:tgl,boleh:!isLihat(),
+ return {peran:'staf',tanggal:pkbTgl(tgl),boleh:!isLihat(),
   ringkas:{siswa:baris.length,hadir:baris.filter(function(r){return r.status==='Hadir'}).length,belum:belum.length,menunggu:menunggu.length,kendala:kendala.length},
   perhatian:P,baris:baris.slice(0,PKB.maks),sisa:Math.max(0,baris.length-PKB.maks),terkirim:T,
   kosong:pkHanyaBimbingan()?'Anda belum membimbing siswa. Minta Admin atau Wakasek Hubin menetapkan siswa bimbingan Anda.':'Belum ada siswa PKL aktif.'};

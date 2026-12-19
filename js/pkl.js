@@ -886,7 +886,7 @@ function pkTempatData(){
   return {id:t.id,nama:t.nama||'',bidang:t.bidang||'',alamat:[t.alamat,t.kota].filter(Boolean).join(', '),instruktur:t.instruktur||'',instrTelp:String(t.instrTelp||''),jam:t.jam||'',
    hari:(PK_HARI.filter(function(x){return x[0]===(t.hari||'12345')})[0]||PK_HARI[0])[1],pks:pkPksStatus(t),jumlah:n+(t.kuota?'/'+t.kuota:'')+' siswa',
    info:[t.pks&&'PKS sekolah: '+t.pks,t.pksMitra&&'PKS mitra: '+t.pksMitra,t.pksSelesai&&'berlaku s.d. '+t.pksSelesai].filter(Boolean).join(' · '),fasilitas:t.fasilitas||'',
-   monitor:k?'Monitoring terakhir '+k.tanggal+' ('+h+' hari lalu)':'Belum pernah dimonitor',perluMonitor:!!(nj&&(h==null||h>30)),
+   monitor:k?'Monitoring terakhir '+pkTglRingkas(k.tanggal)+' ('+h+' hari lalu)':'Belum pernah dimonitor',perluMonitor:!!(nj&&(h==null||h>30)),
    koord:!!(t.lat&&t.lng),bolehIsi:!isLihat(),isi:(PK.kq&&PK.kq[t.id])||'',surat:!!t.pksFile,aksi:pkAksi('tempat',t.id)};
  })};
 }
@@ -970,7 +970,7 @@ function pkUjiBuat(){
 function pkJurnalData(){
  var L=PK._jurnal||{J:[],kosong:''};
  return {kosong:L.kosong,jurnal:L.J.map(function(j){
-  return {id:j.id,tanggal:j.tanggal||'',unit:j.unit||'',nama:j.nama||'',uraian:j.uraian||'',kendala:j.kendala||'',cat:j.cat||'',diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',terkirim:!!j.r,foto:pkThumb(j)};
+  return {id:j.id,tanggal:j.tanggal?pkTglRingkas(j.tanggal):'',unit:j.unit||'',nama:j.nama||'',uraian:j.uraian||'',kendala:j.kendala||'',cat:j.cat||'',diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',terkirim:!!j.r,foto:pkThumb(j)};
  })};
 }
 function pkTabJurnal(){
@@ -981,7 +981,7 @@ function pkTabJurnal(){
 function pkKunjunganData(){
  var L=PK._kunjungan||{K:[],kosong:''};
  return {kosong:L.kosong,kunjungan:L.K.map(function(k){var gu=k.guruId&&pkUser(k.guruId);
-  return {id:k.id,tanggal:k.tanggal||'',tempat:pkTempatNama(k.tempatId),daring:k.mode==='daring',guru:gu?gu.nama:(k.guruNama||'-'),temuan:k.temuan||'',tindak:k.tindak||'',aksi:pkAksi('kunjungan',k.id)};
+  return {id:k.id,tanggal:k.tanggal?pkTglRingkas(k.tanggal):'',tempat:pkTempatNama(k.tempatId),daring:k.mode==='daring',guru:gu?gu.nama:(k.guruNama||'-'),temuan:k.temuan||'',tindak:k.tindak||'',aksi:pkAksi('kunjungan',k.id)};
  })};
 }
 function pkTabKunjungan(){

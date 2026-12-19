@@ -23,6 +23,7 @@ const c = {
 };
 vm.createContext(c);
 vm.runInContext(potong('function pkIso(', 'function pkRekap('), c);
+vm.runInContext(potong('function pkTglRingkas(', 'function pkPeriodeTeks('), c);
 vm.runInContext(src('pkl-beranda.js'), c);
 
 console.log('Pesan pembimbing -> siswa');
@@ -42,6 +43,7 @@ const sd = c.pkbSiswaData();
 T('siswa hanya melihat pesan untuk dirinya; ditandai Baru sebelum dibaca; penting terbawa', sd.pesan.length === 1 && sd.pesan[0].judul === 'Jadwal' && sd.pesan[0].baru && sd.pesan[0].penting && sd.baru === 1);
 c.pkbTandaiBaca(5000); T('setelah ditandai dibaca, tidak ada pesan baru', c.pkbSiswaData().baru === 0 && !c.pkbSiswaData().pesan[0].baru);
 D.jurnal = [{ id: 'j1', sid: 's1', tanggal: '2027-01-13', unit: 'Mesin', uraian: 'x', cat: 'Rapi', diberi: 'Pak Ins', ts: 1 }]; T('catatan terbaru dari jurnal tampil', c.pkbSiswaData().catatan[0].cat === 'Rapi');
+T('tanggal catatan jurnal tampil ringkas, bukan ISO', c.pkbSiswaData().catatan[0].tanggal === '13 Jan 2027');
 uid_ = 's3'; T('siswa tanpa pesan: daftar kosong', c.pkbSiswaData().pesan.length === 0);
 
 console.log('Beranda pembimbing');
@@ -50,6 +52,7 @@ D.absen = [{ sid: 's1', tanggal: '2027-01-14', tipe: 'masuk' }];
 const st = c.pkbStafData();
 T('hanya siswa bimbingan (2), 1 hadir, 1 belum absen', st.ringkas.siswa === 2 && st.ringkas.hadir === 1 && st.ringkas.belum === 1, JSON.stringify(st.ringkas));
 T('kendala belum dijawab muncul pertama di Perlu perhatian, memuat ID jurnal; kendala siswa guru lain tidak bocor', st.perhatian[0].kunci === 'kendala' && st.perhatian[0].item[0].id === 'j2' && !JSON.stringify(st).includes('rahasia'));
+T('judul Beranda PKL pembimbing memakai tanggal ringkas', st.tanggal === '14 Jan 2027', st.tanggal);
 T('yang belum absen diurutkan paling atas', st.baris[0].status === 'Belum absen' && st.baris[0].nama === 'Budi');
 T('pesan terkirim dikelompokkan per grup dengan jumlah penerima', st.terkirim.length === 2 && st.terkirim.some((t) => t.judul === 'Jadwal' && t.jml === 2 && t.untuk === 'Semua siswa bimbingan'));
 D.jurnal[0].cat = 'Ganti kampas'; T('kendala yang sudah dijawab (ada catatan) hilang dari Perlu perhatian', c.pkbStafData().ringkas.kendala === 0);

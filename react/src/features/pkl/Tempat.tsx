@@ -26,11 +26,12 @@ export default function Tempat({ tempat, kosong }: DataTempat) {
       <div className="note">
         {t.info}{t.fasilitas && <><br />Fasilitas: {t.fasilitas}</>}
         <br />{t.monitor} {t.perluMonitor && <Pil c="warn" t="Perlu monitoring" />}
-        {' · '}{t.koord ? <Pil c="plain" t="Koordinat terisi" /> : <Pil c="warn" t="Koordinat belum diisi: lokasi absen tidak bisa dicek" />}
+        {' · '}{t.koord ? <Pil c="plain" t="Koordinat terisi" /> : <Pil c="warn" t="Koordinat belum diisi" />}
+        {!t.koord && <><br /><span className="muted">{t.bolehIsi ? 'Tempel koordinat atau tautan Google Maps. Tanpa koordinat, lokasi absen tidak bisa dicek.' : 'Tanpa koordinat, lokasi absen tidak bisa dicek.'}</span></>}
         {!t.koord && t.bolehIsi && (
           <div className="btn-row">
             <input type="text" autoComplete="off" data-pkkoord={t.id} defaultValue={t.isi} className="grow"
-              placeholder="Tempel koordinat atau tautan Google Maps" aria-label={'Koordinat ' + t.nama} />
+              placeholder="-6.9175, 107.6191" aria-label={'Koordinat ' + t.nama} />
             <TombolAksi kecil nada="utama" data-act="pkl-koord-simpan" data-v={t.id}>Simpan</TombolAksi>
           </div>
         )}

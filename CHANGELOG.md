@@ -1,3 +1,11 @@
+## 19 Des 2026: Perapihan tampilan PKL di HP 360 px (hasil cek menu PKL sebagai admin)
+- **Kaki halaman**: di lebar sampai 420 px, "© 2026 nama sekolah" dan "supported by @pakar1501" turun menjadi dua baris rata tengah (sebelumnya satu baris yang terpotong di kiri dan kanan kapsul). Aturan di `css/rapi.css`.
+- **Pill panjang**: pill di dalam kartu dan catatan boleh membungkus bila lebih lebar dari kartu. Pill "Koordinat belum diisi" dipendekkan; penjelasan "Tanpa koordinat, lokasi absen tidak bisa dicek" pindah ke baris teks di bawahnya.
+- **Isian koordinat**: placeholder diganti contoh format (`-6.9175, 107.6191`) supaya tidak terpotong; petunjuk "Tempel koordinat atau tautan Google Maps" tampil sebagai teks di atas isian. `Tempat.tsx`, bundel `js/pkl-peta-react.js` dibangun ulang.
+- **Tanggal**: judul Beranda PKL pembimbing, "Monitoring terakhir", baris daftar Monitoring, tanggal jurnal di daftar, serta tanggal pesan dan catatan di Beranda PKL kini berformat "19 Des 2026" (sebelumnya 2026-12-19). Data tersimpan tidak berubah.
+- Uji: `uji-pkl-beranda` menambah pernyataan format tanggal; `uji-semua` 122 dari 122, Vitest 68, lint dan build React bersih. Tampilan 360 px belum saya lihat di layar (tidak ada peramban di lingkungan ini); cek di HP setelah deploy.
+- Belum dikerjakan (menunggu keputusan): saringan Tempat dan Penempatan dijadikan satu lipatan "Saring" (butir 4), dan enam kartu ringkasan hanya di Beranda (butir 5).
+
 ## 18 Des 2026 (6): Akun contoh satu aturan, tersembunyi dari semua rekap, dengan kartu admin
 Siswa XdF, XIdF, XIIdF, XmD, XImD, XIImD (dan Siswa, Siswa X/XI/XII, Siswa 1) tidak lagi bocor ke rekap kelas, hitungan "Semua", rata-rata, sebaran kompetensi, daftar hadir, ekspor, dan jumlah anggota rombel.
 - **Satu sumber aturan**: `js/akun-contoh.js` (`akunContoh`, `akunTampil`, `akunHitung`, `akunContohHasil`). Salinan lama di `pkl.js` dan `observasi-ukk.js` kini memanggilnya. Penanda tegas per akun (peta di perangkat admin) menang atas tebakan nama; tidak ada kolom baru di Appwrite.
