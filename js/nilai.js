@@ -1,6 +1,6 @@
 /* nilai.js: impor nilai dari Excel (xlsx/xls/csv), template nilai */
-var HN={};
-(function(){var H={tanggal:['tanggal','date','waktu'],kelas:['kelas','class'],siswa:['siswa','namasiswa','nama'],unit:['kodeunit','kode','unit','unitpraktik','judul'],skor:['skor','nilai','score'],status:['status','kompetensi'],tipe:['jenis','tipe'],penilai:['penilai'],catatan:['catatan']};Object.keys(H).forEach(function(c){H[c].forEach(function(a){HN[a]=c})})})();
+var HN_KOLOM={};
+(function(){var H={tanggal:['tanggal','date','waktu'],kelas:['kelas','class'],siswa:['siswa','namasiswa','nama'],unit:['kodeunit','kode','unit','unitpraktik','judul'],skor:['skor','nilai','score'],status:['status','kompetensi'],tipe:['jenis','tipe'],penilai:['penilai'],catatan:['catatan']};Object.keys(H).forEach(function(c){H[c].forEach(function(a){HN_KOLOM[a]=c})})})();
 function parseTgl(v){
  v=String(v==null?'':v).trim();if(!v)return Date.now();
  var m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3],12).getTime();
@@ -21,7 +21,7 @@ async function parseNilai(f){
  var ok=[],err=[],dup=0,noacc=0,seen={};
  raw.forEach(function(r0,i){
   var line=i+2,r={},any=false;
-  Object.keys(r0).forEach(function(k){var c=HN[String(k).toLowerCase().replace(/[^a-z0-9]/g,'')],v=String(r0[k]).trim();if(v)any=true;if(c&&!(c in r&&!v))r[c]=v});
+  Object.keys(r0).forEach(function(k){var c=HN_KOLOM[String(k).toLowerCase().replace(/[^a-z0-9]/g,'')],v=String(r0[k]).trim();if(v)any=true;if(c&&!(c in r&&!v))r[c]=v});
   if(!any)return;
   function bad(m){err.push({line:line,msg:m})}
   var siswa=(r.siswa||'').trim();if(!siswa)return bad('Nama siswa kosong');

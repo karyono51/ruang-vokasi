@@ -45,7 +45,7 @@ Aplikasi memuat 148 skrip lokal berurutan dari `index.html` (ditambah SDK Appwri
 - 15 dari 146 berkas tidak memakai simbol berkas lain.
 - Inti yang menjadi titik tumpu: `core.js` (objek `Cloud`, `S`, `actRole`, `can`, `isStaff`), lalu `sekolah.js`, `dialog.js`, `data.js`, `lkpd.js`.
 
-Simbol ganda (urutan `<script>` menentukan versi yang menang; sebagian disengaja sebagai pembungkus, mis. `neon-admin.js` membungkus `bsCbtRingkas`, tetapi tiap kasus belum saya periksa satu per satu):
+Simbol ganda (urutan `<script>` menentukan versi yang menang). **Sudah diperiksa satu per satu 19 Des 2026 (12), lihat CHANGELOG:** dari 26 simbol ini 20 pembungkus sengaja, 3 bukan bentrokan, 2 penggantian penuh, 1 salinan mati (`lkListView`). Yang rusak sungguhan justru tidak ada di tabel: `HN` (memutus Impor nilai, sudah diperbaiki) dan `PKB` (dirapikan). Dijaga oleh `tools/uji-simbol-ganda.mjs`:
 
 | Simbol | Didefinisikan di |
 |---|---|

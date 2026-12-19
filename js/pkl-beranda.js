@@ -7,7 +7,7 @@
      pembimbing sampai dijawab lewat Catatan jurnal.
    BATAS: koleksi `pkl` dapat dibaca semua pengguna login (lihat docs-PKL.md), jadi isi pesan bukan rahasia; formulir pesan memperingatkan agar tidak memuat data pribadi.
    Memakai pkl.js (pkList, pkListSaya, pkTugasSiswa, pkById, pkUser, pkNm, pkTempatNama, pkPut, pkDel, PK, S, uid, isStaff, isLihat) dan pkl-mingguan.js (kartu cetak, opsional). */
-var PKB={t:0,maks:40};
+var PKBR={t:0,maks:40};
 var PKB_BACA='tbsm-pkl-baca.';
 
 /* ---------- Penyimpanan kecil di perangkat ---------- */
@@ -31,8 +31,8 @@ function pkbSiswaData(){
 }
 /* Pesan dianggap terbaca setelah Beranda tampil beberapa detik; label "Baru" hilang pada tampilan berikutnya. */
 function pkbSiswaTandai(){
- clearTimeout(PKB.t);
- PKB.t=setTimeout(function(){
+ clearTimeout(PKBR.t);
+ PKBR.t=setTimeout(function(){
   if(!S.user||S.tab!=='pkl')return;
   var m=0;pkbPesanSaya().forEach(function(x){if((x.ts||0)>m)m=x.ts||0});
   if(m>pkbBaca())pkbTandaiBaca(m);
@@ -85,7 +85,7 @@ function pkbStafData(){
  var T=Object.keys(grup).map(function(k){return grup[k]}).sort(function(a,b){return b.ts-a.ts}).slice(0,8);
  return {peran:'staf',tanggal:pkbTgl(tgl),boleh:!isLihat(),
   ringkas:{siswa:baris.length,hadir:baris.filter(function(r){return r.status==='Hadir'}).length,belum:belum.length,menunggu:menunggu.length,kendala:kendala.length},
-  perhatian:P,baris:baris.slice(0,PKB.maks),sisa:Math.max(0,baris.length-PKB.maks),terkirim:T,
+  perhatian:P,baris:baris.slice(0,PKBR.maks),sisa:Math.max(0,baris.length-PKBR.maks),terkirim:T,
   kosong:pkHanyaBimbingan()?'Anda belum membimbing siswa. Minta Admin atau Wakasek Hubin menetapkan siswa bimbingan Anda.':'Belum ada siswa PKL aktif.'};
 }
 function pkbPotong(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s}
