@@ -551,6 +551,14 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     y.PK.tab = 'setelan'; const v = y.viewPkl();
     const sd = y.pkSetelanData(), tsx = fs.readFileSync(new URL('../react/src/features/pkl/Setelan.tsx', import.meta.url), 'utf8');
     T('tampilan pengaturan: zona, foto wajib per item, daftar tempat', /pk-r-setelan/.test(v) && sd.tolak && sd.daftar && sd.foto.some((x) => x[0] === 'jurnal') && sd.foto.some((x) => x[0] === 'masuk' && x[2]) && /kunci="tolak"/.test(tsx) && /data-pksetf=\{k\}/.test(tsx) && /kunci="daftar"/.test(tsx));
+    {
+      const tabAsal = y.PK.tab, hasil = {};
+      ['beranda', 'tempat', 'tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap'].forEach((k) => { y.PK.tab = k; hasil[k] = y.viewPkl(); });
+      y.PK.tab = tabAsal;
+      T('ringkasan: enam kartu hanya di Beranda, tidak diulang di tab lain', /pk-r-ringkas/.test(hasil.beranda) && Object.keys(hasil).filter((k) => k !== 'beranda').every((k) => !/pk-r-ringkas/.test(hasil[k])), Object.keys(hasil).filter((k) => /pk-r-ringkas/.test(hasil[k])));
+      const iM = hasil.beranda.indexOf('pk-menu'), iR = hasil.beranda.indexOf('pk-r-ringkas'), iB = hasil.beranda.indexOf('pk-r-beranda');
+      T('ringkasan: di Beranda kartu langsung di bawah menu tab, sebelum isi beranda', iM > -1 && iR > iM && (iB === -1 || iR < iB), [iM, iR, iB]);
+    }
     const rk = y.pkRingkasData().kartu; T('ringkasan PKL: enam kartu angka', rk.flat().length === 6 && rk.flat().every((k) => typeof k[1] === 'string'));
     {
       const z = boot({ peran: 'admin', me: USERS[3], cloud: true }).ctx;

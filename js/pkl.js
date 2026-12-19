@@ -843,7 +843,7 @@ function pkStaffView(){
  if(PK.tab==='setelan'&&actRole()!=='admin')PK.tab='tempat';
  try{sessionStorage.setItem('pkTab',PK.tab)}catch(e){}
  var f={beranda:function(){return typeof pkTabBeranda==='function'?pkTabBeranda():''},tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
- return pkReact('menu','pk-menu',pkMenuData)+f()+pkRingkas();
+ return pkReact('menu','pk-menu',pkMenuData)+(PK.tab==='beranda'?pkRingkas():'')+f();
 }
 /* Guru hanya melihat bengkel yang dibimbingnya (ada penempatan siswa atas namanya) dan bengkel yang ia tambahkan sendiri. Admin melihat semua. */
 function pkTempatSaya(){

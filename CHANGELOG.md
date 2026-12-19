@@ -1,3 +1,9 @@
+## 19 Des 2026 (3): Enam kartu ringkasan PKL hanya di Beranda (butir 5)
+- Kartu Tempat PKL, Siswa PKL, Hadir hari ini, Jurnal baru, Perlu dimonitor, dan Nilai tidak lagi diulang di bawah setiap tab. Kartu kini tampil sekali, di Beranda PKL, langsung di bawah menu tab (sebelumnya di bagian paling bawah). Kartu tetap bisa diketuk untuk membuka tab terkait. Hitungan tidak berubah.
+- Dikerjakan di `pkStaffView` (`js/pkl.js`); komponen `Ringkas.tsx` dan bundel React tidak diubah. Layar siswa tidak terpengaruh.
+- Uji: `uji-pkl` menambah dua pernyataan (kartu hanya muncul di Beranda dan tidak di sembilan tab lain; kartu berada di bawah menu tab). Tampilan di HP belum dilihat di layar.
+- Dengan ini butir 1-6 dari pemeriksaan menu PKL 19 Des selesai.
+
 ## 19 Des 2026 (2): Saringan PKL dilipat dalam satu "Saring" (butir 4)
 - Tiap tab daftar PKL (Tempat, Penempatan, Absen, Jurnal, Monitoring, Nilai, Cek, Rekap, dan Daftar tempat di layar siswa) tidak lagi menampilkan 3-5 pilihan penuh lebar di atas daftar (sekitar 330 px di HP). Semuanya masuk satu lipatan "Saring" yang tertutup bawaan; lencana "n aktif" muncul di barisnya bila ada saringan yang dipakai. Catatan "Menampilkan n dari total" dan tombol "Setel ulang saringan" tetap terlihat di luar lipatan.
 - Buka/tutup diingat per tab (`PK.sarBuka`), jadi lipatan yang sedang dibuka tidak menutup sendiri ketika pilihan diganti dan layar digambar ulang. Pilihan, `data-pkfilter`, dan penangan 'change' tidak berubah.
