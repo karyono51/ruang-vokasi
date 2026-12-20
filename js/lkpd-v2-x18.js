@@ -130,6 +130,8 @@
    apd:[0,1,2,3],
    k3grup:[{judul:'Alat pelindung diri (APD)',i:[0,1,2,3]},{judul:'Persiapan diri dan area kerja',i:[4,5,6]},{judul:'Larangan saat praktik',i:[7]},{judul:'Kebersihan dan keadaan darurat',i:[8,9]}],
    cekK:[1,2,3,3,4,4,5,5,6,6,7,7],
+   cekL:[3,8,16,15,21,22,27,28,32,33,39,41],
+   anaL:[null,8,1,22,38,null],
    gate:{qs:[
     {t:'pg',lvl:'Aplikasi',q:'Siswa akan mengencangkan delapan baut kepala silinder setelah gasket baru dipasang. Manual servis menyebut nilai torsi dan urutan bersilang. Cara yang paling tepat adalah ...',
      o:['mengencangkan satu baut sampai torsi penuh, lalu baut di sebelahnya satu per satu berurutan melingkar','mengencangkan semua baut dengan tangan, lalu bertahap bersilang (setengah torsi, lalu torsi penuh) sampai kunci torsi klik','mengencangkan sekuat tenaga dengan gagang panjang agar gasket pasti rapat dan tidak perlu dikencangkan ulang','mengencangkan baut sudut sampai torsi penuh lebih dulu, lalu baut bagian tengah dengan torsi yang lebih kecil dari manual servis','mengencangkan dengan kunci sok biasa sampai terasa keras, karena kunci torsi hanya dipakai untuk melonggarkan'],a:1,

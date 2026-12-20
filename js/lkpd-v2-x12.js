@@ -8,18 +8,18 @@
 (function(){
  var langkah=[
   {k:1,m:6,t:'Periksa multimeter dan kabel ukur (tidak terkelupas), atur selector ke VDC pada rentang di atas 12 V; probe merah ke jack V, hitam ke COM',p:'Selector dan jack benar sebelum probe disentuhkan'},
-  {k:1,m:12,t:'Ukur tegangan baterai tanpa beban 3 kali: probe merah ke kutub positif, hitam ke kutub negatif; catat pada tabel F1',p:'Kontak kunci OFF; probe tidak boleh menyentuh kedua kutub sekaligus dengan satu probe',saksi:1},
-  {k:1,m:12,t:'Nyalakan lampu uji, ukur tegangan pada terminal lampu (paralel dengan lampu) 3 kali; catat pada tabel F1',p:'Voltmeter dipasang paralel dengan beban',saksi:1},
+  {k:1,m:12,t:'Ukur tegangan baterai tanpa beban 3 kali: probe merah ke kutub positif, hitam ke kutub negatif; catat di bawah langkah ini',p:'Kontak kunci OFF; probe tidak boleh menyentuh kedua kutub sekaligus dengan satu probe',saksi:1},
+  {k:1,m:12,t:'Nyalakan lampu uji, ukur tegangan pada terminal lampu (paralel dengan lampu) 3 kali; catat di bawah langkah ini',p:'Voltmeter dipasang paralel dengan beban',saksi:1},
   {k:1,m:5,t:'Bandingkan hasil dengan standar dari guru atau manual servis dan putuskan Sesuai atau Tidak sesuai',p:LK2_UMUM.standarManual},
   {k:2,m:6,t:'Lepas lampu uji dan kabel dari sumber: pastikan tidak ada tegangan pada bagian yang akan diukur',p:'Ohmmeter tidak boleh dipasang pada rangkaian bertegangan',saksi:1},
   {k:2,m:6,t:'Atur selector ke ohm, hubungkan kedua probe, catat nilai probe saat dihubung singkat sebagai nol alat',p:'Nol alat dicatat sekali di awal'},
-  {k:2,m:14,t:'Ukur hambatan filamen lampu uji 3 kali dan catat pada tabel F2',p:'Tangan tidak menyentuh kedua ujung probe saat mengukur',saksi:1},
-  {k:2,m:8,t:'Ukur hambatan kabel dan sambungan (kontinuitas) 3 kali; kabel baik terbaca mendekati nol; catat pada tabel F2',p:'Bandingkan dengan kabel yang rusak atau berkarat bila tersedia'},
+  {k:2,m:14,t:'Ukur hambatan filamen lampu uji 3 kali dan catat di bawah langkah ini',p:'Tangan tidak menyentuh kedua ujung probe saat mengukur',saksi:1},
+  {k:2,m:8,t:'Ukur hambatan kabel dan sambungan (kontinuitas) 3 kali; kabel baik terbaca mendekati nol; catat di bawah langkah ini',p:'Bandingkan dengan kabel yang rusak atau berkarat bila tersedia'},
   {k:3,m:8,t:'Siapkan multimeter pada ADC, rentang arus terbesar, probe merah ke jack arus; rangkaian lampu dalam keadaan terputus',p:'Ammeter selalu dipasang seri, tidak pernah paralel dengan baterai',saksi:1},
-  {k:3,m:14,t:'Sambungkan multimeter seri antara baterai dan lampu, nyalakan, baca arus, lalu matikan; ukur tegangan lampu pada saat yang sama; catat pada tabel F3',p:'Atas izin guru; kabel berfuse terpasang; matikan sebelum melepas multimeter',saksi:1},
-  {k:3,m:8,t:'Tambahkan lampu kedua secara paralel, ulangi pengukuran arus dan tegangan; catat pada tabel F3',p:'Rentang arus diturunkan hanya bila pembacaan terlalu kecil'},
+  {k:3,m:14,t:'Sambungkan multimeter seri antara baterai dan lampu, nyalakan, baca arus, lalu matikan; ukur tegangan lampu pada saat yang sama; catat di bawah langkah ini',p:'Atas izin guru; kabel berfuse terpasang; matikan sebelum melepas multimeter',saksi:1},
+  {k:3,m:8,t:'Tambahkan lampu kedua secara paralel, ulangi pengukuran arus dan tegangan; catat di bawah langkah ini',p:'Rentang arus diturunkan hanya bila pembacaan terlalu kecil'},
   {k:3,m:6,t:'Kembalikan probe merah ke jack V, selector ke VDC, lepas rangkaian, dan periksa fuse multimeter',p:'Probe tidak dibiarkan di jack arus'},
-  {k:4,m:15,t:'Hitung hambatan lampu dari tegangan dan arus (R = V ÷ I) untuk tiap baris F3; bandingkan dengan hasil ukur ohmmeter pada F2',p:'Satuan dicek: volt, ampere, ohm',saksi:1},
+  {k:4,m:15,t:'Hitung hambatan lampu dari tegangan dan arus (R = V ÷ I) untuk satu lampu dan dua lampu paralel; bandingkan dengan hasil ukur ohmmeter',p:'Satuan dicek: volt, ampere, ohm',saksi:1},
   {k:4,m:10,t:'Tulis penjelasan singkat bila hasil hitung dan hasil ukur berbeda, dan hubungkan dengan panas filamen',p:'Hambatan filamen menyala berbeda dengan filamen dingin'},
   {k:4,m:10,t:'Rapikan area (5R): selector multimeter ke OFF, kabel digulung, baterai kembali ke posisi, tumpahan dilap',p:'Elektrolit tumpah dilaporkan kepada guru'}
  ];
@@ -46,12 +46,12 @@
   steps:langkah.map(function(x){return ['Kegiatan '+x.k+' · '+x.t,0,x.p]}),
   checks:[
    ['Kondisi multimeter dan kabel ukur','Kabel utuh, selector dan jack benar; foto alat siap'],
-   ['Tegangan baterai tanpa beban','Rata-rata 3 kali dibanding standar (tabel F1); foto bacaan'],
-   ['Tegangan lampu menyala','Rata-rata 3 kali, hitung penurunan dari baterai (tabel F1)'],
-   ['Hambatan filamen lampu','Rata-rata 3 kali, sudah dikurangi nol alat (tabel F2); foto bacaan'],
-   ['Hambatan kabel dan sambungan','Mendekati nol atau tidak, dibanding standar (tabel F2)'],
-   ['Arus rangkaian lampu','Ammeter seri, dibaca bersama tegangan (tabel F3); foto rangkaian'],
-   ['Hasil hitung R = V ÷ I','Dibanding hasil ukur ohmmeter, selisih dicatat (tabel F3)'],
+   ['Tegangan baterai tanpa beban','Tulis 3 bacaan dan rata-ratanya, bandingkan dengan standar; foto bacaan'],
+   ['Tegangan lampu menyala','Tulis 3 bacaan dan rata-ratanya; hitung penurunan dari tegangan baterai'],
+   ['Hambatan filamen lampu','Tulis nol alat, 3 bacaan, dan rata-rata setelah dikurangi nol alat; foto bacaan'],
+   ['Hambatan kabel dan sambungan','Tulis 3 bacaan: mendekati nol atau tidak, dibanding standar'],
+   ['Arus rangkaian lampu','Tulis arus (A) dan tegangan (V) untuk satu lampu, lalu dua lampu paralel; foto rangkaian'],
+   ['Hasil hitung R = V ÷ I','Tulis R hitung tiap beban, dibanding hasil ukur ohmmeter; catat selisihnya'],
    ['Selector OFF dan 5R','Multimeter OFF, kabel rapi, area bersih; foto hasil']
   ],
   fotoWajib:[1,3,5,7],
@@ -80,6 +80,8 @@
    apd:[0,1,2,3],
    k3grup:[{judul:'Alat pelindung diri (APD)',i:[0,1,2,3]},{judul:'Persiapan diri dan area kerja',i:[4,5,6]},{judul:'Larangan saat praktik',i:[7]},{judul:'Kebersihan dan keadaan darurat',i:[8,9]}],
    cekK:[1,1,1,2,2,3,4,4],
+   cekL:[0,1,2,6,7,10,12,14],
+   anaL:[2,9,12,5,null,null],
    gate:{qs:[
     {t:'pg',lvl:'Aplikasi',q:'Siswa akan mengukur tegangan pada lampu belakang yang sedang menyala di sebuah sepeda motor dengan multimeter digital. Cara pemasangan yang benar adalah ...',
      o:['selector ADC, multimeter dipasang seri antara baterai dan lampu, lalu lampu dinyalakan','selector VDC pada rentang di atas 12 V, probe dipasang paralel pada kedua terminal lampu','selector ohm, probe dipasang pada kedua terminal lampu saat lampu menyala','selector VDC, multimeter dipasang seri pada kabel lampu agar seluruh arus melewati alat','selector ADC, probe dipasang paralel pada kedua kutub baterai agar arus terbaca sekaligus'],a:1,
@@ -97,14 +99,7 @@
      o:['0,07 V','0,7 V','1,06 V','11,9 V','24,5 V'],a:1,
      e:'12,6 − 11,9 = 0,7 V. Pengecoh: A salah letak koma; C hasil bagi 12,6 ÷ 11,9; D tegangan saat berbeban; E hasil penjumlahan.'}
    ]},
-   tabel:[
-    {id:'F1',k:1,dec:2,judul:'F1 · Tegangan (V)',cat:'Isi bacaan apa adanya, 3 kali tiap baris. Rata-rata dihitung otomatis dan dibulatkan 2 desimal. Standar diisi dari manual servis atau guru.',baris:['Baterai tanpa beban','Terminal lampu menyala'],labelBaris:'Titik ukur',
-     kol:[{k:'u1',l:'1',t:'num'},{k:'u2',l:'2',t:'num'},{k:'u3',l:'3',t:'num'},{k:'rata',l:'Rata-rata',t:'rata',dari:['u1','u2','u3']},{k:'std',l:'Standar',t:'num'},{k:'status',l:'Status',t:'status'}]},
-    {id:'F2',k:2,nolSekali:true,dec:2,judul:'F2 · Hambatan (Ω)',cat:'Nol alat diisi sekali (nilai kedua probe dihubung singkat). Rata-rata dihitung otomatis dan sudah dikurangi nol alat, dibulatkan 2 desimal.',baris:['Filamen lampu uji','Kabel dan sambungan'],labelBaris:'Bagian',
-     kol:[{k:'nol',l:'Nol alat',t:'num'},{k:'u1',l:'1',t:'num'},{k:'u2',l:'2',t:'num'},{k:'u3',l:'3',t:'num'},{k:'rata',l:'Rata-rata',t:'rata',dari:['u1','u2','u3']},{k:'std',l:'Standar',t:'num'},{k:'status',l:'Status',t:'status'}]},
-    {id:'F3',k:3,dec:2,judul:'F3 · Arus, tegangan, dan hambatan',cat:'Isi tegangan (V) dan arus (A) yang terbaca bersamaan. R hitung = V ÷ I (Ω). R ukur dari tabel F2 (Ω). Selisih dihitung otomatis (R hitung dikurangi R ukur).',baris:['Lampu 1','Lampu 1 dan 2 paralel'],labelBaris:'Beban',
-     kol:[{k:'v',l:'V',t:'num'},{k:'i',l:'I',t:'num'},{k:'rhit',l:'R hitung',t:'num'},{k:'rukur',l:'R ukur',t:'num'},{k:'selisih',l:'Selisih',t:'selisih',a:'rhit',b:'rukur'},{k:'status',l:'Status',t:'status'}]}
-   ],
+   tabel:[],
    analisis:[
     'Bandingkan tegangan baterai tanpa beban dengan tegangan lampu menyala. Berapa penurunannya dan apa dugaan penyebabnya?',
     'Mengapa voltmeter dipasang paralel, ammeter dipasang seri, dan ohmmeter hanya untuk rangkaian tanpa sumber? Apa akibatnya bila tertukar?',
@@ -124,18 +119,18 @@
     aspek:[
      {id:'k3',ket:'Yang dinilai: APD terpasang benar (kacamata saat menyambung kabel baterai), perhiasan dilepas, kontak kunci OFF, tidak ada logam di atas baterai, multimeter diperiksa selector dan jack-nya, larangan K3 dipatuhi.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area dan alat aman tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:LK2_UMUM.k3Skor2,1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
      {id:'prosedur',ket:'Yang dinilai: pemilihan fungsi dan rentang multimeter, pemasangan paralel untuk tegangan dan seri untuk arus, pengukuran hambatan tanpa sumber, nol alat dicatat, urutan langkah.',n:'Prosedur kerja',b:30,d:{4:'Semua langkah urut, pemasangan benar, tanpa bantuan',3:'Urut dengan 1–2 koreksi kecil',2:'Beberapa langkah terbalik atau terlewat',1:'Tidak mengikuti prosedur, berisiko merusak alat atau rangkaian'}},
-     {id:'hasil',ket:'Yang dinilai: bacaan benar (tabel F1–F3 dan latihan hitung), keputusan Sesuai atau Tidak sesuai berdasarkan standar guru, foto bukti ada dan jelas.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, hitungan benar, keputusan sesuai standar',3:'Data akurat, 1 catatan perbaikan',2:LK2_UMUM.hasilSkor2,1:'Data salah atau tidak ada'}},
+     {id:'hasil',ket:'Yang dinilai: bacaan benar (Pemeriksaan dan bukti serta latihan hitung), keputusan Sesuai atau Tidak sesuai berdasarkan standar guru, foto bukti ada dan jelas.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, hitungan benar, keputusan sesuai standar',3:'Data akurat, 1 catatan perbaikan',2:LK2_UMUM.hasilSkor2,1:'Data salah atau tidak ada'}},
      {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (tegangan '+jumMenit([1])+', hambatan '+jumMenit([2])+', arus '+jumMenit([3])+', verifikasi dan penyimpanan '+jumMenit([4])+LK2_UMUM.waktuSambung,n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
      {id:'5r',ket:'Yang dinilai: selector multimeter ke OFF, kabel digulung, alat kembali, tumpahan dilap, limbah terpisah.',n:'5R dan limbah',b:5,d:{4:LK2_UMUM.limbahSkor4,3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
      {id:'sikap',ket:LK2_UMUM.sikapKet,n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
     ],
     indikator:[
      {t:'Menjelaskan arus, tegangan, hambatan, dan satuannya',bukti:'Prasyarat masuk, latihan soal 1–2'},
-     {t:'Mengukur tegangan baterai dan lampu dengan benar (paralel)',bukti:'Tabel F1, kegiatan 1 disaksikan'},
-     {t:'Mengukur hambatan pada rangkaian tanpa sumber dan mencatat nol alat',bukti:'Tabel F2, kegiatan 2 disaksikan'},
-     {t:'Mengukur arus dengan multimeter dipasang seri',bukti:'Tabel F3, kegiatan 3 disaksikan, foto rangkaian'},
+     {t:'Mengukur tegangan baterai dan lampu dengan benar (paralel)',bukti:'Pemeriksaan dan bukti kegiatan 1, kegiatan 1 disaksikan'},
+     {t:'Mengukur hambatan pada rangkaian tanpa sumber dan mencatat nol alat',bukti:'Pemeriksaan dan bukti kegiatan 2, kegiatan 2 disaksikan'},
+     {t:'Mengukur arus dengan multimeter dipasang seri',bukti:'Pemeriksaan dan bukti kegiatan 3, kegiatan 3 disaksikan, foto rangkaian'},
      {t:'Menghitung arus, tegangan, hambatan, dan daya dengan hukum Ohm',bukti:'Latihan soal 1–6'},
-     {t:'Membandingkan hasil hitung dan hasil ukur serta menjelaskan selisihnya',bukti:'Tabel F3, analisis 1 dan 3'},
+     {t:'Membandingkan hasil hitung dan hasil ukur serta menjelaskan selisihnya',bukti:'Pemeriksaan dan bukti kegiatan 4, analisis 1 dan 3'},
      {t:'Menentukan langkah pengukuran awal pada lampu yang redup',bukti:'Analisis 5'},
      {t:'K3, APD, 5R, dan limbah',bukti:'Daftar APD, kegiatan 4'}
     ],

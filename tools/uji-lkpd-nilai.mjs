@@ -55,11 +55,13 @@ run('LKPD_MODULES=JSON.parse(JSON.stringify(LKPD_EXTRA_MODULES));', 'jalur-modul
 run(src('lkpd-v2.js'), 'lkpd-v2.js');
 run(src('lkpd-v2-soal.js'), 'lkpd-v2-soal.js');
 
+/* Tidak ada modul asli yang masih bertabel (ELK-01 sudah tanpa tabel); mesin tabel tetap diuji lewat fixture pada LKPD-DDO-ALT-02, sama dengan tools/uji-lkpd-v2.mjs. */
+if (G('LKPD_MODULES[0].id') === 'LKPD-DDO-ALT-02') run(fs.readFileSync(path.join(root, 'tools', 'fixtur-tabel-x06.js'), 'utf8'), 'fixtur-tabel-x06.js');
 const MODUL = G('LKPD_MODULES').filter((m) => m.v2 && m.v2.ver === 2);
 console.log('Modul v2 asli: ' + MODUL.map((m) => m.id).join(', '));
 cek('lima modul v2 asli termuat', MODUL.length === 5, MODUL.length);
 const modulBertabel = MODUL.filter((m) => m.v2.tabel && m.v2.tabel.length).length;
-cek('ada modul bertabel dan modul tanpa tabel', modulBertabel > 0 && modulBertabel < MODUL.length || modulBertabel === MODUL.length, modulBertabel);
+cek('ada modul bertabel (fixture) dan modul tanpa tabel', modulBertabel > 0 && modulBertabel < MODUL.length, modulBertabel);
 
 /* ---------- Pembangkit acak dengan benih tetap ---------- */
 let benih = 20261220;

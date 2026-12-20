@@ -274,3 +274,9 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-ck .lk-kv{margin-top:6px}
 
 .lk2-info{margin:0 0 10px}
+/* Isian di bawah langkahnya (pemeriksaan, bukti, analisis) */
+.lk2-sg{margin:0 0 14px}
+.lk2-sg>.lk-step{margin-bottom:0}
+.lk2-ex{margin:6px 0 0 12px;padding-left:12px;border-left:3px solid var(--line)}
+.lk2-tag{display:block;margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.lk2-ex .lk2-cek{margin-top:6px}

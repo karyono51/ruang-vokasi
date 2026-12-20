@@ -79,6 +79,8 @@
    apd:[0,1,2,3],
    k3grup:[{judul:'Alat pelindung diri (APD)',i:[0,1,2,3]},{judul:'Persiapan diri dan area kerja',i:[4,5,6]},{judul:'Larangan saat praktik',i:[7]},{judul:'Kebersihan dan keadaan darurat',i:[8,9]}],
    cekK:[1,1,2,2,3,3,4,4],
+   cekL:[1,1,4,5,10,9,12,14],
+   anaL:[3,1,null,6,8,null],
    gate:{qs:[
     {t:'pg',lvl:'Aplikasi',q:'Sebuah skuter matik terasa ngempos: putaran engine naik tetapi laju lambat. Hasil ukur lebar V-belt 20,5 mm, sedangkan batas pakai pada manual servis minimal 21,0 mm. Tindakan dan alasan yang paling tepat adalah ...',
      o:['mengganti pegas kopling sentrifugal, karena belt yang menyempit menambah beban pada pegas sehingga pegas cepat patah dan kopling selip','mengganti V-belt, karena belt di bawah batas pakai duduk terlalu dalam pada puli sehingga rasio tidak tercapai dan belt selip','menyetel ulang jarak puli saja, karena lebar belt tidak memengaruhi rasio selama belt masih utuh dan tidak retak','mengganti roller, karena roller yang aus membuat belt ikut menyempit hingga di bawah batas pakai servis','menambah oli pada belt, karena belt yang licin mengurangi gesekan sehingga tarikan menjadi lebih ringan'],a:1,

@@ -263,6 +263,30 @@ function lk2Materi(m,d){
   lk2Bn('alat','Alat dan bahan','<ul class="plain">'+m.tools.map(function(x){return '<li>'+lkEsc(x)+'</li>'}).join('')+'</ul>')+
   lk2K3(m,d);
 }
+/* Peta penempatan: tiap pemeriksaan (v2.cekL) dan tiap pertanyaan analisis (v2.anaL) ditaruh tepat di bawah langkah yang memuatnya.
+   Nilai tidak sah (langkah tidak ada atau beda kegiatan) jatuh ke langkah terakhir kegiatannya (pemeriksaan) atau ke bagian Analisis di akhir (pertanyaan).
+   Kunci data siswa (actual/status/ana) tidak berubah; hanya tempatnya. */
+function lk2Peta(m){
+ var V=m.v2,ls={},lastK={},o={cek:{},ana:{},sisa:[],bebas:{}};
+ V.langkah.forEach(function(l){ls[l.i]=l;lastK[l.k]=l.i});
+ m.checks.forEach(function(x,i){
+  var k=V.cekK[i],l=V.cekL&&V.cekL[i];
+  if(!(typeof l==='number'&&ls[l]&&ls[l].k===k))l=lastK[k];
+  if(l===undefined){(o.bebas[k]=o.bebas[k]||[]).push(i);return}
+  (o.cek[l]=o.cek[l]||[]).push(i)});
+ V.analisis.forEach(function(q,j){
+  var l=V.anaL&&V.anaL[j];
+  if(typeof l==='number'&&ls[l])(o.ana[l]=o.ana[l]||[]).push(j);else o.sisa.push(j)});
+ return o;
+}
+function lk2AnaHtml(m,j,d){return '<label class="f">'+(j+1)+'. '+lkEsc(m.v2.analisis[j])+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label>'}
+/* Satu langkah beserta isian yang dikerjakan pada langkah itu: pemeriksaan dan bukti, lalu analisis. */
+function lk2StepGrup(m,i,d,c,P){
+ var cs=P.cek[i]||[],as=P.ana[i]||[];
+ return '<div class="lk2-sg">'+lk2StepHtml(m,i,d)+((cs.length||as.length)?'<div class="lk2-ex">'+
+  (cs.length?'<span class="lk2-tag">Pemeriksaan dan bukti</span>'+cs.map(function(ci){return lk2CekHtml(m,ci,d,c)}).join(''):'')+
+  (as.length?'<span class="lk2-tag">Analisis</span>'+as.map(function(j){return lk2AnaHtml(m,j,d)}).join(''):'')+'</div>':'')+'</div>';
+}
 function lk2StepHtml(m,i,d){
  var s=m.steps[i],V=m.v2.langkah[i],t=String(s[0]).replace(/^Kegiatan \d+ · /,'');
  return '<label class="lk-step"><input type="checkbox" data-lk-check="step'+i+'" '+(d['step'+i]?'checked':'')+'><span><b>'+lkEsc(t)+'</b>'+(V.saksi?'<span class="lk2-saksi">saksi guru</span>':'')+(V.menit?'<span class="lk2-mnt">'+V.menit+' menit</span>':'')+'<small>Poin kritis: '+lkEsc(s[2])+'</small></span></label>';
@@ -298,7 +322,7 @@ function lk2Latihan(m,p,d){
  return h?'<h4>Latihan membaca skala</h4><p class="note">Baca skala pada gambar, lalu isi angkanya dalam mm. Koma atau titik boleh dipakai. Dinilai otomatis.</p>'+h:'';
 }
 function lk2Kerja(m,d){
- var V=m.v2,g=lk2Gate(m,d),c0=lk2Calc(m,d);
+ var V=m.v2,g=lk2Gate(m,d),c0=lk2Calc(m,d),P=lk2Peta(m);
  if(!g.lulus&&!isStaff()&&!LK2.cetak){LK2.open=LK2.open||{};LK2.open['bn-gate']=true;return '<section class="card"><h2>Lembar Kerja terkunci</h2><p>'+(g.auto?'Lembar Kerja terbuka bila nilai prasyarat masuk minimal '+g.kkm+'. Nilai prasyaratmu sekarang '+g.nilai+' ('+g.n+' dari '+g.total+' soal terjawab). Pelajari Materi, lalu perbaiki jawaban di prasyarat masuk.':'Jawab semua pertanyaan prasyarat masuk di tab Materi dulu ('+g.n+' dari '+g.total+' terjawab).')+'</p><button type="button" class="btn primary" data-act="lk-tab" data-v="materi">Ke prasyarat masuk</button></section>'}
 var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school','Sekolah',typeof schNama==='function'?schNama():''],['student','Nama siswa',S.user.nama],['class','Kelas',S.user.kelas||'X'],['group','Kelompok',''],['date','Tanggal',ymd(Date.now())],['teacher','Guru/instruktur',''],['meter','Alat ukur yang dipakai (ketelitian)','']].map(function(x){return '<label class="f">'+x[1]+'<input data-lk-field="'+x[0]+'" value="'+lkEsc(d[x[0]]||x[2])+'" '+(({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]?'placeholder="'+({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]+'" ':'')+(['student','class'].indexOf(x[0])>-1?'readonly':'')+(x[0]==='date'?' type="date"':'')+'></label>'}).join('')+'</div>');
  V.pertemuan.forEach(function(p){
@@ -308,15 +332,15 @@ var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school',
    if(!c.ks.length)h+='<p class="note">'+(p.n===1?'Isi prasyarat masuk dan daftar APD di tab Materi.':'Penilaian kinerja oleh guru. Lengkapi analisis dan refleksi di bawah.')+'</p>';
    c.ks.forEach(function(k){
     h+=(c.judul&&c.ks.length<2?'<h4>Langkah kerja</h4>':'<h3>Kegiatan '+k+' · '+lkEsc(V.kegiatan[k-1])+(lk2KegMenit(V,k)?' · target '+lk2KegMenit(V,k)+' menit':'')+'</h3>')+
-     V.langkah.filter(function(l){return l.k===k}).map(function(l){return lk2StepHtml(m,l.i,d)}).join('')+
+     V.langkah.filter(function(l){return l.k===k}).map(function(l){return lk2StepGrup(m,l.i,d,c0,P)}).join('')+
      V.tabel.filter(function(t){return t.k===k}).map(function(t){return lk2TabelHtml(m,t,d,c0)}).join('')+
-     '<h4>Pemeriksaan dan bukti</h4>'+V.cekK.map(function(kk,i){return kk===k?lk2CekHtml(m,i,d,c0):''}).join('');
+     ((P.bebas[k]||[]).length?'<h4>Pemeriksaan dan bukti</h4>'+P.bebas[k].map(function(i){return lk2CekHtml(m,i,d,c0)}).join(''):'');
    });
    if(!c.ks.length||c.ks[0]===(p.kegiatan||[])[0])h+=lk2Latihan(m,p,d);
    h+='<label class="f">Waktu aktual '+(c.judul&&c.ks.length?'Kegiatan '+c.ks.join(' dan '):'pertemuan '+p.n)+' (menit)<input inputmode="numeric" data-lk-field="'+c.key+'" value="'+lkEsc(d[c.key]||'')+'"'+(typeof lkcRO==='function'&&lkcRO(m,c.key)?' readonly':'')+'></label></div></section>';
   });
  });
- h+=lk2Bn('analisis','Analisis dan keputusan teknis',V.analisis.map(function(q,i){return '<label class="f">'+(i+1)+'. '+lkEsc(q)+'<textarea data-lk-field="ana'+i+'">'+lkEsc(d['ana'+i]||'')+'</textarea></label>'}).join(''))+
+ h+=(P.sisa.length?lk2Bn('analisis','Analisis dan keputusan teknis',P.sisa.map(function(j){return lk2AnaHtml(m,j,d)}).join('')):'')+
   lk2Bn('refleksi','Refleksi',V.refleksi.map(function(q,i){return '<label class="f">'+(i+1)+'. '+lkEsc(q)+'<textarea data-lk-field="ref'+i+'">'+lkEsc(d['ref'+i]||'')+'</textarea></label>'}).join(''))+
   (typeof lkFotoSection==='function'?lkFotoSection():'');
  return h;
@@ -437,6 +461,11 @@ function lk2CekDetail(z,p,m,i){
   kv=[['Hasil',h],['Standar',sd],['Catatan',ct]].filter(function(y){return y[1]}).map(function(y){return '<div><span>'+y[0]+'</span><b>'+lkEsc(y[1])+'</b></div>'}).join('');
  return '<div class="lk2-ck"><div class="lk2-ckh"><b>'+lkEsc(x[0])+'</b><span class="pill '+(st==='Baik'?'ok':st==='Belum diperiksa'?'wait':'warn')+'">'+lkEsc(st)+'</span></div>'+(typeof ldDetailFoto==='function'?ldDetailFoto(z,i):'')+(kv?'<div class="lk-kv">'+kv+'</div>':'')+'</div>';
 }
+/* Isian di bawah satu langkah pada detail: pemeriksaan dan bukti, lalu jawaban analisis. */
+function lk2ExDetail(z,p,m,i,P){
+ var cs=P.cek[i]||[],as=P.ana[i]||[];if(!cs.length&&!as.length)return '';
+ return '<div class="lk2-ex">'+cs.map(function(ci){return lk2CekDetail(z,p,m,ci)}).join('')+as.map(function(j){return '<p><b>Analisis '+(j+1)+'. '+lkEsc(m.v2.analisis[j])+'</b><br><span class="lk-text">'+lkEsc(p['ana'+j]||'-')+'</span></p>'}).join('')+'</div>';
+}
 /* Tanggal ISO (2026-12-20) ditampilkan 20/12/2026, sama dengan format stempel waktu kartu. */
 function lk2Tgl(t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));return m?m[3]+'/'+m[2]+'/'+m[1]:t}
 function lk2Detail(z,p,m){
@@ -461,17 +490,17 @@ function lk2Detail(z,p,m){
   var ok=!!va[i];
   return '<div class="lk2-r"><div class="lk2-rt">'+lkEsc(m.safety[i])+'</div><div class="lk2-rc">'+chipS(!!p['safe'+i],'Siswa: ada','Siswa: belum')+
    (staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="a'+i+'" '+(ok?'checked':'')+'><span>Paraf guru</span></label>':chipS(ok,'Diparaf guru','Menunggu paraf guru'))+'</div></div>'}).join(''));
- var W=lk2WaktuInfo(V,p),ksD=[],nCek=m.checks.filter(function(x,i){return p['status'+i]&&p['status'+i]!=='Belum diperiksa'}).length;V.langkah.forEach(function(l){if(ksD.indexOf(l.k)<0)ksD.push(l.k)});V.tabel.forEach(function(t){if(ksD.indexOf(t.k)<0)ksD.push(t.k)});V.cekK.forEach(function(k){if(ksD.indexOf(k)<0)ksD.push(k)});ksD.sort(function(x,y){return x-y});
+ var P=lk2Peta(m),W=lk2WaktuInfo(V,p),ksD=[],nCek=m.checks.filter(function(x,i){return p['status'+i]&&p['status'+i]!=='Belum diperiksa'}).length;V.langkah.forEach(function(l){if(ksD.indexOf(l.k)<0)ksD.push(l.k)});V.tabel.forEach(function(t){if(ksD.indexOf(t.k)<0)ksD.push(t.k)});V.cekK.forEach(function(k){if(ksD.indexOf(k)<0)ksD.push(k)});ksD.sort(function(x,y){return x-y});
  h+=lk2Det('dk',T('Langkah kerja'),'Selesai '+nLSel+'/'+V.langkah.length+(saksiL.length?' · disaksikan guru '+nSaksi+'/'+saksiL.length:'')+' · diperiksa '+nCek+'/'+m.checks.length+(W.isi?' · waktu '+W.tot+' dari '+W.tgt+' menit':''),ksD.map(function(k){
   return '<div class="lk2-kg"><h4>Kegiatan '+k+' · '+lkEsc(V.kegiatan[k-1]||'')+'</h4>'+(W.byK[k]?'<p class="note lk2-wkt">'+W.byK[k].h+'</p>':'')+
   V.langkah.filter(function(l){return l.k===k}).map(function(l){
    var t=String(m.steps[l.i][0]).replace(/^Kegiatan \d+ · /,'');
    return '<div class="lk2-r"><div class="lk2-rt">'+lkEsc(t)+'</div><div class="lk2-rc">'+chipS(!!p['step'+l.i],'Siswa: selesai','Siswa: belum')+
-    (l.saksi?(staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':chipS(!!vs[l.i],'Disaksikan guru','Menunggu saksi guru')):'')+'</div></div>'}).join('')+
-  V.tabel.filter(function(t){return t.k===k}).map(function(t){return lk2TabelDetail(t,p,calc)}).join('')+V.cekK.map(function(kk,i){return kk===k?lk2CekDetail(z,p,m,i):''}).join('')+'</div>'}).join('')+W.tambah.map(function(x){return '<p class="note lk2-wkt">'+x+'</p>'}).join('')+'<p class="note">Waktu diisi siswa; hanya catatan, tidak masuk nilai.</p>');
+    (l.saksi?(staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':chipS(!!vs[l.i],'Disaksikan guru','Menunggu saksi guru')):'')+'</div></div>'+lk2ExDetail(z,p,m,l.i,P)}).join('')+
+  V.tabel.filter(function(t){return t.k===k}).map(function(t){return lk2TabelDetail(t,p,calc)}).join('')+(P.bebas[k]||[]).map(function(i){return lk2CekDetail(z,p,m,i)}).join('')+'</div>'}).join('')+W.tambah.map(function(x){return '<p class="note lk2-wkt">'+x+'</p>'}).join('')+'<p class="note">Waktu diisi siswa; hanya catatan, tidak masuk nilai.</p>');
  h+='</div>';
  h+=lk2DetB('dl',T('Latihan membaca skala'),''+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join(''));
- h+=lk2DetB('an',T('Analisis dan refleksi'),''+V.analisis.map(function(q,i){return '<p><b>'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ana'+i]||'-')+'</span></p>'}).join('')+V.refleksi.map(function(q,i){return '<p><b>R'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ref'+i]||'-')+'</span></p>'}).join(''));
+ h+=lk2DetB('an',T('Analisis dan refleksi'),''+P.sisa.map(function(i){return '<p><b>'+(i+1)+'. '+lkEsc(V.analisis[i])+'</b><br><span class="lk-text">'+lkEsc(p['ana'+i]||'-')+'</span></p>'}).join('')+V.refleksi.map(function(q,i){return '<p><b>R'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ref'+i]||'-')+'</span></p>'}).join(''));
  h+=lk2NilaiCard(p,m,vf,staff);
  return h;
 }

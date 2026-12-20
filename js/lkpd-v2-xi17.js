@@ -75,6 +75,8 @@
    apd:[0,1,2,3],
    k3grup:[{judul:'Alat pelindung diri (APD)',i:[0,1,2,3]},{judul:'Persiapan diri dan area kerja',i:[4,5,6]},{judul:'Larangan saat praktik',i:[7]},{judul:'Kebersihan dan keadaan darurat',i:[8,9]}],
    cekK:[1,2,2,3,3,4,4],
+   cekL:[2,3,4,6,7,10,12],
+   anaL:[5,4,3,8,0,null],
    gate:{qs:[
     {t:'pg',lvl:'Aplikasi',q:'Gigi 3 sebuah sepeda motor sering loncat saat dipacu. Hasil ukur tebal ujung garpu pemilih 5,70 mm, sedangkan batas pakai pada manual servis minimal 5,80 mm. Tindakan dan alasan yang paling tepat adalah ...',
      o:['mengganti garpu pemilih, karena garpu di bawah batas pakai longgar pada alur sehingga gigi tidak terkunci','menambah oli transmisi saja, karena loncat gigi hanya terjadi bila oli kurang dari batas bawah servis','mengganti kampas kopling, karena kampas yang aus menyebabkan gigi lepas dari poros saat dipacu','mengganti bearing poros, karena bearing yang longgar membuat garpu menipis dengan sendirinya saat berputar','menyetel jarak main pedal perseneling saja, karena garpu yang aus tidak memengaruhi penguncian gigi geser'],a:0,
