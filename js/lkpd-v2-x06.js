@@ -2,6 +2,27 @@
    Dimuat setelah lkpd-modul.js dan sebelum lkpd.js. LKPD lama tidak disentuh. Status awal Draft: guru menerbitkan setelah pilot diperiksa.
    Angka spesifikasi komponen (standar, batas pakai) sengaja kosong: guru mengisinya dari manual servis lewat kolom Acuan/Standar.
    Rujukan SKKNI 147/2019 hanya usulan pemetaan dan perlu diverifikasi sebelum dipakai untuk asesmen. */
+/* Kalimat yang sama di tiga modul atau lebih disimpan satu kali di sini (dimuat paling awal, sebelum modul lain); isi tiap LKPD tidak berubah. */
+var LK2_UMUM={
+ apdPakaian:'Pakaian praktik (wearpack) lengkap dan dikancing; lengan baju tidak menjuntai',
+ apdSepatu:'Sepatu tertutup (sepatu safety) terpasang',
+ apdPerhiasan:'Cincin, gelang, dan jam tangan dilepas; rambut panjang diikat',
+ apdDarurat:'Letak APAR, kotak P3K, jalur keluar, dan titik kumpul bengkel sudah diketahui; nama guru pembimbing dicatat',
+ analWaktu:'Berapa waktumu dibanding waktu standar? Di langkah mana waktu terbuang?',
+ refBeda:'Apa yang akan kamu lakukan berbeda pada praktik berikutnya?',
+ refKelompok:'Bagaimana kerja kelompok membantu atau menghambat?',
+ refDudi:'Di bengkel atau DUDI, pekerjaan ini muncul pada situasi apa?',
+ k3Skor2:'APD kurang atau area belum aman, diingatkan lebih dari 1 kali',
+ hasilSkor2:'Data tidak lengkap atau keputusan kurang tepat',
+ limbahSkor4:'Area bersih, alat kembali, limbah terpisah',
+ sikapKet:'Yang dinilai: jujur mencatat hasil sendiri (tidak menyalin data teman), aktif, membantu teman, mengikuti arahan guru.',
+ henti:'Hentikan praktik bila siswa mengabaikan K3 (skor 1 pada Persiapan dan K3).',
+ waktuSambung:'). Isi waktu aktualmu di tiap kartu kegiatan pada Lembar Kerja.',
+ standarManual:'Standar dari manual servis, bukan dugaan',
+ oliManual:'Jenis dan jumlah oli dari manual, bukan dugaan',
+ prosedurSkor1:'Tidak mengikuti prosedur, berisiko merusak komponen',
+ hasilSkor4:'Data akurat, keputusan sesuai standar, uji fungsi lulus'
+};
 (function(){
  var langkah=[
   {k:1,m:4,t:'Bersihkan rahang dan benda; rapatkan rahang dan periksa nol',p:'Catat penyimpangan nol (foto)'},
@@ -34,7 +55,7 @@
    ['Keselamatan dan kesehatan kerja (K3) pada praktik alat ukur','Bahaya: alat jatuh dan rusak, tepi benda kerja tajam, magnet dial gauge menjepit jari, oli licin, serpihan saat dibersihkan dengan udara bertekanan. Pengendalian: meja stabil beralas kain; sarung tangan hanya saat memegang benda tajam atau berminyak (dilepas saat membaca skala); kacamata bila memakai udara bertekanan; oli segera dilap; majun dan limbah oli ke wadah limbah.']
   ],
   tools:['Jangka sorong','Mikrometer luar','Dial gauge + dudukan magnet','Blok V, benda kerja (baut, pin piston, ring, cakram), majun, oli tipis, kotak alat'],
-  safety:['Pakaian praktik (wearpack) lengkap dan dikancing; lengan baju tidak menjuntai','Sepatu tertutup (sepatu safety) terpasang','Sarung tangan hanya dipakai saat memegang benda tajam atau berminyak; dilepas saat membaca skala','Kacamata pelindung dipakai bila membersihkan dengan udara bertekanan','Meja kerja rata dan stabil, beralas kain; alat dan benda kerja tidak di tepi meja','Dudukan magnet dial gauge dijauhkan dari jari dan telepon seluler','Cincin, gelang, dan jam tangan dilepas; rambut panjang diikat','Tidak mengukur benda panas; alat ukur tidak dipakai memukul, mencongkel, atau dijatuhkan','Oli tumpah segera dilap; majun dan limbah oli dibuang ke wadah limbah yang disediakan','Letak APAR, kotak P3K, jalur keluar, dan titik kumpul bengkel sudah diketahui; nama guru pembimbing dicatat'],
+  safety:[LK2_UMUM.apdPakaian,LK2_UMUM.apdSepatu,'Sarung tangan hanya dipakai saat memegang benda tajam atau berminyak; dilepas saat membaca skala','Kacamata pelindung dipakai bila membersihkan dengan udara bertekanan','Meja kerja rata dan stabil, beralas kain; alat dan benda kerja tidak di tepi meja','Dudukan magnet dial gauge dijauhkan dari jari dan telepon seluler',LK2_UMUM.apdPerhiasan,'Tidak mengukur benda panas; alat ukur tidak dipakai memukul, mencongkel, atau dijatuhkan','Oli tumpah segera dilap; majun dan limbah oli dibuang ke wadah limbah yang disediakan',LK2_UMUM.apdDarurat],
   steps:langkah.map(function(x){return ['Kegiatan '+x.k+' · '+x.t,0,x.p]}),
   checks:[
    ['Posisi nol jangka sorong','Rahang rapat; catat penyimpangan nol'],
@@ -102,23 +123,23 @@
     'Bila nol alat tidak tepat, apa yang kamu lakukan pada hasil ukur?',
     'Bila komponen melebihi batas pakai, tindakan apa yang kamu pilih (setel, perbaiki, ganti) dan mengapa?',
     'Apa risiko bila alat ukur tidak dirawat atau salah baca?',
-    'Berapa waktumu dibanding waktu standar? Di langkah mana waktu terbuang?'
+    LK2_UMUM.analWaktu
    ],
    refleksi:[
     'Bagian mana yang paling sulit dan bagaimana kamu mengatasinya?',
-    'Apa yang akan kamu lakukan berbeda pada praktik berikutnya?',
-    'Bagaimana kerja kelompok membantu atau menghambat?',
-    'Di bengkel atau DUDI, pekerjaan ini muncul pada situasi apa?'
+    LK2_UMUM.refBeda,
+    LK2_UMUM.refKelompok,
+    LK2_UMUM.refDudi
    ],
    obs:{
     judul:'Observasi LKPD-DDO-ALT-02 Alat Ukur',
     aspek:[
-     {id:'k3',ket:'Yang dinilai: APD terpasang benar, meja dan area siap, alat diperiksa sebelum dipakai, larangan K3 dipatuhi, letak APAR dan P3K diketahui.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area aman, alat diperiksa tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:'APD kurang atau area belum aman, diingatkan lebih dari 1 kali',1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
+     {id:'k3',ket:'Yang dinilai: APD terpasang benar, meja dan area siap, alat diperiksa sebelum dipakai, larangan K3 dipatuhi, letak APAR dan P3K diketahui.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area aman, alat diperiksa tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:LK2_UMUM.k3Skor2,1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
      {id:'prosedur',ket:'Yang dinilai: urutan langkah (periksa nol dulu, ukur, baca, catat), cara memegang alat, tidak memaksa atau menjatuhkan alat.',n:'Prosedur kerja',b:30,d:{4:'Semua langkah urut, nol alat diperiksa, tanpa bantuan',3:'Urut dengan 1–2 koreksi kecil',2:'Beberapa langkah terbalik atau terlewat',1:'Tidak mengikuti prosedur, berisiko merusak'}},
-     {id:'hasil',ket:'Yang dinilai: bacaan benar (latihan skala dan Pemeriksaan dan bukti), keolengan, keputusan Sesuai atau Tidak sesuai berdasarkan standar dari guru, foto bukti ada dan jelas.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, bacaan benar semua, keputusan sesuai standar',3:'Data akurat, 1 catatan perbaikan',2:'Data tidak lengkap atau keputusan kurang tepat',1:'Data salah atau tidak ada'}},
-     {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (jangka sorong '+jumMenit([1])+', mikrometer '+jumMenit([2])+', dial gauge '+jumMenit([3])+', perawatan '+jumMenit([4])+'). Isi waktu aktualmu di tiap kartu kegiatan pada Lembar Kerja.',n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
-     {id:'5r',ket:'Yang dinilai: meja bersih, alat dibersihkan lalu diolesi oli tipis dan kembali ke kotak, majun dan limbah oli dipisah.',n:'5R dan limbah',b:5,d:{4:'Area bersih, alat kembali, limbah terpisah',3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
-     {id:'sikap',ket:'Yang dinilai: jujur mencatat hasil sendiri (tidak menyalin data teman), aktif, membantu teman, mengikuti arahan guru.',n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
+     {id:'hasil',ket:'Yang dinilai: bacaan benar (latihan skala dan Pemeriksaan dan bukti), keolengan, keputusan Sesuai atau Tidak sesuai berdasarkan standar dari guru, foto bukti ada dan jelas.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, bacaan benar semua, keputusan sesuai standar',3:'Data akurat, 1 catatan perbaikan',2:LK2_UMUM.hasilSkor2,1:'Data salah atau tidak ada'}},
+     {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (jangka sorong '+jumMenit([1])+', mikrometer '+jumMenit([2])+', dial gauge '+jumMenit([3])+', perawatan '+jumMenit([4])+LK2_UMUM.waktuSambung,n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
+     {id:'5r',ket:'Yang dinilai: meja bersih, alat dibersihkan lalu diolesi oli tipis dan kembali ke kotak, majun dan limbah oli dipisah.',n:'5R dan limbah',b:5,d:{4:LK2_UMUM.limbahSkor4,3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
+     {id:'sikap',ket:LK2_UMUM.sikapKet,n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
     ],
     indikator:[
      {t:'Menyebut bagian, fungsi, ketelitian',bukti:'Prasyarat masuk'},
@@ -136,7 +157,7 @@
      {k:'Dial gauge',lihat:'Dudukan stabil, pratekan, penolan bezel',salah:'Poros ukur tidak tegak lurus, tanpa pratekan, dudukan goyang'},
      {k:'Perawatan',lihat:'Bersih, oli tipis, mikrometer tidak terkunci, limbah dipisah',salah:'Disimpan kotor, bertumpuk dengan perkakas berat'}
     ],
-    henti:'Hentikan praktik bila siswa mengabaikan K3 (skor 1 pada Persiapan dan K3).'
+    henti:LK2_UMUM.henti
    }
   }
  };

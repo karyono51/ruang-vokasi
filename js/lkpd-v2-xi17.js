@@ -11,12 +11,12 @@
   {k:1,m:20,t:'Bersihkan komponen dan periksa visual gigi (aus, retak, ujung gigi tumpul)',p:'Gigi dipegang dari sisi, jari tidak di antara gigi'},
   {k:2,m:15,t:'Periksa garpu pemilih, shift drum, dan bearing (aus, bengkok, alur, putaran bearing)',p:'Putar bearing dengan tangan; periksa ujung garpu'},
   {k:2,m:30,t:'Ukur tebal ujung garpu pemilih dan lebar alur gigi geser, catat pada Pemeriksaan dan bukti',p:'Rahang jangka sorong tegak lurus; nol alat dicek',saksi:1},
-  {k:2,m:15,t:'Bandingkan hasil dengan standar manual servis dan putuskan Sesuai atau Tidak sesuai',p:'Standar dari manual servis, bukan dugaan'},
+  {k:2,m:15,t:'Bandingkan hasil dengan standar manual servis dan putuskan Sesuai atau Tidak sesuai',p:LK2_UMUM.standarManual},
   {k:3,m:10,t:'Pasang dial gauge pada dudukan, letakkan poros transmisi pada blok V, beri pratekan, nolkan bezel',p:'Poros ukur tegak lurus, dudukan stabil'},
   {k:3,m:25,t:'Putar poros perlahan satu putaran; catat bacaan terbesar dan terkecil; hitung keolengan; catat pada Pemeriksaan dan bukti',p:'Putar perlahan, jangan terbentur',saksi:1},
   {k:3,m:15,t:'Periksa alur spline dan bearing poros; putuskan setel, perbaiki, atau ganti',p:'Alasan keputusan dicatat pada analisis'},
   {k:4,m:25,t:'Pasang kembali poros dan cover berurutan kebalikan bongkar; periksa perpindahan gigi dengan tangan',p:'Urutan pasang kebalikan urutan bongkar',saksi:1},
-  {k:4,m:10,t:'Isi oli transmisi sesuai jenis dan jumlah pada manual servis',p:'Jenis dan jumlah oli dari manual, bukan dugaan'},
+  {k:4,m:10,t:'Isi oli transmisi sesuai jenis dan jumlah pada manual servis',p:LK2_UMUM.oliManual},
   {k:4,m:15,t:'Uji fungsi atas izin guru: gigi masuk dan keluar halus, tidak loncat, tidak ada bunyi kasar',p:'Tangan dijauhkan dari bagian berputar',saksi:1},
   {k:4,m:10,t:'Rapikan area (5R), pisahkan oli bekas dan majun kotor ke wadah limbah',p:'Oli bekas tidak dibuang ke saluran air'}
  ];
@@ -38,7 +38,7 @@
    ['Keselamatan dan kesehatan kerja (K3) pada praktik transmisi manual','Bahaya: gigi dan poros berat dan tajam, jari terjepit saat membongkar dan memasang, oli licin dan panas, percikan oli saat cover dibuka, bagian berputar saat uji fungsi. Pengendalian: engine dingin dan terpasang kuat, sarung tangan saat memegang gigi, kacamata saat membuka cover, oli tumpah segera dilap, uji fungsi hanya atas izin guru.']
   ],
   tools:['Kunci pas, kunci ring, kunci sok, obeng','Jangka sorong dan dial gauge dengan dudukan magnet, blok V','Engine atau trainer transmisi manual, baki komponen','Majun, pembersih, wadah oli bekas, oli sesuai manual servis'],
-  safety:['Pakaian praktik (wearpack) lengkap dan dikancing; lengan baju tidak menjuntai','Sepatu tertutup (sepatu safety) terpasang','Sarung tangan dipakai saat memegang gigi, poros, atau benda berminyak; dilepas saat membaca skala alat ukur','Kacamata pelindung dipakai saat membuka cover transmisi dan saat membersihkan dengan udara bertekanan','Engine dingin dan mati, dan engine atau trainer terpasang kuat sebelum dibongkar','Gigi dan poros dipegang dari sisi, jari tidak di antara gigi; poros tidak dipukul atau dijatuhkan','Cincin, gelang, dan jam tangan dilepas; rambut panjang diikat','Engine hanya dihidupkan atas izin dan dengan pengawasan guru; tangan dijauhkan dari bagian berputar','Oli tumpah segera dilap; oli bekas dan majun kotor dibuang ke wadah limbah yang disediakan','Letak APAR, kotak P3K, jalur keluar, dan titik kumpul bengkel sudah diketahui; nama guru pembimbing dicatat'],
+  safety:[LK2_UMUM.apdPakaian,LK2_UMUM.apdSepatu,'Sarung tangan dipakai saat memegang gigi, poros, atau benda berminyak; dilepas saat membaca skala alat ukur','Kacamata pelindung dipakai saat membuka cover transmisi dan saat membersihkan dengan udara bertekanan','Engine dingin dan mati, dan engine atau trainer terpasang kuat sebelum dibongkar','Gigi dan poros dipegang dari sisi, jari tidak di antara gigi; poros tidak dipukul atau dijatuhkan',LK2_UMUM.apdPerhiasan,'Engine hanya dihidupkan atas izin dan dengan pengawasan guru; tangan dijauhkan dari bagian berputar','Oli tumpah segera dilap; oli bekas dan majun kotor dibuang ke wadah limbah yang disediakan',LK2_UMUM.apdDarurat],
   steps:langkah.map(function(x){return ['Kegiatan '+x.k+' · '+x.t,0,x.p]}),
   checks:[
    ['Kondisi oli transmisi dan gigi','Warna, serbuk logam, aus atau tumpul dicatat; foto kondisi'],
@@ -99,23 +99,23 @@
     'Gejala apa (gigi loncat, susah masuk, bunyi kasar) yang berhubungan dengan temuan pada garpu, alur, atau bearing?',
     'Untuk komponen yang melebihi batas pakai, tindakan apa yang kamu pilih (setel, perbaiki, ganti) dan mengapa?',
     'Apa yang kamu periksa pada oli transmisi dan apa artinya bila ada serbuk logam?',
-    'Berapa waktumu dibanding waktu standar? Di langkah mana waktu terbuang?'
+    LK2_UMUM.analWaktu
    ],
    refleksi:[
     'Bagian mana yang paling sulit (membongkar, mengukur, atau merakit) dan bagaimana kamu mengatasinya?',
-    'Apa yang akan kamu lakukan berbeda pada praktik berikutnya?',
-    'Bagaimana kerja kelompok membantu atau menghambat?',
-    'Di bengkel atau DUDI, pekerjaan ini muncul pada situasi apa?'
+    LK2_UMUM.refBeda,
+    LK2_UMUM.refKelompok,
+    LK2_UMUM.refDudi
    ],
    obs:{
     judul:'Observasi LKPD-TSM-PMT-02 Transmisi Manual',
     aspek:[
-     {id:'k3',ket:'Yang dinilai: APD terpasang benar (kacamata saat membuka cover), engine dingin dan terpasang kuat, jari tidak di antara gigi, tangan dijauhkan dari bagian berputar saat uji fungsi, larangan K3 dipatuhi.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area aman tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:'APD kurang atau area belum aman, diingatkan lebih dari 1 kali',1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
-     {id:'prosedur',ket:'Yang dinilai: urutan bongkar dan pasang sesuai manual servis, komponen disusun berurutan, penggunaan jangka sorong dan dial gauge, jenis dan jumlah oli sesuai manual servis.',n:'Prosedur kerja',b:30,d:{4:'Semua langkah urut, manual servis dipakai, tanpa bantuan',3:'Urut dengan 1–2 koreksi kecil',2:'Beberapa langkah terbalik atau terlewat',1:'Tidak mengikuti prosedur, berisiko merusak komponen'}},
-     {id:'hasil',ket:'Yang dinilai: bacaan ukur benar (Pemeriksaan dan bukti dan latihan hitung), keolengan, keputusan Sesuai atau Tidak sesuai berdasarkan standar guru, foto bukti ada dan jelas, uji fungsi lulus.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, keputusan sesuai standar, uji fungsi lulus',3:'Data akurat, 1 catatan perbaikan',2:'Data tidak lengkap atau keputusan kurang tepat',1:'Data salah atau tidak ada'}},
-     {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (pembongkaran '+jumMenit([1])+', garpu dan bearing '+jumMenit([2])+', keolengan poros '+jumMenit([3])+', perakitan dan uji fungsi '+jumMenit([4])+'). Isi waktu aktualmu di tiap kartu kegiatan pada Lembar Kerja.',n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
-     {id:'5r',ket:'Yang dinilai: meja bersih, komponen dan alat kembali, oli bekas dan majun kotor dipisah ke wadah limbah.',n:'5R dan limbah',b:5,d:{4:'Area bersih, alat kembali, limbah terpisah',3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
-     {id:'sikap',ket:'Yang dinilai: jujur mencatat hasil sendiri (tidak menyalin data teman), aktif, membantu teman, mengikuti arahan guru.',n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
+     {id:'k3',ket:'Yang dinilai: APD terpasang benar (kacamata saat membuka cover), engine dingin dan terpasang kuat, jari tidak di antara gigi, tangan dijauhkan dari bagian berputar saat uji fungsi, larangan K3 dipatuhi.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area aman tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:LK2_UMUM.k3Skor2,1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
+     {id:'prosedur',ket:'Yang dinilai: urutan bongkar dan pasang sesuai manual servis, komponen disusun berurutan, penggunaan jangka sorong dan dial gauge, jenis dan jumlah oli sesuai manual servis.',n:'Prosedur kerja',b:30,d:{4:'Semua langkah urut, manual servis dipakai, tanpa bantuan',3:'Urut dengan 1–2 koreksi kecil',2:'Beberapa langkah terbalik atau terlewat',1:LK2_UMUM.prosedurSkor1}},
+     {id:'hasil',ket:'Yang dinilai: bacaan ukur benar (Pemeriksaan dan bukti dan latihan hitung), keolengan, keputusan Sesuai atau Tidak sesuai berdasarkan standar guru, foto bukti ada dan jelas, uji fungsi lulus.',n:'Hasil kerja dan data',b:25,d:{4:LK2_UMUM.hasilSkor4,3:'Data akurat, 1 catatan perbaikan',2:LK2_UMUM.hasilSkor2,1:'Data salah atau tidak ada'}},
+     {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (pembongkaran '+jumMenit([1])+', garpu dan bearing '+jumMenit([2])+', keolengan poros '+jumMenit([3])+', perakitan dan uji fungsi '+jumMenit([4])+LK2_UMUM.waktuSambung,n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
+     {id:'5r',ket:'Yang dinilai: meja bersih, komponen dan alat kembali, oli bekas dan majun kotor dipisah ke wadah limbah.',n:'5R dan limbah',b:5,d:{4:LK2_UMUM.limbahSkor4,3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
+     {id:'sikap',ket:LK2_UMUM.sikapKet,n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
     ],
     indikator:[
      {t:'Menjelaskan fungsi, rasio, dan cara kerja transmisi manual',bukti:'Prasyarat masuk, latihan soal 1–2'},
@@ -133,7 +133,7 @@
      {k:'Keolengan poros',lihat:'Dudukan stabil, pratekan, bezel dinolkan, poros diputar perlahan',salah:'Poros ukur tidak tegak lurus, tanpa pratekan, poros diputar cepat'},
      {k:'Perakitan dan uji fungsi',lihat:'Oli sesuai manual, tangan dijauhkan dari bagian berputar, atas izin guru',salah:'Oli diperkirakan, engine dihidupkan tanpa izin guru'}
     ],
-    henti:'Hentikan praktik bila siswa mengabaikan K3 (skor 1 pada Persiapan dan K3).'
+    henti:LK2_UMUM.henti
    }
   }
  };

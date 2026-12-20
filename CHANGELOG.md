@@ -1,3 +1,11 @@
+## 20 Des 2026 (6): Detail LKPD v2: info praktik ringkas, nama bagian tidak mirip, nama kegiatan di tabel waktu; kalimat berulang antarmodul disatukan
+Sesuai acuan Ruang Vokasi. Tanpa perubahan data tersimpan, ID, nilai, atau izin.
+- **Identitas dihapus sebagai blok.** Sekolah, Nama siswa, dan Kelas sudah ada di judul kartu. Yang tersisa satu baris info praktik (`lk2-info`): Tanggal praktik, Kelompok, Guru/instruktur, Alat ukur, hanya yang terisi. Teks "Belum diisi" tidak lagi tampil; bila semuanya kosong, blok tidak muncul.
+- **Nama bagian tidak mirip:** "Data hasil pengukuran" menjadi "Tabel pengukuran"; "Hasil pemeriksaan dan foto bukti" tetap. Nomor tetap otomatis.
+- **Waktu pengerjaan:** tiap baris menyebut nama kegiatan di bawah nomornya (mis. Kegiatan 1 / Jangka sorong), diambil dari `V.kegiatan`. Total dan status tidak berubah.
+- **Kalimat berulang disatukan** (`var LK2_UMUM` di awal `js/lkpd-v2-x06.js`, berkas modul yang dimuat paling awal): 18 kalimat yang sama di 3 sampai 5 modul (butir APD, pertanyaan refleksi, rubrik Observasi, kalimat penutup acuan waktu) kini disimpan satu kali; 80 pemakaian diganti rujukan. Isi tiap modul identik: `LKPD_EXTRA_MODULES` sebelum dan sesudah dibandingkan sebagai JSON, hasilnya sama persis. Urutan butir dan indeks tidak berubah. Kalimat yang sama di hanya dua modul (xi17 dan xi18) sengaja belum disatukan.
+- **Uji:** `uji-lkpd-v2.mjs` 289 lulus (+2 penjaga: tidak ada kalimat 40+ huruf di 3 modul atau lebih di luar `LK2_UMUM`, dan `LK2_UMUM` didefinisikan sebelum data; penjaga dicoba dengan kalimat ganda sementara dan terbukti gagal). `uji-semua` 127 dari 127; `periksa` bersih; `audit-izin` 0 temuan baru; `rilis.mjs` dijalankan. Dirender di Chromium 390 px (siswa dan guru), tanpa galat dan tanpa gulir mendatar. Belum dicoba di HP.
+
 ## 20 Des 2026 (5): Skema detail LKPD v2 dirapikan: berurutan, tanpa pengulangan
 Pemeriksaan menyeluruh layar hasil LKPD (siswa dan guru). Tanpa perubahan data, ID koleksi, atau nilai.
 - **Bug nyata:** dua bagian memakai id lipatan yang sama (`da`: "Daftar APD" dan "Analisis dan refleksi"), sehingga membuka satu ikut membuka yang lain dan keadaan buka tersimpan bersama. Analisis kini ber-id `an` (untuk guru tetap terbuka bawaan). Diuji: membuka Daftar APD tidak membuka Analisis.

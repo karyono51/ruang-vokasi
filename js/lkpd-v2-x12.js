@@ -10,7 +10,7 @@
   {k:1,m:6,t:'Periksa multimeter dan kabel ukur (tidak terkelupas), atur selector ke VDC pada rentang di atas 12 V; probe merah ke jack V, hitam ke COM',p:'Selector dan jack benar sebelum probe disentuhkan'},
   {k:1,m:12,t:'Ukur tegangan baterai tanpa beban 3 kali: probe merah ke kutub positif, hitam ke kutub negatif; catat pada tabel F1',p:'Kontak kunci OFF; probe tidak boleh menyentuh kedua kutub sekaligus dengan satu probe',saksi:1},
   {k:1,m:12,t:'Nyalakan lampu uji, ukur tegangan pada terminal lampu (paralel dengan lampu) 3 kali; catat pada tabel F1',p:'Voltmeter dipasang paralel dengan beban',saksi:1},
-  {k:1,m:5,t:'Bandingkan hasil dengan standar dari guru atau manual servis dan putuskan Sesuai atau Tidak sesuai',p:'Standar dari manual servis, bukan dugaan'},
+  {k:1,m:5,t:'Bandingkan hasil dengan standar dari guru atau manual servis dan putuskan Sesuai atau Tidak sesuai',p:LK2_UMUM.standarManual},
   {k:2,m:6,t:'Lepas lampu uji dan kabel dari sumber: pastikan tidak ada tegangan pada bagian yang akan diukur',p:'Ohmmeter tidak boleh dipasang pada rangkaian bertegangan',saksi:1},
   {k:2,m:6,t:'Atur selector ke ohm, hubungkan kedua probe, catat nilai probe saat dihubung singkat sebagai nol alat',p:'Nol alat dicatat sekali di awal'},
   {k:2,m:14,t:'Ukur hambatan filamen lampu uji 3 kali dan catat pada tabel F2',p:'Tangan tidak menyentuh kedua ujung probe saat mengukur',saksi:1},
@@ -42,7 +42,7 @@
    ['Keselamatan dan kesehatan kerja (K3) pada kelistrikan kendaraan','Bahaya: korsleting dan percikan pada kutub baterai, benda logam di atas baterai, elektrolit baterai (asam), kabel terkelupas, dan multimeter di jack arus saat mengukur tegangan. Pengendalian: kontak kunci OFF dan mesin mati, perhiasan dilepas, kacamata pelindung saat menyambung atau melepas kabel baterai, kabel berfuse, dan multimeter dicek selector serta jack-nya sebelum dipakai.']
   ],
   tools:['Multimeter digital dan kabel ukur','Baterai 12 V kendaraan (terpasang pada trainer atau motor, mesin tidak dihidupkan)','Lampu uji 12 V dan dudukan, kabel penghubung berfuse','Resistor atau komponen untuk latihan hambatan bila tersedia','Majun, kacamata pelindung, sarung tangan'],
-  safety:['Pakaian praktik (wearpack) lengkap dan dikancing; lengan baju tidak menjuntai','Sepatu tertutup (sepatu safety) terpasang','Sarung tangan dipakai saat memegang baterai dan kabel; dilepas bila mengganggu pembacaan atau penyetelan selector','Kacamata pelindung dipakai saat menyambung atau melepas kabel baterai','Cincin, gelang, dan jam tangan dilepas; rambut panjang diikat; tidak ada benda logam di atas baterai','Kontak kunci OFF dan mesin mati; kabel baterai dilepas atau dipasang sesuai urutan dari guru','Selector dan jack multimeter diperiksa sebelum probe disentuhkan; kabel ukur tidak terkelupas','Dilarang mengukur arus secara paralel pada baterai dan dilarang mengukur hambatan pada rangkaian bertegangan; mesin tidak dihidupkan','Percikan dan api dijauhkan dari baterai; elektrolit tumpah segera dilaporkan dan dilap; majun kotor ke wadah limbah','Letak APAR, kotak P3K, jalur keluar, dan titik kumpul bengkel sudah diketahui; nama guru pembimbing dicatat'],
+  safety:[LK2_UMUM.apdPakaian,LK2_UMUM.apdSepatu,'Sarung tangan dipakai saat memegang baterai dan kabel; dilepas bila mengganggu pembacaan atau penyetelan selector','Kacamata pelindung dipakai saat menyambung atau melepas kabel baterai','Cincin, gelang, dan jam tangan dilepas; rambut panjang diikat; tidak ada benda logam di atas baterai','Kontak kunci OFF dan mesin mati; kabel baterai dilepas atau dipasang sesuai urutan dari guru','Selector dan jack multimeter diperiksa sebelum probe disentuhkan; kabel ukur tidak terkelupas','Dilarang mengukur arus secara paralel pada baterai dan dilarang mengukur hambatan pada rangkaian bertegangan; mesin tidak dihidupkan','Percikan dan api dijauhkan dari baterai; elektrolit tumpah segera dilaporkan dan dilap; majun kotor ke wadah limbah',LK2_UMUM.apdDarurat],
   steps:langkah.map(function(x){return ['Kegiatan '+x.k+' · '+x.t,0,x.p]}),
   checks:[
    ['Kondisi multimeter dan kabel ukur','Kabel utuh, selector dan jack benar; foto alat siap'],
@@ -111,23 +111,23 @@
     'Bandingkan hambatan lampu hasil hitung (V ÷ I) dengan hasil ukur ohmmeter. Mengapa dapat berbeda, dan apa hubungannya dengan panas filamen?',
     'Mengapa nol alat dicatat sebelum mengukur hambatan kecil, dan bagaimana pengaruhnya pada hasil?',
     'Bila lampu kendaraan redup padahal baterai baik, pengukuran apa yang kamu lakukan lebih dulu dan mengapa?',
-    'Berapa waktumu dibanding waktu standar? Di langkah mana waktu terbuang?'
+    LK2_UMUM.analWaktu
    ],
    refleksi:[
     'Bagian mana yang paling sulit (memilih fungsi multimeter, memasang seri atau paralel, atau menghitung) dan bagaimana kamu mengatasinya?',
-    'Apa yang akan kamu lakukan berbeda pada praktik berikutnya?',
-    'Bagaimana kerja kelompok membantu atau menghambat?',
-    'Di bengkel atau DUDI, pekerjaan ini muncul pada situasi apa?'
+    LK2_UMUM.refBeda,
+    LK2_UMUM.refKelompok,
+    LK2_UMUM.refDudi
    ],
    obs:{
     judul:'Observasi LKPD-DDO-ELK-01 Arus, Tegangan, dan Hambatan',
     aspek:[
-     {id:'k3',ket:'Yang dinilai: APD terpasang benar (kacamata saat menyambung kabel baterai), perhiasan dilepas, kontak kunci OFF, tidak ada logam di atas baterai, multimeter diperiksa selector dan jack-nya, larangan K3 dipatuhi.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area dan alat aman tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:'APD kurang atau area belum aman, diingatkan lebih dari 1 kali',1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
+     {id:'k3',ket:'Yang dinilai: APD terpasang benar (kacamata saat menyambung kabel baterai), perhiasan dilepas, kontak kunci OFF, tidak ada logam di atas baterai, multimeter diperiksa selector dan jack-nya, larangan K3 dipatuhi.',n:'Persiapan dan K3',b:20,d:{4:'APD lengkap, area dan alat aman tanpa diingatkan',3:'Lengkap, diingatkan 1 kali',2:LK2_UMUM.k3Skor2,1:'Mengabaikan K3 (praktik dihentikan)'},stop:1},
      {id:'prosedur',ket:'Yang dinilai: pemilihan fungsi dan rentang multimeter, pemasangan paralel untuk tegangan dan seri untuk arus, pengukuran hambatan tanpa sumber, nol alat dicatat, urutan langkah.',n:'Prosedur kerja',b:30,d:{4:'Semua langkah urut, pemasangan benar, tanpa bantuan',3:'Urut dengan 1–2 koreksi kecil',2:'Beberapa langkah terbalik atau terlewat',1:'Tidak mengikuti prosedur, berisiko merusak alat atau rangkaian'}},
-     {id:'hasil',ket:'Yang dinilai: bacaan benar (tabel F1–F3 dan latihan hitung), keputusan Sesuai atau Tidak sesuai berdasarkan standar guru, foto bukti ada dan jelas.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, hitungan benar, keputusan sesuai standar',3:'Data akurat, 1 catatan perbaikan',2:'Data tidak lengkap atau keputusan kurang tepat',1:'Data salah atau tidak ada'}},
-     {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (tegangan '+jumMenit([1])+', hambatan '+jumMenit([2])+', arus '+jumMenit([3])+', verifikasi dan penyimpanan '+jumMenit([4])+'). Isi waktu aktualmu di tiap kartu kegiatan pada Lembar Kerja.',n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
-     {id:'5r',ket:'Yang dinilai: selector multimeter ke OFF, kabel digulung, alat kembali, tumpahan dilap, limbah terpisah.',n:'5R dan limbah',b:5,d:{4:'Area bersih, alat kembali, limbah terpisah',3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
-     {id:'sikap',ket:'Yang dinilai: jujur mencatat hasil sendiri (tidak menyalin data teman), aktif, membantu teman, mengikuti arahan guru.',n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
+     {id:'hasil',ket:'Yang dinilai: bacaan benar (tabel F1–F3 dan latihan hitung), keputusan Sesuai atau Tidak sesuai berdasarkan standar guru, foto bukti ada dan jelas.',n:'Hasil kerja dan data',b:25,d:{4:'Data akurat, hitungan benar, keputusan sesuai standar',3:'Data akurat, 1 catatan perbaikan',2:LK2_UMUM.hasilSkor2,1:'Data salah atau tidak ada'}},
+     {id:'waktu',ket:'Acuan waktu standar: total praktik '+jumMenit([1,2,3,4])+' menit, dibagi per kegiatan (tegangan '+jumMenit([1])+', hambatan '+jumMenit([2])+', arus '+jumMenit([3])+', verifikasi dan penyimpanan '+jumMenit([4])+LK2_UMUM.waktuSambung,n:'Waktu dan efisiensi',b:10,d:{4:'Dalam waktu standar',3:'Hingga 125%',2:'Hingga 150%',1:'Lebih dari 150%'}},
+     {id:'5r',ket:'Yang dinilai: selector multimeter ke OFF, kabel digulung, alat kembali, tumpahan dilap, limbah terpisah.',n:'5R dan limbah',b:5,d:{4:LK2_UMUM.limbahSkor4,3:'Satu hal terlewat',2:'Dua hal terlewat',1:'Area dibiarkan kotor'}},
+     {id:'sikap',ket:LK2_UMUM.sikapKet,n:'Sikap dan kerja sama',b:10,d:{4:'Aktif, jujur, membantu teman',3:'Aktif, sesekali diingatkan',2:'Pasif',1:'Mengganggu kegiatan'}}
     ],
     indikator:[
      {t:'Menjelaskan arus, tegangan, hambatan, dan satuannya',bukti:'Prasyarat masuk, latihan soal 1–2'},
@@ -145,7 +145,7 @@
      {k:'Mengukur arus',lihat:'Rangkaian diputus lalu multimeter dipasang seri, kabel berfuse, rentang terbesar lebih dulu',salah:'Ammeter dipasang paralel pada baterai, mengukur tanpa izin guru'},
      {k:'Verifikasi dan penyimpanan',lihat:'Satuan dicek, R = V ÷ I benar, selector OFF dan kabel rapi',salah:'Satuan tertukar, hasil disalin dari teman, selector dibiarkan di ADC'}
     ],
-    henti:'Hentikan praktik bila siswa mengabaikan K3 (skor 1 pada Persiapan dan K3).'
+    henti:LK2_UMUM.henti
    }
   }
  };

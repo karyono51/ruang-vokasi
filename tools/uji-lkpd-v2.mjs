@@ -222,19 +222,24 @@ const rd = G('lkRead()');
 ok(rd.v2 && rd.v2.ver === 2 && rd.v2.gate === 5 && rd.v2.gerbang && rd.v2.gerbang.nilai === 100 && rd.v2.gerbang.lulus === true && rd.v2.gerbang.kkm === 75 && rd.v2.tabel === 100 && Math.abs(rd.v2.calc.F1[0].rata - 0) < 1e-9, 'payload memuat v2.calc (rata-rata sudah dikurangi nol alat 1), gerbang, dan kelengkapan tabel');
 
 /* ---------- Detail dan verifikasi guru ---------- */
-const payload = Object.assign({}, penuh, rd, { student: 'Budi', school: 'SMKS Medina' });
+const payload = Object.assign({}, penuh, rd, { student: 'Budi', school: 'SMKS Medina', date: '2026-11-20', group: 'Kelompok 1' });
 G(`STAFF=true`);
 const det = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(payload)})`);
 ok(/Prasyarat masuk/.test(det) && !/data-lk2v="g0"/.test(det) && /data-lk2v="s2"/.test(det) && /data-lk2v="a0"/.test(det) && /lk2-verif/.test(det), 'Detail guru memuat verifikasi saksi dan APD (gerbang dinilai otomatis, tanpa kotak Jawaban benar)');
-ok(/Waktu per kegiatan/.test(det) && /Kegiatan 3<\/b><span>20<\/span>/.test(det) && /Kegiatan 4<\/b><span>15<\/span>/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
+ok(/Waktu per kegiatan/.test(det) && /Kegiatan 3(?:<small>[^<]*<\/small>)?<\/b><span>20<\/span>/.test(det) && /Kegiatan 4(?:<small>[^<]*<\/small>)?<\/b><span>15<\/span>/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
 /* Skema detail: id bagian unik, nomor urut berurutan, identitas tanpa pengulangan nama dan kelas (sudah ada di judul kartu) */
 {
   const ids = [...det.matchAll(/data-lk2d="([^"]+)"/g)].map(x => x[1]);
   ok(ids.length > 0 && new Set(ids).size === ids.length, 'Detail: id bagian lipatan unik (tidak ada dua bagian berbagi satu id)');
   const no = [...det.matchAll(/(?:lk2-ttl"><b>|<h3>)(\d+)\. /g)].map(x => Number(x[1]));
   ok(no.length >= 6 && no.every((v, k) => v === k + 1), 'Detail: bagian bernomor berurutan 1..n (' + no.join(',') + ')');
-  const idn = (det.match(/<h3>Identitas<\/h3>[\s\S]*?<\/div><\/div>(?=<)/) || [''])[0];
-  ok(idn && !/Nama siswa|>Kelas</.test(idn) && /Tanggal praktik/.test(idn), 'Detail: Identitas tidak mengulang Nama siswa dan Kelas');
+  const idn = (det.match(/<div class="lk-kv lk2-info">[\s\S]*?<\/div><\/div>/) || [''])[0];
+  ok(!/<h3>Identitas/.test(det) && !/Belum diisi/.test(det) && !/Nama siswa|>Kelas<|>Sekolah</.test(det), 'Detail: tanpa blok Identitas, tanpa "Belum diisi", tanpa Nama siswa, Kelas, Sekolah (sudah di judul kartu)');
+  ok(/Tanggal praktik/.test(idn), 'Detail: info praktik memuat Tanggal praktik');
+  const kosong = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(Object.assign({}, payload, { date: '', group: '', teacher: '', meter: '' }))})`);
+  ok(!/lk2-info/.test(kosong), 'Detail: bila semua isian info kosong, blok info tidak tampil sama sekali');
+  ok(/<b>Kegiatan \d<small>[^<]+<\/small><\/b>/.test(det), 'Detail: tabel waktu menyebut nama tiap kegiatan');
+  ok(/\d\. Tabel pengukuran/.test(det) && /\d\. Hasil pemeriksaan dan foto bukti/.test(det) && !/Data hasil pengukuran/.test(det), 'Detail: nama bagian pengukuran dan pemeriksaan tidak mirip');
 }
 ok(/Kunci: B\. rahang bawah, rahang atas, batang kedalaman/.test(det) && /Kunci: C\. dan |Kunci: A\./.test(det), 'kunci gerbang PG tampil untuk guru');
 ok(/Penalaran/.test(det) && /Aplikasi/.test(det), 'Detail guru menampilkan level soal gerbang');
@@ -658,5 +663,22 @@ G(`var _XI=LKPD_MODULES.find(function(x){return x.id==='LKPD-TSM-PMT-03'})`);
 sama(G('lkkLockable(_XI)'), [1, 2, 203, 3], 'kunci XI-18: satu tombol tiap kegiatan (K1, K2, K3, K4)');
 sama(G('lkkLockable(_XI).map(function(u){return lkkLabel(_XI,u)})'), ['Kegiatan 1', 'Kegiatan 2', 'Kegiatan 3', 'Kegiatan 4'], 'kunci XI-18: label tombol Kegiatan 1 sampai 4');
 sama(G('lkkLockable(_XI).length'), G('_XI.v2.kegiatan.length'), 'kunci XI-18: jumlah tombol = jumlah kegiatan');
+
+/* ---------- Kalimat bersama: tidak ada kalimat panjang yang diulang di tiga modul atau lebih ---------- */
+{
+  const fl = ['x06', 'x12', 'x18', 'xi17', 'xi18'].map((n) => src('lkpd-v2-' + n + '.js'));
+  const awal = fl[0].indexOf('var LK2_UMUM='), akhir = fl[0].indexOf('\n};', awal) + 3;
+  fl[0] = fl[0].slice(0, awal) + fl[0].slice(akhir); /* blok bersama itu sendiri tidak dihitung */
+  const hitung = new Map();
+  for (const t of fl) {
+    const lihat = new Set();
+    for (const r of t.matchAll(/'((?:[^'\\\n]|\\.)+)'/g)) { if (r[1].length >= 40 && !lihat.has(r[1])) { lihat.add(r[1]); hitung.set(r[1], (hitung.get(r[1]) || 0) + 1); } }
+  }
+  const ulang = [...hitung].filter(([k, v]) => v >= 3);
+  ok(ulang.length === 0, 'Modul: tidak ada kalimat 40+ huruf diulang di 3 modul atau lebih di luar LK2_UMUM' + (ulang.length ? ' (' + ulang[0][0].slice(0, 50) + ')' : ''));
+  const x06 = src('lkpd-v2-x06.js');
+  ok(x06.indexOf('var LK2_UMUM=') > -1 && x06.indexOf('var LK2_UMUM=') < x06.indexOf('(function(){'), 'LK2_UMUM didefinisikan di x06 sebelum data modul (x06 dimuat paling awal)');
+}
+
 console.log(`\nUji LKPD v2: ${lulus} lulus, ${gagal} gagal`);
 process.exit(gagal ? 1 : 0);

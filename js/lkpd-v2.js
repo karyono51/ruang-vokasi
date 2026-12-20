@@ -416,10 +416,12 @@ function lk2NilaiCard(p,m,vf,staff){
 function lk2WaktuKartu(V,p,judul){
  var baris=[],tot=0,tgt=0,isi=0;
  V.pertemuan.filter(function(q){return !q.sembunyi}).forEach(function(q){lk2Kartu(V,q).forEach(function(c){
-  var nama=c.k?'Kegiatan '+c.k:(q.kartu&&q.kartu.judul&&q.kegiatan.length?'Kegiatan '+q.kegiatan.join(' dan '):'Pertemuan '+q.n),
+  var ks=c.k?[c.k]:(q.kartu&&q.kartu.judul&&q.kegiatan.length?q.kegiatan:[]),
+   nm=ks.map(function(k){return V.kegiatan[k-1]}).filter(Boolean).join('; '),
+   nama=ks.length?'Kegiatan '+ks.join(' dan '):'Pertemuan '+q.n,
    n=parseFloat(String(p[c.key]==null?'':p[c.key]).replace(',','.')),ada=isFinite(n),t=Number(c.menit)||0;
   tgt+=t;if(ada){tot+=n;isi++}
-  baris.push('<b>'+lkEsc(nama)+'</b><span>'+t+'</span><span>'+(ada?n:'–')+'</span><span><span class="pill '+(!ada?'wait':(n>t?'warn':'ok'))+'">'+(!ada?'Kosong':(n>t?'Melebihi':'Sesuai'))+'</span></span>')});});
+  baris.push('<b>'+lkEsc(nama)+(nm?'<small>'+lkEsc(nm)+'</small>':'')+'</b><span>'+t+'</span><span>'+(ada?n:'–')+'</span><span><span class="pill '+(!ada?'wait':(n>t?'warn':'ok'))+'">'+(!ada?'Kosong':(n>t?'Melebihi':'Sesuai'))+'</span></span>')});});
  return '<h3>'+judul+'</h3><div class="lk2-wk" role="table" aria-label="Waktu pengerjaan per kegiatan (menit)"><span class="h">Kegiatan</span><span class="h">Target</span><span class="h">Aktual</span><span class="h">Status</span>'+baris.join('')+'<b class="t">Total</b><span class="t">'+tgt+'</span><span class="t">'+(isi?tot:'–')+'</span><span class="t"></span></div><p class="note">Satuan menit. Diisi siswa; hanya catatan, tidak masuk nilai.</p>';
 }
 /* Tanggal ISO (2026-12-20) ditampilkan 20/12/2026, sama dengan format stempel waktu kartu. */
@@ -429,7 +431,8 @@ function lk2Detail(z,p,m){
  var V=m.v2,vf=(p.v2&&p.v2.verif)||{},staff=isStaff(),calc=lk2Calc(m,p),h='',no=0,T=function(t){return (++no)+'. '+t},
   vs=vf.s||{},va=vf.a||{},
   mark=function(ok,y,n){return ok?'<span class="lk2-ok lk2-aksi">✓ '+y+'</span>':'<span class="note lk2-aksi">'+n+'</span>'};
- h+='<h3>Identitas</h3><div class="lk-kv">'+[['Sekolah',p.school],['Kelompok',p.group],['Tanggal praktik',lk2Tgl(p.date)],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].map(function(x){return '<div><span>'+x[0]+'</span>'+(x[1]?'<b>'+lkEsc(x[1])+'</b>':'<b class="lk2-kosong">Belum diisi</b>')+'</div>'}).join('')+'</div>';
+ var idl=[['Tanggal praktik',lk2Tgl(p.date)],['Kelompok',p.group],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].filter(function(x){return x[1]});
+ if(idl.length)h+='<div class="lk-kv lk2-info">'+idl.map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1])+'</b></div>'}).join('')+'</div>';
  var G=lk2Gate(m,p); /* prasyarat dinilai otomatis (acuan TKA); guru melihat poin tiap soal, bukan lagi kotak Jawaban benar */
  h+='<div id="lk2-verif">'+lk2DetB('dg',T('Prasyarat masuk'),''+V.gate.qs.map(function(x,i){
   var pg=lk2GPG(x),a=p[lk2GKey(i)],v=pg?lkqVerdict(x,a):null,txt=pg?lkqAnsText(x,a):(p['gate'+i]||'-');
@@ -450,7 +453,7 @@ function lk2Detail(z,p,m){
   return '<div class="lk2-r"><div class="lk2-rt"><b class="lk2-kb">K'+l.k+'</b>'+lkEsc(t)+'</div><div class="lk2-rc">'+chipS(!!p['step'+l.i],'Siswa: selesai','Siswa: belum')+
    (l.saksi?(staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':chipS(!!vs[l.i],'Disaksikan guru','Menunggu saksi guru')):'')+'</div></div>'}).join(''));
  h+='</div>';
- if(V.tabel.length)h+=lk2DetB('dd',T('Data hasil pengukuran'),''+V.tabel.map(function(t){
+ if(V.tabel.length)h+=lk2DetB('dd',T('Tabel pengukuran'),''+V.tabel.map(function(t){
   return '<h4>'+lkEsc(t.judul)+'</h4><div class="tablewrap"><table><thead><tr>'+t.kol.map(function(k,j){return '<th>'+lkEsc(k.l)+'</th>'+(j===0&&t.labelBaris?'<th>'+lkEsc(t.labelBaris)+'</th>':'')}).join('')+'</tr></thead><tbody>'+
    t.baris.map(function(lb,r){return '<tr>'+t.kol.map(function(k,j){var v=(k.t==='rata'||k.t==='selisih')?lk2Fmt(calc[t.id][r][k.k],t.dec):p[lk2K(t.id,(t.nolSekali&&k.k==='nol')?0:r,k.k)];return '<td data-label="'+lkEsc(k.l)+'">'+lkEsc(v||'-')+'</td>'+(j===0&&t.labelBaris?'<td data-label="'+lkEsc(t.labelBaris)+'">'+lkEsc(lb)+'</td>':'')}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
  }).join(''));
