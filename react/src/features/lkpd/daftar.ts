@@ -26,6 +26,9 @@ export type ModulDaftar = {
   duration?: unknown;
   skkni?: unknown;
   fotoWajib?: unknown;
+  kunci?: unknown;
+  pertBuka?: unknown;
+  checks?: readonly unknown[];
   steps: readonly unknown[];
   quiz: readonly unknown[];
   v2?: { pertemuan?: unknown; jp?: unknown } | null;

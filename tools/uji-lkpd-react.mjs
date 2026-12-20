@@ -125,6 +125,18 @@ const tunggu = () => new Promise((r) => setTimeout(r, 5));
   cek('penggambaran terjadwal berjalan setelah render', t.dipasang.length === 1);
 }
 
+/* Regresi E2b: pembungkus viewLKPD (spanduk mode) tidak boleh menyisipkan spanduk ke daftar LKPD, sekarang wadah kartu punya id. */
+{
+  siapkan(false); setG('LK.open', true); setG('LK.module', 'LKPD-DDO-ALT-01'); setG('LK.tab', 'materi'); setG('LK.detail', null); setG('LK.editor', null);
+  const daftarHtml = ctx.lkListView();
+  ctx.viewLKPD0 = () => daftarHtml;
+  const hasil = ctx.viewLKPD();
+  cek('viewLKPD tidak menyisipkan spanduk mode ke halaman daftar (wadah kartu ber-id)', hasil === daftarHtml && !/lkm-banner/.test(hasil), (hasil.match(/lkm-banner/g) || []).length + ' spanduk');
+  ctx.viewLKPD0 = () => '<div class="chips"></div><p>isi LKPD</p>';
+  cek('di dalam LKPD spanduk mode tetap muncul', /lkm-banner/.test(ctx.viewLKPD()));
+  setG('LK.open', false); setG('LK.module', '');
+}
+
 /* ---------- C. Berkas dan CI ---------- */
 console.log('C. Berkas, build, dan CI');
 const pkg = JSON.parse(baca('react/package.json'));

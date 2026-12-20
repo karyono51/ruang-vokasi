@@ -182,7 +182,7 @@ var _lkmView=viewLKPD;
 viewLKPD=function(){
  var h=_lkmView();
  if(LK.detail||LK.editor||['materi','kerja','evaluasi'].indexOf(LK.tab)<0)return h;
- if(h.indexOf('<div class="jobs">')>-1)return h; /* daftar LKPD: spanduk mode hanya di dalam LKPD; kartu daftar sudah punya label Latihan/Ujian dan tahap */
+ if(h.indexOf('<div class="jobs"')>-1)return h; /* daftar LKPD: spanduk mode hanya di dalam LKPD; kartu daftar sudah punya label Latihan/Ujian dan tahap */
  var m=lkmCur();if(!m)return h;
  var c=lkmCfg(m),lock=lkmLock(m),t;
  if(c.mode==='latihan')t='<b>Mode Latihan</b> Boleh diulang tanpa batas, nilai tidak masuk rekap'+(c.showKey?', pembahasan bisa dilihat di '+(typeof lk2Is==='function'&&lk2Is(m)?'bagian bawah Lembar Kerja.':'tab Evaluasi.'):'.');

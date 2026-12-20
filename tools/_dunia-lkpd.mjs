@@ -11,11 +11,12 @@ export const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').repl
 
 /** opsi.pembungkus: ikut memuat js/lkpd-analisis.js dan js/lkpd-io.js (pembungkus lkListView yang menyisipkan tombol Analisis dan Ekspor). */
 export function buatDunia(opsi = {}) {
+  const listeners = [];
   const el = () => ({ style: {}, dataset: {}, classList: { toggle() {}, contains() { return false } }, appendChild() {}, setAttribute() {}, querySelector() { return null }, querySelectorAll() { return [] }, closest() { return null } });
   const ctx = vm.createContext({
     console, Math, JSON, Object, Array, Date, String, Number, isFinite, isNaN, parseInt, setTimeout, setInterval() {}, clearInterval() {}, localStorage: { getItem() { return null }, setItem() {}, removeItem() {} },
     navigator: { onLine: true }, window: { scrollTo() {} },
-    document: { createElement: el, head: el(), body: el(), addEventListener() {}, querySelectorAll() { return [] }, getElementById() { return null }, querySelector() { return null } },
+    document: { createElement: el, head: el(), body: el(), addEventListener(t, f) { listeners.push({ t, f }); }, querySelectorAll() { return [] }, getElementById() { return null }, querySelector() { return null } },
   });
   ctx.window = ctx; ctx.scrollTo = () => {};
   const run = (code, name) => vm.runInContext(code, ctx, { filename: name });
@@ -28,6 +29,7 @@ export function buatDunia(opsi = {}) {
   function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function lkEsc(x){return esc(x)}
   function toast(){}function render(){}function lkRefreshModules(){}
+    function lkBuildModule(){}function lkSubmit(){}function persist(){}
   function schAkunOk(m){return !ASING[m.id]}
   function schHasilList(L){return (L||[]).filter(function(r){return !r.asing})}
   var LK={module:'',tab:'materi',detail:null,editor:null,preview:false,open:false};
@@ -43,6 +45,7 @@ export function buatDunia(opsi = {}) {
       try { run(src(f), f); break; } catch (e) {
         const nama = /^(\w+) is not defined/.exec(e.message);
         if (!nama || coba > 40) { console.log('Gagal memuat ' + f + ': ' + e.message); process.exit(2); }
+        if (process.env.LKPD_DEBUG_STUB) console.log('stub', f, nama[1]);
         ctx[nama[1]] = function () { return ''; };
       }
     }
@@ -89,5 +92,5 @@ export function buatDunia(opsi = {}) {
   };
 
 
-  return { ctx, run, G, MODUL, acak, pilih, bulat, SEKARANG, bangunRekam, setG, elemenDari };
+  return { ctx, run, G, MODUL, acak, pilih, bulat, SEKARANG, bangunRekam, setG, elemenDari, listeners };
 }
