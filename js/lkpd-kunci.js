@@ -115,7 +115,7 @@ function lkkBlock(m){
  else st='<div class="row" style="gap:6px;flex-wrap:wrap">'+sisa.map(function(n){return lkkDibuka(m,n)?'<button type="button" class="btn small primary" data-act="lkk-lock" data-n="'+n+'">Kunci '+lkkLabel(m,n)+'</button>':'<button type="button" class="btn small" disabled title="Belum dibuka guru">Kunci '+lkkLabel(m,n)+'</button>'}).join('')+'</div>'+(sisa.some(function(n){return !lkkDibuka(m,n)})?'<p class="note">Kegiatan yang belum dibuka guru belum bisa dikunci.</p>':'');
  return '<div class="lk2-kb"><b>Kunci hasil pertemuan</b><p class="note">'+(ns.length?'Terkunci: '+ns.map(function(n){return lkkLabel(m,n)}).join(', ')+'. ':'Belum ada yang dikunci. ')+'Kunci kegiatan yang sudah selesai (urutan bebas). Isiannya tersimpan di server dan tidak bisa diubah lagi kecuali guru membuka kunci.</p>'+st+'</div>'}
 
-function lkkFlush(){setTimeout(function(){try{if(Cloud.on)Cloud.flush()}catch(e){}},300)}
+function lkkFlush(){setTimeout(function(){try{lkRepoSinkron()}catch(e){}},300)}
 
 function lkkLock(n){
  var m=lkkActive();if(!m)return;
@@ -146,7 +146,7 @@ async function lkkLoad(m,force){
  var t=LKK.loaded[m.id];if(!force&&t&&Date.now()-t<300000)return;
  LKK.loaded[m.id]=Date.now();
  try{
-  var before=lkkSig(m),docs=await Cloud.list('lkpd_bukti',[Appwrite.Query.equal('lkpdId',[lkkRid(m)])]),mine=docs.map(fromDoc).filter(function(x){return x.sid===S.user.id&&lkkIsRec(x)}),ids={};
+  var before=lkkSig(m),docs=await lkRepoBukti(lkkRid(m)),mine=docs.map(fromDoc).filter(function(x){return x.sid===S.user.id&&lkkIsRec(x)}),ids={};
   mine.forEach(function(x){ids[x.id]=1});
   S.lkpdBukti=(S.lkpdBukti||[]).filter(function(x){return !(x.moduleId===m.id&&x.sid===S.user.id&&lkkIsRec(x)&&(x.r||ids[x.id]))}).concat(mine);
   lkkSaveMirror(m);
@@ -176,7 +176,7 @@ function lkkPanel(m,d){
 async function lkkLoadAll(m){
  if(!Cloud.on||LKK.busy)return;
  LKK.busy=true;LKK.msg='';render();
- try{var docs=await Cloud.list('lkpd_bukti',[Appwrite.Query.equal('lkpdId',[lkkRid(m)])]);LKK.all[m.id]=docs.map(fromDoc).filter(lkkIsRec)}
+ try{var docs=await lkRepoBukti(lkkRid(m));LKK.all[m.id]=docs.map(fromDoc).filter(lkkIsRec)}
  catch(e){LKK.msg='Gagal memuat status kunci: '+((e&&e.message)||e)}
  LKK.busy=false;render()}
 async function lkkUnlock(id){
@@ -185,7 +185,7 @@ async function lkkUnlock(id){
  if(!(await uiConfirm('Buka kunci '+lkkLabel(m,lkkN(o))+' milik '+lkkNama(o.sid)+'?\nIsiannya bisa diubah lagi dan perlu dikunci ulang.',{ok:'Buka kunci'})))return;
  if(Cloud.on){
   if(navigator.onLine===false){toast('Buka kunci hanya bisa saat online');return}
-  try{await Cloud.db.deleteDocument(CFG.DB,'lkpd_bukti',id)}
+  try{await lkRepoHapusDok('lkpd_bukti',id)}
   catch(e){if(!/not be found|not found|404/i.test(String((e&&e.message)||e))){toast('Gagal membuka kunci: '+((e&&e.message)||e));return}}
   LKK.all[m.id]=(LKK.all[m.id]||[]).filter(function(x){return x.id!==id})}
  S.lkpdBukti=(S.lkpdBukti||[]).filter(function(x){return x.id!==id});

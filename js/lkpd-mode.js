@@ -109,7 +109,7 @@ function lkmSave(){
  var n=1;lkmApply(m,d,true);
  if(d.semua)lkcModules(S.kelas,true).forEach(function(x){if(x.id!==m.id){lkmApply(x,d,false);n++}});
  LKM.edit=null;LKM.d=null;render();toast(n>1?'Pengaturan diterapkan ke '+n+' LKPD':'Pengaturan tersimpan');
- setTimeout(function(){try{if(Cloud.on)Cloud.flush()}catch(e){}},1500);
+ setTimeout(function(){try{lkRepoSinkron()}catch(e){}},1500);
 }
 function lkmBulk(show){
  var ms=lkcModules(S.kelas,true);if(!ms.length)return;
@@ -117,7 +117,7 @@ function lkmBulk(show){
   if(!ok)return;
   ms.forEach(function(m){var cp=lkSerialize(m);cp.status=show?'published':'draft';cp.active=show;lkModuleStore(cp)});
   render();toast(show?'Semua LKPD ditampilkan':'Semua LKPD disembunyikan');
-  setTimeout(function(){try{if(Cloud.on)Cloud.flush()}catch(e){}},1500);
+  setTimeout(function(){try{lkRepoSinkron()}catch(e){}},1500);
  });
 }
 

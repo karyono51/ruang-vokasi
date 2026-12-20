@@ -17,7 +17,7 @@
  };
  function gone(e){return /not be found|not found|404/i.test(String((e&&e.message)||e))}
  async function hapusServer(col,id){
-  try{await Cloud.db.deleteDocument(CFG.DB,col,id);return true}
+  try{await lkRepoHapusDok(col,id);return true}
   catch(e){if(gone(e))return true;toast('Gagal menghapus di server: '+((e&&e.message)||e));return false}
  }
  document.addEventListener('click',async function(e){

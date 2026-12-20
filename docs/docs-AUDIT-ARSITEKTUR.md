@@ -196,7 +196,7 @@ Tahap A (fondasi), B (Zod), C (komponen bersama), dan D (Alumni D1 sampai D3) su
 1. **Persiapan Akademik (tanpa mengubah perilaku)**: `akademik.js` (851 baris, 110 simbol global) memakai `akademik-data.js` secara erat (20 simbol) dan `core.js` (8); ia dipakai 14 berkas lain (`absensi.js` 5, `export.js` 5, `observasi-ukk.js` 3, lainnya 1 sampai 2). Koleksi yang disentuh: `akademik` (guru baca, admin penuh) dan `akademik_sdm` (hanya admin). Operasi yang terdeteksi: `Cloud.list`, `Cloud.remove`, `createDocument`, `updateDocument`; `localStorage` 14 kali.
 2. **E1** (selesai 19 Des 2026 (6)): inti dan skema Zod Akademik beserta uji perbandingan dengan JS lama; belum dipasang ke layar.
 3. **E2** (selesai): daftar dan dasbor lewat bundel malas. **E3** (selesai 19 Des 2026 (10)): isian formulir Rombel, Profil guru, dan panel Tugas mengajar. Simpan dan impor/ekspor tetap di JS; formulir Mapel dan Tahun ajaran belum dipindah.
-4. Sesudahnya, berurutan dari kecil ke besar: LKPD dan editor, Observasi, Bank soal, dan CBT paling akhir.
+4. Sesudahnya, berurutan dari kecil ke besar: LKPD dan editor, Observasi, Bank soal, dan CBT paling akhir. **Persiapan LKPD selesai 19 Des 2026 (13)**: akses database LKPD (12 titik, 6 berkas) dipindah ke `js/lkpd-repo.js`, salinan `lkListView` yang mati dihapus; dijaga `tools/uji-lkpd-repo.mjs`. Berikutnya E1 LKPD.
 5. Pustaka tambahan hanya bila ada kebutuhan nyata dan satu per satu (aturan acuan).
 
 Keputusan sebelum E1 (diputuskan dan dikerjakan 19 Des 2026 (5)): (1) `docs-HAK-AKSES.md` diperbarui; (2) akses database Akademik dipindah ke repository lebih dulu (`js/akademik-repo.js`), E1 sesudahnya; (3) simbol ganda yang menyentuh Akademik: satu ditemukan (`AKD`, bentrok dengan `absen-selfie.js`) dan sudah diperbaiki.

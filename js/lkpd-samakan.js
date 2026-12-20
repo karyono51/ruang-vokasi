@@ -28,7 +28,7 @@ function lkzHapusDoc(id,done){
  var lokal=function(){
   S.lkpdModules=(S.lkpdModules||[]).filter(function(x){return (x.id||x.moduleId)!==id});
   lkSaveModules();lkRefreshModules();done()};
- if(Cloud.on)Cloud.remove('lkpd_modules',id).then(function(ok){if(ok)lokal()});else lokal();
+ if(Cloud.on)lkRepoHapusModul(id).then(function(ok){if(ok)lokal()});else lokal();
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;

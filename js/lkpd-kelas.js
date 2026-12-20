@@ -9,33 +9,7 @@ function lkcModules(kelas,staff){
 }
 function lkcRecs(m,staff){return schHasilList(S.lkpd||[]).filter(function(x){return x.moduleId===m.id&&(staff||x.sid===S.user.id)})}
 function lkcKelasInfo(k){return KELAS[k]||{judul:'Kelas '+k,sub:''}}
-function lkListView(){
- var staff=isStaff(),kb=kelasBoleh();if(kb.indexOf(S.kelas)<0)S.kelas=kb[0];
- var k=lkcKelasInfo(S.kelas),mods=lkcModules(S.kelas,staff);
- var cardsArr=mods.map(function(m){
-  var recs=lkcRecs(m,staff),st,cls='',acts;
-  if(staff){
-   var avg=recs.length?Math.round(recs.reduce(function(t,x){return t+lkNilai(x)},0)/recs.length):0,belum=recs.filter(function(x){return !lkHasK(x)}).length;
-   st='<span class="pill plain">'+(recs.length?recs.length+' pengumpulan · rata-rata '+avg+(belum?' · '+belum+' belum dikoreksi':''):'Belum ada pengumpulan')+'</span>';
-   acts='<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn primary small" data-act="lkc-open" data-v="'+lkEsc(m.id)+'">Buka LKPD</button><button type="button" class="btn small" data-act="lkc-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button><button type="button" class="btn small" data-act="lkc-edit" data-v="'+lkEsc(m.id)+'">Edit</button><button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(m.status==='published'&&m.active!==false?'Jadikan draft':'Terbitkan')+'</button></div>';
-  }else{
-   var l=recs.slice().sort(function(a,b){return b.ts-a.ts})[0];
-   if(l){var v=lkNilai(l),ok=v>=S.kkm;cls=ok?'st-ok':'st-bad';st='<span class="pill '+(ok?'ok':'bad')+'">'+(ok?'Kompeten':'Belum kompeten')+' · '+v+'</span>'+(lkHasK(l)?'':' <span class="pill plain">Menunggu guru</span>')}
-   else st='<span class="pill plain">Belum dikerjakan</span>';
-   acts='<button type="button" class="btn primary small" data-act="lkc-open" data-v="'+lkEsc(m.id)+'">'+(l?'Buka lagi':'Mulai praktik')+'</button>';
-  }
-  var pub=m.status==='published'&&m.active!==false;
-  return '<article class="card job '+cls+'"><div class="row sb"><h3 class="grow">'+lkEsc(m.title)+'</h3>'+(staff?'<span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Terbit':'Draft')+'</span>':'')+'</div>'+
-   '<div class="meta"><span>'+lkEsc(m.unit)+'</span><span class="mono">'+lkEsc(typeof lkmWaktuLabel==='function'?lkmWaktuLabel(m):m.duration+' menit')+'</span><span>'+m.steps.length+' langkah, '+m.quiz.length+' soal</span></div>'+
-   (m.skkni?'<details class="lk-elnote"><summary class="note">Kode SKKNI</summary><div class="note mono">'+lkEsc(m.skkni)+'</div></details>':'')+
-   '<div class="row sb" style="flex-wrap:wrap;gap:8px">'+st+'</div>'+acts+'</article>';
- });
- var cards=typeof lkElGroup==='function'?lkElGroup(mods,cardsArr):cardsArr.join('');
- var top=staff?'<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn primary small" data-act="lkc-new">+ LKPD baru</button><button type="button" class="btn small" data-act="lkc-rekap">Rekap kelas</button></div>':'<div class="row"><button type="button" class="btn small" data-act="lkc-rekap">Riwayat saya</button></div>';
- return '<div class="row sb"><div><h2>'+lkEsc(k.judul)+'</h2><p class="note">'+lkEsc(k.sub)+'</p></div><span class="pill plain">'+mods.length+' LKPD</span></div>'+
-  '<p class="note">'+(staff?'Mode guru: kelola LKPD, lihat pengumpulan, dan beri nilai koreksi. Nilai dari guru menggantikan nilai otomatis.':'Mode siswa: kerjakan LKPD praktik, lampirkan foto bukti, lalu kirim. Nilai akhir ditentukan guru.')+' '+(kb.length>1?'Ganti kelas lewat menu di dasbor.':'LKPD di sini khusus kelas kamu.')+'</p>'+top+
-  '<div class="jobs">'+(cards||'<div class="card muted">'+(staff?'Belum ada LKPD untuk kelas ini.':'Belum ada LKPD terbit untuk kelas ini. Hubungi guru.')+'</div>')+'</div>';
-}
+/* lkListView: tampilan daftar LKPD ada di js/lkpd-mode.js (menggantikan salinan lama yang pernah ada di sini); dibungkus lkpd-analisis.js dan lkpd-io.js. */
 var viewLKPD0=viewLKPD;
 viewLKPD=function(){
  if(!LK.open&&!LK.detail&&!LK.editor)return lkListView();

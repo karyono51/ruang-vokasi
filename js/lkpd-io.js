@@ -561,7 +561,7 @@ async function lkioApply(){
  finally{LKIO.busy=false;LKIO.imp=null}
  toast(tot+' LKPD diproses');
  render();
- setTimeout(function(){try{if(Cloud.on)Cloud.flush()}catch(e){}},1500);
+ setTimeout(function(){try{lkRepoSinkron()}catch(e){}},1500);
 }
 
 /* ============================================================

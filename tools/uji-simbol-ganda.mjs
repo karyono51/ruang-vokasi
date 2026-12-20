@@ -11,7 +11,6 @@ const baca = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')
 /* Diterima, dengan alasan. Tambah baris baru hanya bila benar-benar disengaja. */
 const DITERIMA = {
   LKS: 'lkpd-v2-struktur.js memakai Object.assign(window.LKS||{}, ...): menggabung, bukan menimpa',
-  lkListView: 'lkpd-kelas.js memuat salinan lama yang seluruhnya digantikan lkpd-mode.js; dibersihkan saat modul LKPD dipindah ke React',
 };
 
 const urut = [...baca('index.html').matchAll(/<script[^>]*\ssrc="(js\/[^"?]+)/g)].map((m) => m[1]).filter((f) => !/-react\.js$|\/vendor\//.test(f));
