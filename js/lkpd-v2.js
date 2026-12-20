@@ -14,7 +14,12 @@ var LK2={};
 '.lk2-saksi{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;border:1px solid var(--warn,#b8860b);color:var(--warn,#b8860b)}'+
 '.lk2-t input,.lk2-t select{min-width:64px;width:100%}.lk2-t td,.lk2-t th{padding:4px}.lk2-cek{border-top:1px solid var(--line,#ddd);padding:10px 0;display:grid;gap:6px}'+
 '.lk2-dt{border:1px solid var(--line,#ddd);border-radius:12px;margin:8px 0;background:var(--surface,#fff)}.lk2-dt>summary{cursor:pointer;list-style:none;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.lk2-dt>summary::-webkit-details-marker{display:none}.lk2-dt>summary::after{content:"\\25B8";flex:none;transition:transform .15s}.lk2-dt[open]>summary::after{transform:rotate(90deg)}.lk2-ttl{display:grid;gap:2px}.lk2-ttl small{color:var(--muted,#666);font-size:12.5px;line-height:1.3}.lk2-bd{padding:0 14px 12px;font-size:14px}.lk2-bd ul{margin:6px 0}.lk2-grp{margin:12px 0 4px;font-size:14px}'+
-'.lk2-ok{color:var(--ok,#1b7f3b);font-weight:600}.lk2-no{color:var(--bad,#b3261e);font-weight:600}.lk2-key{font-size:12.5px}';
+'.lk2-ok{color:var(--ok,#1b7f3b);font-weight:600}.lk2-no{color:var(--bad,#b3261e);font-weight:600}.lk2-key{font-size:12.5px}'+
+'.lk-check.lk2-vr{flex-wrap:wrap;align-items:center}.lk-check.lk2-vr>span:first-child{flex:1 1 220px;min-width:0}'+
+'.lk-check.lk2-vr>.lk2-aksi{flex:0 0 auto;margin-left:auto;white-space:nowrap;overflow-wrap:normal;word-break:normal}'+
+'.lk-check.lk2-vr>label.lk2-aksi{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:4px 0;min-width:0;width:auto}'+
+'.lk-check.lk2-vr>label.lk2-aksi>span{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-weight:600}'+
+'.lk-check.lk2-vr>span.lk2-aksi{padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.05)}';
 document.head.appendChild(st)})();
 
 /* ---------- Dasar ---------- */
@@ -407,7 +412,7 @@ function lk2Detail(z,p,m){
  if(p&&p.v2&&p.v2.evaluasi)return lk2DetailEval(p,m);
  var V=m.v2,vf=(p.v2&&p.v2.verif)||{},staff=isStaff(),calc=lk2Calc(m,p),h='',
   vs=vf.s||{},va=vf.a||{},
-  mark=function(ok){return ok?'<span class="lk2-ok">✓</span>':'<span class="note">belum</span>'};
+  mark=function(ok){return ok?'<span class="lk2-ok lk2-aksi">✓ berparaf</span>':'<span class="note lk2-aksi">belum</span>'};
  h+='<h3>Identitas</h3><div class="lk-kv">'+[['Sekolah',p.school],['Nama siswa',p.student],['Kelas',p.class],['Kelompok',p.group],['Tanggal',p.date],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1]||'-')+'</b></div>'}).join('')+'</div>';
  var G=lk2Gate(m,p); /* prasyarat dinilai otomatis (acuan TKA); guru melihat poin tiap soal, bukan lagi kotak Jawaban benar */
  h+='<div id="lk2-verif">'+lk2DetB('dg','Prasyarat masuk',''+V.gate.qs.map(function(x,i){
@@ -416,10 +421,10 @@ function lk2Detail(z,p,m){
    (pg?'<br><small class="note">Poin: '+lkqFmt(lk2GPoin(x,i,p))+' dari 1</small>':'')+
    (staff?'<br><small class="lk2-key">Kunci: '+lkEsc(pg?lkqKeyText(x):x.kunci)+'</small>'+(pg&&x.e?'<br><small class="lk2-key">'+lkEsc(x.e)+'</small>':''):'')+'</p>';
  }).join('')+(G.auto?'<p class="note">Nilai prasyarat (acuan TKA): <b>'+G.nilai+'</b> dari 100 · poin '+lkqFmt(G.poin)+' dari '+G.total+' · KKM '+G.kkm+': <b>'+(G.lulus?'lulus':'belum lulus')+'</b></p>':'<p class="note">Soal prasyarat isian: '+G.n+' dari '+G.total+' terjawab. Penilaian otomatis tidak tersedia untuk bentuk soal ini.</p>'));
- h+='<h3>Daftar APD</h3>'+V.apd.map(function(i){return '<div class="lk-check"><span>'+lkEsc(m.safety[i])+' · siswa: '+(p['safe'+i]?'ada':'belum')+'</span>'+(staff?'<label class="lk-check"><input type="checkbox" data-lk2v="a'+i+'" '+(va[i]?'checked':'')+'><span>Paraf guru</span></label>':' '+mark(va[i]))+'</div>'}).join('');
+ h+='<h3>Daftar APD</h3>'+V.apd.map(function(i){return '<div class="lk-check lk2-vr"><span>'+lkEsc(m.safety[i])+' · siswa: '+(p['safe'+i]?'ada':'belum')+'</span>'+(staff?'<label class="lk2-aksi"><input type="checkbox" data-lk2v="a'+i+'" '+(va[i]?'checked':'')+'><span>Paraf guru</span></label>':mark(va[i]))+'</div>'}).join('');
  h+='<h3>Langkah kerja</h3>'+V.langkah.map(function(l){
   var t=String(m.steps[l.i][0]).replace(/^Kegiatan \d+ · /,'');
-  return '<div class="lk-check"><span>K'+l.k+' · '+lkEsc(t)+' · siswa: '+(p['step'+l.i]?'selesai':'belum')+(l.saksi?' · <b>saksi guru</b>':'')+'</span>'+(l.saksi?(staff?'<label class="lk-check"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':' '+mark(vs[l.i])):'')+'</div>';
+  return '<div class="lk-check lk2-vr"><span>K'+l.k+' · '+lkEsc(t)+' · siswa: '+(p['step'+l.i]?'selesai':'belum')+(l.saksi?' · <b>saksi guru</b>':'')+'</span>'+(l.saksi?(staff?'<label class="lk2-aksi"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':mark(vs[l.i])):'')+'</div>';
  }).join('');
  h+='</div>';
  if(V.tabel.length)h+=lk2DetB('dd','Data hasil pengukuran',''+V.tabel.map(function(t){
