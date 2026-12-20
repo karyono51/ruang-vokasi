@@ -632,3 +632,24 @@ function lk2BukaYangKurang(){
  try{n.scrollIntoView({block:'center'})}catch(e){}}
 /* Tutup semua kartu Kegiatan (mis. setelah Kirim berhasil) dan hentikan pewaktunya. */
 function lk2TutupKartu(){LK2.kartu='';document.querySelectorAll('.lk2-p[data-lk2k]').forEach(function(el){el.classList.remove('is-open');var h=el.querySelector('.lk2-ph');if(h)h.setAttribute('aria-expanded','false')});if(typeof lkcSelaras==='function')lkcSelaras()}
+
+/* ---------- Salinan tersimpan tidak lagi menimpa isi bawaan yang lebih baru ----------
+   Modul yang pernah diubah atau disembunyikan/ditampilkan tersimpan utuh (Appwrite dan localStorage) dan menimpa modul bawaan menurut id (lkRefreshModules),
+   sehingga pembaruan isi di kode tidak sampai ke layar. Tiap modul v2 bawaan membawa v2.rev. Bila rev salinan berbeda, isi (langkah, pemeriksaan, analisis,
+   soal, rubrik, v2) diambil dari bawaan, sedangkan pengaturan salinan (status, aktif, mode, kelas, judul, dan lainnya) tetap. Hasil siswa tidak tersentuh. */
+var LK2_ISI=['objectives','theory','tools','safety','steps','checks','symptoms','quiz','rubric','fotoWajib','v2','duration','skkni'];
+function lk2Rev(m){return (m&&m.v2&&m.v2.rev)||''}
+function lk2PakaiBawaan(m,b){var o=Object.assign({},m);LK2_ISI.forEach(function(k){if(b[k]!==undefined)o[k]=b[k]});return o}
+if(typeof lkRefreshModules==='function'&&typeof LKPD_DEFAULT_MODULES!=='undefined'){
+ (function(){
+  var r0=lkRefreshModules;
+  lkRefreshModules=function(){
+   r0.apply(this,arguments);
+   LKPD_MODULES=LKPD_MODULES.map(function(m){
+    var b=LKPD_DEFAULT_MODULES.filter(function(x){return x.id===m.id})[0];
+    return (b&&b!==m&&lk2Rev(b)&&lk2Rev(m)!==lk2Rev(b))?lk2PakaiBawaan(m,b):m;
+   });
+  };
+  lkRefreshModules();
+ })();
+}

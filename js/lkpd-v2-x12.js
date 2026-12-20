@@ -67,7 +67,7 @@
   rubric:{steps:30,safety:20,checks:25,analysis:25,practiceWeight:85,theoryWeight:15},
   validation:{vehicle:false,evidence:false,cause:false,conclusion:false,atLeastOneCheck:true},
   v2:{
-   ver:2,jenis:'jobsheet',jp:12,tp:'X.5.1',cp:'Dasar Kelistrikan dan Elektronika Otomotif',
+   ver:2,rev:'2026-12-21',jenis:'jobsheet',jp:12,tp:'X.5.1',cp:'Dasar Kelistrikan dan Elektronika Otomotif',
    pertemuan:[
     {n:1,jp:4,menit:180,judul:'Pemantik, materi arus, tegangan, hambatan, prasyarat masuk, APD, cek alat; Kegiatan 1 pengukuran tegangan, latihan soal 1–2',kegiatan:[1],latihan:['C1','C2'],praktik:jumMenit([1]),kartu:{judul:'Kegiatan 1 pengukuran tegangan'}},
     {n:2,jp:4,menit:180,judul:'Kegiatan 2 pengukuran hambatan dan Kegiatan 3 pengukuran arus, latihan soal 3–5',kegiatan:[2,3],latihan:['C3','C4','C5'],praktik:jumMenit([2,3]),kartu:{judul:'Kegiatan 2 hambatan dan 3 arus',per:{2:'Kegiatan 2 pengukuran hambatan',3:'Kegiatan 3 pengukuran arus'}}},

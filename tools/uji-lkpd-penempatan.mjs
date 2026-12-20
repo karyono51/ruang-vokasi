@@ -79,5 +79,18 @@ MODUL.forEach((m) => {
   const P2 = G('lk2Peta')(m2);
   ok(P2.sisa.length === 6 && Object.values(P2.cek).flat().length === 8, 'tanpa cekL dan anaL: semua pemeriksaan di langkah terakhir kegiatan, semua analisis di akhir');
 }
+
+/* Salinan tersimpan lama tidak menimpa isi bawaan baru */
+{
+  const b = MODUL.find((x) => x.id === 'LKPD-DDO-ELK-01');
+  ok(MODUL.every((x) => /^\d{4}-\d\d-\d\d/.test(x.v2.rev || '')), 'tiap modul v2 bawaan punya v2.rev');
+  const lama = JSON.parse(JSON.stringify(b));
+  delete lama.v2.rev; lama.v2.tabel = [{ id: 'F1', k: 1, baris: ['x'], kol: [] }]; delete lama.v2.cekL; lama.steps[1][0] = 'Kegiatan 1 · catat pada tabel F1';
+  lama.status = 'published'; lama.active = true; lama.mode = 'latihan'; lama.title = 'Judul ubahan guru';
+  const baru = G('lk2PakaiBawaan')(lama, b);
+  ok(baru.v2.rev === b.v2.rev && !baru.v2.tabel.length && Array.isArray(baru.v2.cekL) && !/tabel F1/.test(JSON.stringify(baru.steps)), 'salinan lama: isi diganti bawaan baru (tanpa tabel, ada cekL)');
+  ok(baru.status === 'published' && baru.active === true && baru.mode === 'latihan' && baru.title === 'Judul ubahan guru', 'salinan lama: status, aktif, mode, dan judul tetap');
+  ok(G('lk2Rev')(b) === b.v2.rev && G('lk2Rev')({}) === '', 'lk2Rev');
+}
 console.log('Uji penempatan LKPD v2: ' + lulus + ' lulus, ' + gagal + ' gagal');
 process.exit(gagal ? 1 : 0);

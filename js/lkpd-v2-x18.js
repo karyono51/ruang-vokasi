@@ -111,7 +111,7 @@
   rubric:{steps:30,safety:20,checks:25,analysis:25,practiceWeight:85,theoryWeight:15},
   validation:{vehicle:false,evidence:false,cause:false,conclusion:false,atLeastOneCheck:true},
   v2:{
-   ver:2,jenis:'jobsheet',jp:36,tp:'X.6.4',cp:'Komponen Otomotif',
+   ver:2,rev:'2026-12-21',jenis:'jobsheet',jp:36,tp:'X.6.4',cp:'Komponen Otomotif',
    pertemuan:[
     {n:1,jp:4,menit:180,judul:'Pemantik, materi, prasyarat masuk, APD, cek alat',kegiatan:[],sembunyi:true},
     {n:2,jp:4,menit:180,judul:'Kegiatan 1 manual servis dan cover body',kegiatan:[1],latihan:[],praktik:jumMenit([1]),kartu:{judul:'Kegiatan 1 manual servis dan cover body'}},

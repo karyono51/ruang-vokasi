@@ -62,7 +62,7 @@
   rubric:{steps:30,safety:20,checks:25,analysis:25,practiceWeight:85,theoryWeight:15},
   validation:{vehicle:false,evidence:false,cause:false,conclusion:false,atLeastOneCheck:true},
   v2:{
-   ver:2,jenis:'jobsheet',jp:18,tp:'XI.3.2',cp:'Perawatan dan perbaikan sistem pemindah tenaga',
+   ver:2,rev:'2026-12-21',jenis:'jobsheet',jp:18,tp:'XI.3.2',cp:'Perawatan dan perbaikan sistem pemindah tenaga',
    pertemuan:[
     {n:1,jp:6,menit:270,judul:'Pemantik, materi transmisi manual, prasyarat masuk, APD, cek alat; Kegiatan 1 pembongkaran dan pemeriksaan gigi, latihan soal 1–2',kegiatan:[1],latihan:['M1','M2'],praktik:jumMenit([1]),kartu:{judul:'Kegiatan 1 pembongkaran dan pemeriksaan gigi'}},
     {n:2,jp:6,menit:270,judul:'Kegiatan 2 garpu pemilih, shift drum, dan bearing; Kegiatan 3 keolengan poros dengan dial gauge, latihan soal 3–5',kegiatan:[2,3],latihan:['M3','M4','M5'],praktik:jumMenit([2,3]),kartu:{judul:'Kegiatan 2 garpu pemilih dan 3 keolengan poros',per:{2:'Kegiatan 2 garpu pemilih, shift drum, dan bearing',3:'Kegiatan 3 keolengan poros dengan dial gauge'}}},
