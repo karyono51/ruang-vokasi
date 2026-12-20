@@ -1,3 +1,13 @@
+## 20 Des 2026 (3): Perbaikan layar hasil LKPD siswa (dari 4 tangkapan layar HP, Siswa XdF)
+Sesuai acuan Ruang Vokasi. Tanpa perubahan data, ID, atau izin.
+- **Tombol Ke atas** (`js/ux.js`): kini muncul hanya saat menggulir ke atas (dan sudah lewat 900 px), sehingga tidak menutupi teks atau kartu footer saat membaca. Diperiksa di Chromium 390 px: tersembunyi saat menggulir turun, muncul saat naik.
+- **Kartu ganda** (`js/lkpd.js`): untuk siswa pada LKPD v2, kartu "Penilaian guru" yang belum diverifikasi tidak lagi ditampilkan (isinya sama dengan "Penilaian praktik oleh guru"). Untuk LKPD non-v2, siswa melihat kalimat singkat "Menunggu penilaian guru"; guru tetap melihat form koreksi.
+- **Teks untuk staf** ("perlu diperiksa guru sebelum dipakai sebagai nilai rapor") tidak lagi tampil ke siswa; diganti catatan "Nilai otomatis di atas masih perkiraan awal" di kartu penilaian praktik.
+- **Tanggal** (`js/lkpd-v2.js`, `js/lkpd.js`): 2026-12-20 tampil 20/12/2026, sama dengan format stempel waktu kartu. Nilai tersimpan tetap ISO.
+- **Waktu**: label kartu menjadi "Waktu (mnt:dtk)".
+- **Isian kosong**: kolom Kelompok, Guru/instruktur, dan Alat ukur di formulir siswa diberi contoh isian (placeholder). Kolom tetap opsional; tidak ada pemblokiran kirim.
+- **Hasil:** `uji-semua` 127 dari 127; `periksa` dan `audit-izin` bersih; `tools/rilis.mjs` dijalankan. Dirender di Chromium headless: tanggal 20/12/2026, tidak ada kartu ganda, tidak ada galat konsol. Belum dicoba di HP.
+
 ## 20 Des 2026 (2): Perbaikan UI LKPD sisi siswa dan guru (hasil pemeriksaan di Chromium: 320, 360, 390, 1280 px; terang dan gelap)
 - **Kontras mode gelap:** `--surface-2` belum terdefinisi, sehingga chip progres (`.lk-prog`: Prasyarat, K3, Langkah, Periksa, Soal) berlatar terang dengan teks abu-abu (sekitar 2:1). Kini `--surface-2` didefinisikan untuk terang dan gelap (`css/ux.css`). Label chip tidak lagi terpotong (wadah flex-wrap, bukan 4 kolom bertitik-titik).
 - **Area ketuk 44 px:** tombol di layar LKPD (Mulai latihan, Kelola LKPD, Sembunyikan, + LKPD baru, Rekap, Ambil foto, Periksa jawaban, Simpan/Kirim/Cetak) dan pil tab Materi/Lembar Kerja diberi `min-height:44px` (`body:has(...) main :is(.btn,.chips button)`, `.lk-ov button`).

@@ -164,8 +164,9 @@
   }
   return b;
  }
+ var yTerakhir=0;
  function aturKeAtas(){
-  try{var b=keAtas();if(b)b.hidden=ujian()||(window.pageYOffset||0)<900}catch(e){}
+  try{var b=keAtas(),y=window.pageYOffset||0;/* muncul hanya saat menggulir ke atas, agar tidak menutupi bacaan */if(b)b.hidden=ujian()||y<900||y>yTerakhir;yTerakhir=y}catch(e){}
  }
  var jadwalTop=0;
  if(typeof window.addEventListener==='function')window.addEventListener('scroll',function(){

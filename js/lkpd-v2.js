@@ -300,7 +300,7 @@ function lk2Latihan(m,p,d){
 function lk2Kerja(m,d){
  var V=m.v2,g=lk2Gate(m,d),c0=lk2Calc(m,d);
  if(!g.lulus&&!isStaff()&&!LK2.cetak){LK2.open=LK2.open||{};LK2.open['bn-gate']=true;return '<section class="card"><h2>Lembar Kerja terkunci</h2><p>'+(g.auto?'Lembar Kerja terbuka bila nilai prasyarat masuk minimal '+g.kkm+'. Nilai prasyaratmu sekarang '+g.nilai+' ('+g.n+' dari '+g.total+' soal terjawab). Pelajari Materi, lalu perbaiki jawaban di prasyarat masuk.':'Jawab semua pertanyaan prasyarat masuk di tab Materi dulu ('+g.n+' dari '+g.total+' terjawab).')+'</p><button type="button" class="btn primary" data-act="lk-tab" data-v="materi">Ke prasyarat masuk</button></section>'}
-var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school','Sekolah',typeof schNama==='function'?schNama():''],['student','Nama siswa',S.user.nama],['class','Kelas',S.user.kelas||'X'],['group','Kelompok',''],['date','Tanggal',ymd(Date.now())],['teacher','Guru/instruktur',''],['meter','Alat ukur yang dipakai (ketelitian)','']].map(function(x){return '<label class="f">'+x[1]+'<input data-lk-field="'+x[0]+'" value="'+lkEsc(d[x[0]]||x[2])+'" '+(['student','class'].indexOf(x[0])>-1?'readonly':'')+(x[0]==='date'?' type="date"':'')+'></label>'}).join('')+'</div>');
+var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school','Sekolah',typeof schNama==='function'?schNama():''],['student','Nama siswa',S.user.nama],['class','Kelas',S.user.kelas||'X'],['group','Kelompok',''],['date','Tanggal',ymd(Date.now())],['teacher','Guru/instruktur',''],['meter','Alat ukur yang dipakai (ketelitian)','']].map(function(x){return '<label class="f">'+x[1]+'<input data-lk-field="'+x[0]+'" value="'+lkEsc(d[x[0]]||x[2])+'" '+(({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]?'placeholder="'+({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]+'" ':'')+(['student','class'].indexOf(x[0])>-1?'readonly':'')+(x[0]==='date'?' type="date"':'')+'></label>'}).join('')+'</div>');
  V.pertemuan.forEach(function(p){
   if(p.sembunyi)return;
   lk2Kartu(V,p).forEach(function(c){
@@ -399,7 +399,7 @@ function lk2KeyBlock(m,d,on){
 /* ---------- Detail guru: verifikasi prasyarat, saksi langkah, paraf APD ---------- */
 /* Detail kiriman Evaluasi (jawaban latihan; nilai = praktik terverifikasi x bobot + teori x bobot). */
 function lk2DetailEval(p,m){
- var staff=isStaff(),h='<h3>Evaluasi (latihan membaca skala)</h3><div class="lk-kv">'+[['Nama siswa',p.student],['Kelas',p['class']],['Tanggal',p.date],['Nilai praktik terverifikasi',p.v2&&p.v2.praktik]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1]==null?'-':x[1])+'</b></div>'}).join('')+'</div>';
+ var staff=isStaff(),h='<h3>Evaluasi (latihan membaca skala)</h3><div class="lk-kv">'+[['Nama siswa',p.student],['Kelas',p['class']],['Tanggal',lk2Tgl(p.date)],['Nilai praktik terverifikasi',p.v2&&p.v2.praktik]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1]==null?'-':x[1])+'</b></div>'}).join('')+'</div>';
  return h+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join('');
 }
 /* Kartu penilaian praktik: nilai analisis oleh guru, rincian praktik terverifikasi, dan tombol simpan verifikasi (guru). */
@@ -408,16 +408,18 @@ function lk2NilaiCard(p,m,vf,staff){
   h='<div id="lk2-nilai" class="lk2-nb"><h3>Penilaian praktik oleh guru</h3>';
  h+=staff?'<label class="f">Nilai analisis (0–100), dinilai guru dari jawaban analisis di atas<input id="lk2-ana-n" type="number" min="0" max="100" inputmode="numeric" value="'+(typeof vf.n==='number'?vf.n:'')+'"></label>':'<p>Nilai analisis: <b>'+(typeof vf.n==='number'?vf.n:'belum dinilai')+'</b></p>';
  if(has)h+='<p class="note">Langkah '+R.st+'/'+R.stN+' (langkah saksi dihitung bila disaksikan guru) · K3 '+R.sf+'/'+R.sfN+' (butir APD dihitung bila berparaf) · Pemeriksaan '+R.rows+'/'+R.rowsN+(R.tabel===null||R.tabel===undefined?'':' · Tabel '+R.tabel+'%')+' · Analisis '+R.ana+'.</p><p>Nilai praktik terverifikasi: <b class="mono">'+R.praktik+'</b> · KKM '+R.kkm+': <b>'+(R.lulus?'lulus, Evaluasi terbuka':'belum lulus, Evaluasi belum terbuka')+'</b></p>';
- else h+='<p class="note">Belum diverifikasi. Nilai praktik terverifikasi dihitung setelah guru menyimpan verifikasi dan nilai analisis. Evaluasi terbuka bila nilainya minimal '+R.kkm+'.</p>';
+ else h+='<p class="note">Belum diverifikasi. Nilai praktik terverifikasi dihitung setelah guru menyimpan verifikasi dan nilai analisis. Evaluasi terbuka bila nilainya minimal '+R.kkm+'.'+(staff?'':' Nilai otomatis di atas masih perkiraan awal.')+'</p>';
  if(staff)h+='<div class="row"><button type="button" class="btn primary" data-act="lk2-verif">Simpan verifikasi guru</button></div>'+(vf.ts?'<p class="note">Terakhir diverifikasi '+lkEsc(vf.by||'-')+' · '+new Date(vf.ts).toLocaleString('id-ID')+'</p>':'');
  return h+'</div>';
 }
+/* Tanggal ISO (2026-12-20) ditampilkan 20/12/2026, sama dengan format stempel waktu kartu. */
+function lk2Tgl(t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));return m?m[3]+'/'+m[2]+'/'+m[1]:t}
 function lk2Detail(z,p,m){
  if(p&&p.v2&&p.v2.evaluasi)return lk2DetailEval(p,m);
  var V=m.v2,vf=(p.v2&&p.v2.verif)||{},staff=isStaff(),calc=lk2Calc(m,p),h='',
   vs=vf.s||{},va=vf.a||{},
   mark=function(ok,y,n){return ok?'<span class="lk2-ok lk2-aksi">✓ '+y+'</span>':'<span class="note lk2-aksi">'+n+'</span>'};
- h+='<h3>Identitas</h3><div class="lk-kv">'+[['Sekolah',p.school],['Nama siswa',p.student],['Kelas',p.class],['Kelompok',p.group],['Tanggal',p.date],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].map(function(x){return '<div><span>'+x[0]+'</span>'+(x[1]?'<b>'+lkEsc(x[1])+'</b>':'<b class="lk2-kosong">Belum diisi</b>')+'</div>'}).join('')+'</div>';
+ h+='<h3>Identitas</h3><div class="lk-kv">'+[['Sekolah',p.school],['Nama siswa',p.student],['Kelas',p.class],['Kelompok',p.group],['Tanggal',lk2Tgl(p.date)],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].map(function(x){return '<div><span>'+x[0]+'</span>'+(x[1]?'<b>'+lkEsc(x[1])+'</b>':'<b class="lk2-kosong">Belum diisi</b>')+'</div>'}).join('')+'</div>';
  var G=lk2Gate(m,p); /* prasyarat dinilai otomatis (acuan TKA); guru melihat poin tiap soal, bukan lagi kotak Jawaban benar */
  h+='<div id="lk2-verif">'+lk2DetB('dg','Prasyarat masuk',''+V.gate.qs.map(function(x,i){
   var pg=lk2GPG(x),a=p[lk2GKey(i)],v=pg?lkqVerdict(x,a):null,txt=pg?lkqAnsText(x,a):(p['gate'+i]||'-');
