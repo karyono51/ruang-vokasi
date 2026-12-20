@@ -226,7 +226,16 @@ const payload = Object.assign({}, penuh, rd, { student: 'Budi', school: 'SMKS Me
 G(`STAFF=true`);
 const det = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(payload)})`);
 ok(/Prasyarat masuk/.test(det) && !/data-lk2v="g0"/.test(det) && /data-lk2v="s2"/.test(det) && /data-lk2v="a0"/.test(det) && /lk2-verif/.test(det), 'Detail guru memuat verifikasi saksi dan APD (gerbang dinilai otomatis, tanpa kotak Jawaban benar)');
-ok(/Waktu pengerjaan/.test(det) && /Kegiatan 3<\/b><span>20<\/span>/.test(det) && /Kegiatan 4<\/b><span>15<\/span>/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
+ok(/Waktu per kegiatan/.test(det) && /Kegiatan 3<\/b><span>20<\/span>/.test(det) && /Kegiatan 4<\/b><span>15<\/span>/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
+/* Skema detail: id bagian unik, nomor urut berurutan, identitas tanpa pengulangan nama dan kelas (sudah ada di judul kartu) */
+{
+  const ids = [...det.matchAll(/data-lk2d="([^"]+)"/g)].map(x => x[1]);
+  ok(ids.length > 0 && new Set(ids).size === ids.length, 'Detail: id bagian lipatan unik (tidak ada dua bagian berbagi satu id)');
+  const no = [...det.matchAll(/(?:lk2-ttl"><b>|<h3>)(\d+)\. /g)].map(x => Number(x[1]));
+  ok(no.length >= 6 && no.every((v, k) => v === k + 1), 'Detail: bagian bernomor berurutan 1..n (' + no.join(',') + ')');
+  const idn = (det.match(/<h3>Identitas<\/h3>[\s\S]*?<\/div><\/div>(?=<)/) || [''])[0];
+  ok(idn && !/Nama siswa|>Kelas</.test(idn) && /Tanggal praktik/.test(idn), 'Detail: Identitas tidak mengulang Nama siswa dan Kelas');
+}
 ok(/Kunci: B\. rahang bawah, rahang atas, batang kedalaman/.test(det) && /Kunci: C\. dan |Kunci: A\./.test(det), 'kunci gerbang PG tampil untuk guru');
 ok(/Penalaran/.test(det) && /Aplikasi/.test(det), 'Detail guru menampilkan level soal gerbang');
 const detAuto = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(Object.assign({}, payload, { v2: { ver: 2 } }))})`);

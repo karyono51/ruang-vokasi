@@ -192,7 +192,8 @@ function lkBuktiHtml(z){
  var extra=all.filter(function(x){var it=ldParse(x).item;return it<0||it>=n}).sort(function(a,c){return ldParse(a).item-ldParse(c).item});
  if(!extra.length){
   if(all.length)return '';
-  return '<h3>Foto bukti praktik</h3><p class="note">'+(LK.loadingB===z.id?'Memuat foto bukti…':'Tidak ada foto bukti.')+'</p>';
+  /* foto per item sudah ada di bagian Hasil pemeriksaan dan foto bukti; tidak perlu judul kedua bila kosong */
+  return LK.loadingB===z.id?'<p class="note">Memuat foto bukti…</p>':'';
  }
  return '<h3>Foto tambahan</h3><div class="lk-fotos">'+extra.map(function(x){
   var p=ldParse(x),cap=(p.item>=0?'Item '+(p.item+1)+' · ':'')+lkEsc(p.name);
