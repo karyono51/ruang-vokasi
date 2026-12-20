@@ -236,14 +236,14 @@ ok(!/Waktu per kegiatan/.test(det) && /<h4>Kegiatan 3 · [^<]+<\/h4><p class="no
   const ids = [...det.matchAll(/data-lk2d="([^"]+)"/g)].map(x => x[1]);
   ok(ids.length > 0 && new Set(ids).size === ids.length, 'Detail: id bagian lipatan unik (tidak ada dua bagian berbagi satu id)');
   const no = [...det.matchAll(/(?:lk2-ttl"><b>|<h3>)(\d+)\. /g)].map(x => Number(x[1]));
-  ok(no.length >= 6 && no.every((v, k) => v === k + 1), 'Detail: bagian bernomor berurutan 1..n (' + no.join(',') + ')');
+  ok(no.length >= 5 && no.every((v, k) => v === k + 1), 'Detail: bagian bernomor berurutan 1..n (' + no.join(',') + ')');
   const idn = (det.match(/<div class="lk-kv lk2-info">[\s\S]*?<\/div><\/div>/) || [''])[0];
   ok(!/<h3>Identitas/.test(det) && !/Belum diisi/.test(det) && !/Nama siswa|>Kelas<|>Sekolah</.test(det), 'Detail: tanpa blok Identitas, tanpa "Belum diisi", tanpa Nama siswa, Kelas, Sekolah (sudah di judul kartu)');
   ok(/Tanggal praktik/.test(idn), 'Detail: info praktik memuat Tanggal praktik');
   const kosong = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(Object.assign({}, payload, { date: '', group: '', teacher: '', meter: '' }))})`);
   ok(!/lk2-info/.test(kosong), 'Detail: bila semua isian info kosong, blok info tidak tampil sama sekali');
   ok(/<h4>Kegiatan \d · [^<]+<\/h4>/.test(det) && !/lk2-wk\b/.test(det), 'Detail: nama dan waktu tiap kegiatan ada di kepala kegiatannya');
-  ok(!/\d\. Tabel pengukuran/.test(det) && !/\d\. Waktu per kegiatan/.test(det) && /\d\. Hasil pemeriksaan dan foto bukti/.test(det) && /<h4>Kegiatan \d · [\s\S]*?<table>/.test(det), 'Detail: tabel pengukuran dan waktu ada di dalam tiap kegiatan, bukan bagian terpisah');
+  ok(!/\d\. Tabel pengukuran/.test(det) && !/\d\. Waktu per kegiatan/.test(det) && !/\d\. Hasil pemeriksaan/.test(det) && /class=\"lk2-ck\"/.test(det) && /<h4>Kegiatan \d · [\s\S]*?<table>/.test(det), 'Detail: tabel pengukuran, waktu, pemeriksaan dan foto bukti ada di dalam tiap kegiatan, bukan bagian terpisah');
 }
 ok(/Kunci: B\. rahang bawah, rahang atas, batang kedalaman/.test(det) && /Kunci: C\. dan |Kunci: A\./.test(det), 'kunci gerbang PG tampil untuk guru');
 ok(/Penalaran/.test(det) && /Aplikasi/.test(det), 'Detail guru menampilkan level soal gerbang');

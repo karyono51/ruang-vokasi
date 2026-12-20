@@ -268,5 +268,9 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-kg>h4{margin:12px 0 2px}
 .lk2-wkt{margin:0 0 6px}
 .lk2-wkt b{color:var(--text)}
+.lk2-ck{border-top:1px solid var(--line);padding:8px 0}
+.lk2-ckh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lk2-ckh .pill{flex:none;font-size:11.5px;padding:2px 8px}
+.lk2-ck .lk-kv{margin-top:6px}
 
 .lk2-info{margin:0 0 10px}
