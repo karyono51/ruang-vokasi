@@ -15,12 +15,15 @@ var LK2={};
 '.lk2-t input,.lk2-t select{min-width:64px;width:100%}.lk2-t td,.lk2-t th{padding:4px}.lk2-cek{border-top:1px solid var(--line,#ddd);padding:10px 0;display:grid;gap:6px}'+
 '.lk2-dt{border:1px solid var(--line,#ddd);border-radius:12px;margin:8px 0;background:var(--surface,#fff)}.lk2-dt>summary{cursor:pointer;list-style:none;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.lk2-dt>summary::-webkit-details-marker{display:none}.lk2-dt>summary::after{content:"\\25B8";flex:none;transition:transform .15s}.lk2-dt[open]>summary::after{transform:rotate(90deg)}.lk2-ttl{display:grid;gap:2px}.lk2-ttl small{color:var(--muted,#666);font-size:12.5px;line-height:1.3}.lk2-bd{padding:0 14px 12px;font-size:14px}.lk2-bd ul{margin:6px 0}.lk2-grp{margin:12px 0 4px;font-size:14px}'+
 '.lk2-ok{color:var(--ok,#1b7f3b);font-weight:600}.lk2-no{color:var(--bad,#b3261e);font-weight:600}.lk2-key{font-size:12.5px}'+
-'.lk-check.lk2-vr{flex-wrap:wrap;align-items:center}.lk-check.lk2-vr>span:first-child{flex:1 1 55%;min-width:0}'+
-'.lk-check.lk2-vr>.lk2-aksi{flex:0 0 auto;margin-left:auto;white-space:nowrap;overflow-wrap:normal;word-break:normal}'+
-'.lk-check.lk2-vr>label.lk2-aksi{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:4px 0;min-width:0;width:auto}'+
-'.lk-check.lk2-vr>label.lk2-aksi>span{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-weight:600}'+
-'.lk-check.lk2-vr>span.lk2-aksi{padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.06);font-size:13px;line-height:1.3}'+
-'@media (max-width:520px){.lk-check.lk2-vr>span:first-child{flex-basis:100%}.lk-check.lk2-vr>label.lk2-aksi{margin-left:0;width:100%;padding:8px 0 2px;border-top:1px dashed var(--line,#ddd)!important}}';
+'.lk2-r{display:grid;gap:6px;border-top:1px solid var(--line,#e2e6e3);padding:10px 0;margin:0}.lk2-r:first-child{border-top:0;padding-top:2px}.lk2-r:last-child{padding-bottom:2px}'+
+'.lk2-rt{font-size:14px;line-height:1.5;overflow-wrap:break-word;min-width:0}'+
+'.lk2-kb{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:var(--accent-soft,#e3f1e8);color:var(--accent);font-size:12px;font-weight:700;vertical-align:1px}'+
+'.lk2-rc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.lk2-rc .pill{font-size:12px;padding:1px 9px}.lk2-rc .pill.wait{background:rgba(0,0,0,.06);color:var(--muted,#666)}'+
+'.lk2-sw{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1.5px solid var(--accent);border-radius:99px;font-weight:600;font-size:13px;color:var(--accent);background:var(--surface,#fff);white-space:nowrap;cursor:pointer}'+
+'.lk2-sw input{width:20px;height:20px;min-width:20px;margin:0;accent-color:var(--accent)}.lk2-sw:has(input:checked){background:var(--accent);color:#fff}'+
+'#lk2-verif{display:grid;gap:10px}#lk2-verif>.lk2-dt,.card>.lk2-dt{margin:0}'+
+'.lk2-kosong{color:var(--muted,#666);font-weight:400!important;font-size:13px}'+
+'.lk2-nb{border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 14px;margin:14px 0 4px;background:var(--accent-soft,#eef6f0)}.lk2-nb>h3{margin:0 0 6px}.lk2-nb p{margin:6px 0}';
 document.head.appendChild(st)})();
 
 /* ---------- Dasar ---------- */
@@ -402,7 +405,7 @@ function lk2DetailEval(p,m){
 /* Kartu penilaian praktik: nilai analisis oleh guru, rincian praktik terverifikasi, dan tombol simpan verifikasi (guru). */
 function lk2NilaiCard(p,m,vf,staff){
  var R=lk2PraktikV(m,p,vf),has=!!vf.ts&&typeof vf.n==='number',
-  h='<div id="lk2-nilai"><h3>Penilaian praktik oleh guru</h3>';
+  h='<div id="lk2-nilai" class="lk2-nb"><h3>Penilaian praktik oleh guru</h3>';
  h+=staff?'<label class="f">Nilai analisis (0–100), dinilai guru dari jawaban analisis di atas<input id="lk2-ana-n" type="number" min="0" max="100" inputmode="numeric" value="'+(typeof vf.n==='number'?vf.n:'')+'"></label>':'<p>Nilai analisis: <b>'+(typeof vf.n==='number'?vf.n:'belum dinilai')+'</b></p>';
  if(has)h+='<p class="note">Langkah '+R.st+'/'+R.stN+' (langkah saksi dihitung bila disaksikan guru) · K3 '+R.sf+'/'+R.sfN+' (butir APD dihitung bila berparaf) · Pemeriksaan '+R.rows+'/'+R.rowsN+(R.tabel===null||R.tabel===undefined?'':' · Tabel '+R.tabel+'%')+' · Analisis '+R.ana+'.</p><p>Nilai praktik terverifikasi: <b class="mono">'+R.praktik+'</b> · KKM '+R.kkm+': <b>'+(R.lulus?'lulus, Evaluasi terbuka':'belum lulus, Evaluasi belum terbuka')+'</b></p>';
  else h+='<p class="note">Belum diverifikasi. Nilai praktik terverifikasi dihitung setelah guru menyimpan verifikasi dan nilai analisis. Evaluasi terbuka bila nilainya minimal '+R.kkm+'.</p>';
@@ -414,7 +417,7 @@ function lk2Detail(z,p,m){
  var V=m.v2,vf=(p.v2&&p.v2.verif)||{},staff=isStaff(),calc=lk2Calc(m,p),h='',
   vs=vf.s||{},va=vf.a||{},
   mark=function(ok,y,n){return ok?'<span class="lk2-ok lk2-aksi">✓ '+y+'</span>':'<span class="note lk2-aksi">'+n+'</span>'};
- h+='<h3>Identitas</h3><div class="lk-kv">'+[['Sekolah',p.school],['Nama siswa',p.student],['Kelas',p.class],['Kelompok',p.group],['Tanggal',p.date],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1]||'-')+'</b></div>'}).join('')+'</div>';
+ h+='<h3>Identitas</h3><div class="lk-kv">'+[['Sekolah',p.school],['Nama siswa',p.student],['Kelas',p.class],['Kelompok',p.group],['Tanggal',p.date],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].map(function(x){return '<div><span>'+x[0]+'</span>'+(x[1]?'<b>'+lkEsc(x[1])+'</b>':'<b class="lk2-kosong">Belum diisi</b>')+'</div>'}).join('')+'</div>';
  var G=lk2Gate(m,p); /* prasyarat dinilai otomatis (acuan TKA); guru melihat poin tiap soal, bukan lagi kotak Jawaban benar */
  h+='<div id="lk2-verif">'+lk2DetB('dg','Prasyarat masuk',''+V.gate.qs.map(function(x,i){
   var pg=lk2GPG(x),a=p[lk2GKey(i)],v=pg?lkqVerdict(x,a):null,txt=pg?lkqAnsText(x,a):(p['gate'+i]||'-');
@@ -422,11 +425,18 @@ function lk2Detail(z,p,m){
    (pg?'<br><small class="note">Poin: '+lkqFmt(lk2GPoin(x,i,p))+' dari 1</small>':'')+
    (staff?'<br><small class="lk2-key">Kunci: '+lkEsc(pg?lkqKeyText(x):x.kunci)+'</small>'+(pg&&x.e?'<br><small class="lk2-key">'+lkEsc(x.e)+'</small>':''):'')+'</p>';
  }).join('')+(G.auto?'<p class="note">Nilai prasyarat (acuan TKA): <b>'+G.nilai+'</b> dari 100 · poin '+lkqFmt(G.poin)+' dari '+G.total+' · KKM '+G.kkm+': <b>'+(G.lulus?'lulus':'belum lulus')+'</b></p>':'<p class="note">Soal prasyarat isian: '+G.n+' dari '+G.total+' terjawab. Penilaian otomatis tidak tersedia untuk bentuk soal ini.</p>'));
- h+='<h3>Daftar APD</h3>'+V.apd.map(function(i){return '<div class="lk-check lk2-vr"><span>'+lkEsc(m.safety[i])+' · siswa: '+(p['safe'+i]?'ada':'belum')+'</span>'+(staff?'<label class="lk2-aksi"><input type="checkbox" data-lk2v="a'+i+'" '+(va[i]?'checked':'')+'><span>Paraf guru</span></label>':mark(va[i],'Berparaf guru','Paraf guru: belum'))+'</div>'}).join('');
- h+='<h3>Langkah kerja</h3>'+V.langkah.map(function(l){
+ LK2.open=LK2.open||{};if(LK2.open.da===undefined)LK2.open.da=!!staff;if(LK2.open.dk===undefined)LK2.open.dk=!!staff;
+ var nApdAda=V.apd.filter(function(i){return p['safe'+i]}).length,nApdParaf=V.apd.filter(function(i){return va[i]}).length,
+  nLSel=V.langkah.filter(function(l){return p['step'+l.i]}).length,saksiL=V.langkah.filter(function(l){return l.saksi}),nSaksi=saksiL.filter(function(l){return vs[l.i]}).length,
+  chipS=function(ok,y,n){return '<span class="pill '+(ok?'ok':'wait')+'">'+(ok?'✓ ':'')+(ok?y:n)+'</span>'};
+ h+=lk2Det('da','Daftar APD','Siswa siap '+nApdAda+'/'+V.apd.length+' · diparaf guru '+nApdParaf+'/'+V.apd.length,V.apd.map(function(i){
+  var ok=!!va[i];
+  return '<div class="lk2-r"><div class="lk2-rt">'+lkEsc(m.safety[i])+'</div><div class="lk2-rc">'+chipS(!!p['safe'+i],'Siswa: ada','Siswa: belum')+
+   (staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="a'+i+'" '+(ok?'checked':'')+'><span>Paraf guru</span></label>':chipS(ok,'Diparaf guru','Menunggu paraf guru'))+'</div></div>'}).join(''));
+ h+=lk2Det('dk','Langkah kerja','Selesai '+nLSel+'/'+V.langkah.length+(saksiL.length?' · disaksikan guru '+nSaksi+'/'+saksiL.length:''),V.langkah.map(function(l){
   var t=String(m.steps[l.i][0]).replace(/^Kegiatan \d+ · /,'');
-  return '<div class="lk-check lk2-vr"><span>K'+l.k+' · '+lkEsc(t)+' · siswa: '+(p['step'+l.i]?'selesai':'belum')+(l.saksi?' · <b>saksi guru</b>':'')+'</span>'+(l.saksi?(staff?'<label class="lk2-aksi"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':mark(vs[l.i],'Disaksikan guru','Saksi guru: belum')):'')+'</div>';
- }).join('');
+  return '<div class="lk2-r"><div class="lk2-rt"><b class="lk2-kb">K'+l.k+'</b>'+lkEsc(t)+'</div><div class="lk2-rc">'+chipS(!!p['step'+l.i],'Siswa: selesai','Siswa: belum')+
+   (l.saksi?(staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':chipS(!!vs[l.i],'Disaksikan guru','Menunggu saksi guru')):'')+'</div></div>'}).join(''));
  h+='</div>';
  if(V.tabel.length)h+=lk2DetB('dd','Data hasil pengukuran',''+V.tabel.map(function(t){
   return '<h4>'+lkEsc(t.judul)+'</h4><div class="tablewrap"><table><thead><tr>'+t.kol.map(function(k,j){return '<th>'+lkEsc(k.l)+'</th>'+(j===0&&t.labelBaris?'<th>'+lkEsc(t.labelBaris)+'</th>':'')}).join('')+'</tr></thead><tbody>'+
