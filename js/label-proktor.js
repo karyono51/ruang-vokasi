@@ -4,8 +4,11 @@
    Server: fungsi akun-admin aksi setlabel (admin saja). Tanpa fungsi yang diperbarui, aplikasi memberi tahu dan data akun tetap tersimpan. */
 (function(){
  var KELOLA=['admin','guru','proktor'];
- /* Wakasek Hubin (hubin) butuh label guru untuk membaca koleksi, jadi dihitung sebagai guru di sini (server tidak berubah). */
- function peranKelola(p){var r=(Array.isArray(p)?p:String(p||'').split(/[,\s]+/));return KELOLA.filter(function(x){return r.indexOf(x)>-1||(x==='guru'&&r.indexOf('hubin')>-1)})}
+ /* Peran tambahan butuh label guru untuk membaca koleksi, jadi dihitung sebagai guru di sini (server tidak berubah).
+    Tanpa ini, Sinkron label mencabut label guru dari akun yang hanya berperan salah satunya. Daftar ini dijaga
+    tools/uji-peran-registri.mjs terhadap react/src/types/peran.ts. */
+ var JADI_GURU=['hubin','kepsek','pengawassek','penguji','pengujiin'];
+ function peranKelola(p){var r=(Array.isArray(p)?p:String(p||'').split(/[,\s]+/));return KELOLA.filter(function(x){return r.indexOf(x)>-1||(x==='guru'&&JADI_GURU.some(function(g){return r.indexOf(g)>-1}))})}
  function fnClient(){return (Cloud.acc&&Cloud.acc.client)||new Appwrite.Client().setEndpoint(CFG.APPWRITE_ENDPOINT).setProject(CFG.APPWRITE_PROJECT)}
  async function panggil(items){
   var ex;

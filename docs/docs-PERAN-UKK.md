@@ -30,7 +30,7 @@ Hanya-lihat seperti Kepala Sekolah: rekap nilai dan analisis, riwayat latihan, h
 
 ## Cara membuat akun
 1. Menu **Akun** > tambah akun, centang peran **Penguji Eksternal UKK**, **Penguji Internal UKK**, atau **Pengawas Sekolah**, pilih sekolah.
-2. Appwrite Console > **Auth** > **Users** > akun tersebut > **Labels**: tambahkan `guru` (agar boleh membaca koleksi, dan untuk penguji agar boleh menambah dokumen observasi).
+2. Appwrite Console > **Auth** > **Users** > akun tersebut > **Labels**: tambahkan `guru` (agar boleh membaca koleksi, dan untuk penguji agar boleh menambah dokumen observasi). Menu Akun > **Sinkron label login** memberi label ini otomatis dan tidak mencabutnya.
 3. Atur sandi lewat menu Akun. Impor Excel mengenali kata "penguji" dan "pengawas" pada kolom peran.
 
 ## Catatan keamanan

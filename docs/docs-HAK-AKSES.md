@@ -1,4 +1,4 @@
-# Hak akses Siswa, Guru, Admin
+# Hak akses semua peran
 
 Diperbarui 19 Des 2026. Tabel dibangkitkan dari `appwrite.json` (profil aman CBT, sesuai `CBT_AMAN:true`) oleh `node tools/uji-hak-akses.mjs --matriks`. Bangkitkan ulang tabel ini setiap `appwrite.json` berubah; `node tools/uji-hak-akses.mjs` (37 pemeriksaan) menjaga aturan di bawahnya.
 Huruf: **B** baca, **T** tambah, **U** ubah, **H** hapus. Siswa = pengguna login tanpa label. Guru dan Admin = izin label ditambah izin pengguna login. "Dokumen per pemilik" = document security aktif: izin juga dipasang pada tiap dokumen.
@@ -27,6 +27,54 @@ Batas: ini izin di `appwrite.json`, bukan izin di server Appwrite yang sebenarny
 | `pkl_tugas` | B | B | BTUH | tidak |
 | `pkl_catat` | - | BTUH | BTUH | ya |
 | `pkl_nilai` | - | BTUH | BTUH | tidak |
+
+## Semua peran aplikasi (20 Des 2026)
+Daftar peran bertipe ada di `react/src/types/peran.ts` (9 peran: admin, kepsek, pengawassek, guru, hubin, pengujiin, penguji, proktor, siswa). Dibuktikan sama dengan JavaScript lama oleh `tools/uji-peran-registri.mjs`. Tabel di bawah dibangkitkan dengan `node tools/uji-hak-akses.mjs --matriks-peran`; bangkitkan ulang bila `peran.ts` atau `appwrite.json` berubah.
+
+Izin aplikasi per peran (pengatur tampilan di klien):
+
+| Peran | akun | kkm | hapus | nilai | observasi | observasi-semua | akademik | pantau | Hanya-lihat | Label Appwrite |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Admin (`admin`) | ya | ya | ya | ya | ya | ya | ya | - | - | admin |
+| Kepala Sekolah (`kepsek`) | - | - | - | ya | ya | ya | ya | - | ya | guru |
+| Pengawas Sekolah (`pengawassek`) | - | - | - | ya | ya | ya | ya | - | ya | guru |
+| Guru (`guru`) | - | - | - | ya | ya | - | - | - | - | guru |
+| Wakasek Hubin (`hubin`) | - | - | - | ya | - | - | - | - | - | guru |
+| Penguji Internal UKK (`pengujiin`) | - | - | - | - | ya | - | - | - | - | guru |
+| Penguji Eksternal UKK (`penguji`) | - | - | - | - | ya | - | - | - | - | guru |
+| Proktor (`proktor`) | - | - | - | - | - | - | - | ya | - | proktor |
+| Siswa (`siswa`) | - | - | - | - | - | - | - | - | - | - |
+
+Akses koleksi di server (B baca, T tambah, U ubah, H hapus). Peran dengan akses identik digabung:
+
+| Koleksi | Admin | Kepala Sekolah, Pengawas Sekolah, Guru, Wakasek Hubin, Penguji Internal UKK, Penguji Eksternal UKK | Proktor, Siswa |
+|---|---|---|---|
+| `akun` | BTUH | B | - |
+| `hasil` | BTUH | T | - |
+| `lkpd` | BTUH | T | - |
+| `lkpd_modules` | - | - | - |
+| `lkpd_bukti` | BTUH | BTH | T |
+| `observasi` | BTUH | T | - |
+| `banksoal` | BTUH | BTUH | - |
+| `soal_sesi` | BTUH | BTUH | B |
+| `soal_hasil` | BUH | BUH | - |
+| `uid_map` | BH | B | - |
+| `soal_run` | BUH | BUH | - |
+| `soal_kunci` | BTUH | BTUH | - |
+| `audit` | B | - | - |
+| `akademik` | BTUH | B | - |
+| `akademik_sdm` | BTUH | - | - |
+| `alumni` | BTUH | BTU | - |
+| `pkl` | BTUH | BTUH | B |
+| `pkl_tugas` | BTUH | B | B |
+| `pkl_catat` | BTUH | BTUH | - |
+| `pkl_nilai` | BTUH | BTUH | - |
+
+Catatan:
+- Peran tambahan (Kepala Sekolah, Pengawas Sekolah, Wakasek Hubin, kedua penguji) memakai label `guru` di Appwrite, jadi akses servernya sama dengan Guru. Pembatasan Hanya-lihat (Kepala Sekolah, Pengawas Sekolah) dan menu penguji dijalankan aplikasi, bukan server. **Risiko diterima**, cocok untuk pengguna tepercaya; pembatasan di server butuh label khusus dan izin koleksi baru.
+- Proktor tidak punya label `guru`, tetapi tetap pengguna login: aksesnya di koleksi sama dengan Siswa (membaca `pkl`, `pkl_tugas`, `soal_sesi`; menambah `lkpd_bukti`). Semua aksi ruang ujiannya lewat fungsi server `cbt`.
+- Label `lkpdeditor` (koleksi `lkpd_modules`) bukan peran aplikasi; dipasang manual di Console.
+- **Sinkron label login** (`js/label-proktor.js`) kini menghitung Kepala Sekolah, Pengawas Sekolah, Wakasek Hubin, dan kedua penguji sebagai `guru`. Sebelumnya hanya Wakasek Hubin; akun yang hanya berperan Kepala Sekolah, Pengawas Sekolah, atau penguji kehilangan label `guru` saat sinkron (dibuktikan uji sebelum perbaikan).
 
 ## Cara data sampai ke pengguna
 - **Nilai dan LKPD siswa** (`hasil`, `lkpd`): siswa tidak menulis langsung. Klien memanggil fungsi `akun-admin` aksi `nilaiSimpan` (`js/hasil-izin.js`). Server mengambil identitas dari akun login (bukan dari kiriman), membatasi bidang yang boleh diisi, menolak skor di luar 0 sampai 100, lalu membuat dokumen dengan izin baca untuk siswa itu dan izin baca/ubah untuk label sekolahnya (`medina` atau `darulfatwa`). Karena itu Guru di tabel hanya T pada koleksi; bacanya lewat izin dokumen.

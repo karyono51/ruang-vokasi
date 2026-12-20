@@ -17,7 +17,7 @@ Proktor tidak punya izin baca koleksi apa pun. Semua dilakukan lewat fungsi serv
 
 Cara membuat akun:
 1. Menu **Akun**, tambah akun, centang peran **Proktor** (boleh digabung dengan Siswa; kolom peran 64 karakter; instalasi lama perlu `node tools/perbesar-peran.mjs`, lihat docs-PERAN-GANDA.md), isi sekolah.
-2. Appwrite Console > Auth > Users > akun tersebut > Labels: tambahkan `proktor`. **Jangan** beri label `guru`, karena itu memberi izin baca koleksi.
+2. Appwrite Console > Auth > Users > akun tersebut > Labels: tambahkan `proktor`. **Jangan** beri label `guru`, karena itu memberi izin baca koleksi. Sebagai pengguna login, proktor tetap seperti Siswa di koleksi (lihat docs-HAK-AKSES.md).
 3. Atur sandi lewat menu Akun. Proktor masuk ke menu **Ruang ujian**.
 
 Proktor hanya bisa memakai sesi di sekolahnya.

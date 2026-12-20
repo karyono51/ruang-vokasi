@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Audit hak akses Siswa, Guru, Admin.   node tools/uji-hak-akses.mjs            (uji)
+/* Audit hak akses semua peran (Siswa, Guru, Admin, dan peran tambahan).   node tools/uji-hak-akses.mjs            (uji)
+                                         node tools/uji-hak-akses.mjs --matriks-peran (tabel semua peran untuk docs-HAK-AKSES.md)
                                          node tools/uji-hak-akses.mjs --matriks  (cetak tabel Markdown untuk docs-HAK-AKSES.md)
    Bagian 1: izin koleksi di appwrite.json (profil aman CBT dipakai, sesuai CBT_AMAN:true).
    Bagian 2: pengecekan peran di sisi klien (PERM, can, isStaff, visibleResults) memakai js/core.js.
@@ -30,6 +31,25 @@ if (process.argv.includes('--matriks')) {
     const sel = (p) => AKSI.filter((a) => boleh(id, a, p)).map((a) => hurufAksi[a]).join('') || '-';
     console.log('| `' + id + '` | ' + sel('siswa') + ' | ' + sel('guru') + ' | ' + sel('admin') + ' | ' + (koleksi[id].ds ? 'ya' : 'tidak') + ' |');
   }
+  process.exit(0);
+}
+
+/* Semua peran aplikasi (react/src/types/peran.ts): akses server tiap peran = izin `users` + izin label yang dibutuhkannya. */
+const R = await import('../react/src/types/peran.ts');
+const bolehPeran = (id, aksi, idPeran) => punya(id, aksi, 'users') || punya(id, aksi, 'any') || R.PERAN[idPeran].labelServer.some((l) => punya(id, aksi, 'label:' + l));
+const tandaServer = (id, idPeran) => AKSI.filter((a) => bolehPeran(id, a, idPeran)).map((a) => hurufAksi[a]).join('') || '-';
+const kunciServer = (idPeran) => Object.keys(koleksi).map((id) => tandaServer(id, idPeran)).join('|');
+
+if (process.argv.includes('--matriks-peran')) {
+  console.log('Izin aplikasi per peran (pengatur tampilan di klien):\n');
+  console.log('| Peran | ' + R.DAFTAR_IZIN.join(' | ') + ' | Hanya-lihat | Label Appwrite |\n|---|' + R.DAFTAR_IZIN.map(() => '---').join('|') + '|---|---|');
+  for (const p of R.URUTAN_PERAN) console.log('| ' + R.PERAN[p].label + ' (`' + p + '`) | ' + R.DAFTAR_IZIN.map((i) => (R.bisa(p, i) ? 'ya' : '-')).join(' | ') + ' | ' + (R.PERAN[p].hanyaLihat ? 'ya' : '-') + ' | ' + (R.PERAN[p].labelServer.join(', ') || '-') + ' |');
+  const grup = new Map();
+  for (const p of R.URUTAN_PERAN) { const k = kunciServer(p); (grup.get(k) || grup.set(k, []).get(k)).push(p); }
+  const kolom = [...grup.values()];
+  console.log('\nAkses koleksi di server (B baca, T tambah, U ubah, H hapus). Peran dengan akses identik digabung:\n');
+  console.log('| Koleksi | ' + kolom.map((g) => g.map((p) => R.PERAN[p].label).join(', ')).join(' | ') + ' |\n|---|' + kolom.map(() => '---').join('|') + '|');
+  for (const id of Object.keys(koleksi)) console.log('| `' + id + '` | ' + kolom.map((g) => tandaServer(id, g[0])).join(' | ') + ' |');
   process.exit(0);
 }
 
@@ -113,6 +133,20 @@ console.log('4. Validasi di server (batas atribut Appwrite)');
   cek('tidak ada atribut teks di atas 500 ribu karakter (batas beban baca)', besar.length === 0, besar.map((a) => a.kol + '.' + a.key + '=' + a.size).join(','));
   const sid = semua.filter((a) => a.key === 'sid' && a.type === 'string' && a.size < 36);
   cek('atribut sid cukup panjang untuk ID Appwrite (36)', sid.length === 0);
+}
+
+console.log('5. Semua peran aplikasi di server (react/src/types/peran.ts)');
+{
+  const lain = R.URUTAN_PERAN.filter((p) => p !== 'admin');
+  cek('selain admin, tidak ada peran yang membaca audit dan akademik_sdm', lain.every((p) => !bolehPeran('audit', 'read', p) && !bolehPeran('akademik_sdm', 'read', p)));
+  cek('selain admin, tidak ada peran yang membuat atau menghapus akun', lain.every((p) => !bolehPeran('akun', 'create', p) && !bolehPeran('akun', 'delete', p)));
+  cek('selain admin, tidak ada peran yang menghapus hasil, lkpd, dan lkpd_bukti milik orang lain lewat izin koleksi',
+    lain.filter((p) => p !== 'guru' && !R.PERAN[p].labelServer.includes('guru')).every((p) => !bolehPeran('hasil', 'delete', p) && !bolehPeran('lkpd', 'delete', p)));
+  cek('proktor tidak punya izin server di luar yang dimiliki siswa', kunciServer('proktor') === kunciServer('siswa'));
+  cek('peran yang butuh label guru punya akses server sama dengan guru', R.URUTAN_PERAN.filter((p) => R.PERAN[p].labelServer.includes('guru') && p !== 'guru').every((p) => kunciServer(p) === kunciServer('guru')));
+  cek('tidak ada peran selain admin yang memakai label admin', lain.every((p) => !R.PERAN[p].labelServer.includes('admin')));
+  cek('peran hanya-lihat (kepsek, pengawassek) dibatasi aplikasi, bukan server: aksesnya sama dengan guru (risiko diterima, lihat docs-HAK-AKSES.md)',
+    R.URUTAN_PERAN.filter((p) => R.PERAN[p].hanyaLihat).every((p) => kunciServer(p) === kunciServer('guru')));
 }
 
 console.log('\n' + lulus + ' lulus, ' + gagal + ' gagal');

@@ -10,7 +10,7 @@ Mengubah, menambah, atau menghapus data apa pun, mengelola akun, mengubah KKM, m
 
 ## Cara membuat akun
 1. Di aplikasi, menu **Akun** > tambah akun. Centang peran **Kepala Sekolah** dan pilih sekolah **Medina**.
-2. Appwrite Console > **Auth** > **Users** > akun tersebut > **Labels**: tambahkan `guru`. Label ini diperlukan agar akun boleh membaca koleksi (izin baca koleksi memakai label `guru`/`admin`).
+2. Appwrite Console > **Auth** > **Users** > akun tersebut > **Labels**: tambahkan `guru`. Label ini diperlukan agar akun boleh membaca koleksi (izin baca koleksi memakai label `guru`/`admin`). Menu Akun > **Sinkron label login** memberi label ini otomatis; jangan dicabut manual.
 3. Atur sandi lewat menu Akun seperti akun lain.
 
 ## Catatan keamanan
