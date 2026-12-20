@@ -226,7 +226,7 @@ const payload = Object.assign({}, penuh, rd, { student: 'Budi', school: 'SMKS Me
 G(`STAFF=true`);
 const det = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(payload)})`);
 ok(/Prasyarat masuk/.test(det) && !/data-lk2v="g0"/.test(det) && /data-lk2v="s2"/.test(det) && /data-lk2v="a0"/.test(det) && /lk2-verif/.test(det), 'Detail guru memuat verifikasi saksi dan APD (gerbang dinilai otomatis, tanpa kotak Jawaban benar)');
-ok(/Waktu per kartu kegiatan/.test(det) && /K3: [^<]* \/ 20 menit/.test(det) && /K4: [^<]* \/ 15 menit/.test(det) && !/K3\+4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
+ok(/Waktu pengerjaan/.test(det) && /Kegiatan 3<\/b><span>20<\/span>/.test(det) && /Kegiatan 4<\/b><span>15<\/span>/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
 ok(/Kunci: B\. rahang bawah, rahang atas, batang kedalaman/.test(det) && /Kunci: C\. dan |Kunci: A\./.test(det), 'kunci gerbang PG tampil untuk guru');
 ok(/Penalaran/.test(det) && /Aplikasi/.test(det), 'Detail guru menampilkan level soal gerbang');
 const detAuto = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(Object.assign({}, payload, { v2: { ver: 2 } }))})`);

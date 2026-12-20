@@ -262,3 +262,13 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
  body:has(.lk-actions) header.top{position:static}
  body:has(.lk-actions) .ux-top{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Waktu pengerjaan per kegiatan (detail LKPD v2): tabel kecil 4 kolom, tetap rapi di HP */
+.lk2-wk{display:grid;grid-template-columns:1.5fr .8fr .8fr 1.1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.lk2-wk>*{padding:9px 10px;border-top:1px solid var(--line);display:flex;align-items:center;min-width:0}
+.lk2-wk>.h{border-top:0;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:600}
+.lk2-wk>span:not(.h){justify-content:center}
+.lk2-wk>.h:not(:first-child){justify-content:center}
+.lk2-wk .pill{font-size:11.5px;padding:2px 8px}
+.lk2-wk>.t{background:var(--surface-2);font-weight:700}
+.lk2-wk .pill.wait{background:var(--line);color:var(--muted)}

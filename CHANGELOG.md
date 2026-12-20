@@ -1,3 +1,8 @@
+## 20 Des 2026 (4): Waktu per kegiatan di detail LKPD v2 dibuat tabel ringkas
+- **Sebelumnya:** satu kalimat panjang "K1: 1 / 35 menit · K2: - / 34 menit …" (singkatan tidak jelas, tanpa total dan status).
+- **Kini** (`lk2WaktuKartu` di `js/lkpd-v2.js`, gaya `.lk2-wk` di `css/ux.css`): judul "Waktu pengerjaan", tabel 4 kolom (Kegiatan, Target, Aktual, Status) dengan baris Total dan catatan "Satuan menit. Diisi siswa; hanya catatan, tidak masuk nilai." Status: Kosong (abu-abu), Sesuai (hijau, aktual sampai target), Melebihi (kuning, aktual di atas target). Data dan nilai tidak berubah.
+- Uji `uji-lkpd-v2.mjs` disesuaikan dengan format baru. `uji-semua` 127 dari 127; `periksa` dan `audit-izin` bersih. Dirender di Chromium 390 px, tanpa galat konsol. Belum dicoba di HP.
+
 ## 20 Des 2026 (3): Perbaikan layar hasil LKPD siswa (dari 4 tangkapan layar HP, Siswa XdF)
 Sesuai acuan Ruang Vokasi. Tanpa perubahan data, ID, atau izin.
 - **Tombol Ke atas** (`js/ux.js`): kini muncul hanya saat menggulir ke atas (dan sudah lewat 900 px), sehingga tidak menutupi teks atau kartu footer saat membaca. Diperiksa di Chromium 390 px: tersembunyi saat menggulir turun, muncul saat naik.

@@ -412,6 +412,16 @@ function lk2NilaiCard(p,m,vf,staff){
  if(staff)h+='<div class="row"><button type="button" class="btn primary" data-act="lk2-verif">Simpan verifikasi guru</button></div>'+(vf.ts?'<p class="note">Terakhir diverifikasi '+lkEsc(vf.by||'-')+' · '+new Date(vf.ts).toLocaleString('id-ID')+'</p>':'');
  return h+'</div>';
 }
+/* Waktu pengerjaan per kegiatan: aktual (isian siswa) dibanding target, satu baris per kegiatan, plus total. Hanya informasi, tidak masuk nilai. */
+function lk2WaktuKartu(V,p){
+ var baris=[],tot=0,tgt=0,isi=0;
+ V.pertemuan.filter(function(q){return !q.sembunyi}).forEach(function(q){lk2Kartu(V,q).forEach(function(c){
+  var nama=c.k?'Kegiatan '+c.k:(q.kartu&&q.kartu.judul&&q.kegiatan.length?'Kegiatan '+q.kegiatan.join(' dan '):'Pertemuan '+q.n),
+   n=parseFloat(String(p[c.key]==null?'':p[c.key]).replace(',','.')),ada=isFinite(n),t=Number(c.menit)||0;
+  tgt+=t;if(ada){tot+=n;isi++}
+  baris.push('<b>'+lkEsc(nama)+'</b><span>'+t+'</span><span>'+(ada?n:'–')+'</span><span><span class="pill '+(!ada?'wait':(n>t?'warn':'ok'))+'">'+(!ada?'Kosong':(n>t?'Melebihi':'Sesuai'))+'</span></span>')});});
+ return '<h3>Waktu pengerjaan</h3><div class="lk2-wk" role="table" aria-label="Waktu pengerjaan per kegiatan (menit)"><span class="h">Kegiatan</span><span class="h">Target</span><span class="h">Aktual</span><span class="h">Status</span>'+baris.join('')+'<b class="t">Total</b><span class="t">'+tgt+'</span><span class="t">'+(isi?tot:'–')+'</span><span class="t"></span></div><p class="note">Satuan menit. Diisi siswa; hanya catatan, tidak masuk nilai.</p>';
+}
 /* Tanggal ISO (2026-12-20) ditampilkan 20/12/2026, sama dengan format stempel waktu kartu. */
 function lk2Tgl(t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));return m?m[3]+'/'+m[2]+'/'+m[1]:t}
 function lk2Detail(z,p,m){
@@ -445,7 +455,7 @@ function lk2Detail(z,p,m){
    t.baris.map(function(lb,r){return '<tr>'+t.kol.map(function(k,j){var v=(k.t==='rata'||k.t==='selisih')?lk2Fmt(calc[t.id][r][k.k],t.dec):p[lk2K(t.id,(t.nolSekali&&k.k==='nol')?0:r,k.k)];return '<td data-label="'+lkEsc(k.l)+'">'+lkEsc(v||'-')+'</td>'+(j===0&&t.labelBaris?'<td data-label="'+lkEsc(t.labelBaris)+'">'+lkEsc(lb)+'</td>':'')}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
  }).join(''));
  h+=lk2DetB('dh','Hasil pemeriksaan dan foto bukti','<div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Hasil pemeriksaan</th><th>Standar manual</th><th>Status</th><th>Catatan</th></tr></thead><tbody>'+m.checks.map(function(x,i){return '<tr><td data-label="Komponen">'+lkEsc(x[0])+(typeof ldDetailFoto==='function'?ldDetailFoto(z,i):'')+'</td><td data-label="Hasil pemeriksaan">'+lkEsc(p['actual'+i]||'-')+'</td><td data-label="Standar manual">'+lkEsc(p['standard'+i]||'-')+'</td><td data-label="Status">'+lkEsc(p['status'+i]||'Belum diperiksa')+'</td><td data-label="Catatan">'+lkEsc(p['note'+i]||'-')+'</td></tr>'}).join('')+'</tbody></table></div>');
- h+='<h3>Waktu per kartu kegiatan</h3><p class="note">'+V.pertemuan.filter(function(q){return !q.sembunyi}).map(function(q){return lk2Kartu(V,q).map(function(c){return (c.k?'K'+c.k:(q.kartu&&q.kartu.judul&&q.kegiatan.length?'K'+q.kegiatan.join('+'):'P'+q.n))+': '+lkEsc(p[c.key]||'-')+' / '+c.menit+' menit'}).join(' · ')}).join(' · ')+'</p>';
+ h+=lk2WaktuKartu(V,p);
  h+=lk2DetB('dl','Latihan membaca skala',''+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join(''));
  h+=lk2DetB('da','Analisis dan refleksi',''+V.analisis.map(function(q,i){return '<p><b>'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ana'+i]||'-')+'</span></p>'}).join('')+V.refleksi.map(function(q,i){return '<p><b>R'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ref'+i]||'-')+'</span></p>'}).join(''));
  h+=lk2NilaiCard(p,m,vf,staff);
