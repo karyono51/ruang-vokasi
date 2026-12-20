@@ -52,7 +52,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:50
 .kelas-tabs button b{font-size:18px;font-weight:650}.kelas-tabs button span{font-size:12px;color:var(--muted)}
 .kelas-tabs button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.job{gap:10px}.job .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
+.job{gap:10px}.job .meta,.lks-card .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
 
 .aspek{display:flex;flex-direction:column;gap:10px}.aspek-head{display:flex;justify-content:space-between;align-items:baseline;padding-top:10px}
 .item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}

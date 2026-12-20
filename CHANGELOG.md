@@ -1,3 +1,12 @@
+## 20 Des 2026 (1): Perbaikan tampilan kartu detail LKPD staf (teks menyatu), dari tangkapan layar HP
+Temuan dari tiga tangkapan layar uji di HP (guru: Rekap pengumpulan; admin: kartu LKPD dan detail pengumpulan).
+- **Gejala:** pada kartu detail LKPD (admin dan guru), baris ringkas menyatu: "...dan kopling36 JP · 9 pertemuanUjian" (unit, jam pelajaran, dan jenis tampil tanpa jarak).
+- **Penyebab:** `js/lkpd-staff.js` (baris 93) memakai `<div class="meta">` berisi tiga `<span>`, tetapi gaya `.meta` di `css/app.css` hanya ada untuk `.job .meta`; kartu ini `.card.lks-card` tanpa `.job`. Bukan akibat perubahan repository atau simbol sebelumnya (berkas itu tidak disentuh). Kartu daftar (`class="card job lks-card"`) tidak terpengaruh.
+- **Perbaikan:** `css/app.css`: `.job .meta,.lks-card .meta{...}` (flex, jarak 4px 12px, ukuran dan warna sama dengan kartu daftar).
+- **Uji baru `tools/uji-lkpd-tampilan.mjs`** (6 pernyataan, masuk `uji-semua`): aturan `.meta` harus mencakup `.job` dan `.lks-card` dan memberi jarak; tiap berkas LKPD yang memakai `.meta` harus berada di kartu yang tercakup. Pemeriksaan statis; tampilan akhir belum dilihat setelah perbaikan.
+- **Hasil:** `uji-semua` 127 dari 127; `periksa` dan `audit-izin` bersih; `tools/rilis.mjs` dijalankan (hash `app.css`).
+- **Yang tampak benar di tangkapan layar:** Rekap pengumpulan (1 data, rata-rata 30, status belum diverifikasi), kelengkapan master 14/14, dan detail pengumpulan dengan foto bukti tampil. Tangkapan layar tidak menunjukkan versi aplikasi mana yang dipasang, jadi belum bisa dipakai sebagai bukti bahwa jalur repository LKPD (butir 13 kemarin) bekerja; uji hapus, kunci, dan koreksi tetap perlu dicoba.
+
 ## 19 Des 2026 (13): Persiapan LKPD: lapisan repository (`js/lkpd-repo.js`) dan pembersihan `lkListView`
 Sesuai acuan Ruang Vokasi dan urutan blueprint audit (LKPD dan editor didahulukan sebelum Observasi, Bank soal, CBT), dengan pola yang sama seperti persiapan Akademik. Tanpa perubahan perilaku yang terlihat.
 - **Pemetaan:** modul LKPD = 35 berkas `lkpd*.js` (574 KB). Akses database langsung ternyata sedikit: 12 titik panggil di 6 berkas (`lkpd.js` 3, `lkpd-kunci.js` 4, `lkpd-hapus.js` 1, `lkpd-samakan.js` 1, `lkpd-mode.js` 2, `lkpd-io.js` 1) pada tiga koleksi (`lkpd`, `lkpd_modules`, `lkpd_bukti`). Penyimpanan lokal (`localStorage`, 14 titik) dan sinkron otomatis `S.lkpd`/`S.lkpdModules` lewat `core.js` tidak termasuk dan tidak diubah, sama seperti Akademik.
