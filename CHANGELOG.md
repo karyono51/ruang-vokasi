@@ -1,3 +1,12 @@
+## 20 Des 2026 (7): Detail LKPD v2: waktu dan tabel pengukuran masuk ke tiap kegiatan, tidak lagi bagian terpisah
+Tanpa perubahan data tersimpan, ID, nilai, atau izin. Pekerjaan ini mengulang perubahan yang belum sampai ke zip sebelumnya.
+- **Waktu per kegiatan dihapus sebagai bagian.** Waktu kini di kepala tiap kegiatan pada Langkah kerja: "Kegiatan 1 · Jangka sorong", lalu "25 dari 35 menit" atau "Waktu belum diisi · target 35 menit". Penanda "Melebihi target" hanya muncul bila waktu lewat target. Status "Sesuai" dihapus karena menyesatkan (1 menit dari target 35 tampil Sesuai). Kartu tanpa kegiatan yang waktunya terisi tampil sebagai satu baris "Pertemuan n". Total waktu ada di ringkasan bagian; catatan "tidak masuk nilai" tampil sekali.
+- **Tabel pengukuran tidak dihapus, dipindah.** Bacaan per ulangan tetap terlihat guru karena nilai "Tabel %" dan isian otomatis Hasil pemeriksaan bergantung padanya; menghapus tampilannya akan menyisakan angka tanpa bukti. Tabel kini di dalam kegiatannya, sama dengan urutan di Lembar Kerja siswa (`lk2TabelDetail`).
+- **Lencana K1, K2 di tiap langkah dihapus** (sudah ada di kepala kegiatan). `lk2WaktuKartu` diganti `lk2WaktuInfo`; gaya `.lk2-wk` diganti `.lk2-kg` dan `.lk2-wkt` di `css/ux.css`.
+- **Susunan detail:** 1 Prasyarat masuk, 2 Daftar APD, 3 Langkah kerja, 4 Hasil pemeriksaan dan foto bukti, 5 Latihan membaca skala, 6 Analisis dan refleksi.
+- **Sengaja tidak diubah:** catatan "Alokasi praktik X dari total Y menit" di kartu siswa (dikunci uji; beda isi dengan lencana Target) dan daftar langkah di Rencana pertemuan (tab Materi), yang berfungsi sebagai pratinjau.
+- **Uji:** `uji-lkpd-v2.mjs` 290 lulus (3 pernyataan disesuaikan, 1 baru untuk waktu terisi dan Melebihi). `uji-semua` 127 dari 127; `periksa` bersih. Tidak dirender di Chromium (tidak tersedia di lingkungan ini) dan belum dicoba di HP.
+
 ## 20 Des 2026 (6): Detail LKPD v2: info praktik ringkas, nama bagian tidak mirip, nama kegiatan di tabel waktu; kalimat berulang antarmodul disatukan
 Sesuai acuan Ruang Vokasi. Tanpa perubahan data tersimpan, ID, nilai, atau izin.
 - **Identitas dihapus sebagai blok.** Sekolah, Nama siswa, dan Kelas sudah ada di judul kartu. Yang tersisa satu baris info praktik (`lk2-info`): Tanggal praktik, Kelompok, Guru/instruktur, Alat ukur, hanya yang terisi. Teks "Belum diisi" tidak lagi tampil; bila semuanya kosong, blok tidak muncul.

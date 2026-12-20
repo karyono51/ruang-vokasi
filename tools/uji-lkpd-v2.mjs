@@ -226,7 +226,11 @@ const payload = Object.assign({}, penuh, rd, { student: 'Budi', school: 'SMKS Me
 G(`STAFF=true`);
 const det = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(payload)})`);
 ok(/Prasyarat masuk/.test(det) && !/data-lk2v="g0"/.test(det) && /data-lk2v="s2"/.test(det) && /data-lk2v="a0"/.test(det) && /lk2-verif/.test(det), 'Detail guru memuat verifikasi saksi dan APD (gerbang dinilai otomatis, tanpa kotak Jawaban benar)');
-ok(/Waktu per kegiatan/.test(det) && /Kegiatan 3(?:<small>[^<]*<\/small>)?<\/b><span>20<\/span>/.test(det) && /Kegiatan 4(?:<small>[^<]*<\/small>)?<\/b><span>15<\/span>/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah untuk Kegiatan 3 dan Kegiatan 4');
+ok(!/Waktu per kegiatan/.test(det) && /<h4>Kegiatan 3 · [^<]+<\/h4><p class="note lk2-wkt">[^<]*target 20 menit/.test(det) && /<h4>Kegiatan 4 · [^<]+<\/h4><p class="note lk2-wkt">[^<]*target 15 menit/.test(det) && !/Kegiatan 3 dan 4/.test(det), 'Detail guru: waktu aktual dicatat terpisah di kepala Kegiatan 3 dan Kegiatan 4, bukan bagian sendiri');
+{
+  const isi = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(Object.assign({}, payload, { mtk3: '25', mtk4: '10' }))})`);
+  ok(/<b>25<\/b> dari 20 menit <span class="pill warn">Melebihi target<\/span>/.test(isi) && /<b>10<\/b> dari 15 menit(?! <span class="pill warn">)/.test(isi) && !/class="pill ok">Sesuai/.test(isi), 'Detail: waktu terisi tampil "x dari y menit"; hanya yang lewat target diberi penanda Melebihi, tanpa status Sesuai');
+}
 /* Skema detail: id bagian unik, nomor urut berurutan, identitas tanpa pengulangan nama dan kelas (sudah ada di judul kartu) */
 {
   const ids = [...det.matchAll(/data-lk2d="([^"]+)"/g)].map(x => x[1]);
@@ -238,8 +242,8 @@ ok(/Waktu per kegiatan/.test(det) && /Kegiatan 3(?:<small>[^<]*<\/small>)?<\/b><
   ok(/Tanggal praktik/.test(idn), 'Detail: info praktik memuat Tanggal praktik');
   const kosong = G(`lkDetailBody({id:'z',moduleId:'LKPD-DDO-ALT-02',payload:''},${JSON.stringify(Object.assign({}, payload, { date: '', group: '', teacher: '', meter: '' }))})`);
   ok(!/lk2-info/.test(kosong), 'Detail: bila semua isian info kosong, blok info tidak tampil sama sekali');
-  ok(/<b>Kegiatan \d<small>[^<]+<\/small><\/b>/.test(det), 'Detail: tabel waktu menyebut nama tiap kegiatan');
-  ok(/\d\. Tabel pengukuran/.test(det) && /\d\. Hasil pemeriksaan dan foto bukti/.test(det) && !/Data hasil pengukuran/.test(det), 'Detail: nama bagian pengukuran dan pemeriksaan tidak mirip');
+  ok(/<h4>Kegiatan \d · [^<]+<\/h4>/.test(det) && !/lk2-wk\b/.test(det), 'Detail: nama dan waktu tiap kegiatan ada di kepala kegiatannya');
+  ok(!/\d\. Tabel pengukuran/.test(det) && !/\d\. Waktu per kegiatan/.test(det) && /\d\. Hasil pemeriksaan dan foto bukti/.test(det) && /<h4>Kegiatan \d · [\s\S]*?<table>/.test(det), 'Detail: tabel pengukuran dan waktu ada di dalam tiap kegiatan, bukan bagian terpisah');
 }
 ok(/Kunci: B\. rahang bawah, rahang atas, batang kedalaman/.test(det) && /Kunci: C\. dan |Kunci: A\./.test(det), 'kunci gerbang PG tampil untuk guru');
 ok(/Penalaran/.test(det) && /Aplikasi/.test(det), 'Detail guru menampilkan level soal gerbang');
