@@ -1,0 +1,55 @@
+name: Bangun bundel React
+# Dijalankan manual (Actions > Bangun bundel React > Run workflow) dari HP: membangun semua bundel React, mendaftarkan bundel malas baru
+# (js/lkpd-react.js) di index.html, menstempel versi, menyimpan hasilnya ke main, lalu menjalankan Deploy ke GitHub Pages.
+# Perlu karena bundel hasil build ikut disimpan di repo (js/*-react.js) dan tidak bisa dibangun di HP tanpa npm.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: bangun-bundel
+  cancel-in-progress: false
+jobs:
+  bangun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pasang dependensi dan bangun semua bundel
+        working-directory: react
+        run: |
+          npm ci
+          npm run build
+      - name: Daftarkan bundel malas baru di index.html lalu stempel versi
+        run: |
+          node -e "
+          const fs = require('fs');
+          let h = fs.readFileSync('index.html', 'utf8');
+          const re = /(<script type=\"application\/json\" id=\"muat-malas\">)([^<]*)(<\/script>)/;
+          const m = re.exec(h);
+          if (!m) { console.error('Daftar muat-malas tidak ditemukan di index.html'); process.exit(1); }
+          const peta = JSON.parse(m[2] || '{}');
+          for (const f of ['js/lkpd-react.js']) {
+            if (fs.existsSync(f) && !(f in peta)) { peta[f] = '00000000'; console.log('Didaftarkan: ' + f); }
+          }
+          h = h.replace(re, (x, a, b, z) => a + JSON.stringify(peta) + z);
+          fs.writeFileSync('index.html', h);
+          "
+          node tools/rilis.mjs
+      - name: Simpan hasil ke main dan jalankan deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js index.html service-worker.js
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan untuk disimpan."
+            exit 0
+          fi
+          git commit -m "Bangun bundel React (otomatis)"
+          git push
+          gh workflow run pages.yml --ref main

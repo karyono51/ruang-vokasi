@@ -285,6 +285,11 @@ export function kartuLkpd(m: ModulDaftar, kn: KonteksKartu): KartuLkpd {
   };
 }
 
+export const teksKosong = (staf: boolean): string => (staf ? 'Belum ada LKPD untuk kelas ini.' : 'Belum ada LKPD tampil untuk kelas ini. Hubungi guru.');
+
+/** Kartu semua modul satu kelas, sudah urut Elemen CP. */
+export const daftarKartu = (modul: readonly ModulDaftar[], kn: KonteksKartu): KartuLkpd[] => urutkanElemen(modul.map((m) => kartuLkpd(m, kn)));
+
 export type HalamanDaftar = {
   judul: string;
   sub: string;
@@ -298,7 +303,7 @@ export type HalamanDaftar = {
 /** Halaman daftar satu kelas: judul, catatan, tombol atas, kartu (sudah urut Elemen CP), dan teks bila kosong (padanan lkListView tanpa panel pengaturan). */
 export function halamanDaftar(modul: readonly ModulDaftar[], info: { judul: string; sub: string }, jumlahKelasBoleh: number, kn: KonteksKartu): HalamanDaftar {
   const { staf } = kn;
-  const kartu = urutkanElemen(modul.map((m) => kartuLkpd(m, kn)));
+  const kartu = daftarKartu(modul, kn);
   return {
     judul: info.judul,
     sub: info.sub,
@@ -313,6 +318,6 @@ export function halamanDaftar(modul: readonly ModulDaftar[], info: { judul: stri
       ? [{ act: 'lkc-new', label: '+ LKPD baru', primer: true }, { act: 'lkc-rekap', label: 'Rekap kelas' }, { act: 'lkm-showall', label: 'Tampilkan semua' }, { act: 'lkm-hideall', label: 'Sembunyikan semua' }]
       : [{ act: 'lkc-rekap', label: 'Riwayat saya' }],
     kartu,
-    kosong: staf ? 'Belum ada LKPD untuk kelas ini.' : 'Belum ada LKPD tampil untuk kelas ini. Hubungi guru.',
+    kosong: teksKosong(staf),
   };
 }

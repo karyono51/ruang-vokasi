@@ -79,9 +79,28 @@ function lkListView(){
  });
  var cards=typeof lkElGroup==='function'?lkElGroup(mods,cardsArr):cardsArr.join('');
  var top=staff?'<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn primary small" data-act="lkc-new">+ LKPD baru</button><button type="button" class="btn small" data-act="lkc-rekap">Rekap kelas</button><button type="button" class="btn small" data-act="lkm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="lkm-hideall">Sembunyikan semua</button></div>':'<div class="row"><button type="button" class="btn small" data-act="lkc-rekap">Riwayat saya</button></div>';
+ setTimeout(lkReactDaftar,0);/* kartu digambar ulang oleh React bila bundelnya tersedia; HTML ini tetap menjadi isi awal dan cadangan */
  return '<div class="row sb"><div><h2>'+lkEsc(k.judul)+'</h2><p class="note">'+lkEsc(k.sub)+'</p></div><span class="pill plain">'+mods.length+' LKPD</span></div>'+
   '<p class="note">'+(staff?'Mode guru: atur tampil/sembunyi, mode Ujian atau Latihan, kesempatan, dan jadwal tiap LKPD lewat tombol Pengaturan. Nilai Ujian masuk rekap, nilai Latihan tidak.':'Kerjakan LKPD, lampirkan foto bukti, lalu kirim. LKPD berstatus Latihan boleh diulang dan tidak dinilai; LKPD berstatus Ujian dinilai guru.')+' '+(kb.length>1?'Ganti kelas lewat menu di dasbor.':'LKPD di sini khusus kelas kamu.')+'</p>'+top+panel+
-  '<div class="jobs">'+(cards||'<div class="card muted">'+(staff?'Belum ada LKPD untuk kelas ini.':'Belum ada LKPD tampil untuk kelas ini. Hubungi guru.')+'</div>')+'</div>';
+  '<div class="jobs" id="lkpd-daftar">'+(cards||'<div class="card muted">'+(staff?'Belum ada LKPD untuk kelas ini.':'Belum ada LKPD tampil untuk kelas ini. Hubungi guru.')+'</div>')+'</div>';
+}
+
+/* ---- Kartu daftar digambar React-TS (js/lkpd-react.js, dimuat malas lewat muatMalas) ----
+   Menggantikan kartu HTML di #lkpd-daftar memakai react/src/features/lkpd/daftar.ts (model) dan DaftarKartu.tsx (tampilan). Markup dan atribut data-act sama,
+   jadi penangan klik dokumen tidak berubah. HTML lama tetap menjadi isi awal dan cadangan: bila bundel belum terdaftar di index.html (JSON muat-malas),
+   belum dimuat, atau gagal dimuat (mis. offline pada kunjungan pertama), tampilan lama yang dipakai. */
+function lkmReactData(){
+ var staff=isStaff(),mods=lkcModules(S.kelas,staff),el={};
+ if(typeof lkElOf==='function')mods.forEach(function(m){var id=lkElOf(m),e=id&&lkElById(id);if(e)el[m.id]={urut:e.urut,label:lkElLabel(id)}});
+ return {staf:staff,modul:mods,elemen:el,rekam:schHasilList(S.lkpd||[]),sid:S.user&&S.user.id,kkm:S.kkm,sekarang:Date.now(),
+  ekspor:typeof lkioOk==='function'&&!!lkioOk(),analisis:staff&&typeof lkaView==='function'};
+}
+function lkReactDaftar(){
+ var el=document.getElementById('lkpd-daftar');if(!el)return;
+ var pasang=function(e){if(e&&window.LkpdReact&&window.LkpdReact.daftar)window.LkpdReact.daftar(e,lkmReactData())};
+ if(window.LkpdReact){pasang(el);return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/lkpd-react.js'])return;
+ muatMalas('js/lkpd-react.js').then(function(){pasang(document.getElementById('lkpd-daftar'))},function(){});
 }
 
 /* ---- Panel pengaturan (guru dan admin) ---- */
