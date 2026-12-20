@@ -24,7 +24,7 @@ function skgJangka(g,bl){
  for(var v=start;v<=start+span+1e-9;v++){
   var x=X(v),big=(v%5===0);
   h+=skgL(x,yb,x,yb-(big?11:7));
-  if(v%lab===0||v===g.main&&lab===1)h+=skgT(x,yb-15,v,{s:8.5});
+  if(v%lab===0||v===g.main&&lab===1)h+=skgT(x,yb-15,v,{s:9.5});
  }
  var xe=x0+len*px;
  h+='<rect x="'+skgN(x0-6)+'" y="'+yb+'" width="'+skgN(len*px+12)+'" height="42" rx="3" fill="'+SKG.body2+'" stroke="'+SKG.mute+'"/>';
@@ -32,7 +32,7 @@ function skgJangka(g,bl){
  for(var k=0;k<=N;k++){
   var xk=x0+k*sp*px,long=(k%every===0);
   h+=skgL(xk,yb,xk,yb+(long?11:7),(!bl&&k===g.n)?SKG.red:SKG.ink,(!bl&&k===g.n)?2:1);
-  if(long)h+=skgT(xk,yb+22,k/every,{s:8.5});
+  if(long)h+=skgT(xk,yb+22,k/every,{s:9.5});
  }
  /* garis berimpit: dari garis utama (main+n) ke garis nonius ke-n */
  var xc=x0+g.n*sp*px;
@@ -59,7 +59,7 @@ function skgMikro(g,bl){
  for(var j=-6;j<=6;j++){
   var d=g.bidal+j,y=yb+j*5.5,m5=((d%5)+5)%5===0;
   h+=skgL(xe,y,xe+(m5?15:9),y);
-  if(m5&&j!==0)h+=skgT(xe+17,y+3,((d%50)+50)%50,{s:8.5,a:'start'});
+  if(m5&&j!==0)h+=skgT(xe+17,y+3,((d%50)+50)%50,{s:9.5,a:'start'});
  }
  h+=skgL(xe-60,yb,xe+30,yb,SKG.red,2);
  if(!bl)h+=skgT(xe+36,yb-4,'bidal '+g.bidal,{s:9,a:'start',c:SKG.red,b:1});
@@ -96,13 +96,13 @@ function skgDial(g,bl){
  h+=skgNeedle(cx,cy,r-14,g.b*3.6,SKG.red,2.2)+'<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+SKG.red+'"/>';
  if(bl){
   h+=skgT(206,62,'Jarum kecil (biru)',{s:10,a:'start',c:SKG.blue,b:1});
-  h+=skgT(206,78,'= putaran penuh',{s:8.5,a:'start',c:SKG.mute});
+  h+=skgT(206,78,'= putaran penuh',{s:9.5,a:'start',c:SKG.mute});
   h+=skgT(206,110,'Jarum besar (merah)',{s:10,a:'start',c:SKG.red,b:1});
-  h+=skgT(206,125,'= per 0,01 mm',{s:8.5,a:'start',c:SKG.mute});
+  h+=skgT(206,125,'= per 0,01 mm',{s:9.5,a:'start',c:SKG.mute});
   return skgSvgWrap('320 190','Dial gauge ketelitian 0,01 mm',h);
  }
  h+=skgT(206,62,'Jarum kecil: '+g.rev,{s:10,a:'start',c:SKG.blue,b:1});
- h+=skgT(206,78,'(putaran penuh)',{s:8.5,a:'start',c:SKG.mute});
+ h+=skgT(206,78,'(putaran penuh)',{s:9.5,a:'start',c:SKG.mute});
  h+=skgT(206,110,'Jarum besar:',{s:10,a:'start',c:SKG.red,b:1});
  h+=skgT(206,125,'garis ke-'+g.b,{s:10,a:'start',c:SKG.red,b:1});
  return skgSvgWrap('320 190','Dial gauge: jarum kecil '+g.rev+', jarum besar garis ke-'+g.b,h);

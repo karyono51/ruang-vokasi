@@ -1,3 +1,12 @@
+## 20 Des 2026 (2): Perbaikan UI LKPD sisi siswa dan guru (hasil pemeriksaan di Chromium: 320, 360, 390, 1280 px; terang dan gelap)
+- **Kontras mode gelap:** `--surface-2` belum terdefinisi, sehingga chip progres (`.lk-prog`: Prasyarat, K3, Langkah, Periksa, Soal) berlatar terang dengan teks abu-abu (sekitar 2:1). Kini `--surface-2` didefinisikan untuk terang dan gelap (`css/ux.css`). Label chip tidak lagi terpotong (wadah flex-wrap, bukan 4 kolom bertitik-titik).
+- **Area ketuk 44 px:** tombol di layar LKPD (Mulai latihan, Kelola LKPD, Sembunyikan, + LKPD baru, Rekap, Ambil foto, Periksa jawaban, Simpan/Kirim/Cetak) dan pil tab Materi/Lembar Kerja diberi `min-height:44px` (`body:has(...) main :is(.btn,.chips button)`, `.lk-ov button`).
+- **Elemen melayang di HP (<=700 px):** header tidak lagi sticky pada layar yang memiliki bilah aksi LKPD (hemat sekitar 105 px); tombol Ke atas dinaikkan di atas pil tab dan bilah aksi sehingga tidak menimpa tombol Cetak.
+- **Teks kecil:** angka skala gambar jangka sorong/mikrometer/dial 8,5 px menjadi 9,5 px (`js/lkpd-skala-gambar.js`); lencana "saksi guru" 12 px.
+- **Bahasa dan konsistensi:** judul kartu "Kegiatan 1 jangka Sorong" menjadi "jangka sorong" (`lkpd-v2-x06.js`, uji disesuaikan); kolom Tanggal memakai `type=date` (nilai tersimpan tetap ISO); kalimat pengantar daftar LKPD siswa tanpa istilah "label".
+- **Belum diubah:** pil "Tahap 1: Latihan 0/1" (teksnya dikunci uji; dijelaskan di banner mode) dan kartu Kode SKKNI.
+- **Hasil:** `uji-semua` 127 dari 127.
+
 ## 20 Des 2026 (1): Perbaikan tampilan kartu detail LKPD staf (teks menyatu), dari tangkapan layar HP
 Temuan dari tiga tangkapan layar uji di HP (guru: Rekap pengumpulan; admin: kartu LKPD dan detail pengumpulan).
 - **Gejala:** pada kartu detail LKPD (admin dan guru), baris ringkas menyatu: "...dan kopling36 JP · 9 pertemuanUjian" (unit, jam pelajaran, dan jenis tampil tanpa jarak).

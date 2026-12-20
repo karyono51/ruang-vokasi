@@ -168,7 +168,7 @@ G(`DRAFT=${JSON.stringify(penuh)};LK.tab='kerja'`);
 const kerja = G('viewLKPD()');
 ok(!/Lembar Kerja terkunci/.test(kerja) && /data-lk-field="t_F1_0_u1"/.test(kerja) && /data-lk-check="step2"/.test(kerja) && /saksi guru/.test(kerja), 'Lembar Kerja terbuka dengan tabel, langkah, dan penanda saksi');
 ok(/data-lk2-calc="F1\|0\|rata"/.test(kerja) && /data-lk2-calc="F3\|0\|olengan"/.test(kerja), 'sel rata-rata/keolengan berupa teks hitung otomatis');
-ok(/Kegiatan 1 jangka Sorong/.test(kerja) && /Kegiatan 2 mikrometer/.test(kerja) && /<h2>Kegiatan 3 dial gauge<\/h2>/.test(kerja) && /<h2>Kegiatan 4 perawatan<\/h2>/.test(kerja) && !/dial gauge dan 4 perawatan/.test(kerja), 'Lembar Kerja: empat kartu berjudul kegiatan (Kegiatan 3 dan 4 tidak digabung)');
+ok(/Kegiatan 1 jangka sorong/.test(kerja) && /Kegiatan 2 mikrometer/.test(kerja) && /<h2>Kegiatan 3 dial gauge<\/h2>/.test(kerja) && /<h2>Kegiatan 4 perawatan<\/h2>/.test(kerja) && !/dial gauge dan 4 perawatan/.test(kerja), 'Lembar Kerja: empat kartu berjudul kegiatan (Kegiatan 3 dan 4 tidak digabung)');
 ok((kerja.match(/class="card lk2-p"/g) || []).length === 4 && !/<h2>Pertemuan \d/.test(kerja) && !/data-lk-field="mt1"/.test(kerja) && !/data-lk-field="mt5"/.test(kerja), 'Lembar Kerja: kartu Pertemuan 1 dan 5 tidak tampil, tersisa 4 kartu kegiatan');
 sama([...kerja.matchAll(/Target (\d+) menit/g)].map((x) => +x[1]), [25, 20, 20, 15], 'Lembar Kerja: target tiap kartu 25 + 20 + 20 + 15 menit');
 ok(!/Target 180 menit/.test(kerja) && (kerja.match(/dari total 80 menit/g) || []).length === 4, 'Lembar Kerja: tiap kartu menyebut bagiannya dari total praktik 80 menit');

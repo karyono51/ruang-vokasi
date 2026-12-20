@@ -65,7 +65,7 @@
    ver:2,jenis:'jobsheet',jp:20,tp:'X.4.2',cp:'Peralatan dan Perlengkapan Tempat Kerja',
    pertemuan:[
     {n:1,jp:4,menit:180,judul:'Pemantik, materi, prasyarat masuk, APD, cek alat',kegiatan:[],sembunyi:true},
-    {n:2,jp:4,menit:180,judul:'Kegiatan 1 jangka sorong, latihan soal 1–4',kegiatan:[1],latihan:['J1','J2','J3','J4'],praktik:25,kartu:{judul:'Kegiatan 1 jangka Sorong'}},
+    {n:2,jp:4,menit:180,judul:'Kegiatan 1 jangka sorong, latihan soal 1–4',kegiatan:[1],latihan:['J1','J2','J3','J4'],praktik:25,kartu:{judul:'Kegiatan 1 jangka sorong'}},
     {n:3,jp:4,menit:180,judul:'Kegiatan 2 mikrometer, latihan soal 5–8',kegiatan:[2],latihan:['M1','M2','M3','M4'],praktik:20,kartu:{judul:'Kegiatan 2 mikrometer'}},
     {n:4,jp:4,menit:180,judul:'Kegiatan 3 dial gauge dan Kegiatan 4 perawatan, latihan soal 9–10, analisis',kegiatan:[3,4],latihan:['D1','D2'],praktik:35,kartu:{judul:'Kegiatan 3 dial gauge dan 4 perawatan',per:{3:'Kegiatan 3 dial gauge',4:'Kegiatan 4 perawatan'}}},
     {n:5,jp:4,menit:180,judul:'Penilaian kinerja, refleksi, remedial atau pengayaan',kegiatan:[],sembunyi:true}

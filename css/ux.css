@@ -248,3 +248,17 @@ header.top.big:not(.mini) .hello{white-space:normal;overflow:visible;text-overfl
 header.top.big:not(.mini) .hello span{display:block;margin:0;font-size:clamp(15px,4.4vw,18px);font-weight:600}
 header.top.big:not(.mini) .hello b.nm-s{display:none}
 header.top.big:not(.mini) .hello b.nm-f{display:block;font-size:clamp(20px,6vw,25px);line-height:1.18;overflow-wrap:anywhere}
+
+/* Perbaikan UI LKPD (20 Des 2026): kontras mode gelap, area ketuk 44 px, elemen melayang di HP */
+:root{--surface-2:#EEF2EF}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--surface-2:#1B2A22}}
+:root[data-theme=dark]{--surface-2:#1B2A22}
+body .lk-progress{display:flex;flex-wrap:wrap;gap:6px}
+body .lk-progress .lk-prog{font-size:12px;padding:4px 10px;white-space:nowrap;overflow:visible;text-overflow:clip;text-align:left}
+body .lk2-saksi{font-size:12px}
+.lk-ov button{min-height:44px}
+body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips button){min-height:44px}
+@media(max-width:700px){
+ body:has(.lk-actions) header.top{position:static}
+ body:has(.lk-actions) .ux-top{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+}
