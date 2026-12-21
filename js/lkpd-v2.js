@@ -279,13 +279,11 @@ function lk2Peta(m){
   if(typeof l==='number'&&ls[l])(o.ana[l]=o.ana[l]||[]).push(j);else o.sisa.push(j)});
  return o;
 }
-function lk2AnaHtml(m,j,d){return '<label class="f">'+(j+1)+'. '+lkEsc(m.v2.analisis[j])+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label>'}
 /* Satu langkah beserta isian yang dikerjakan pada langkah itu: pemeriksaan dan bukti, lalu analisis. */
 function lk2StepGrup(m,i,d,c,P){
  var cs=P.cek[i]||[],as=P.ana[i]||[];
  return '<div class="lk2-sg">'+lk2StepHtml(m,i,d)+((cs.length||as.length)?'<div class="lk2-ex">'+
-  (cs.length?'<span class="lk2-tag">Pemeriksaan dan bukti</span>'+cs.map(function(ci){return lk2CekHtml(m,ci,d,c)}).join(''):'')+
-  (as.length?'<span class="lk2-tag">Analisis</span>'+as.map(function(j){return lk2AnaHtml(m,j,d)}).join(''):'')+'</div>':'')+'</div>';
+  cs.map(function(ci){return lk2CekHtml(m,ci,d,c)}).join('')+as.map(function(j){return lk2AnaHtml(m,j,d)}).join('')+'</div>':'')+'</div>';
 }
 function lk2StepHtml(m,i,d){
  var s=m.steps[i],V=m.v2.langkah[i],t=String(s[0]).replace(/^Kegiatan \d+ · /,'');
@@ -308,7 +306,7 @@ function lk2TabelHtml(m,t,d,c){
  }).join('');
  return '<h4>'+lkEsc(t.judul)+'</h4>'+nolIn+'<div class=\"tablewrap\"><table class=\"lk2-t\"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div><p class=\"note\">Kolom rata-rata dan selisih dihitung otomatis dari angka yang kamu isi'+(t.nolSekali?' (rata-rata sudah dikurangi nol alat)':'')+'.</p>'+(t.cat?'<p class=\"note\">'+lkEsc(t.cat)+'</p>':'');
 }
-function lk2CekHtml(m,i,d,c){
+function lk2CekBadan(m,i,d,c){
  var x=m.checks[i],au=lk2Auto(m,i,d,c),tb=m.v2.cekAuto&&m.v2.cekAuto[i]?m.v2.cekAuto[i].t:'';
  return '<div class="lk2-cek"><b>'+lkEsc(x[0])+'</b><small class="note">'+lkEsc(x[1])+'</small>'+(typeof ldRowCam==='function'?ldRowCam(i):'')+
   '<div class="formgrid"><label class="f">Hasil pemeriksaan'+(au!==null?'<small class="lk-acuan">Terisi otomatis dari tabel '+lkEsc(tb)+'</small>':'')+'<input data-lk-field="actual'+i+'" '+(au!==null?'readonly data-lk2-auto="'+i+'" value="'+lkEsc(au)+'"':'value="'+lkEsc(d['actual'+i]||'')+'"')+'></label>'+
@@ -316,6 +314,33 @@ function lk2CekHtml(m,i,d,c){
   '<label class="f'+(LK2.tandai&&lk2Txt(d['actual'+i]||au)!==''&&(!d['status'+i]||d['status'+i]==='Belum diperiksa')?' lk2-need':'')+'">Status<select data-lk-field="status'+i+'">'+['Belum diperiksa','Baik','Perlu tindakan','Tidak aman'].map(function(o){return '<option'+(d['status'+i]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'+
   '<label class="f">Catatan<input data-lk-field="note'+i+'" value="'+lkEsc(d['note'+i]||'')+'"></label></div>'+'</div>';
 }
+/* Pemeriksaan dan analisis berupa lipatan ringkas: satu baris berisi nama dan keadaan, isian terbuka bila diketuk. Keadaan buka tutup disimpan di LK2.open. */
+var LK2_CKCLS={'Baik':'ok','Belum diperiksa':'wait'};
+function lk2CkLabel(st){return st==='Belum diperiksa'?'Belum':st}
+function lk2CkPill(st){return '<span class="pill '+(LK2_CKCLS[st]||'warn')+'" data-lk2pill>'+lkEsc(lk2CkLabel(st))+'</span>'}
+function lk2CekHtml(m,i,d,c){
+ var x=m.checks[i],au=lk2Auto(m,i,d,c),st=d['status'+i]||'Belum diperiksa',hs=lk2Txt(d['actual'+i]||au),
+  foto=(m.fotoWajib||[]).indexOf(i)>-1,key='ck-'+i,
+  need=LK2.tandai&&hs!==''&&st==='Belum diperiksa',
+  op=LK2.cetak||(LK2.open&&LK2.open[key])||need;
+ return '<details class="lk2-ck2" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+lkEsc(x[0])+'</b><small data-lk2sub>Pemeriksaan · '+(hs!==''?lkEsc(hs.length>34?hs.slice(0,34)+'…':hs):'belum diisi')+(foto?' · foto wajib':'')+'</small></span>'+lk2CkPill(st)+'</summary>'+lk2CekBadan(m,i,d,c)+'</details>';
+}
+function lk2AnaHtml(m,j,d){
+ var t=lk2Txt(d['ana'+j]||''),q=m.v2.analisis[j],key='an-'+j,op=LK2.cetak||(LK2.open&&LK2.open[key]);
+ return '<details class="lk2-ck2 lk2-an" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>Analisis '+(j+1)+'</b><small>'+lkEsc(q.length>58?q.slice(0,58)+'…':q)+'</small></span><span class="pill '+(t?'ok':'wait')+'" data-lk2pill>'+(t?'Terisi':'Belum')+'</span></summary><label class="f">'+(j+1)+'. '+lkEsc(q)+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label></details>';
+}
+/* Ringkasan baris ikut berubah saat siswa mengisi (tanpa menggambar ulang halaman). */
+document.addEventListener('input',function(e){
+ var t=e.target,f=t&&t.getAttribute&&t.getAttribute('data-lk-field');if(!f)return;
+ var dt=t.closest&&t.closest('details.lk2-ck2');if(!dt)return;
+ if(/^actual\d+$/.test(f)){var sb=dt.querySelector('[data-lk2sub]');if(sb){var v=String(t.value||'').trim(),r=sb.textContent.indexOf(' · foto wajib')>-1?' · foto wajib':'';sb.textContent='Pemeriksaan · '+(v?(v.length>34?v.slice(0,34)+'…':v):'belum diisi')+r}}
+ else if(/^ana\d+$/.test(f)){var pl=dt.querySelector('[data-lk2pill]'),on=String(t.value||'').trim()!=='';if(pl){pl.textContent=on?'Terisi':'Belum';pl.className='pill '+(on?'ok':'wait')}}
+},true);
+document.addEventListener('change',function(e){
+ var t=e.target,f=t&&t.getAttribute&&t.getAttribute('data-lk-field');if(!f||!/^status\d+$/.test(f))return;
+ var pl=t.closest&&t.closest('details.lk2-ck2')&&t.closest('details.lk2-ck2').querySelector('[data-lk2pill]');
+ if(pl){pl.textContent=lk2CkLabel(t.value);pl.className='pill '+(LK2_CKCLS[t.value]||'warn')}
+},true);
 /* Latihan membaca skala dikerjakan di Lembar Kerja pada pertemuan yang memuatnya (p.latihan = id soal). Jawabannya memakai kunci q<i> yang sama dengan tab Evaluasi. */
 function lk2Latihan(m,p,d){
  var ids=(p&&p.latihan)||[],h=ids.map(function(id){var i=-1;m.quiz.forEach(function(q,j){if(q.id===id)i=j});return i<0?'':lkqRender(m.quiz[i],i,d)}).join('');
@@ -627,6 +652,7 @@ document.addEventListener('keydown',function(e){
 /* Setelah render dengan penanda "kurang", buka kartu yang memuat isian merah pertama */
 function lk2BukaYangKurang(){
  var n=document.querySelector('.lk2-need');if(!n)return;
+ var ck=n.closest('details.lk2-ck2');if(ck){ck.open=true;LK2.open=LK2.open||{};LK2.open[ck.getAttribute('data-lk2d')]=true}
  var bn=n.closest('details.lk2-bn');if(bn){bn.open=true;LK2.open=LK2.open||{};LK2.open[bn.getAttribute('data-lk2d')]=true}
  var k=lk2KartuDari(n);if(k)lk2Buka(k);
  try{n.scrollIntoView({block:'center'})}catch(e){}}

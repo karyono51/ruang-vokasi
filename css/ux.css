@@ -280,3 +280,24 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-ex{margin:6px 0 0 12px;padding-left:12px;border-left:3px solid var(--line)}
 .lk2-tag{display:block;margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .lk2-ex .lk2-cek{margin-top:6px}
+
+/* Pemeriksaan dan analisis: lipatan ringkas satu baris, di bawah langkahnya */
+.lk2-ex{margin:6px 0 0 10px;padding-left:10px}
+.lk2-ck2{border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);margin:6px 0}
+.lk2-ck2>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;cursor:pointer;list-style:none;min-height:44px}
+.lk2-ck2>summary::-webkit-details-marker{display:none}
+.lk2-ck2>summary::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-3px 2px 0 4px;transition:transform .15s}
+.lk2-ck2[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+.lk2-ckt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.3}
+.lk2-ckt b{font-size:14.5px;font-weight:600}
+.lk2-ckt small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk2-ck2>summary .pill{flex:none;font-size:11.5px;padding:2px 8px}
+.lk2-ck2>summary .pill.wait{background:var(--line);color:var(--muted)}
+.lk2-ck2[open]>summary{border-bottom:1px solid var(--line)}
+.lk2-ck2>.lk2-cek,.lk2-ck2>label{margin:0;padding:8px 12px 12px;border-top:0}
+.lk2-ck2>.lk2-cek>b{display:none}
+.lk2-ck2 .lk2-cek .formgrid{grid-template-columns:1fr 1fr;gap:6px 8px}
+.lk2-ck2 .lk2-cek .formgrid>label:nth-child(n+3){grid-column:auto}
+.lk2-ck2 .lk2-cek>.note{margin:0}
+.lk2-ck2 textarea{min-height:84px}
+@media print{.lk2-ck2{border:0}.lk2-ck2>summary::after{display:none}}
