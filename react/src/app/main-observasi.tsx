@@ -1,4 +1,5 @@
 import { pasang } from './pasang';
+import { BarisRekap, type BarisRekapUkk } from '../features/observasi/RekapUkk';
 import { AspekUkk, IdentitasUkk, type DataFormUkk } from '../features/observasi/FormulirUkk';
 import { KartuObservasi, StatistikObservasi, type DataDaftarObservasi } from '../features/observasi/Daftar';
 import { KartuUkk, StatistikUkk, type DataDaftarUkk } from '../features/observasi/DaftarUkk';
@@ -13,6 +14,7 @@ import { KartuUkk, StatistikUkk, type DataDaftarUkk } from '../features/observas
     pasang(identitas, <IdentitasUkk {...d.identitas} />);
     pasang(butir, <AspekUkk {...d.butir} />);
   },
+  rekap: (tbody: Element, baris: BarisRekapUkk[]) => pasang(tbody, <BarisRekap baris={baris} />),
   ukk: (statistik: Element, kartu: Element, d: DataDaftarUkk, sesudah?: () => void) => {
     pasang(statistik, <StatistikUkk {...d} />);
     pasang(kartu, <KartuUkk {...d} sesudah={sesudah} />);

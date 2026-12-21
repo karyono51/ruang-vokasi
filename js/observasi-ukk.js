@@ -688,6 +688,13 @@ function obuRekapPdfBagian(doc,R,LBs,m){
 function obuLv(kat){for(var l=1;l<5;l++)if(OBU_LVL[l]&&OBU_LVL[l].k===kat)return l;return 1}
 function obuLbSingkat(LB){var a=LB.nama.split(' \u00b7 ');return a.length>1?a.slice(1).join(' \u00b7 '):LB.nama}
 /* Rekap nilai (12 Des 2026): kelas otomatis mengikuti rombel terpilih, hanya lembar dan siswa yang sudah bernilai ditampilkan, ada saring kesimpulan dan urutan */
+/* Baris tabel rekap digambar React (ObservasiReact.rekap). HTML lama tetap isi awal dan cadangan. */
+function obuReactRekap(){
+ var pasang=function(){var t=document.getElementById('obr-baris');if(t&&!t.getAttribute('data-react')&&window.ObservasiReact&&window.ObservasiReact.rekap){t.setAttribute('data-react','1');window.ObservasiReact.rekap(t,OU.rekapData)}};
+ if(window.ObservasiReact){pasang();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/observasi-react.js'])return;
+ muatMalas('js/observasi-react.js').then(pasang,function(){});
+}
 function obuRekapView(){
  var RA=obuRekapData(OU.kel,true,true),R=RA.filter(function(o){return !o.c}),nContoh=RA.length-R.length,n=R.length,nd=R.filter(function(o){return o.n}).length,obs=R.reduce(function(t,o){return t+o.n},0),avg=obuAvgKelas(R);
  var op=obuRbPilih(),rbNama=op&&OU.kel&&obuTingkat(op)===OU.kel?op.nama:'',cnt={};
@@ -707,7 +714,11 @@ function obuRekapView(){
   return '<tr'+(o.n?'':' class="obr-kosong"')+'><td>'+(i+1)+'</td><td class="obr-tx mono">'+esc(o.nis||'-')+'</td><th scope="row" class="obr-tx">'+esc(o.nama)+(o.c?' <span class="pill">Contoh</span>':'')+'</th><td>'+esc(o.kelas)+'</td>'+
    LBs.map(function(LB){var x=o.per[LB.k];return x?'<td data-s="'+obuLv(x.kat)+'">'+x.nilai+'</td>':'<td class="obr-na">-</td>'}).join('')+
    (o.n?'<td data-s="'+obuLv(o.kat)+'"><b>'+o.avg+'</b></td><td><span class="pill '+obuPill(o.kat)+'">'+esc(o.kat)+'</span></td><td><button type="button" class="btn small" data-act="obu-rekappdf-siswa" data-v="'+esc(o.key)+'">PDF</button></td>':'<td class="obr-na">-</td><td class="obr-na">Belum dinilai</td><td class="obr-na">-</td>')+'</tr>'}).join('');
- var tabel=V.length?'<div class="card"><div class="obr-tw"><table class="obr-bt obr-st"><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div></div>':'<div class="card"><p class="muted">Tidak ada siswa dengan kesimpulan ini.</p></div>';
+ OU.rekapData=V.map(function(o){return {nis:String(o.nis||''),nama:String(o.nama),contoh:!!o.c,kelas:String(o.kelas),key:String(o.key),
+  sel:LBs.map(function(LB){var x=o.per[LB.k];return x?{lv:String(obuLv(x.kat)),nilai:x.nilai}:null}),
+  hasil:o.n?{lv:String(obuLv(o.kat)),avg:o.avg,pill:obuPill(o.kat),kat:o.kat}:null}});
+ setTimeout(obuReactRekap,0);
+ var tabel=V.length?'<div class="card"><div class="obr-tw"><table class="obr-bt obr-st"><thead><tr>'+th+'</tr></thead><tbody id="obr-baris">'+tr+'</tbody></table></div></div>':'<div class="card"><p class="muted">Tidak ada siswa dengan kesimpulan ini.</p></div>';
  return '<div class="obr-head"><h2>Rekap nilai</h2><p class="note">Seluruh siswa kelas'+(rbNama?' \u00b7 Rombel <b>'+esc(rbNama)+'</b>':'')+' ditampilkan, termasuk yang belum ada nilainya (tanda -). Nilai terbaru tiap lembar per siswa.'+(nContoh?' <b>'+nContoh+' akun contoh</b> ikut tampil karena diaktifkan admin, tetapi tidak dihitung dalam rata-rata, sebaran, dan unduhan.':'')+'</p></div>'+
   '<div class="obr-filter"><label class="f">Kelas<select id="obukel">'+kopt+'</select></label><label class="f">Urutkan<select id="obusort">'+sopt+'</select></label></div>'+
   (n?'<div class="stats"><div class="card"><span class="label">Siswa</span><b class="mono">'+n+'</b></div><div class="card"><span class="label">Sudah dinilai</span><b class="mono">'+nd+'</b></div><div class="card"><span class="label">Observasi</span><b class="mono">'+obs+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+(nd?avg:'-')+'</b></div></div>'+

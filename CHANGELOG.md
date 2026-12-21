@@ -1,3 +1,6 @@
+## 22 Des 2026 (3): E4 Observasi, baris Rekap nilai UKK digambar React
+`RekapUkk.tsx` lewat `ObservasiReact.rekap`; data, hitungan, dan unduhan tetap JavaScript. Lint bersih, Vitest 233/233, build Vite, dan pembanding DOM di Chromium (`tools/uji-ukk-rekap-peramban.py`, data tiruan) lolos. Uji di HP menyusul.
+
 ## 22 Des 2026 (2): E5c, kartu tersaring mode dan kunci pertemuan digambar React
 `lk2Saring` membaca hasil penyaring dari DOM; React hanya mengganti kartu bila hasilnya sama persis. Bundel lama tetap memakai pengaman `lk2Asli`. Diuji di Chromium dengan bundel esbuild (132 pemeriksaan); tsc, lint, Vitest, dan build Vite belum dijalankan. Setelah push: Actions > Bangun bundel React.
 
