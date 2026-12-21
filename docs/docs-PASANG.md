@@ -15,3 +15,6 @@ cd ~/tbsm && sh up.sh "pesan singkat"
 up.sh mengerjakan semuanya: memasang zip terbaru bernama tbsm*.zip, menstempel versi, memeriksa sintaks, rahasia, dan izin koleksi
 (sama seperti yang dijalankan GitHub Actions, jadi galat ketahuan di ponsel sebelum deploy), lalu commit dan push.
 Bila ada pemeriksaan yang gagal, up.sh berhenti dan tidak mengirim apa pun.
+
+## Push ditolak (`fetch first` atau cabang bercabang)
+Terjadi bila GitHub punya commit yang belum ada di HP, misalnya dari workflow "Bangun bundel React". `up.sh` kini menyamakannya sendiri sebelum memasang zip. Bila skrip berhenti dan menyebut daftar berkas, ada perubahan di GitHub di luar hasil build: jangan dipaksa (`git push -f`), periksa dulu berkas tersebut.
