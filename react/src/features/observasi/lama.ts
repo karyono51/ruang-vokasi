@@ -5,7 +5,7 @@ import ukkJs from '../../../../js/observasi-ukk.js?raw';
 
 // Menjalankan js/observasi.js, observasi-v2.js, dan observasi-ukk.js yang lama untuk perbandingan regresi.
 const esc = (s: unknown) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-const NAMA = ['obsHitung', 'obsKat', 'obsKatCls', 'obsPay', 'obsVisible', 'obsReactData', 'obsTgl', 'obsDef', 'obsListView', 'ob2Hitung', 'obuKat', 'obuRange', 'obuValid', 'obuKriOk', 'obuKriSet', 'obuHitung', 'obuAwal', 'obuKey', 'obuLb', 'obuRekapData', 'obuNisUrut', 'OB', 'OBU', 'OU'];
+const NAMA = ['obsHitung', 'obsKat', 'obsKatCls', 'obsPay', 'obsVisible', 'obsReactData', 'obsTgl', 'obsDef', 'obsListView', 'ob2Hitung', 'obuKat', 'obuRange', 'obuValid', 'obuKriOk', 'obuKriSet', 'obuHitung', 'obuAwal', 'obuKey', 'obuLb', 'obuRekapData', 'obuNisUrut', 'obuListView', 'obuReactData', 'OB', 'OBU', 'OU'];
 
 export function lama(dunia: Record<string, unknown> = {}): any {
   const el = () => ({ style: {}, textContent: '', appendChild() {} });

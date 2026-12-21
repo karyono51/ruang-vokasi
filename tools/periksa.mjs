@@ -93,6 +93,9 @@ for (const p of semua) {
   for (const [re, nama] of POLA) if (re.test(t)) G('Ada ' + nama + ' di ' + rel(p) + '. Hapus, cabut, dan buat ulang kuncinya.');
 }
 
+// Zip yang diekstrak ke dalam folder proyek membuat salinan tbsm/: deploy tetap hijau tetapi pembaruan tidak aktif (terjadi 21 Des 2026).
+if (fs.existsSync(path.join(root, 'tbsm'))) G('Ada folder tbsm/ di dalam proyek (salah ekstrak). Berkas di dalamnya tidak dipakai situs. Jalankan: rm -rf tbsm');
+
 console.log('Diperiksa: ' + nJs + ' berkas JS, ' + semua.filter((x) => x.endsWith('.json')).length + ' JSON, index.html, manifest, service worker, dan pola rahasia.');
 if (gagal.length) { console.error('\nGAGAL (' + gagal.length + '):'); gagal.forEach((m) => console.error(' - ' + m)); process.exit(1); }
 console.log('Semua pemeriksaan lolos.');

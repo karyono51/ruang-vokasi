@@ -170,3 +170,6 @@ Unit UKK-X-1 dan UKK-XI-1 memiliki prasyarat praktik sebelum siswa memulai unit 
 
 ## Sinkron dari lembar kerja UKK
 Bagian B lembar observasi mengikuti butir lembar kerja unit yang tersambung setiap kali unit disimpan dari Kelola UKK (urutan, tambah, hapus, teks, petunjuk otomatis). Bagian A, C, D tetap. Tidak berlaku bila lembar dipakai lebih dari satu unit. Lihat `js/ukk-obs-sinkron.js`.
+
+## Daftar digambar React (21 Des 2026)
+Daftar catatan (statistik dan kartu) digambar `js/observasi-react.js` (`ObservasiReact.ukk`, dimuat malas) ke `#obu-statistik` dan `#obu-daftar`; HTML dari `obuListView` tetap menjadi isi awal dan cadangan. Aturan peran tidak dihitung ulang di React: izin Ubah/Hapus diambil dari `obsBoleh` yang berlaku, kategori dari skor menurut kriteria berlaku (`OBU_KRI`). Pembuktian: `react/src/features/observasi/ukk.test.tsx` dan `tools/uji-observasi-ukk-peramban.py`.

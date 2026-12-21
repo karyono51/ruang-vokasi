@@ -44,7 +44,7 @@ export function KartuObservasi({ daftar, labelPengamat, ajakBaru, sesudah, ...o 
       {m.kartu.map(({ r, boleh }) => (
         <article className="card job" key={r.id}>
           <div className="row sb"><h3 className="grow">{String(r.guru ?? '')}</h3><Pill nada={kelasKategori(r.kategori)}>{String(r.kategori ?? '')}</Pill></div>
-          <div className="meta"><span>{String(r.mapel ?? '')}</span><span>{'Kelas ' + String(r.kelas)}</span><span>{tanggalPanjang(r.tanggal)}</span></div>
+          <div className="meta"><span>{String(r.mapel ?? '')}</span><span>{'Kelas ' + String(r.kelas ?? '')}</span><span>{tanggalPanjang(r.tanggal)}</span></div>
           <div className="row sb">
             <span className="note">{o.semua ? labelPengamat + ': ' + String(r.pengamat || '-') : 'Observasi saya'}</span>
             <span className="mono" style={{ fontWeight: 600 }}>{'Nilai ' + angka(r.skor)}</span>

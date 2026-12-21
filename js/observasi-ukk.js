@@ -224,7 +224,27 @@ function obuInfoCard(lk){
  var m=uoMeta(lk,'');
  return '<div class="card"><span class="label">Judul tugas</span><b>'+esc(m.judul)+'</b><div class="note">'+esc(m.satuan)+' · '+esc(m.konsentrasi)+' · Kode '+esc(m.kode)+' · Alokasi waktu '+esc(m.waktu)+' · Tahun pelajaran '+esc(m.tahun)+'</div><div class="note">'+esc(uoKet(m.job))+'</div></div>';
 }
+/* Daftar digambar React-TS (js/observasi-react.js, ObservasiReact.ukk, dimuat malas lewat muatMalas). HTML lama tetap menjadi isi awal dan cadangan:
+   bila bundel belum terdaftar, belum dimuat, gagal dimuat, atau bundel lama tanpa `ukk`, tampilan lama yang dipakai. Izin ubah berasal dari obsBoleh yang berlaku
+   (js/peran-ukk.js menggantinya untuk Pengawas), bukan dihitung ulang di React; nama lembar dan kriteria berasal dari data lembar di berkas ini. */
+function obuReactData(){
+ var lihat=typeof isLihat==='function'&&isLihat(),pg=typeof actRole==='function'&&actRole()==='pengawassek';
+ var rbOp=obuRbPilih(),L=obuVisible().filter(function(r){return obuDalamRb(r,rbOp)}),nm={};
+ L.forEach(function(r){nm[r.id]=obuLb(obuKey(r)).nama});
+ return {daftar:L,q:OU.q,semua:!!can('observasi-semua'),bolehUbah:L.filter(function(r){return obsBoleh(r)}).map(function(r){return r.id}),namaLembar:nm,kriteria:OBU_KRI.slice(),ajakBaru:!(lihat&&!(pg&&S.tab==='observasi'))};
+}
+function obuReactDaftar(){
+ var pasang=function(){
+  var s=document.getElementById('obu-statistik'),k=document.getElementById('obu-daftar');
+  if(s&&k&&OU.mode==='list'&&window.ObservasiReact&&window.ObservasiReact.ukk)window.ObservasiReact.ukk(s,k,obuReactData(),window.lihatTandai);
+ };
+ if(!document.getElementById('obu-daftar'))return;
+ if(window.ObservasiReact&&window.ObservasiReact.ukk){pasang();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/observasi-react.js'])return;
+ muatMalas('js/observasi-react.js').then(pasang,function(){});
+}
 function obuListView(){
+ setTimeout(obuReactDaftar,0);
  if(typeof akLoad==='function'&&typeof AKD!=='undefined'&&!AKD.loaded&&!OU._ak){OU._ak=1;try{akLoad().then(function(){if(S.tab==='observasi-ukk'&&OU.mode==='list')render()})}catch(e){}}
  var rbAll=obuRbOpsi();if(!OU.rb&&rbAll.length===1)OU.rb=rbAll[0].key;
  var lbTampil=obuLembarTampil(),rbOp=obuRbPilih();if(!lbTampil.some(function(x){return x.k===OU.lembar}))OU.lembar=lbTampil[0].k;
@@ -243,10 +263,10 @@ function obuListView(){
  var RBH=(rbAll.length===1&&rbOp?'<div class="note obu-rb1">Rombel: <b>'+esc(rbOp.nama)+'</b></div>':'<label class="f">Rombel / Kelas<select id="oburb"><option value="">Pilih rombel / kelas dulu</option>'+obuRbOpsi().map(function(o){return '<option value="'+esc(o.key)+'"'+(OU.rb===o.key?' selected':'')+'>'+esc(o.nama)+(o.tingkat&&o.tingkat!=='-'&&o.nama!=='Kelas '+o.tingkat?' · Kelas '+esc(o.tingkat):'')+'</option>'}).join('')+'</select></label>');
  return '<div class="row sb"><div><h2>Observasi UKK</h2><p class="note">Lembar observasi praktik uji kompetensi keahlian. '+(typeof isLihat==='function'&&isLihat()?'Peran Anda hanya melihat lembar dan hasilnya.':'Hanya untuk Admin dan Guru.')+'</p></div>'+'</div>'+obuPendingBar()+obuKriRingkas()+RBH+(!rbOp?'<p class="note">Pilih rombel / kelas terlebih dahulu untuk melihat lembar dan membuat observasi.</p>':'<div class="obu-aksi"><button type="button" class="btn primary" data-act="obu-new">+ Observasi baru</button></div>')+
   (rbOp?
-  '<div class="stats"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Kompeten ke atas</span><b class="mono">'+kom+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div></div>'+
+  '<div class="stats" id="obu-statistik"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Kompeten ke atas</span><b class="mono">'+kom+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div></div>'+
   '<div class="row obu-act" style="flex-wrap:wrap;gap:6px"><details class="obu-exp"><summary class="btn small">Lembar kosong</summary><div class="obu-exp-menu"><button type="button" class="btn small" data-act="obu-kosong" data-v="satu">Lembar ini (PDF)</button>'+(lbTampil.length>1?'<button type="button" class="btn small" data-act="obu-kosong" data-v="semua">Semua lembar tingkat ini (PDF)</button>':'')+'</div></details>'+(L.length?'<button type="button" class="btn small" data-act="obu-rekap">Rekap nilai</button><details class="obu-exp"><summary class="btn small">Ekspor</summary><div class="obu-exp-menu"><button type="button" class="btn small" data-act="obu-rekapxls">Rekap nilai (Excel)</button><button type="button" class="btn small" data-act="obu-xls">Rincian aspek (Excel)</button></div></details>':'')+'</div>'+
   (L.length>3?'<label class="f">Cari<input id="obuq" type="search" value="'+esc(OU.q)+'" placeholder="Nama siswa, kelas, penguji"></label>':'')+
-  '<div class="jobs">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':obsKosong())+'</p></div>')+'</div>':'')+
+  '<div class="jobs" id="obu-daftar">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':obsKosong())+'</p></div>')+'</div>':'')+
   '<p class="note">'+obsCatatan(admin)+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
 }
 function obuItemHtml(it,d){

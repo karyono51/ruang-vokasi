@@ -226,3 +226,29 @@ export function modelDaftar(terlihatSemua: readonly Rekaman[], o: OpsiDaftar) {
     kartu: cocok.map((r) => ({ r, boleh: boleh.has(r.id) })),
   };
 }
+
+/* ---------- Model daftar Observasi UKK (layar) ---------- */
+/** Kelas pill kesimpulan UKK (padanan obuPill di js/observasi-ukk.js). */
+export const kelasPillUkk = (kat: string): string => (kat === 'Sangat Kompeten' ? 'ok sk' : kat === 'Kompeten' ? 'ok' : kat === 'Cukup Kompeten' ? 'warn' : 'bad');
+
+/**
+ * `bolehUbah`: id yang boleh diubah menurut obsBoleh di JS (aturan peran tetap di satu tempat).
+ * `namaLembar`: nama lembar per id catatan (obuLb(obuKey(r)).nama di JS; data lembar ada di JS).
+ * `kriteria`: batas kesimpulan yang berlaku saat ini (OBU_KRI; admin bisa mengubahnya).
+ */
+export type OpsiDaftarUkk = { q: string; bolehUbah: readonly string[]; namaLembar: Readonly<Record<string, string>>; kriteria: Kriteria };
+
+/** Beda dengan modelDaftar: pencarian hanya pada nama, kelas, penguji (tanpa mapel); statistik memakai ambang Kompeten 75 tetap. */
+export function modelDaftarUkk(daftar: readonly Rekaman[], o: OpsiDaftarUkk) {
+  const q = o.q.toLowerCase(), jumlah = daftar.length, boleh = new Set(o.bolehUbah);
+  const cocok = daftar.filter((r) => !q || (String(r.guru) + ' ' + String(r.kelas) + ' ' + String(r.pengamat || '')).toLowerCase().includes(q));
+  return {
+    jumlah,
+    kompeten: daftar.filter((r) => angka(r.skor) >= 75).length,
+    rata: jumlah ? Math.round(daftar.reduce((t, r) => t + angka(r.skor), 0) / jumlah) : 0,
+    kartu: cocok.map((r) => {
+      const kat = kategoriUkk(r.skor, o.kriteria);
+      return { r, kat, kelasPill: kelasPillUkk(kat), lembar: o.namaLembar[r.id] ?? '', boleh: boleh.has(r.id) };
+    }),
+  };
+}
