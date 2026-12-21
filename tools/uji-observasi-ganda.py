@@ -10,7 +10,7 @@ def T(n,c):
     global gagal
     if not c: gagal+=1;print('  GAGAL',n)
 STUB="""(peran)=>{window.S={user:{id:'u1',nama:'Pak Guru',peran:peran},act:peran,tab:'observasi-ukk',users:[{id:'s1',nama:'Andi',kelas:'XII',peran:'siswa'},{id:'s2',nama:'Budi',kelas:'XII',peran:'siswa'}],observasi:[],results:[]};
- window.actRole=()=>S.act;window.can=()=>true;window.ICO={};window.svg=()=>'';
+ window.akunTampilNama=()=>true;window.akunTampil=()=>true;window.akunContoh=()=>false;window.actRole=()=>S.act;window.can=()=>true;window.ICO={};window.svg=()=>'';
  window.esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  window.$=(q,r)=>(r||document).querySelector(q);window.$$=(q,r)=>[].slice.call((r||document).querySelectorAll(q));
  window.toast=m=>{window.__t=m};window.uiOk=()=>true;window.persist=()=>{};window.uid=()=>'id'+Math.random().toString(36).slice(2);window.ymd=()=>'2026-12-05';

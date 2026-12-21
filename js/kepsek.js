@@ -88,6 +88,7 @@
    else if(el.classList.contains('lihat-off')){el.classList.remove('lihat-off');el.removeAttribute('aria-disabled');if(el.hasAttribute('data-lihat-ket')){el.removeAttribute('title');el.removeAttribute('data-lihat-ket')}}
   });
  }
+ window.lihatTandai=tandai; /* dipanggil ulang oleh daftar yang digambar React sesudah render() */
  if(typeof render==='function'){
   var rd0=render;
   render=function(){var h=rd0.apply(this,arguments);try{tandai()}catch(e){}return h};

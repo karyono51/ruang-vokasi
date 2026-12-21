@@ -65,7 +65,25 @@ function viewObservasi(){
  if(OB.mode==='view'&&OB.view)return obsDetailView();
  return obsListView();
 }
+/* Daftar digambar React-TS (js/observasi-react.js, dimuat malas). HTML lama tetap menjadi isi awal dan cadangan. */
+function obsReactData(){
+ var T=OB.tipe,D=obsDef(T),lihat=typeof isLihat==='function'&&isLihat(),pg=typeof actRole==='function'&&actRole()==='pengawassek';
+ var L=obsVisible(T);
+ /* izin ubah diambil dari obsBoleh yang berlaku (js/peran-ukk.js menggantinya untuk Pengawas), bukan dihitung ulang di React */
+ return {daftar:L,q:OB.q,semua:!!can('observasi-semua'),bolehUbah:L.filter(function(r){return obsBoleh(r)}).map(function(r){return r.id}),labelPengamat:D.pengamat,labelUnit:D.unit,ajakBaru:!(lihat&&!(pg&&S.tab==='observasi'))};
+}
+function obsReactDaftar(){
+ var pasang=function(){
+  var s=document.getElementById('obs-statistik'),k=document.getElementById('obs-daftar');
+  if(s&&k&&OB.mode==='list'&&window.ObservasiReact)window.ObservasiReact.daftar(s,k,obsReactData(),window.lihatTandai);
+ };
+ if(!document.getElementById('obs-daftar'))return;
+ if(window.ObservasiReact){pasang();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/observasi-react.js'])return;
+ muatMalas('js/observasi-react.js').then(pasang,function(){});
+}
 function obsListView(){
+ setTimeout(obsReactDaftar,0);
  var T=OB.tipe,D=obsDef(T),L=obsVisible(T),q=OB.q.toLowerCase(),admin=can('observasi-semua');
  var F=L.filter(function(r){return !q||(r.guru+' '+r.mapel+' '+r.kelas+' '+(r.pengamat||'')).toLowerCase().indexOf(q)>-1});
  var avg=L.length?Math.round(L.reduce(function(t,r){return t+(+r.skor||0)},0)/L.length):0;
@@ -79,10 +97,10 @@ function obsListView(){
    (obsBoleh(r)?'<button type="button" class="btn small" data-act="ob-edit" data-v="'+esc(r.id)+'">Ubah</button><button type="button" class="btn small danger" data-act="ob-del" data-v="'+esc(r.id)+'">Hapus</button>':'')+'</div></article>';
  }).join('');
  return '<div class="row sb"><div><h2>'+D.judul+'</h2><p class="note">'+D.sub+'</p></div></div>'+
-  '<div class="stats"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div><div class="card"><span class="label">'+D.unit+'</span><b class="mono">'+Object.keys(gset).length+'</b></div></div>'+
+  '<div class="stats" id="obs-statistik"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div><div class="card"><span class="label">'+D.unit+'</span><b class="mono">'+Object.keys(gset).length+'</b></div></div>'+
   '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="ob-new">+ Observasi baru</button>'+(L.length?'<button type="button" class="btn small" data-act="ob-xls">Unduh Excel</button>':'')+'</div>'+
   (L.length>3?'<label class="f">Cari<input id="obq" type="search" value="'+esc(OB.q)+'" placeholder="Nama, mata pelajaran/unit, kelas"></label>':'')+
-  '<div class="jobs">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':obsKosong())+'</p></div>')+'</div>'+
+  '<div class="jobs" id="obs-daftar">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':obsKosong())+'</p></div>')+'</div>'+
   '<p class="note">'+obsCatatan(admin)+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
 }
 function obsFormView(){

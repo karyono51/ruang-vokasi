@@ -92,11 +92,12 @@ if (!esbuild) {
 } else {
   const sumber = path.join(root, 'react/src/features/lkpd/PanelPengaturan.tsx');
   const muat = async (kode) => {
-    const tmpSrc = path.join(root, 'react/src/features/lkpd/__mutan_panel.tsx');
+    const nama = '__mutan_panel_' + process.pid + '.tsx'; // unik: uji ini dan uji perambannya berjalan paralel
+    const tmpSrc = path.join(root, 'react/src/features/lkpd', nama);
     fs.writeFileSync(tmpSrc, kode);
     try {
       const hasil = await esbuild.build({
-        stdin: { contents: "export * from 'react-dom/server'; export { createElement } from 'react'; export { PanelPengaturanLkpd } from './src/features/lkpd/__mutan_panel.tsx';", resolveDir: path.join(root, 'react'), loader: 'ts' },
+        stdin: { contents: "export * from 'react-dom/server'; export { createElement } from 'react'; export { PanelPengaturanLkpd } from './src/features/lkpd/" + nama + "';", resolveDir: path.join(root, 'react'), loader: 'ts' },
         bundle: true, format: 'cjs', platform: 'node', jsx: 'automatic', write: false, logLevel: 'silent', define: { 'process.env.NODE_ENV': '"production"' },
       });
       const tmp = path.join(os.tmpdir(), 'lkpd-panel-uji-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.cjs');
