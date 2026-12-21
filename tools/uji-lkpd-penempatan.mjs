@@ -97,14 +97,14 @@ MODUL.forEach((m) => {
 {
   const m = MODUL.find((x) => x.id === 'LKPD-DDO-ELK-01'), c = G('lk2Calc')(m, {});
   const k0 = G('lk2CekHtml')(m, 1, {}, c);
-  ok(/^<details class="lk2-ck2" data-lk2d="ck-1"><summary>/.test(k0) && !/ open>/.test(k0.slice(0, 60)) && /data-lk-field="actual1"/.test(k0) && /data-lk-field="status1"/.test(k0) && />Belum<\/span><\/summary>/.test(k0) && /belum diisi · foto wajib/.test(k0), 'pemeriksaan: lipatan tertutup, ringkasan belum diisi + foto wajib, isian tetap ada');
+  ok(/^<details class="lk2-ck2" data-lk2d="ck-1"><summary>/.test(k0) && !/ open>/.test(k0.slice(0, 60)) && /data-lk-field="actual1"/.test(k0) && /data-lk-field="status1"/.test(k0) && />Belum diisi<\/span><\/summary>/.test(k0) && /<b>Pemeriksaan<\/b>/.test(k0) && />Foto wajib<\/small>/.test(k0), 'pemeriksaan: lipatan tertutup, judul Pemeriksaan, Belum diisi, penanda foto wajib di isi, isian tetap ada');
   const k1 = G('lk2CekHtml')(m, 1, { actual1: '12,6', status1: 'Baik' }, c);
-  ok(/Pemeriksaan · 12,6/.test(k1) && />Baik<\/span><\/summary>/.test(k1), 'pemeriksaan: ringkasan memuat hasil dan status');
+  ok(/>Sudah diisi<\/span><\/summary>/.test(k1), 'pemeriksaan: status dipilih menandai Sudah diisi');
   G('LK2').open = { 'ck-1': true };
   ok(/data-lk2d="ck-1" open>/.test(G('lk2CekHtml')(m, 1, {}, c)), 'pemeriksaan: keadaan buka tersimpan di LK2.open');
   G('LK2').open = {};
   const a0 = G('lk2AnaHtml')(m, 0, {}), a1 = G('lk2AnaHtml')(m, 0, { ana0: 'Turun 0,7 V' });
-  ok(/class="lk2-ck2 lk2-an"/.test(a0) && />Belum<\/span>/.test(a0) && /data-lk-field="ana0"/.test(a0) && />Terisi<\/span>/.test(a1) && /Turun 0,7 V<\/textarea>/.test(a1), 'analisis: lipatan dengan penanda Belum atau Terisi, isian tetap ada');
+  ok(/class="lk2-ck2 lk2-an"/.test(a0) && />Belum diisi<\/span>/.test(a0) && /data-lk-field="ana0"/.test(a0) && />Sudah diisi<\/span>/.test(a1) && /Turun 0,7 V<\/textarea>/.test(a1), 'analisis: lipatan dengan penanda Belum atau Sudah diisi, isian tetap ada');
 }
 console.log('Uji penempatan LKPD v2: ' + lulus + ' lulus, ' + gagal + ' gagal');
 process.exit(gagal ? 1 : 0);

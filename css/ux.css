@@ -314,9 +314,8 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-sg>label.lk-step>span b{font-size:14.5px;line-height:1.35}
 .lk2-sg>label.lk-step>span b::before{content:counter(lk2lang) ". "}
 .lk2-sg>label.lk-step .lk2-mnt{background:var(--surface)}
-.lk2-sg>label.lk-step>span::after{content:"Belum";display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
-.lk2-sg>label.lk-step:has(input:checked)>span::after{content:"Sudah"}
-.lk2-sg:has([data-lk2pill].wait)>label.lk-step:has(input:checked)>span::after{content:"Isian belum lengkap"}
+.lk2-sg>label.lk-step>span::after{content:"Belum dikerjakan";display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
+.lk2-sg>label.lk-step:has(input:checked)>span::after{content:"Sudah dikerjakan";color:var(--ok)}
 .lk2-sg:has(>label.lk-step input:checked):not(:has([data-lk2pill].wait))>label.lk-step>span::after{color:var(--ok)}
 .lk2-sg>label.lk-step:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-3px}
 .lk2-sg>.lk2-ex{margin:0;padding:0;border:0}
@@ -330,3 +329,4 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 }}
 /* Judul lipatan tidak mengulang pertanyaan yang sudah tampil saat dibuka */
 .lk2-an[open]>summary small{display:none}
+.lk2-ck2 .lk2-cek select{padding-left:8px;padding-right:2px;font-size:14px}

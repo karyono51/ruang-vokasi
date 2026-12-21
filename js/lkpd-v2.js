@@ -283,7 +283,7 @@ function lk2Peta(m){
 function lk2StepGrup(m,i,d,c,P){
  var cs=P.cek[i]||[],as=P.ana[i]||[];
  return '<div class="lk2-sg">'+lk2StepHtml(m,i,d)+((cs.length||as.length)?'<div class="lk2-ex">'+
-  cs.map(function(ci){return lk2CekHtml(m,ci,d,c)}).join('')+as.map(function(j){return lk2AnaHtml(m,j,d)}).join('')+'</div>':'')+'</div>';
+  cs.map(function(ci,n){return lk2CekHtml(m,ci,d,c,cs.length>1?n+1:0)}).join('')+as.map(function(j,n){return lk2AnaHtml(m,j,d,as.length>1?n+1:0)}).join('')+'</div>':'')+'</div>';
 }
 function lk2StepHtml(m,i,d){
  var s=m.steps[i],V=m.v2.langkah[i],t=String(s[0]).replace(/^Kegiatan \d+ · /,'');
@@ -308,38 +308,37 @@ function lk2TabelHtml(m,t,d,c){
 }
 function lk2CekBadan(m,i,d,c){
  var x=m.checks[i],au=lk2Auto(m,i,d,c),tb=m.v2.cekAuto&&m.v2.cekAuto[i]?m.v2.cekAuto[i].t:'';
- return '<div class="lk2-cek"><b>'+lkEsc(x[0])+'</b><small class="note">'+lkEsc(x[1])+'</small>'+(typeof ldRowCam==='function'?ldRowCam(i):'')+
+ return '<div class="lk2-cek"><b>'+lkEsc(x[0])+'</b><small class="note">'+lkEsc(x[1])+'</small>'+((m.fotoWajib||[]).indexOf(i)>-1?'<small class="lk2-foto">Foto wajib</small>':'')+(typeof ldRowCam==='function'?ldRowCam(i):'')+
   '<div class="formgrid"><label class="f">Hasil pemeriksaan'+(au!==null?'<small class="lk-acuan">Terisi otomatis dari tabel '+lkEsc(tb)+'</small>':'')+'<input data-lk-field="actual'+i+'" '+(au!==null?'readonly data-lk2-auto="'+i+'" value="'+lkEsc(au)+'"':'value="'+lkEsc(d['actual'+i]||'')+'"')+'></label>'+
   '<label class="f">Standar manual<input data-lk-field="standard'+i+'" value="'+lkEsc(d['standard'+i]||'')+'">'+(x[2]?'<small class="lk-acuan">Acuan: '+lkEsc(x[2])+'</small>':'')+'</label>'+
-  '<label class="f'+(LK2.tandai&&lk2Txt(d['actual'+i]||au)!==''&&(!d['status'+i]||d['status'+i]==='Belum diperiksa')?' lk2-need':'')+'">Status<select data-lk-field="status'+i+'">'+['Belum diperiksa','Baik','Perlu tindakan','Tidak aman'].map(function(o){return '<option'+(d['status'+i]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select></label>'+
+  '<label class="f'+(LK2.tandai&&lk2Txt(d['actual'+i]||au)!==''&&(!d['status'+i]||d['status'+i]==='Belum diperiksa')?' lk2-need':'')+'">Status<select data-lk-field="status'+i+'">'+['Belum diperiksa','Baik','Perlu tindakan','Tidak aman'].map(function(o){return '<option value="'+o+'"'+(d['status'+i]===o?' selected':'')+'>'+(o==='Belum diperiksa'&&!LK2.cetak?'Pilih':o)+'</option>'}).join('')+'</select></label>'+
   '<label class="f">Catatan<input data-lk-field="note'+i+'" value="'+lkEsc(d['note'+i]||'')+'"></label></div>'+'</div>';
 }
 /* Pemeriksaan dan analisis berupa lipatan ringkas: satu baris berisi nama dan keadaan, isian terbuka bila diketuk. Keadaan buka tutup disimpan di LK2.open. */
-var LK2_CKCLS={'Baik':'ok','Belum diperiksa':'wait'};
-function lk2CkLabel(st){return st==='Belum diperiksa'?'Belum':st}
-function lk2CkPill(st){return '<span class="pill '+(LK2_CKCLS[st]||'warn')+'" data-lk2pill>'+lkEsc(lk2CkLabel(st))+'</span>'}
-function lk2CekHtml(m,i,d,c){
- var x=m.checks[i],au=lk2Auto(m,i,d,c),st=d['status'+i]||'Belum diperiksa',hs=lk2Txt(d['actual'+i]||au),
-  foto=(m.fotoWajib||[]).indexOf(i)>-1,key='ck-'+i,
+var LK2_CKCLS={'Belum diperiksa':'wait'};
+function lk2CkLabel(st){return st==='Belum diperiksa'?'Belum diisi':'Sudah diisi'}
+function lk2CkPill(st){return '<span class="pill '+(LK2_CKCLS[st]||'ok')+'" data-lk2pill>'+lkEsc(lk2CkLabel(st))+'</span>'}
+/* Judul lipatan cukup "Pemeriksaan" atau "Analisa" (diberi nomor hanya bila lebih dari satu berderet); cetak tetap memakai nama butir. */
+function lk2CekHtml(m,i,d,c,no){
+ var x=m.checks[i],au=lk2Auto(m,i,d,c),st=d['status'+i]||'Belum diperiksa',hs=lk2Txt(d['actual'+i]||au),key='ck-'+i,
   need=LK2.tandai&&hs!==''&&st==='Belum diperiksa',
   op=LK2.cetak||(LK2.open&&LK2.open[key])||need;
- return '<details class="lk2-ck2" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+lkEsc(x[0])+'</b><small data-lk2sub>Pemeriksaan · '+(hs!==''?lkEsc(hs.length>34?hs.slice(0,34)+'…':hs):'belum diisi')+(foto?' · foto wajib':'')+'</small></span>'+lk2CkPill(st)+'</summary>'+lk2CekBadan(m,i,d,c)+'</details>';
+ return '<details class="lk2-ck2" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+(LK2.cetak?lkEsc(x[0]):'Pemeriksaan'+(no?' '+no:''))+'</b></span>'+lk2CkPill(st)+'</summary>'+lk2CekBadan(m,i,d,c)+'</details>';
 }
-function lk2AnaHtml(m,j,d){
+function lk2AnaHtml(m,j,d,no){
  var t=lk2Txt(d['ana'+j]||''),q=m.v2.analisis[j],key='an-'+j,op=LK2.cetak||(LK2.open&&LK2.open[key]);
- return '<details class="lk2-ck2 lk2-an" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>Analisis '+(j+1)+'</b><small>'+lkEsc(q.length>58?q.slice(0,58)+'…':q)+'</small></span><span class="pill '+(t?'ok':'wait')+'" data-lk2pill>'+(t?'Terisi':'Belum')+'</span></summary><label class="f">'+lkEsc(q)+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label></details>';
+ return '<details class="lk2-ck2 lk2-an" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+(LK2.cetak?'Analisa '+(j+1):'Analisa'+(no?' '+no:''))+'</b></span><span class="pill '+(t?'ok':'wait')+'" data-lk2pill>'+(t?'Sudah diisi':'Belum diisi')+'</span></summary><label class="f">'+lkEsc(q)+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label></details>';
 }
 /* Ringkasan baris ikut berubah saat siswa mengisi (tanpa menggambar ulang halaman). */
 document.addEventListener('input',function(e){
  var t=e.target,f=t&&t.getAttribute&&t.getAttribute('data-lk-field');if(!f)return;
  var dt=t.closest&&t.closest('details.lk2-ck2');if(!dt)return;
- if(/^actual\d+$/.test(f)){var sb=dt.querySelector('[data-lk2sub]');if(sb){var v=String(t.value||'').trim(),r=sb.textContent.indexOf(' · foto wajib')>-1?' · foto wajib':'';sb.textContent='Pemeriksaan · '+(v?(v.length>34?v.slice(0,34)+'…':v):'belum diisi')+r}}
- else if(/^ana\d+$/.test(f)){var pl=dt.querySelector('[data-lk2pill]'),on=String(t.value||'').trim()!=='';if(pl){pl.textContent=on?'Terisi':'Belum';pl.className='pill '+(on?'ok':'wait')}}
+ if(/^ana\d+$/.test(f)){var pl=dt.querySelector('[data-lk2pill]'),on=String(t.value||'').trim()!=='';if(pl){pl.textContent=on?'Sudah diisi':'Belum diisi';pl.className='pill '+(on?'ok':'wait')}}
 },true);
 document.addEventListener('change',function(e){
  var t=e.target,f=t&&t.getAttribute&&t.getAttribute('data-lk-field');if(!f||!/^status\d+$/.test(f))return;
  var pl=t.closest&&t.closest('details.lk2-ck2')&&t.closest('details.lk2-ck2').querySelector('[data-lk2pill]');
- if(pl){pl.textContent=lk2CkLabel(t.value);pl.className='pill '+(LK2_CKCLS[t.value]||'warn')}
+ if(pl){pl.textContent=lk2CkLabel(t.value);pl.className='pill '+(LK2_CKCLS[t.value]||'ok')}
 },true);
 /* Latihan membaca skala dikerjakan di Lembar Kerja pada pertemuan yang memuatnya (p.latihan = id soal). Jawabannya memakai kunci q<i> yang sama dengan tab Evaluasi. */
 function lk2Latihan(m,p,d){
@@ -359,13 +358,13 @@ var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school',
     h+=(c.judul&&c.ks.length<2?'<h4>Langkah kerja</h4>':'<h3>Kegiatan '+k+' · '+lkEsc(V.kegiatan[k-1])+(lk2KegMenit(V,k)?' · target '+lk2KegMenit(V,k)+' menit':'')+'</h3>')+
      V.langkah.filter(function(l){return l.k===k}).map(function(l){return lk2StepGrup(m,l.i,d,c0,P)}).join('')+
      V.tabel.filter(function(t){return t.k===k}).map(function(t){return lk2TabelHtml(m,t,d,c0)}).join('')+
-     ((P.bebas[k]||[]).length?'<h4>Pemeriksaan dan bukti</h4>'+P.bebas[k].map(function(i){return lk2CekHtml(m,i,d,c0)}).join(''):'');
+     ((P.bebas[k]||[]).length?'<h4>Pemeriksaan dan bukti</h4>'+P.bebas[k].map(function(i,n){return lk2CekHtml(m,i,d,c0,P.bebas[k].length>1?n+1:0)}).join(''):'');
    });
    if(!c.ks.length||c.ks[0]===(p.kegiatan||[])[0])h+=lk2Latihan(m,p,d);
    h+='<label class="f">Waktu aktual '+(c.judul&&c.ks.length?'Kegiatan '+c.ks.join(' dan '):'pertemuan '+p.n)+' (menit)<input inputmode="numeric" data-lk-field="'+c.key+'" value="'+lkEsc(d[c.key]||'')+'"'+(typeof lkcRO==='function'&&lkcRO(m,c.key)?' readonly':'')+'></label></div></section>';
   });
  });
- h+=(P.sisa.length?lk2Bn('analisis','Analisis dan keputusan teknis',P.sisa.map(function(j){return lk2AnaHtml(m,j,d)}).join('')):'')+
+ h+=(P.sisa.length?lk2Bn('analisis','Analisis dan keputusan teknis',P.sisa.map(function(j,n){return lk2AnaHtml(m,j,d,P.sisa.length>1?n+1:0)}).join('')):'')+
   lk2Bn('refleksi','Refleksi',V.refleksi.map(function(q,i){return '<label class="f">'+(i+1)+'. '+lkEsc(q)+'<textarea data-lk-field="ref'+i+'">'+lkEsc(d['ref'+i]||'')+'</textarea></label>'}).join(''))+
   (typeof lkFotoSection==='function'?lkFotoSection():'');
  return h;

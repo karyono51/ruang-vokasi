@@ -1,3 +1,6 @@
+## 21 Des 2026 (10): LKPD: judul lipatan dan keterangan kartu disederhanakan
+Perubahan tampilan saja. Langkah: Belum/Sudah dikerjakan. Lipatan: "Pemeriksaan" atau "Analisa" dengan Belum/Sudah diisi (nomor hanya bila lebih dari satu berderet; cetak tetap memakai nama butir). Penanda foto wajib pindah ke isi lipatan. Pilihan Status tidak lagi terpotong.
+
 ## 21 Des 2026 (9): LKPD: kalimat dan perintah kerja tidak berulang
 Sesuai acuan Ruang Vokasi. Urutan dan jumlah langkah, pemeriksaan, dan analisis tetap, jadi jawaban lama tetap pada tempatnya.
 - Diperiksa 5 modul LKPD v2. Kalimat "catat pada Pemeriksaan dan bukti" diganti satu petunjuk di atas langkah; pertanyaan analisis yang mengulang langkah ditulis ulang.
