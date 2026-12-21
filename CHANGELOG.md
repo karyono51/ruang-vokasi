@@ -1,3 +1,15 @@
+## 21 Des 2026 (9): LKPD: kalimat dan perintah kerja tidak berulang
+Sesuai acuan Ruang Vokasi. Urutan dan jumlah langkah, pemeriksaan, dan analisis tetap, jadi jawaban lama tetap pada tempatnya.
+- Diperiksa 5 modul LKPD v2. Kalimat "catat pada Pemeriksaan dan bukti" diganti satu petunjuk di atas langkah; pertanyaan analisis yang mengulang langkah ditulis ulang.
+- Status kartu diringkas; pertanyaan analisis tidak tampil dua kali saat dibuka.
+
+## 21 Des 2026 (8): Lembar Kerja LKPD: kartu langkah seringkas kartu Observasi, warna pengganti centang
+Sesuai acuan Ruang Vokasi (perubahan tampilan saja; tanpa perubahan data, ID, atau izin).
+- Kartu langkah bernomor; kotak centang disembunyikan, ketuk kartu untuk menandai. Merah = belum, hijau = sudah, disertai teks status.
+- Pemeriksaan dan analisis menyatu dalam kartu langkahnya. Kartu hijau bila langkah ditandai dan semua isiannya terisi.
+- Hanya `css/ux.css` (dan versi cache dari `tools/rilis.mjs`). Cetak tidak berubah.
+- Diuji di Chromium 360/390 px, terang dan gelap, tampilan guru (Pratinjau) dan siswa; `uji-semua --peramban` 144 dari 144. Belum dicoba di HP.
+
 ## 21 Des 2026 (7): Observasi UKK: nama manual hilang dari daftar, dan tombol enter keyboard
 Dilaporkan dari HP (uji kelas X). Tanpa perubahan data atau izin.
 - **Tersimpan tetapi tidak tampil:** pada rombel Administrasi Akademik, observasi dengan nama siswa yang diketik manual disaring keluar (tidak punya akun). Kini ikut tampil pada rombel setingkat; catatan lama yang tersembunyi muncul kembali. Bila kelas di formulir berbeda dari rombel yang dipilih, setelah Simpan daftar pindah ke rombel yang memuatnya.

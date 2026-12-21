@@ -4,6 +4,7 @@
    Rujukan SKKNI 147/2019 hanya usulan pemetaan dan perlu diverifikasi sebelum dipakai untuk asesmen. */
 /* Kalimat yang sama di tiga modul atau lebih disimpan satu kali di sini (dimuat paling awal, sebelum modul lain); isi tiap LKPD tidak berubah. */
 var LK2_UMUM={
+ analStandar:'Bagian mana yang tidak sesuai standar, dan apa dugaan penyebabnya?',
  apdPakaian:'Pakaian praktik (wearpack) lengkap dan dikancing; lengan baju tidak menjuntai',
  apdSepatu:'Sepatu tertutup (sepatu safety) terpasang',
  apdPerhiasan:'Cincin, gelang, dan jam tangan dilepas; rambut panjang diikat',
@@ -27,7 +28,7 @@ var LK2_UMUM={
  var langkah=[
   {k:1,m:4,t:'Bersihkan rahang dan benda; rapatkan rahang dan periksa nol',p:'Catat penyimpangan nol (foto)'},
   {k:1,m:15,t:'Ukur diameter luar, diameter dalam, dan kedalaman',p:'Rahang tegak lurus, tekanan ringan'},
-  {k:1,m:6,t:'Kunci, baca, catat pada Pemeriksaan dan bukti',p:'Baca tegak lurus skala',saksi:1},
+  {k:1,m:6,t:'Kunci, lalu baca',p:'Baca tegak lurus skala',saksi:1},
   {k:2,m:6,t:'Bersihkan landasan dan poros; tutup dengan pemutar gelitik; periksa nol',p:'Selalu pakai gelitik'},
   {k:2,m:14,t:'Ukur diameter benda; baca selubung lalu bidal',p:'Benda tidak miring',saksi:1},
   {k:3,m:8,t:'Pasang pada dudukan magnet, letakkan benda di blok V, beri pratekan, nolkan bezel',p:'Poros ukur tegak lurus, dudukan stabil'},
@@ -62,7 +63,7 @@ var LK2_UMUM={
    ['Hasil ukur jangka sorong','Bacaan setelah dikoreksi nol alat'],
    ['Posisi nol mikrometer','Tutup dengan pemutar gelitik; catat penyimpangan nol'],
    ['Bacaan mikrometer pada benda','Selubung lalu bidal, setelah dikoreksi nol alat'],
-   ['Dial gauge terpasang dengan pratekan','Poros ukur tegak lurus, dudukan stabil, bezel dinolkan'],
+   ['Dial gauge terpasang dengan pratekan','Foto dial gauge yang sudah terpasang'],
    ['Keolengan hasil dial gauge','Terbesar dikurangi terkecil, tulis selisihnya'],
    ['Alat di kotak setelah perawatan (5R)','Bersih, oli tipis, poros mikrometer tidak terkunci']
   ],
@@ -120,7 +121,7 @@ var LK2_UMUM={
    ]},
    tabel:[],
    analisis:[
-    'Bandingkan hasil ukur dengan standar. Bagian mana yang tidak sesuai dan apa dugaan penyebabnya?',
+    LK2_UMUM.analStandar,
     'Mengapa alat ukur harus dibaca tegak lurus dan tanpa dipaksa? Apa akibatnya pada hasil ukur?',
     'Bila nol alat tidak tepat, apa yang kamu lakukan pada hasil ukur?',
     'Bila komponen melebihi batas pakai, tindakan apa yang kamu pilih (setel, perbaiki, ganti) dan mengapa?',

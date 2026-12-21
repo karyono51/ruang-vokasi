@@ -6,15 +6,15 @@
    3 pertemuan x 6 JP (270 menit, 45 menit per JP) = 18 JP, sesuai 6 JP per pertemuan Kelas XI. Pertemuan 1 = materi, prasyarat, APD + Kegiatan 1; Pertemuan 2 = Kegiatan 2 dan 3 (dua kartu); Pertemuan 3 = Kegiatan 4, analisis, penilaian kinerja, refleksi. */
 (function(){
  var langkah=[
-  {k:1,m:10,t:'Cek kondisi engine/trainer dan alat; kuras oli transmisi ke wadah, catat warna, kekentalan, dan ada tidaknya serbuk logam',p:'Engine dingin; oli bekas ke wadah limbah'},
+  {k:1,m:10,t:'Cek kondisi engine/trainer dan alat; kuras oli transmisi ke wadah',p:'Engine dingin; oli bekas ke wadah limbah'},
   {k:1,m:30,t:'Buka cover dan bongkar poros transmisi sesuai urutan manual servis; susun komponen berurutan di baki',p:'Foto sebelum dibongkar; jangan memukul poros',saksi:1},
   {k:1,m:20,t:'Bersihkan komponen dan periksa visual gigi (aus, retak, ujung gigi tumpul)',p:'Gigi dipegang dari sisi, jari tidak di antara gigi'},
   {k:2,m:15,t:'Periksa garpu pemilih, shift drum, dan bearing (aus, bengkok, alur, putaran bearing)',p:'Putar bearing dengan tangan; periksa ujung garpu'},
-  {k:2,m:30,t:'Ukur tebal ujung garpu pemilih dan lebar alur gigi geser, catat pada Pemeriksaan dan bukti',p:'Rahang jangka sorong tegak lurus; nol alat dicek',saksi:1},
+  {k:2,m:30,t:'Ukur tebal ujung garpu pemilih dan lebar alur gigi geser',p:'Rahang jangka sorong tegak lurus; nol alat dicek',saksi:1},
   {k:2,m:15,t:'Bandingkan hasil dengan standar manual servis dan putuskan Sesuai atau Tidak sesuai',p:LK2_UMUM.standarManual},
   {k:3,m:10,t:'Pasang dial gauge pada dudukan, letakkan poros transmisi pada blok V, beri pratekan, nolkan bezel',p:'Poros ukur tegak lurus, dudukan stabil'},
-  {k:3,m:25,t:'Putar poros perlahan satu putaran; catat bacaan terbesar dan terkecil; hitung keolengan; catat pada Pemeriksaan dan bukti',p:'Putar perlahan, jangan terbentur',saksi:1},
-  {k:3,m:15,t:'Periksa alur spline dan bearing poros; putuskan setel, perbaiki, atau ganti',p:'Alasan keputusan dicatat pada analisis'},
+  {k:3,m:25,t:'Putar poros perlahan satu putaran; catat bacaan terbesar dan terkecil; hitung keolengan',p:'Putar perlahan, jangan terbentur',saksi:1},
+  {k:3,m:15,t:'Periksa alur spline dan bearing poros',p:'Alasan keputusan dicatat pada analisis'},
   {k:4,m:25,t:'Pasang kembali poros dan cover berurutan kebalikan bongkar; periksa perpindahan gigi dengan tangan',p:'Urutan pasang kebalikan urutan bongkar',saksi:1},
   {k:4,m:10,t:'Isi oli transmisi sesuai jenis dan jumlah pada manual servis',p:LK2_UMUM.oliManual},
   {k:4,m:15,t:'Uji fungsi atas izin guru: gigi masuk dan keluar halus, tidak loncat, tidak ada bunyi kasar',p:'Tangan dijauhkan dari bagian berputar',saksi:1},
@@ -41,10 +41,10 @@
   safety:[LK2_UMUM.apdPakaian,LK2_UMUM.apdSepatu,'Sarung tangan dipakai saat memegang gigi, poros, atau benda berminyak; dilepas saat membaca skala alat ukur','Kacamata pelindung dipakai saat membuka cover transmisi dan saat membersihkan dengan udara bertekanan','Engine dingin dan mati, dan engine atau trainer terpasang kuat sebelum dibongkar','Gigi dan poros dipegang dari sisi, jari tidak di antara gigi; poros tidak dipukul atau dijatuhkan',LK2_UMUM.apdPerhiasan,'Engine hanya dihidupkan atas izin dan dengan pengawasan guru; tangan dijauhkan dari bagian berputar','Oli tumpah segera dilap; oli bekas dan majun kotor dibuang ke wadah limbah yang disediakan',LK2_UMUM.apdDarurat],
   steps:langkah.map(function(x){return ['Kegiatan '+x.k+' · '+x.t,0,x.p]}),
   checks:[
-   ['Kondisi oli transmisi dan gigi','Warna, serbuk logam, aus atau tumpul dicatat; foto kondisi'],
+   ['Kondisi oli transmisi dan gigi','Warna dan kekentalan oli, serbuk logam, gigi aus atau tumpul; foto kondisi'],
    ['Kondisi garpu pemilih, shift drum, dan bearing','Aus, bengkok, atau longgar dicatat; foto kondisi'],
    ['Ukuran garpu pemilih dan alur gigi geser','Hasil ukur dibanding standar'],
-   ['Dial gauge terpasang dengan pratekan','Poros ukur tegak lurus, dudukan stabil, bezel dinolkan'],
+   ['Dial gauge terpasang dengan pratekan','Foto dial gauge yang sudah terpasang'],
    ['Keolengan poros transmisi','Terbesar dikurangi terkecil dibanding batas'],
    ['Perakitan dan pelumasan sesuai manual servis','Urutan benar, jenis dan jumlah oli sesuai manual; foto hasil'],
    ['Uji fungsi dan 5R','Gigi halus, tidak loncat, tidak berbunyi kasar; area bersih, limbah terpisah']
@@ -96,11 +96,11 @@
    ]},
    tabel:[],
    analisis:[
-    'Bandingkan hasil ukur pada Pemeriksaan dan bukti dengan standar manual servis. Bagian mana yang tidak sesuai dan apa dugaan penyebabnya?',
+    LK2_UMUM.analStandar,
     'Mengapa nol alat ukur diperiksa dan rahang dipasang tegak lurus sebelum mengukur? Apa akibatnya pada keputusan Sesuai atau Tidak sesuai?',
     'Gejala apa (gigi loncat, susah masuk, bunyi kasar) yang berhubungan dengan temuan pada garpu, alur, atau bearing?',
     'Untuk komponen yang melebihi batas pakai, tindakan apa yang kamu pilih (setel, perbaiki, ganti) dan mengapa?',
-    'Apa yang kamu periksa pada oli transmisi dan apa artinya bila ada serbuk logam?',
+    'Apa arti serbuk logam di dalam oli bekas, dan apa tindak lanjutnya?',
     LK2_UMUM.analWaktu
    ],
    refleksi:[

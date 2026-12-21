@@ -327,7 +327,7 @@ function lk2CekHtml(m,i,d,c){
 }
 function lk2AnaHtml(m,j,d){
  var t=lk2Txt(d['ana'+j]||''),q=m.v2.analisis[j],key='an-'+j,op=LK2.cetak||(LK2.open&&LK2.open[key]);
- return '<details class="lk2-ck2 lk2-an" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>Analisis '+(j+1)+'</b><small>'+lkEsc(q.length>58?q.slice(0,58)+'…':q)+'</small></span><span class="pill '+(t?'ok':'wait')+'" data-lk2pill>'+(t?'Terisi':'Belum')+'</span></summary><label class="f">'+(j+1)+'. '+lkEsc(q)+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label></details>';
+ return '<details class="lk2-ck2 lk2-an" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>Analisis '+(j+1)+'</b><small>'+lkEsc(q.length>58?q.slice(0,58)+'…':q)+'</small></span><span class="pill '+(t?'ok':'wait')+'" data-lk2pill>'+(t?'Terisi':'Belum')+'</span></summary><label class="f">'+lkEsc(q)+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label></details>';
 }
 /* Ringkasan baris ikut berubah saat siswa mengisi (tanpa menggambar ulang halaman). */
 document.addEventListener('input',function(e){
@@ -353,7 +353,7 @@ var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school',
  V.pertemuan.forEach(function(p){
   if(p.sembunyi)return;
   lk2Kartu(V,p).forEach(function(c){
-   h+='<section class="card lk2-p'+(LK2.cetak||LK2.kartu===c.key?' is-open':'')+'" data-lk2k="'+c.key+'"><div class="lk2-ph" role="button" tabindex="0" aria-expanded="'+(LK2.cetak||LK2.kartu===c.key?'true':'false')+'" data-act="lk2-kartu" data-key="'+c.key+'"><h2>'+(c.judul?lkEsc(c.judul):'Pertemuan '+p.n)+'</h2><div class="lk2-pm"><span class="pill">Target '+c.menit+' menit</span>'+(typeof lkcRow==='function'&&!LK2.cetak?lkcRow(m,c,true):'')+lk2KunciIkon(m,c.key)+'</div></div><div class="lk2-pb">'+(c.judul?'<p class="note">Alokasi praktik '+c.menit+' dari total '+lk2PraktikTotal(V)+' menit.</p>':'<p class="note">'+lkEsc(p.judul)+'</p>');
+   h+='<section class="card lk2-p'+(LK2.cetak||LK2.kartu===c.key?' is-open':'')+'" data-lk2k="'+c.key+'"><div class="lk2-ph" role="button" tabindex="0" aria-expanded="'+(LK2.cetak||LK2.kartu===c.key?'true':'false')+'" data-act="lk2-kartu" data-key="'+c.key+'"><h2>'+(c.judul?lkEsc(c.judul):'Pertemuan '+p.n)+'</h2><div class="lk2-pm"><span class="pill">Target '+c.menit+' menit</span>'+(typeof lkcRow==='function'&&!LK2.cetak?lkcRow(m,c,true):'')+lk2KunciIkon(m,c.key)+'</div></div><div class="lk2-pb">'+(c.judul?'<p class="note">Total praktik LKPD '+lk2PraktikTotal(V)+' menit. Ketuk langkah bila sudah dikerjakan, lalu catat hasilnya pada isian.</p>':'<p class="note">'+lkEsc(p.judul)+'</p>');
    if(!c.ks.length)h+='<p class="note">'+(p.n===1?'Isi prasyarat masuk dan daftar APD di tab Materi.':'Penilaian kinerja oleh guru. Lengkapi analisis dan refleksi di bawah.')+'</p>';
    c.ks.forEach(function(k){
     h+=(c.judul&&c.ks.length<2?'<h4>Langkah kerja</h4>':'<h3>Kegiatan '+k+' · '+lkEsc(V.kegiatan[k-1])+(lk2KegMenit(V,k)?' · target '+lk2KegMenit(V,k)+' menit':'')+'</h3>')+

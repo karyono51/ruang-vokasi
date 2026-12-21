@@ -8,19 +8,19 @@
 (function(){
  var langkah=[
   {k:1,m:6,t:'Periksa multimeter dan kabel ukur (tidak terkelupas), atur selector ke VDC pada rentang di atas 12 V; probe merah ke jack V, hitam ke COM',p:'Selector dan jack benar sebelum probe disentuhkan'},
-  {k:1,m:12,t:'Ukur tegangan baterai tanpa beban 3 kali: probe merah ke kutub positif, hitam ke kutub negatif; catat di bawah langkah ini',p:'Kontak kunci OFF; probe tidak boleh menyentuh kedua kutub sekaligus dengan satu probe',saksi:1},
-  {k:1,m:12,t:'Nyalakan lampu uji, ukur tegangan pada terminal lampu (paralel dengan lampu) 3 kali; catat di bawah langkah ini',p:'Voltmeter dipasang paralel dengan beban',saksi:1},
+  {k:1,m:12,t:'Ukur tegangan baterai tanpa beban 3 kali: probe merah ke kutub positif, hitam ke kutub negatif',p:'Kontak kunci OFF; probe tidak boleh menyentuh kedua kutub sekaligus dengan satu probe',saksi:1},
+  {k:1,m:12,t:'Nyalakan lampu uji, ukur tegangan pada terminal lampu (paralel dengan lampu) 3 kali',p:'Voltmeter dipasang paralel dengan beban',saksi:1},
   {k:1,m:5,t:'Bandingkan hasil dengan standar dari guru atau manual servis dan putuskan Sesuai atau Tidak sesuai',p:LK2_UMUM.standarManual},
   {k:2,m:6,t:'Lepas lampu uji dan kabel dari sumber: pastikan tidak ada tegangan pada bagian yang akan diukur',p:'Ohmmeter tidak boleh dipasang pada rangkaian bertegangan',saksi:1},
   {k:2,m:6,t:'Atur selector ke ohm, hubungkan kedua probe, catat nilai probe saat dihubung singkat sebagai nol alat',p:'Nol alat dicatat sekali di awal'},
-  {k:2,m:14,t:'Ukur hambatan filamen lampu uji 3 kali dan catat di bawah langkah ini',p:'Tangan tidak menyentuh kedua ujung probe saat mengukur',saksi:1},
-  {k:2,m:8,t:'Ukur hambatan kabel dan sambungan (kontinuitas) 3 kali; kabel baik terbaca mendekati nol; catat di bawah langkah ini',p:'Bandingkan dengan kabel yang rusak atau berkarat bila tersedia'},
+  {k:2,m:14,t:'Ukur hambatan filamen lampu uji 3 kali',p:'Tangan tidak menyentuh kedua ujung probe saat mengukur',saksi:1},
+  {k:2,m:8,t:'Ukur hambatan kabel dan sambungan (kontinuitas) 3 kali; kabel baik terbaca mendekati nol',p:'Bandingkan dengan kabel yang rusak atau berkarat bila tersedia'},
   {k:3,m:8,t:'Siapkan multimeter pada ADC, rentang arus terbesar, probe merah ke jack arus; rangkaian lampu dalam keadaan terputus',p:'Ammeter selalu dipasang seri, tidak pernah paralel dengan baterai',saksi:1},
-  {k:3,m:14,t:'Sambungkan multimeter seri antara baterai dan lampu, nyalakan, baca arus, lalu matikan; ukur tegangan lampu pada saat yang sama; catat di bawah langkah ini',p:'Atas izin guru; kabel berfuse terpasang; matikan sebelum melepas multimeter',saksi:1},
-  {k:3,m:8,t:'Tambahkan lampu kedua secara paralel, ulangi pengukuran arus dan tegangan; catat di bawah langkah ini',p:'Rentang arus diturunkan hanya bila pembacaan terlalu kecil'},
+  {k:3,m:14,t:'Sambungkan multimeter seri antara baterai dan lampu, nyalakan, baca arus, lalu matikan; ukur tegangan lampu pada saat yang sama',p:'Atas izin guru; kabel berfuse terpasang; matikan sebelum melepas multimeter',saksi:1},
+  {k:3,m:8,t:'Tambahkan lampu kedua secara paralel, ulangi pengukuran arus dan tegangan',p:'Rentang arus diturunkan hanya bila pembacaan terlalu kecil'},
   {k:3,m:6,t:'Kembalikan probe merah ke jack V, selector ke VDC, lepas rangkaian, dan periksa fuse multimeter',p:'Probe tidak dibiarkan di jack arus'},
-  {k:4,m:15,t:'Hitung hambatan lampu dari tegangan dan arus (R = V ÷ I) untuk satu lampu dan dua lampu paralel; bandingkan dengan hasil ukur ohmmeter',p:'Satuan dicek: volt, ampere, ohm',saksi:1},
-  {k:4,m:10,t:'Tulis penjelasan singkat bila hasil hitung dan hasil ukur berbeda, dan hubungkan dengan panas filamen',p:'Hambatan filamen menyala berbeda dengan filamen dingin'},
+  {k:4,m:15,t:'Hitung hambatan lampu dari tegangan dan arus (R = V ÷ I) untuk satu lampu dan dua lampu paralel',p:'Satuan dicek: volt, ampere, ohm',saksi:1},
+  {k:4,m:10,t:'Bandingkan hasil hitung dengan hasil ukur ohmmeter dan tandai selisihnya',p:'Hambatan filamen menyala berbeda dengan filamen dingin'},
   {k:4,m:10,t:'Rapikan area (5R): selector multimeter ke OFF, kabel digulung, baterai kembali ke posisi, tumpahan dilap',p:'Elektrolit tumpah dilaporkan kepada guru'}
  ];
  /* Menit tiap kegiatan = jumlah menit langkahnya; angka pada target pertemuan dan rubrik dicocokkan dengan ini (diuji). */
@@ -103,7 +103,7 @@
    analisis:[
     'Bandingkan tegangan baterai tanpa beban dengan tegangan lampu menyala. Berapa penurunannya dan apa dugaan penyebabnya?',
     'Mengapa voltmeter dipasang paralel, ammeter dipasang seri, dan ohmmeter hanya untuk rangkaian tanpa sumber? Apa akibatnya bila tertukar?',
-    'Bandingkan hambatan lampu hasil hitung (V ÷ I) dengan hasil ukur ohmmeter. Mengapa dapat berbeda, dan apa hubungannya dengan panas filamen?',
+    'Mengapa hasil hitung dan hasil ukur hambatan lampu dapat berbeda? Hubungkan dengan panas filamen.',
     'Mengapa nol alat dicatat sebelum mengukur hambatan kecil, dan bagaimana pengaruhnya pada hasil?',
     'Bila lampu kendaraan redup padahal baterai baik, pengukuran apa yang kamu lakukan lebih dulu dan mengapa?',
     LK2_UMUM.analWaktu

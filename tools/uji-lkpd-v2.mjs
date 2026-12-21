@@ -171,7 +171,7 @@ ok(/data-lk2-calc="F1\|0\|rata"/.test(kerja) && /data-lk2-calc="F3\|0\|olengan"/
 ok(/Kegiatan 1 jangka sorong/.test(kerja) && /Kegiatan 2 mikrometer/.test(kerja) && /<h2>Kegiatan 3 dial gauge<\/h2>/.test(kerja) && /<h2>Kegiatan 4 perawatan<\/h2>/.test(kerja) && !/dial gauge dan 4 perawatan/.test(kerja), 'Lembar Kerja: empat kartu berjudul kegiatan (Kegiatan 3 dan 4 tidak digabung)');
 ok((kerja.match(/class="card lk2-p"/g) || []).length === 4 && !/<h2>Pertemuan \d/.test(kerja) && !/data-lk-field="mt1"/.test(kerja) && !/data-lk-field="mt5"/.test(kerja), 'Lembar Kerja: kartu Pertemuan 1 dan 5 tidak tampil, tersisa 4 kartu kegiatan');
 sama([...kerja.matchAll(/Target (\d+) menit/g)].map((x) => +x[1]), [25, 20, 20, 15], 'Lembar Kerja: target tiap kartu 25 + 20 + 20 + 15 menit');
-ok(!/Target 180 menit/.test(kerja) && (kerja.match(/dari total 80 menit/g) || []).length === 4, 'Lembar Kerja: tiap kartu menyebut bagiannya dari total praktik 80 menit');
+ok(!/Target 180 menit/.test(kerja) && (kerja.match(/Total praktik LKPD 80 menit/g) || []).length === 4, 'Lembar Kerja: tiap kartu menyebut total praktik 80 menit');
 ok((kerja.match(/<h3>Kegiatan \d ·/g) || []).length === 0 && (kerja.match(/<h4>Langkah kerja<\/h4>/g) || []).length === 4 && /Waktu aktual Kegiatan 1 \(menit\)/.test(kerja) && /Waktu aktual Kegiatan 3 \(menit\)/.test(kerja) && /Waktu aktual Kegiatan 4 \(menit\)/.test(kerja) && !/Kegiatan 3 dan 4/.test(kerja), 'Lembar Kerja: tiap kartu satu kegiatan memakai Langkah kerja dan waktu aktual sendiri');
 sama([...kerja.matchAll(/class=\"lk2-mnt\">(\d+) menit/g)].map((x) => +x[1]), [4, 15, 6, 6, 14, 8, 12, 10, 5], 'Lembar Kerja: menit tiap langkah tampil');
 {

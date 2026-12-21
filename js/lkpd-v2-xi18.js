@@ -7,15 +7,15 @@
 (function(){
  var langkah=[
   {k:1,m:10,t:'Lepas cover CVT dan penutupnya sesuai manual servis; wadahi baut menurut letaknya',p:'Engine mati dan dingin'},
-  {k:1,m:25,t:'Periksa V-belt (retak, tepi aus, berminyak); ukur lebar V-belt; catat pada Pemeriksaan dan bukti',p:'Belt tidak ditekuk tajam; jangan terkena oli',saksi:1},
+  {k:1,m:25,t:'Periksa V-belt (retak, tepi aus, berminyak); ukur lebar V-belt',p:'Belt tidak ditekuk tajam; jangan terkena oli',saksi:1},
   {k:1,m:10,t:'Periksa permukaan sisi puli (bersih, tanpa goresan dalam) dan catat kondisinya',p:'Tanpa amplas; bersihkan dengan majun dan pembersih yang disediakan'},
   {k:1,m:10,t:'Bandingkan lebar belt dengan standar manual servis dan putuskan Sesuai atau Tidak sesuai',p:LK2_UMUM.standarManual},
   {k:2,m:15,t:'Lepas puli primer dan roller; periksa roller (aus datar, retak) dan slider',p:'Roller disusun berurutan agar tidak tertukar'},
-  {k:2,m:25,t:'Ukur diameter dan panjang roller catat pada Pemeriksaan dan bukti',p:'Ukur pada titik yang sama tiap roller; nol alat dicek',saksi:1},
+  {k:2,m:25,t:'Ukur diameter dan panjang roller',p:'Ukur pada titik yang sama tiap roller; nol alat dicek',saksi:1},
   {k:2,m:15,t:'Bandingkan berat dan keausan roller sepaket dan putuskan tindakan',p:'Roller diganti sepaket'},
   {k:3,m:10,t:'Pasang SST penahan puli dan kopling; siapkan kacamata pelindung',p:'Puli ditahan dengan SST, bukan dengan obeng'},
   {k:3,m:25,t:'Tekan pegas puli sekunder dengan SST kompresor sebelum mengendurkan mur; lepas kopling sentrifugal dan puli sekunder',p:'Pegas tertekan menyimpan tenaga: kacamata wajib, mur dikendurkan perlahan',saksi:1},
-  {k:3,m:25,t:'Ukur tebal 3 kampas kopling, diameter dalam rumah kopling, dan panjang bebas pegas; catat pada Pemeriksaan dan bukti',p:'Ukur pada titik yang sama; nol alat dicek',saksi:1},
+  {k:3,m:25,t:'Ukur tebal 3 kampas kopling, diameter dalam rumah kopling, dan panjang bebas pegas',p:'Ukur pada titik yang sama; nol alat dicek',saksi:1},
   {k:3,m:10,t:'Periksa bearing, seal, dan gerak geser puli sekunder; periksa kampas dari oli',p:'Kampas berminyak berarti ada kebocoran seal yang harus dicari'},
   {k:4,m:20,t:'Pasang puli, roller, V-belt, dan kopling sentrifugal berurutan kebalikan bongkar; V-belt dipasang menurut arah putarnya',p:'Mur dikencangkan sesuai torsi pada manual servis',saksi:1},
   {k:4,m:10,t:'Isi atau ganti oli gigi reduksi sesuai jenis dan jumlah pada manual servis',p:LK2_UMUM.oliManual},
@@ -100,7 +100,7 @@
    ]},
    tabel:[],
    analisis:[
-    'Bandingkan hasil ukur pada Pemeriksaan dan bukti dengan standar manual servis. Bagian mana yang tidak sesuai dan apa dugaan penyebabnya?',
+    LK2_UMUM.analStandar,
     'Mengapa nol alat ukur diperiksa dan alat dipegang dengan benar sebelum mengukur? Apa akibatnya pada keputusan Sesuai atau Tidak sesuai?',
     'Gejala apa yang muncul bila V-belt aus, roller menyusut, atau kampas kopling berminyak? Hubungkan dengan hasil periksamu.',
     'Untuk komponen yang melebihi batas pakai, tindakan apa yang kamu pilih (setel, perbaiki, ganti) dan mengapa?',
