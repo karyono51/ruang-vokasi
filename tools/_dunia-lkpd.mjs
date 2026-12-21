@@ -9,7 +9,8 @@ export const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 export const src = (f) => fs.readFileSync(path.join(root, 'js', f), 'utf8');
 export const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** opsi.pembungkus: ikut memuat js/lkpd-analisis.js dan js/lkpd-io.js (pembungkus lkListView yang menyisipkan tombol Analisis dan Ekspor). */
+/** opsi.pembungkus: ikut memuat js/lkpd-analisis.js dan js/lkpd-io.js (pembungkus lkListView yang menyisipkan tombol Analisis dan Ekspor).
+    opsi.kunci: ikut memuat js/lkpd-kunci.js (panel kunci pertemuan di Pengaturan; E3b). */
 export function buatDunia(opsi = {}) {
   const listeners = [];
   const el = () => ({ style: {}, dataset: {}, classList: { toggle() {}, contains() { return false } }, appendChild() {}, setAttribute() {}, querySelector() { return null }, querySelectorAll() { return [] }, closest() { return null } });
@@ -39,7 +40,7 @@ export function buatDunia(opsi = {}) {
   `, 'stub');
   run(src('lkpd.js').split('\n').filter((l) => /^function lkHasK|^function lkNilai/.test(l)).join('\n'), 'lkHasK-asli');
   run(src('akademik-data.js'), 'akademik-data.js');
-  for (const f of ['lkpd-elemen.js', 'lkpd-kelas.js', 'lkpd-pandu.js', 'lkpd-mode.js'].concat(opsi.pembungkus ? ['lkpd-analisis.js', 'lkpd-io.js'] : [])) {
+  for (const f of ['lkpd-elemen.js', 'lkpd-kelas.js', 'lkpd-pandu.js', 'lkpd-mode.js'].concat(opsi.pembungkus ? ['lkpd-analisis.js', 'lkpd-io.js'] : []).concat(opsi.kunci ? ['lkpd-kunci.js'] : [])) {
     /* Pembungkus di berkas ini memanggil fungsi mesin LKPD lain saat dimuat; yang belum ada diganti fungsi kosong (tidak dipakai daftar). */
     for (let coba = 0; ; coba++) {
       try { run(src(f), f); break; } catch (e) {

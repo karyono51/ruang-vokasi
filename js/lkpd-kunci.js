@@ -173,6 +173,16 @@ function lkkPanel(m,d){
   '<label class="f">Kegiatan yang dibuka untuk dikunci<select data-lkm="pertBuka">'+opt+'</select></label>'+
   '<p class="note">"Semua kegiatan" = siswa bebas mengunci setiap kegiatan yang kartunya tampil. Batasi dengan "Sampai Kegiatan N" bila perlu, lalu naikkan tiap kegiatan selesai. Simpan pengaturan agar berlaku.</p>'+lkkStatus(m)+'</div>'}
 
+/* Data mentah untuk panel Pengaturan yang digambar React (PanelPengaturan.tsx): padanan lkkPanel, tetapi berupa data, bukan HTML. null bila panel kunci tidak tampil. */
+function lkkReactData(m,d){
+ if(typeof lk2Is!=='function'||!lk2Is(m)||!(m.v2.pertemuan&&m.v2.pertemuan.length>1))return null;
+ var by={};lkkAllRecs(m).forEach(function(o){(by[o.sid]=by[o.sid]||[]).push(o)});
+ var ids=Object.keys(by).sort(function(a,b){return lkkNama(a).localeCompare(lkkNama(b))});
+ return {opsi:lkkLockable(m).map(function(i){return {v:i,label:lkkLabel(m,i)}}),
+  status:{cloud:!!Cloud.on,sibuk:!!LKK.busy,belumMuat:!!(Cloud.on&&LKK.all[m.id]===undefined),pesan:LKK.msg?String(LKK.msg):'',
+   baris:ids.map(function(sid){return {nama:lkkNama(sid),kunci:by[sid].slice().sort(function(a,b){return lkkN(a)-lkkN(b)}).map(function(o){return {id:o.id,label:lkkLabel(m,lkkN(o))}})}})}};
+}
+
 async function lkkLoadAll(m){
  if(!Cloud.on||LKK.busy)return;
  LKK.busy=true;LKK.msg='';render();

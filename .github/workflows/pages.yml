@@ -26,6 +26,8 @@ jobs:
       - run: npm test
       - name: Uji markup kartu LKPD React sama dengan tampilan lama
         run: node ../tools/uji-lkpd-react.mjs
+      - name: Uji markup panel Pengaturan LKPD React sama dengan tampilan lama
+        run: node ../tools/uji-lkpd-panel.mjs
       - run: npm run build
       - name: Hasil build di js/ harus sama dengan sumber React
         run: git diff --exit-code -- ../js/pkl-peta-react.js ../js/pkl-siswa-react.js ../js/pkl-inti.js ../js/alumni-react.js ../js/akademik-react.js ../js/lkpd-react.js

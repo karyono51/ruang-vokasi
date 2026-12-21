@@ -106,7 +106,23 @@ function lkReactDaftar(){
 /* ---- Panel pengaturan (guru dan admin) ---- */
 function lkmPanel(){
  var d=LKM.d,m=LKPD_MODULES.find(function(x){return x.id===LKM.edit});if(!m||!d)return '';
+ setTimeout(lkReactPanel,0);/* isi panel digambar ulang oleh React bila bundelnya tersedia; HTML ini tetap menjadi isi awal dan cadangan */
  return lkpLayout(m,d);/* penataan bagian bernomor ada di lkpd-pandu.js */
+}
+/* ---- Panel Pengaturan digambar React-TS (E3b): isi #lkm-panel diganti PanelPengaturan.tsx dari bundel yang sama dengan kartu daftar ----
+   Markup dan atribut data-act, data-lkm, data-lkm-foto sama dengan HTML lama (lkpLayout), jadi penangan klik dan ubah di dokumen tidak berubah dan draf tetap di LKM.d.
+   Sama seperti kartu daftar: bila bundel belum terdaftar, belum dimuat, gagal dimuat, atau tidak memuat panel (bundel lama), HTML lama yang dipakai. */
+function lkmPanelReactData(){
+ var d=LKM.d,m=LKPD_MODULES.find(function(x){return x.id===LKM.edit});if(!m||!d)return null;
+ return {modul:{title:m.title,checks:m.checks,fotoWajib:m.fotoWajib},draf:d,kkm:typeof lkpKkm==='function'?lkpKkm():(Number(S.kkm)||75),
+  kelasJudul:lkcKelasInfo(S.kelas).judul,kunci:typeof lkkReactData==='function'?lkkReactData(m,d):null};
+}
+function lkReactPanel(){
+ var el=document.getElementById('lkm-panel');if(!el)return;
+ var pasang=function(e){var d=e&&lkmPanelReactData();if(d&&window.LkpdReact&&window.LkpdReact.panel)window.LkpdReact.panel(e,d)};
+ if(window.LkpdReact){pasang(el);return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/lkpd-react.js'])return;
+ muatMalas('js/lkpd-react.js').then(function(){pasang(document.getElementById('lkm-panel'))},function(){});
 }
 function lkmFotoPanel(m,d){
  var w=Array.isArray(d.fotoWajib)?d.fotoWajib:[];

@@ -1,8 +1,10 @@
 import { pasang } from './pasang';
 import { DaftarKartuLkpd, type DataDaftarLkpd } from '../features/lkpd/DaftarKartu';
+import { PanelPengaturanLkpd, type DataPanelLkpd } from '../features/lkpd/PanelPengaturan';
 
 // Bundel LKPD: dimuat malas oleh js/lkpd-mode.js (muatMalas) saat daftar LKPD per kelas dibuka.
-// js/lkpd-mode.js memberi data mentah (lkmReactData); kartu dan penanda dihitung di features/lkpd/daftar.ts.
+// js/lkpd-mode.js memberi data mentah (lkmReactData untuk kartu, lkmPanelReactData untuk panel Pengaturan); kartu dan penanda dihitung di features/lkpd/daftar.ts.
 (window as unknown as { LkpdReact: object }).LkpdReact = {
   daftar: (el: Element, d: DataDaftarLkpd) => pasang(el, <DaftarKartuLkpd {...d} />),
+  panel: (el: Element, d: DataPanelLkpd) => pasang(el, <PanelPengaturanLkpd {...d} />),
 };
