@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const cocok = args.includes('--cocok') ? args[args.indexOf('--cocok') + 1] : '';
-const BATAS_MS = 120000, PARALEL = 4;
+const BATAS_MS = 120000, BATAS_PY_MS = 300000, PARALEL = 4; /* uji peramban (*.py) lebih lama */
 
 let berkas = fs.readdirSync(path.join(root, 'tools')).filter((f) => /^uji-.+\.mjs$/.test(f) && f !== 'uji-semua.mjs');
 const py = [];
@@ -29,7 +29,8 @@ function jalankan(f) {
     const p = spawn(f.endsWith('.py') ? 'python3' : process.execPath, [path.join('tools', f)], { cwd: root });
     let keluar = '';
     p.stdout.on('data', (d) => (keluar += d)); p.stderr.on('data', (d) => (keluar += d));
-    const mati = setTimeout(() => { keluar += '\n(dihentikan: lewat ' + BATAS_MS / 1000 + ' detik)'; p.kill('SIGKILL'); }, BATAS_MS);
+    const batas = f.endsWith('.py') ? BATAS_PY_MS : BATAS_MS;
+    const mati = setTimeout(() => { keluar += '\n(dihentikan: lewat ' + batas / 1000 + ' detik)'; p.kill('SIGKILL'); }, batas);
     p.on('close', (kode) => { clearTimeout(mati); ok({ f, kode, keluar, ms: Date.now() - t0 }); });
   });
 }

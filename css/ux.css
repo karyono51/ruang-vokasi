@@ -276,7 +276,7 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-info{margin:0 0 10px}
 /* Isian di bawah langkahnya (pemeriksaan, bukti, analisis) */
 .lk2-sg{margin:0 0 14px}
-.lk2-sg>.lk-step{margin-bottom:0}
+.lk2-sg .lk-step{margin-bottom:0}
 .lk2-ex{margin:6px 0 0 12px;padding-left:12px;border-left:3px solid var(--line)}
 .lk2-tag{display:block;margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .lk2-ex .lk2-cek{margin-top:6px}
@@ -303,8 +303,8 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-ck2 textarea{min-height:84px}
 @media print{.lk2-ck2{border:0}.lk2-ck2>summary::after{display:none}}
 
-/* Wadah React untuk kartu Pemeriksaan dan baris kamera: tidak menambah kotak, jadi aturan .lk2-ex > kartu tetap berlaku */
-.lk2-rx,.lk2-rxcam{display:contents}
+/* Wadah React untuk kartu Pemeriksaan, Analisa, baris langkah, dan baris kamera: tidak menambah kotak, jadi aturan .lk2-ex > kartu tetap berlaku */
+.lk2-rx,.lk2-rxcam,.lk2-ax,.lk2-lx{display:contents}
 
 /* Lembar Kerja: kartu langkah kerja seringkas kartu Observasi UKK. Langkah, pemeriksaan, dan analisisnya satu kartu.
    Merah = masih ada yang belum, hijau = langkah ditandai dan semua isiannya terisi. Kotak centang disembunyikan (tetap ada untuk simpan,
@@ -312,18 +312,18 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 @media screen{@supports selector(:has(*)){
 .lk2-pb{counter-reset:lk2lang}
 .lk2-sg{counter-increment:lk2lang;margin:0 0 10px;overflow:hidden;border:1px solid var(--bad);border-left-width:5px;border-radius:14px;background:var(--bad-bg)}
-.lk2-sg:has(>label.lk-step input:checked):not(:has([data-lk2pill].wait)){border-color:var(--ok);background:var(--ok-bg)}
-.lk2-sg>label.lk-step{position:relative;margin:0;padding:9px 11px;border:0;border-radius:0;background:transparent;cursor:pointer}
-.lk2-sg>label.lk-step input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;min-width:0;margin:0}
-.lk2-sg>label.lk-step>span b{font-size:14.5px;line-height:1.35}
-.lk2-sg>label.lk-step>span b::before{content:counter(lk2lang) ". "}
-.lk2-sg>label.lk-step .lk2-mnt{background:var(--surface)}
-.lk2-sg>label.lk-step>span::after{content:"Belum dikerjakan";display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
-.lk2-sg>label.lk-step:has(input:checked)>span::after{content:"Sudah dikerjakan";color:var(--ok)}
-.lk2-sg:has(>label.lk-step input:checked):not(:has([data-lk2pill].wait))>label.lk-step>span::after{color:var(--ok)}
+.lk2-sg:has(label.lk-step input:checked):not(:has([data-lk2pill].wait)){border-color:var(--ok);background:var(--ok-bg)}
+.lk2-sg label.lk-step{position:relative;margin:0;padding:9px 11px;border:0;border-radius:0;background:transparent;cursor:pointer}
+.lk2-sg label.lk-step input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;min-width:0;margin:0}
+.lk2-sg label.lk-step>span b{font-size:14.5px;line-height:1.35}
+.lk2-sg label.lk-step>span b::before{content:counter(lk2lang) ". "}
+.lk2-sg label.lk-step .lk2-mnt{background:var(--surface)}
+.lk2-sg label.lk-step>span::after{content:"Belum dikerjakan";display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
+.lk2-sg label.lk-step:has(input:checked)>span::after{content:"Sudah dikerjakan";color:var(--ok)}
+.lk2-sg:has(label.lk-step input:checked):not(:has([data-lk2pill].wait)) label.lk-step>span::after{color:var(--ok)}
 /* Langkah sudah ditandai tetapi pemeriksaan atau analisisnya belum diisi: jangan menyebut sudah dikerjakan */
-.lk2-sg:has(>label.lk-step input:checked):has([data-lk2pill].wait)>label.lk-step>span::after{content:"Ditandai, tetapi isian belum lengkap";color:var(--bad)}
-.lk2-sg>label.lk-step:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-3px}
+.lk2-sg:has(label.lk-step input:checked):has([data-lk2pill].wait) label.lk-step>span::after{content:"Ditandai, tetapi isian belum lengkap";color:var(--bad)}
+.lk2-sg label.lk-step:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-3px}
 .lk2-sg>.lk2-ex{margin:0;padding:0;border:0}
 .lk2-sg .lk2-ck2{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface)}
 .lk2-sg .lk2-ck2>summary .pill{background:var(--ok-bg);color:var(--ok)}

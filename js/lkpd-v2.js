@@ -282,8 +282,18 @@ function lk2Peta(m){
 /* Satu langkah beserta isian yang dikerjakan pada langkah itu: pemeriksaan dan bukti, lalu analisis. */
 function lk2StepGrup(m,i,d,c,P){
  var cs=P.cek[i]||[],as=P.ana[i]||[];
- return '<div class="lk2-sg">'+lk2StepHtml(m,i,d)+((cs.length||as.length)?'<div class="lk2-ex">'+
+ return '<div class="lk2-sg">'+lk2StepWadah(m,i,d)+((cs.length||as.length)?'<div class="lk2-ex">'+
   cs.map(function(ci,n){return lk2CekHtml(m,ci,d,c,cs.length>1?n+1:0)}).join('')+as.map(function(j,n){return lk2AnaHtml(m,j,d,as.length>1?n+1:0)}).join('')+'</div>':'')+'</div>';
+}
+/* Baris langkah boleh digambar ulang React (E5): wadahnya membawa data mentah; HTML di dalamnya menjadi isi awal dan cadangan. Cetak tanpa wadah. */
+function lk2StepWadah(m,i,d){
+ var h=lk2StepHtml(m,i,d);if(LK2.cetak)return h;
+ LK2.lx=LK2.lx||{};LK2.lx[i]=lk2StepData(m,i,d);LK2.h0=LK2.h0||{};LK2.h0['lx'+i]=h;
+ return '<div class="lk2-lx" data-lk2lx="'+i+'">'+h+'</div>';
+}
+function lk2StepData(m,i,d){
+ var s=m.steps[i],V=m.v2.langkah[i];
+ return {i:i,judul:String(s[0]).replace(/^Kegiatan \d+ · /,''),saksi:!!V.saksi,menit:V.menit||0,poin:String(s[2]),ditandai:!!d['step'+i]};
 }
 function lk2StepHtml(m,i,d){
  var s=m.steps[i],V=m.v2.langkah[i],t=String(s[0]).replace(/^Kegiatan \d+ · /,'');
@@ -325,6 +335,7 @@ function lk2CekHtml(m,i,d,c,no){
   op=LK2.cetak||(LK2.open&&LK2.open[key])||need,
   h='<details class="lk2-ck2" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+(LK2.cetak?lkEsc(x[0]):'Pemeriksaan'+(no?' '+no:''))+'</b></span>'+lk2CkPill(st)+'</summary>'+lk2CekBadan(m,i,d,c)+'</details>';
  if(LK2.cetak)return h;
+ LK2.h0=LK2.h0||{};LK2.h0['rx'+i]=h;
  /* Kartu Pemeriksaan boleh digambar ulang React (E4): wadahnya membawa data mentah; HTML di dalamnya menjadi isi awal dan cadangan. */
  LK2.rx=LK2.rx||{};LK2.rx[i]=lk2CekData(m,i,d,c,no,au,st,need,op);
  return '<div class="lk2-rx" data-lk2rx="'+i+'">'+h+'</div>';
@@ -348,16 +359,44 @@ function lk2CekAman(el,dt){
  if(f('actual')!==(dt.otomatis!==null?dt.otomatis:dt.hasil)||f('standard')!==dt.standar||f('note')!==dt.catatan)return false;
  var st=f('status');return st===(dt.status||'Belum diperiksa');
 }
+/* Pengaman umum: React hanya menggantikan kartu yang DOM-nya masih sama persis dengan HTML aslinya (sebelum penyaring tampilan). Penyaring itu bekerja pada
+   HTML jadi: mode Ujian/Latihan (lk2ModeFilter, lkpPandu, lkpMandiri) menyembunyikan poin kritis, petunjuk, dan angka acuan, dan kunci pertemuan
+   (lkpd-kunci.js) menambahkan disabled. Kartu hasil React tidak melewati penyaring itu, jadi kartu yang sudah disaring dibiarkan tampil dengan HTML lama. */
+function lk2Asli(el,kunci){
+ var h=LK2.h0&&LK2.h0[kunci];if(typeof h!=='string')return false;
+ var t=document.createElement('div');t.innerHTML=h;return t.innerHTML===el.innerHTML;
+}
+/* Analisa dan langkah (E5): aman digambar ulang hanya bila fokus tidak di dalamnya dan isinya masih sama dengan data awal. */
+function lk2AnaAman(el,dt){
+ if(!el||!dt||(document.activeElement&&el.contains(document.activeElement)))return false;
+ var t=el.querySelector('[data-lk-field="ana'+dt.j+'"]');return !!t&&t.value===dt.isi;
+}
+function lk2LangAman(el,dt){
+ if(!el||!dt||(document.activeElement&&el.contains(document.activeElement)))return false;
+ var c=el.querySelector('[data-lk-check="step'+dt.i+'"]');return !!c&&c.checked===dt.ditandai;
+}
 function lk2ReactCek(){
- var wd=document.querySelectorAll('.lk2-rx');if(!wd.length||!LK2.rx)return;
- var pasang=function(){if(!(window.LkpdReact&&window.LkpdReact.cek))return;
-  Array.prototype.forEach.call(document.querySelectorAll('.lk2-rx'),function(el){var dt=LK2.rx[el.getAttribute('data-lk2rx')];if(dt&&!el.getAttribute('data-lk2rx-ok')&&lk2CekAman(el,dt)){el.setAttribute('data-lk2rx-ok','1');window.LkpdReact.cek(el,dt)}})};
+ var wd=document.querySelectorAll('.lk2-rx,.lk2-ax,.lk2-lx');if(!wd.length||!LK2.rx)return;
+ var R=function(){return window.LkpdReact},
+  satu=function(sel,attr,peta,fn,aman,k){Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){var id=el.getAttribute(attr),dt=peta&&peta[id];if(dt&&!el.getAttribute('data-lk2rx-ok')&&lk2Asli(el,k+id)&&aman(el,dt)){el.setAttribute('data-lk2rx-ok','1');fn(el,dt)}})},
+  pasang=function(){var r=R();if(!r)return;
+  if(r.cek)satu('.lk2-rx','data-lk2rx',LK2.rx,r.cek,lk2CekAman,'rx');
+  if(r.ana)satu('.lk2-ax','data-lk2ax',LK2.ax,r.ana,lk2AnaAman,'ax');
+  if(r.langkah)satu('.lk2-lx','data-lk2lx',LK2.lx,r.langkah,lk2LangAman,'lx')};
  if(window.LkpdReact){pasang();return}
  if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/lkpd-react.js'])return;
  muatMalas('js/lkpd-react.js').then(pasang,function(){});
 }
 function lk2AnaHtml(m,j,d,no){
- var t=lk2Txt(d['ana'+j]||''),q=m.v2.analisis[j],key='an-'+j,op=LK2.cetak||(LK2.open&&LK2.open[key]);
+ var t=lk2Txt(d['ana'+j]||''),q=m.v2.analisis[j],key='an-'+j,op=LK2.cetak||(LK2.open&&LK2.open[key]),
+  h=lk2AnaIsi(j,t,q,key,op,d,no);
+ if(LK2.cetak)return h;
+ LK2.h0=LK2.h0||{};LK2.h0['ax'+j]=h;
+ /* Kartu Analisa boleh digambar ulang React (E5): wadahnya membawa data mentah; HTML di dalamnya menjadi isi awal dan cadangan. */
+ LK2.ax=LK2.ax||{};LK2.ax[j]={j:j,kunci:key,judul:'Analisa'+(no?' '+no:''),soal:String(q),isi:String(d['ana'+j]||''),terisi:!!t,buka:!!op};
+ return '<div class="lk2-ax" data-lk2ax="'+j+'">'+h+'</div>';
+}
+function lk2AnaIsi(j,t,q,key,op,d,no){
  return '<details class="lk2-ck2 lk2-an" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+(LK2.cetak?'Analisa '+(j+1):'Analisa'+(no?' '+no:''))+'</b></span><span class="pill '+(t?'ok':'wait')+'" data-lk2pill>'+(t?'Sudah diisi':'Belum diisi')+'</span></summary><label class="f">'+lkEsc(q)+'<textarea data-lk-field="ana'+j+'">'+lkEsc(d['ana'+j]||'')+'</textarea></label></details>';
 }
 /* Ringkasan baris ikut berubah saat siswa mengisi (tanpa menggambar ulang halaman). */
@@ -382,7 +421,7 @@ function lk2Latihan(m,p,d){
 }
 function lk2Kerja(m,d){
  var V=m.v2,g=lk2Gate(m,d),c0=lk2Calc(m,d),P=lk2Peta(m);
- LK2.rx={};if(!LK2.cetak)setTimeout(lk2ReactCek,0);/* kartu Pemeriksaan digambar ulang React bila bundelnya tersedia (E4) */
+ LK2.rx={};LK2.ax={};LK2.lx={};LK2.h0={};if(!LK2.cetak)setTimeout(lk2ReactCek,0);/* kartu Pemeriksaan (E4), Analisa dan langkah (E5) digambar ulang React bila bundelnya tersedia */
  if(!g.lulus&&!isStaff()&&!LK2.cetak){LK2.open=LK2.open||{};LK2.open['bn-gate']=true;return '<section class="card"><h2>Lembar Kerja terkunci</h2><p>'+(g.auto?'Lembar Kerja terbuka bila nilai prasyarat masuk minimal '+g.kkm+'. Nilai prasyaratmu sekarang '+g.nilai+' ('+g.n+' dari '+g.total+' soal terjawab). Pelajari Materi, lalu perbaiki jawaban di prasyarat masuk.':'Jawab semua pertanyaan prasyarat masuk di tab Materi dulu ('+g.n+' dari '+g.total+' terjawab).')+'</p><button type="button" class="btn primary" data-act="lk-tab" data-v="materi">Ke prasyarat masuk</button></section>'}
 var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school','Sekolah',typeof schNama==='function'?schNama():''],['student','Nama siswa',S.user.nama],['class','Kelas',S.user.kelas||'X'],['group','Kelompok',''],['date','Tanggal',ymd(Date.now())],['teacher','Guru/instruktur',''],['meter','Alat ukur yang dipakai (ketelitian)','']].map(function(x){return '<label class="f">'+x[1]+'<input data-lk-field="'+x[0]+'" value="'+lkEsc(d[x[0]]||x[2])+'" '+(({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]?'placeholder="'+({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]+'" ':'')+(['student','class'].indexOf(x[0])>-1?'readonly':'')+(x[0]==='date'?' type="date"':'')+'></label>'}).join('')+'</div>');
  V.pertemuan.forEach(function(p){
