@@ -375,10 +375,17 @@ function lk2LangAman(el,dt){
  if(!el||!dt||(document.activeElement&&el.contains(document.activeElement)))return false;
  var c=el.querySelector('[data-lk-check="step'+dt.i+'"]');return !!c&&c.checked===dt.ditandai;
 }
+/* E5c: baca hasil penyaring mode dan kunci dari DOM yang tampil, supaya penyaring tetap satu-satunya sumber aturan. */
+function lk2Saring(el,dt){
+ return Object.assign({},dt,{tanpaPetunjuk:!el.querySelector('.lk2-cek>small.note'),
+  modeAcuan:el.querySelector('.lkp-b')?'bantuan':el.querySelector('.lk-acuan')?'tampil':'sembunyi',
+  tanpaPoin:!el.querySelector('.lk-step small'),
+  mati:Array.prototype.map.call(el.querySelectorAll('[disabled]'),function(x){return x.getAttribute('data-lk-field')||x.getAttribute('data-lk-check')}).filter(Boolean)});
+}
 function lk2ReactCek(){
  var wd=document.querySelectorAll('.lk2-rx,.lk2-ax,.lk2-lx');if(!wd.length||!LK2.rx)return;
  var R=function(){return window.LkpdReact},
-  satu=function(sel,attr,peta,fn,aman,k){Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){var id=el.getAttribute(attr),dt=peta&&peta[id];if(dt&&!el.getAttribute('data-lk2rx-ok')&&lk2Asli(el,k+id)&&aman(el,dt)){el.setAttribute('data-lk2rx-ok','1');fn(el,dt)}})},
+  satu=function(sel,attr,peta,fn,aman,k){Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){var id=el.getAttribute(attr),dt=peta&&peta[id];if(dt&&!el.getAttribute('data-lk2rx-ok')&&(R().saring||lk2Asli(el,k+id))&&aman(el,dt)){el.setAttribute('data-lk2rx-ok','1');fn(el,R().saring?lk2Saring(el,dt):dt)}})},
   pasang=function(){var r=R();if(!r)return;
   if(r.cek)satu('.lk2-rx','data-lk2rx',LK2.rx,r.cek,lk2CekAman,'rx');
   if(r.ana)satu('.lk2-ax','data-lk2ax',LK2.ax,r.ana,lk2AnaAman,'ax');

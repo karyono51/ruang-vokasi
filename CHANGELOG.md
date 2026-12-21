@@ -1,3 +1,6 @@
+## 22 Des 2026 (2): E5c, kartu tersaring mode dan kunci pertemuan digambar React
+`lk2Saring` membaca hasil penyaring dari DOM; React hanya mengganti kartu bila hasilnya sama persis. Bundel lama tetap memakai pengaman `lk2Asli`. Diuji di Chromium dengan bundel esbuild (132 pemeriksaan); tsc, lint, Vitest, dan build Vite belum dijalankan. Setelah push: Actions > Bangun bundel React.
+
 ## 22 Des 2026: Hitungan centang K3 langsung berubah
 Dilaporkan dari HP: butir dicentang, judul kartu K3 tetap "0 dari 10". Judul hanya dihitung saat halaman digambar. Kini diperbarui pada setiap centang (`js/lkpd-v2.js`). Data dan izin tidak berubah.
 

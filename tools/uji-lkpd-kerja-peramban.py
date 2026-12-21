@@ -95,9 +95,10 @@ with sync_playwright() as p:
             if react:
                 ra, rl, rc = pg.evaluate(REACT_N, '.lk2-ax'), pg.evaluate(REACT_N, '.lk2-lx'), pg.evaluate(REACT_N, '.lk2-rx')
                 T('%s Analisa digambar React (%d dari %d)' % (tag, ra, n[1]['ana']), ra == n[1]['ana'] and ra > 0)
-                if cfg == 'ujian-standar':   # poin kritis dan petunjuk disembunyikan penyaring: langkah dan Pemeriksaan harus tetap HTML lama
-                    T('%s langkah disaring: tetap HTML lama (React %d)' % (tag, rl), rl == 0)
-                    T('%s Pemeriksaan disaring: tetap HTML lama (React %d)' % (tag, rc), rc == 0)
+                if cfg == 'ujian-standar':   # E5c: kartu tersaring juga digambar React
+                    T('%s langkah tersaring digambar React (%d)' % (tag, rl), rl == n[1]['lang'])
+                    T('%s Pemeriksaan tersaring digambar React (%d)' % (tag, rc), rc > 0)
+                    T('%s poin kritis dan acuan tetap tersembunyi' % tag, pg.evaluate("()=>!document.querySelector('.lk2-lx small,.lk2-rx .lk-acuan,.lk2-cek>small.note')"))
                 if cfg == 'ujian-terbuka':   # tanpa penyaring poin kritis dan petunjuk, tetapi angka acuan tetap disembunyikan di Ujian (lkpMandiri)
                     T('%s langkah digambar React (%d dari %d)' % (tag, rl, n[1]['lang']), rl == n[1]['lang'] and rl > 0)
                     sisa = pg.evaluate("()=>[...document.querySelectorAll('.lk2-rx')].filter(e=>!Object.keys(e).some(k=>k.startsWith('__reactContainer'))).every(e=>true)")
@@ -109,6 +110,13 @@ with sync_playwright() as p:
         d = selisih(hasil[0], hasil[1])
         T('%s DOM sama (React = lama)' % tag, d == '', d)
         T('%s jumlah wadah sama dan ada langkah' % tag, n[0] == n[1] and n[1]['lang'] > 0, n)
+    # ---- kunci pertemuan: isian terkunci tetap disabled pada hasil React ----
+    for cfg in ('ujian-standar', 'latihan'):
+        ctx, pg, galat = buka(b, modul[0], True, cfg)
+        pg.evaluate("()=>{const v=viewLKPD;viewLKPD=()=>lkkDisable(v(),{actual0:1,status0:1,note0:1,step0:1,ana0:1});render()}"); pg.wait_for_timeout(700)
+        x = pg.evaluate("()=>['actual0','status0','note0','step0','ana0'].map(k=>{const e=document.querySelector(`[data-lk-field=${k}],[data-lk-check=${k}]`);if(!e)return null;const w=e.closest('.lk2-rx,.lk2-ax,.lk2-lx');return [e.disabled,Object.keys(w).some(q=>q.startsWith('__reactContainer'))]})")
+        T('%s terkunci: disabled dan digambar React %s' % (cfg, x), all(y is None or y == [True, True] for y in x) and any(x))
+        ctx.close()
     # ---- interaksi pada hasil React (modul pertama, Ujian terbuka agar langkah digambar React) ----
     mid = modul[0]
     ctx, pg, galat = buka(b, mid, True, 'ujian-terbuka')
@@ -141,9 +149,9 @@ with sync_playwright() as p:
       var c=document.querySelector('.lk2-lx input[type=checkbox]');c.setAttribute('disabled','');
       var s=document.querySelector('.lk2-rx select');if(s)s.setAttribute('disabled','')}""")
     pg.add_script_tag(path=str(BUNDEL)); pg.evaluate("()=>lk2ReactCek()"); pg.wait_for_timeout(500)
-    T('pengaman: Analisa yang disabled tidak digambar ulang', pg.evaluate("()=>{var e=document.querySelector('.lk2-ax');return !Object.keys(e).some(k=>k.startsWith('__reactContainer'))&&e.querySelector('textarea').disabled}"))
-    T('pengaman: langkah yang disabled tidak digambar ulang', pg.evaluate("()=>{var e=document.querySelector('.lk2-lx');return !Object.keys(e).some(k=>k.startsWith('__reactContainer'))&&e.querySelector('input').disabled}"))
-    T('pengaman: Pemeriksaan yang disabled tidak digambar ulang', pg.evaluate("()=>{var s=document.querySelector('.lk2-rx select');if(!s)return true;var e=s.closest('.lk2-rx');return !Object.keys(e).some(k=>k.startsWith('__reactContainer'))&&s.disabled}"))
+    T('pengaman: Analisa yang disabled tetap disabled', pg.evaluate("()=>{var e=document.querySelector('.lk2-ax');return e.querySelector('textarea').disabled}"))
+    T('pengaman: langkah yang disabled tetap disabled', pg.evaluate("()=>{var e=document.querySelector('.lk2-lx');return e.querySelector('input').disabled}"))
+    T('pengaman: Pemeriksaan yang disabled tetap disabled', pg.evaluate("()=>{var s=document.querySelector('.lk2-rx select');if(!s)return true;var e=s.closest('.lk2-rx');return s.disabled}"))
     T('pengaman: kartu lain yang tidak diubah tetap digambar React', pg.evaluate(REACT_N, '.lk2-ax') > 0 and pg.evaluate(REACT_N, '.lk2-lx') > 0)
     T('pengaman: tanpa galat', not galat, galat[:2]); ctx.close()
     # ---- bundel terlambat: ketikan siswa tidak hilang ----

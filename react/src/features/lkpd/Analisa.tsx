@@ -11,6 +11,7 @@ export type DataAnalisa = {
   /** Jawaban (setelah dipangkas) tidak kosong. */
   terisi: boolean;
   buka: boolean;
+  mati?: string[];
 };
 
 /** Padanan keterangan lipatan Analisa: terisi = Sudah diisi, selain itu Belum diisi. */
@@ -24,7 +25,7 @@ export function Analisa(d: DataAnalisa) {
         <span className="lk2-ckt"><b>{d.judul}</b></span>
         <span className={'pill ' + ket.kelas} data-lk2pill="">{ket.teks}</span>
       </summary>
-      <label className="f">{d.soal}<textarea data-lk-field={'ana' + d.j} defaultValue={d.isi} /></label>
+      <label className="f">{d.soal}<textarea data-lk-field={'ana' + d.j} disabled={d.mati?.includes('ana' + d.j)} defaultValue={d.isi} /></label>
     </details>
   );
 }
@@ -37,17 +38,19 @@ export type DataLangkah = {
   menit: number | string;
   poin: string;
   ditandai: boolean;
+  tanpaPoin?: boolean;
+  mati?: string[];
 };
 
 export function Langkah(d: DataLangkah) {
   return (
     <label className="lk-step">
-      <input type="checkbox" data-lk-check={'step' + d.i} defaultChecked={d.ditandai} />
+      <input type="checkbox" data-lk-check={'step' + d.i} disabled={d.mati?.includes('step' + d.i)} defaultChecked={d.ditandai} />
       <span>
         <b>{d.judul}</b>
         {d.saksi && <span className="lk2-saksi">saksi guru</span>}
         {d.menit ? <span className="lk2-mnt">{d.menit + ' menit'}</span> : null}
-        <small>{'Poin kritis: ' + d.poin}</small>
+        {!d.tanpaPoin && <small>{'Poin kritis: ' + d.poin}</small>}
       </span>
     </label>
   );

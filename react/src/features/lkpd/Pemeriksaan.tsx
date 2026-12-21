@@ -23,7 +23,20 @@ export type DataPemeriksaan = {
   catatan: string;
   perlu: boolean;
   buka: boolean;
+  /** Hasil penyaring mode dan kunci pertemuan (lk2Saring di js/lkpd-v2.js). */
+  tanpaPetunjuk?: boolean;
+  modeAcuan?: 'tampil' | 'bantuan' | 'sembunyi';
+  mati?: string[];
 };
+
+function Acuan({ mode, teks }: { mode: DataPemeriksaan['modeAcuan']; teks: string }) {
+  if (mode === 'sembunyi') return null;
+  return (
+    <small className="lk-acuan">
+      {mode === 'bantuan' ? <details className="lkp-b"><summary>Bantuan: lihat angka acuan</summary>{teks}</details> : teks}
+    </small>
+  );
+}
 
 /** Padanan lk2CkLabel dan LK2_CKCLS: keterangan di baris lipatan mengikuti status. */
 export const keteranganPemeriksaan = (status: string) =>
@@ -32,6 +45,7 @@ export const keteranganPemeriksaan = (status: string) =>
 export function Pemeriksaan(d: DataPemeriksaan) {
   const ket = keteranganPemeriksaan(d.status);
   const otomatis = d.otomatis !== null;
+  const mati = (k: string) => d.mati?.includes(k + d.i);
   return (
     <details className="lk2-ck2" data-lk2d={d.kunci} open={d.buka}>
       <summary>
@@ -40,27 +54,27 @@ export function Pemeriksaan(d: DataPemeriksaan) {
       </summary>
       <div className="lk2-cek">
         <b>{d.nama}</b>
-        <small className="note">{d.petunjuk}</small>
+        {!d.tanpaPetunjuk && <small className="note">{d.petunjuk}</small>}
         {d.fotoWajib && <small className="lk2-foto">Foto wajib</small>}
         {d.kamera && <div className="lk2-rxcam" dangerouslySetInnerHTML={{ __html: d.kamera }} />}
         <div className="formgrid">
           <label className="f">Hasil pemeriksaan
-            {otomatis && <small className="lk-acuan">{'Terisi otomatis dari tabel ' + d.tabel}</small>}
+            {otomatis && <Acuan mode={d.modeAcuan} teks={'Terisi otomatis dari tabel ' + d.tabel} />}
             {otomatis
-              ? <input data-lk-field={'actual' + d.i} readOnly data-lk2-auto={d.i} defaultValue={d.otomatis ?? ''} />
-              : <input data-lk-field={'actual' + d.i} defaultValue={d.hasil} />}
+              ? <input data-lk-field={'actual' + d.i} disabled={mati('actual')} readOnly data-lk2-auto={d.i} defaultValue={d.otomatis ?? ''} />
+              : <input data-lk-field={'actual' + d.i} disabled={mati('actual')} defaultValue={d.hasil} />}
           </label>
           <label className="f">Standar manual
-            <input data-lk-field={'standard' + d.i} defaultValue={d.standar} />
-            {d.acuan && <small className="lk-acuan">{'Acuan: ' + d.acuan}</small>}
+            <input data-lk-field={'standard' + d.i} disabled={mati('standard')} defaultValue={d.standar} />
+            {d.acuan && <Acuan mode={d.modeAcuan} teks={'Acuan: ' + d.acuan} />}
           </label>
           <label className={'f' + (d.perlu ? ' lk2-need' : '')}>Status
-            <select data-lk-field={'status' + d.i} defaultValue={d.status || undefined}>
+            <select data-lk-field={'status' + d.i} disabled={mati('status')} defaultValue={d.status || undefined}>
               {STATUS_PEMERIKSAAN.map((o) => <option key={o} value={o}>{o === 'Belum diperiksa' ? 'Pilih' : o}</option>)}
             </select>
           </label>
           <label className="f">Catatan
-            <textarea rows={2} data-lk-field={'note' + d.i} defaultValue={d.catatan} />
+            <textarea rows={2} data-lk-field={'note' + d.i} disabled={mati('note')} defaultValue={d.catatan} />
           </label>
         </div>
       </div>
