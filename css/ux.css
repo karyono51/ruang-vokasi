@@ -297,7 +297,8 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-ck2>.lk2-cek,.lk2-ck2>label{margin:0;padding:8px 12px 12px;border-top:0}
 .lk2-ck2>.lk2-cek>b{display:none}
 .lk2-ck2 .lk2-cek .formgrid{grid-template-columns:1fr 1fr;gap:6px 8px}
-.lk2-ck2 .lk2-cek .formgrid>label:nth-child(n+3){grid-column:auto}
+.lk2-ck2 .lk2-cek .formgrid>label:nth-child(n+3){grid-column:1/-1}
+.lk2-ck2 .lk2-cek textarea[data-lk-field^="note"]{min-height:64px;resize:vertical;field-sizing:content;line-height:1.4;overflow-wrap:anywhere}
 .lk2-ck2 .lk2-cek>.note{margin:0}
 .lk2-ck2 textarea{min-height:84px}
 @media print{.lk2-ck2{border:0}.lk2-ck2>summary::after{display:none}}
@@ -317,6 +318,8 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-sg>label.lk-step>span::after{content:"Belum dikerjakan";display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
 .lk2-sg>label.lk-step:has(input:checked)>span::after{content:"Sudah dikerjakan";color:var(--ok)}
 .lk2-sg:has(>label.lk-step input:checked):not(:has([data-lk2pill].wait))>label.lk-step>span::after{color:var(--ok)}
+/* Langkah sudah ditandai tetapi pemeriksaan atau analisisnya belum diisi: jangan menyebut sudah dikerjakan */
+.lk2-sg:has(>label.lk-step input:checked):has([data-lk2pill].wait)>label.lk-step>span::after{content:"Ditandai, tetapi isian belum lengkap";color:var(--bad)}
 .lk2-sg>label.lk-step:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-3px}
 .lk2-sg>.lk2-ex{margin:0;padding:0;border:0}
 .lk2-sg .lk2-ck2{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--surface)}

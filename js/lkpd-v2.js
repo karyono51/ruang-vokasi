@@ -312,7 +312,7 @@ function lk2CekBadan(m,i,d,c){
   '<div class="formgrid"><label class="f">Hasil pemeriksaan'+(au!==null?'<small class="lk-acuan">Terisi otomatis dari tabel '+lkEsc(tb)+'</small>':'')+'<input data-lk-field="actual'+i+'" '+(au!==null?'readonly data-lk2-auto="'+i+'" value="'+lkEsc(au)+'"':'value="'+lkEsc(d['actual'+i]||'')+'"')+'></label>'+
   '<label class="f">Standar manual<input data-lk-field="standard'+i+'" value="'+lkEsc(d['standard'+i]||'')+'">'+(x[2]?'<small class="lk-acuan">Acuan: '+lkEsc(x[2])+'</small>':'')+'</label>'+
   '<label class="f'+(LK2.tandai&&lk2Txt(d['actual'+i]||au)!==''&&(!d['status'+i]||d['status'+i]==='Belum diperiksa')?' lk2-need':'')+'">Status<select data-lk-field="status'+i+'">'+['Belum diperiksa','Baik','Perlu tindakan','Tidak aman'].map(function(o){return '<option value="'+o+'"'+(d['status'+i]===o?' selected':'')+'>'+(o==='Belum diperiksa'&&!LK2.cetak?'Pilih':o)+'</option>'}).join('')+'</select></label>'+
-  '<label class="f">Catatan<input data-lk-field="note'+i+'" value="'+lkEsc(d['note'+i]||'')+'"></label></div>'+'</div>';
+  '<label class="f">Catatan<textarea rows="2" data-lk-field="note'+i+'">'+lkEsc(d['note'+i]||'')+'</textarea></label></div>'+'</div>';
 }
 /* Pemeriksaan dan analisis berupa lipatan ringkas: satu baris berisi nama dan keadaan, isian terbuka bila diketuk. Keadaan buka tutup disimpan di LK2.open. */
 var LK2_CKCLS={'Belum diperiksa':'wait'};
@@ -335,6 +335,10 @@ document.addEventListener('input',function(e){
  var dt=t.closest&&t.closest('details.lk2-ck2');if(!dt)return;
  if(/^ana\d+$/.test(f)){var pl=dt.querySelector('[data-lk2pill]'),on=String(t.value||'').trim()!=='';if(pl){pl.textContent=on?'Sudah diisi':'Belum diisi';pl.className='pill '+(on?'ok':'wait')}}
 },true);
+/* Catatan pemeriksaan: tinggi mengikuti isi supaya semua teks terbaca (cadangan bagi peramban tanpa field-sizing). */
+function lk2FitNote(t){if(!t||t.tagName!=='TEXTAREA'||!/^note\d+$/.test(t.getAttribute('data-lk-field')||''))return;t.style.height='auto';if(t.scrollHeight>t.clientHeight)t.style.height=(t.scrollHeight+2)+'px'}
+document.addEventListener('input',function(e){lk2FitNote(e.target)},true);
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.open&&d.querySelectorAll)d.querySelectorAll('textarea[data-lk-field^="note"]').forEach(lk2FitNote)},true);
 document.addEventListener('change',function(e){
  var t=e.target,f=t&&t.getAttribute&&t.getAttribute('data-lk-field');if(!f||!/^status\d+$/.test(f))return;
  var pl=t.closest&&t.closest('details.lk2-ck2')&&t.closest('details.lk2-ck2').querySelector('[data-lk2pill]');

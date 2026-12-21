@@ -1,3 +1,10 @@
+## 21 Des 2026 (11): Lembar Kerja LKPD: keterangan langkah jujur, Status dan Catatan beda baris, Catatan terbaca semua
+Dilaporkan dari HP (guru, LKPD Transmisi Manual). Sesuai acuan Ruang Vokasi; tanpa perubahan data, ID, atau izin.
+- **Keterangan langkah:** langkah yang sudah ditandai tetapi pemeriksaan atau analisisnya belum diisi kini bertuliskan "Ditandai, tetapi isian belum lengkap" (merah), bukan "Sudah dikerjakan". Tulisan berganti sendiri saat isian dilengkapi.
+- **Baris isian:** Hasil pemeriksaan dan Standar manual tetap sebaris; Status dan Catatan masing-masing satu baris penuh (`css/ux.css`).
+- **Catatan:** kolom satu baris diganti kolom beberapa baris yang tinggi mengikuti isi (`js/lkpd-v2.js`, nama isian `note<i>` sama, jadi draf, cetak, dan kunci tidak berubah).
+- Diuji di Chromium 390 px terang dan 360 px gelap (tampilan guru): 26 pemeriksaan, tanpa galat JS, tidak meluber; `uji-semua --peramban` lolos. Tampilan siswa memakai CSS sama, tetapi terkunci prasyarat di uji ini. Belum dicoba di HP.
+
 ## 21 Des 2026 (10): LKPD: judul lipatan dan keterangan kartu disederhanakan
 Perubahan tampilan saja. Langkah: Belum/Sudah dikerjakan. Lipatan: "Pemeriksaan" atau "Analisa" dengan Belum/Sudah diisi (nomor hanya bila lebih dari satu berderet; cetak tetap memakai nama butir). Penanda foto wajib pindah ke isi lipatan. Pilihan Status tidak lagi terpotong.
 
