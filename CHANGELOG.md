@@ -1,3 +1,6 @@
+## 22 Des 2026: Hitungan centang K3 langsung berubah
+Dilaporkan dari HP: butir dicentang, judul kartu K3 tetap "0 dari 10". Judul hanya dihitung saat halaman digambar. Kini diperbarui pada setiap centang (`js/lkpd-v2.js`). Data dan izin tidak berubah.
+
 ## 21 Des 2026 (14): Pemasangan: push ditolak setelah "Bangun bundel React"
 Dilaporkan dari HP: `! [rejected] main -> main (fetch first)`, lalu `git pull` berhenti karena cabang bercabang. Sesuai acuan Ruang Vokasi (pemasangan tetap satu perintah dari Termux). Kode aplikasi, data, ID, dan izin tidak berubah.
 - **Penyebab:** workflow "Bangun bundel React" menyimpan commit sendiri di `main`, sedangkan `up.sh` memasang zip tanpa mengambil commit itu lebih dahulu. (Disimpulkan dari keluaran Termux dan isi workflow; riwayat di GitHub tidak bisa dibaca dari lingkungan ini.)

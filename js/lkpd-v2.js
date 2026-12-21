@@ -414,6 +414,14 @@ document.addEventListener('change',function(e){
  var pl=t.closest&&t.closest('details.lk2-ck2')&&t.closest('details.lk2-ck2').querySelector('[data-lk2pill]');
  if(pl){pl.textContent=lk2CkLabel(t.value);pl.className='pill '+(LK2_CKCLS[t.value]||'ok')}
 },true);
+/* Kartu K3: hitungan di judul dan sorotan "belum dicentang" ikut berubah saat diceklis (tanpa menggambar ulang halaman). */
+document.addEventListener('change',function(e){
+ var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-lk-check');if(!k||!/^safe\d+$/.test(k))return;
+ var l=t.closest('label.lk-check');if(l&&t.checked)l.classList.remove('lk2-need');
+ var dt=t.closest('details[data-lk2d="bn-k3"]'),s=dt&&dt.querySelector('summary small');if(!s)return;
+ var a=dt.querySelectorAll('input[data-lk-check^="safe"]');
+ s.textContent=Array.prototype.filter.call(a,function(x){return x.checked}).length+' dari '+a.length+' butir dicentang';
+},true);
 /* Latihan membaca skala dikerjakan di Lembar Kerja pada pertemuan yang memuatnya (p.latihan = id soal). Jawabannya memakai kunci q<i> yang sama dengan tab Evaluasi. */
 function lk2Latihan(m,p,d){
  var ids=(p&&p.latihan)||[],h=ids.map(function(id){var i=-1;m.quiz.forEach(function(q,j){if(q.id===id)i=j});return i<0?'':lkqRender(m.quiz[i],i,d)}).join('');
