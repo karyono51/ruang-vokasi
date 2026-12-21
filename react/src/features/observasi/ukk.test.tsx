@@ -63,7 +63,7 @@ describe('daftar Observasi UKK React sama dengan obuListView lama', () => {
     expect(tanpaWadah).toBeGreaterThan(300);
     expect(ubah).toBeGreaterThan(200);
     expect(sk).toBeGreaterThan(100);
-  });
+  }, 60000); // di runner CI bisa lebih dari 5 detik (batas bawaan Vitest)
 });
 
 describe('modelDaftarUkk (dihitung dengan tangan)', () => {

@@ -1,3 +1,6 @@
+## 21 Des 2026 (5): CI gagal (deploy #835): batas waktu uji daftar Observasi UKK
+- Uji 3.000 keadaan di `ukk.test.tsx` berjalan 5,4 detik di runner GitHub, melewati batas bawaan 5 detik. Batas uji itu dinaikkan menjadi 60 detik; isi uji dan kode aplikasi tidak berubah.
+
 ## 21 Des 2026 (4): Perbaikan pemasangan: berkas (3) masuk ke folder tbsm/, belum aktif di situs
 - Commit `d2f19e2` ("E1 Observasi UKK React") hanya menambah 14 berkas di `tbsm/`, sehingga daftar Observasi UKK React pada (3) belum terpasang walau deploy hijau. Berkas dipindahkan ke akar proyek dan `tbsm/` dihapus. Tanpa perubahan data, ID, atau izin.
 - `tools/periksa.mjs` kini gagal bila ada folder `tbsm/` di dalam proyek.
