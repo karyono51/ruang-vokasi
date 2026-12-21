@@ -322,8 +322,39 @@ function lk2CkPill(st){return '<span class="pill '+(LK2_CKCLS[st]||'ok')+'" data
 function lk2CekHtml(m,i,d,c,no){
  var x=m.checks[i],au=lk2Auto(m,i,d,c),st=d['status'+i]||'Belum diperiksa',hs=lk2Txt(d['actual'+i]||au),key='ck-'+i,
   need=LK2.tandai&&hs!==''&&st==='Belum diperiksa',
-  op=LK2.cetak||(LK2.open&&LK2.open[key])||need;
- return '<details class="lk2-ck2" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+(LK2.cetak?lkEsc(x[0]):'Pemeriksaan'+(no?' '+no:''))+'</b></span>'+lk2CkPill(st)+'</summary>'+lk2CekBadan(m,i,d,c)+'</details>';
+  op=LK2.cetak||(LK2.open&&LK2.open[key])||need,
+  h='<details class="lk2-ck2" data-lk2d="'+key+'"'+(op?' open':'')+'><summary><span class="lk2-ckt"><b>'+(LK2.cetak?lkEsc(x[0]):'Pemeriksaan'+(no?' '+no:''))+'</b></span>'+lk2CkPill(st)+'</summary>'+lk2CekBadan(m,i,d,c)+'</details>';
+ if(LK2.cetak)return h;
+ /* Kartu Pemeriksaan boleh digambar ulang React (E4): wadahnya membawa data mentah; HTML di dalamnya menjadi isi awal dan cadangan. */
+ LK2.rx=LK2.rx||{};LK2.rx[i]=lk2CekData(m,i,d,c,no,au,st,need,op);
+ return '<div class="lk2-rx" data-lk2rx="'+i+'">'+h+'</div>';
+}
+function lk2CekData(m,i,d,c,no,au,st,need,op){
+ var x=m.checks[i],tb=m.v2.cekAuto&&m.v2.cekAuto[i]?m.v2.cekAuto[i].t:'';
+ return {i:i,kunci:'ck-'+i,judul:'Pemeriksaan'+(no?' '+no:''),nama:String(x[0]),petunjuk:String(x[1]),acuan:x[2]?String(x[2]):'',
+  fotoWajib:(m.fotoWajib||[]).indexOf(i)>-1,kamera:typeof ldRowCam==='function'?ldRowCam(i):'',
+  otomatis:au===null||au===undefined?null:String(au),tabel:String(tb),hasil:String(d['actual'+i]||''),standar:String(d['standard'+i]||''),
+  status:d['status'+i]===undefined?'':String(d['status'+i]),catatan:String(d['note'+i]||''),
+  perlu:!!(LK2.tandai&&lk2Txt(d['actual'+i]||au)!==''&&(!d['status'+i]||d['status'+i]==='Belum diperiksa')),buka:!!op};
+}
+/* ---- Kartu Pemeriksaan digambar React-TS (E4): isi tiap wadah .lk2-rx diganti Pemeriksaan.tsx dari bundel lkpd-react.js ----
+   Markup, kelas, dan atribut data-lk-field sama dengan HTML lama, jadi penangan simpan, hitung nilai, dan pembaruan keterangan tidak berubah.
+   Dilewati bila bundel belum ada atau tidak memuat cek (bundel lama), dan per kartu bila siswa sudah mulai mengisi atau fokus ada di dalamnya
+   (isian tidak boleh hilang karena bundel datang terlambat). */
+function lk2CekAman(el,dt){
+ if(!el||!dt)return false;
+ if(document.activeElement&&el.contains(document.activeElement))return false;
+ var f=function(k){var e=el.querySelector('[data-lk-field="'+k+dt.i+'"]');return e?e.value:null};
+ if(f('actual')!==(dt.otomatis!==null?dt.otomatis:dt.hasil)||f('standard')!==dt.standar||f('note')!==dt.catatan)return false;
+ var st=f('status');return st===(dt.status||'Belum diperiksa');
+}
+function lk2ReactCek(){
+ var wd=document.querySelectorAll('.lk2-rx');if(!wd.length||!LK2.rx)return;
+ var pasang=function(){if(!(window.LkpdReact&&window.LkpdReact.cek))return;
+  Array.prototype.forEach.call(document.querySelectorAll('.lk2-rx'),function(el){var dt=LK2.rx[el.getAttribute('data-lk2rx')];if(dt&&!el.getAttribute('data-lk2rx-ok')&&lk2CekAman(el,dt)){el.setAttribute('data-lk2rx-ok','1');window.LkpdReact.cek(el,dt)}})};
+ if(window.LkpdReact){pasang();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/lkpd-react.js'])return;
+ muatMalas('js/lkpd-react.js').then(pasang,function(){});
 }
 function lk2AnaHtml(m,j,d,no){
  var t=lk2Txt(d['ana'+j]||''),q=m.v2.analisis[j],key='an-'+j,op=LK2.cetak||(LK2.open&&LK2.open[key]);
@@ -351,6 +382,7 @@ function lk2Latihan(m,p,d){
 }
 function lk2Kerja(m,d){
  var V=m.v2,g=lk2Gate(m,d),c0=lk2Calc(m,d),P=lk2Peta(m);
+ LK2.rx={};if(!LK2.cetak)setTimeout(lk2ReactCek,0);/* kartu Pemeriksaan digambar ulang React bila bundelnya tersedia (E4) */
  if(!g.lulus&&!isStaff()&&!LK2.cetak){LK2.open=LK2.open||{};LK2.open['bn-gate']=true;return '<section class="card"><h2>Lembar Kerja terkunci</h2><p>'+(g.auto?'Lembar Kerja terbuka bila nilai prasyarat masuk minimal '+g.kkm+'. Nilai prasyaratmu sekarang '+g.nilai+' ('+g.n+' dari '+g.total+' soal terjawab). Pelajari Materi, lalu perbaiki jawaban di prasyarat masuk.':'Jawab semua pertanyaan prasyarat masuk di tab Materi dulu ('+g.n+' dari '+g.total+' terjawab).')+'</p><button type="button" class="btn primary" data-act="lk-tab" data-v="materi">Ke prasyarat masuk</button></section>'}
 var h=lk2Bn('identitas','Identitas praktik','<div class="formgrid">'+[['school','Sekolah',typeof schNama==='function'?schNama():''],['student','Nama siswa',S.user.nama],['class','Kelas',S.user.kelas||'X'],['group','Kelompok',''],['date','Tanggal',ymd(Date.now())],['teacher','Guru/instruktur',''],['meter','Alat ukur yang dipakai (ketelitian)','']].map(function(x){return '<label class="f">'+x[1]+'<input data-lk-field="'+x[0]+'" value="'+lkEsc(d[x[0]]||x[2])+'" '+(({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]?'placeholder="'+({group:'Contoh: Kelompok 1',teacher:'Nama guru pengampu',meter:'Contoh: multimeter digital (0,1 mV)'})[x[0]]+'" ':'')+(['student','class'].indexOf(x[0])>-1?'readonly':'')+(x[0]==='date'?' type="date"':'')+'></label>'}).join('')+'</div>');
  V.pertemuan.forEach(function(p){

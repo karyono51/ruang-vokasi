@@ -1,5 +1,6 @@
 import { pasang } from './pasang';
 import { DaftarKartuLkpd, type DataDaftarLkpd } from '../features/lkpd/DaftarKartu';
+import { Pemeriksaan, type DataPemeriksaan } from '../features/lkpd/Pemeriksaan';
 import { PanelPengaturanLkpd, type DataPanelLkpd } from '../features/lkpd/PanelPengaturan';
 
 // Bundel LKPD: dimuat malas oleh js/lkpd-mode.js (muatMalas) saat daftar LKPD per kelas dibuka.
@@ -7,4 +8,6 @@ import { PanelPengaturanLkpd, type DataPanelLkpd } from '../features/lkpd/PanelP
 (window as unknown as { LkpdReact: object }).LkpdReact = {
   daftar: (el: Element, d: DataDaftarLkpd) => pasang(el, <DaftarKartuLkpd {...d} />),
   panel: (el: Element, d: DataPanelLkpd) => pasang(el, <PanelPengaturanLkpd {...d} />),
+  // E4: kartu Pemeriksaan di Lembar Kerja (js/lkpd-v2.js, lk2ReactCek)
+  cek: (el: Element, d: DataPemeriksaan) => pasang(el, <Pemeriksaan {...d} />),
 };

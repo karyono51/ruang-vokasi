@@ -1,3 +1,13 @@
+## 21 Des 2026 (12): E4 LKPD: kartu Pemeriksaan di Lembar Kerja digambar React (bundel malas, cadangan HTML lama)
+Sesuai acuan Ruang Vokasi: pembuktian sama dengan HTML lama dahulu, baru dipasang. Tanpa perubahan data, ID, atau izin.
+- `react/src/features/lkpd/Pemeriksaan.tsx` (baru): kartu Pemeriksaan (judul, keterangan Belum/Sudah diisi, nama dan petunjuk, Hasil, Standar, Status, Catatan). Markup, kelas, dan `data-lk-field` sama dengan `lk2CekHtml`, jadi simpan draf, hitung nilai, dan pembaruan keterangan lipatan tetap bekerja. Isian tidak dikendalikan (defaultValue); baris kamera dari `ldRowCam` disisipkan apa adanya.
+- `js/lkpd-v2.js`: `lk2CekHtml` membungkus kartu dengan `.lk2-rx` dan menyimpan data mentah di `LK2.rx` (`lk2CekData`); `lk2ReactCek` memasang React per kartu bila bundel `lkpd-react.js` memuat `cek`. Dilewati bila bundel belum ada, gagal dimuat, atau bundel lama. Kartu yang sudah diisi atau sedang difokus tidak digambar ulang, jadi ketikan tidak hilang bila bundel datang terlambat. Cetak tidak berubah (tanpa wadah). `css/ux.css`: `.lk2-rx,.lk2-rxcam{display:contents}`.
+- `react/src/app/main-lkpd.tsx`: `LkpdReact.cek`.
+- Bukti: `Pemeriksaan.test.tsx` (1.500 keadaan acak dibandingkan dengan `lk2CekHtml` asli; 5 dari 5 perubahan sengaja terdeteksi). Uji peramban memakai bundel sementara di salinan repo: Chromium 390 dan 360 px terang/gelap (React terpasang, ketik, ganti status, keterangan dan label langkah berubah, `lkRead` membaca isian, gambar ulang memulihkan draf), bundel diblokir (HTML lama tetap), bundel terlambat saat siswa mengetik (isian utuh).
+- `tools/uji-lkpd-penempatan.mjs` disesuaikan dengan wadah baru. `uji-semua` 136 dari 136, dengan peramban 144 dari 144.
+- **Penting:** sumber React berubah, jadi `js/lkpd-react.js` di repo belum sama dengan sumber dan langkah "Hasil build di js/ harus sama" di `pages.yml` gagal sampai bundel dibangun. Setelah push, jalankan Actions > Bangun bundel React > Run workflow, lalu deploy ulang. Selama bundel lama terpasang, Lembar Kerja memakai HTML lama (aman).
+- Belum dijalankan di lingkungan ini (npm tidak terjangkau): `tsc --noEmit` strict, ESLint, dan Vitest asli; uji dijalankan lewat esbuild dengan penyesuai Vitest. Belum dicoba di HP.
+
 ## 21 Des 2026 (11): Lembar Kerja LKPD: keterangan langkah jujur, Status dan Catatan beda baris, Catatan terbaca semua
 Dilaporkan dari HP (guru, LKPD Transmisi Manual). Sesuai acuan Ruang Vokasi; tanpa perubahan data, ID, atau izin.
 - **Keterangan langkah:** langkah yang sudah ditandai tetapi pemeriksaan atau analisisnya belum diisi kini bertuliskan "Ditandai, tetapi isian belum lengkap" (merah), bukan "Sudah dikerjakan". Tulisan berganti sendiri saat isian dilengkapi.

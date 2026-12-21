@@ -96,7 +96,9 @@ MODUL.forEach((m) => {
 /* Lipatan ringkas pemeriksaan dan analisis */
 {
   const m = MODUL.find((x) => x.id === 'LKPD-DDO-ELK-01'), c = G('lk2Calc')(m, {});
-  const k0 = G('lk2CekHtml')(m, 1, {}, c);
+  const k00 = G('lk2CekHtml')(m, 1, {}, c);
+  ok(/^<div class="lk2-rx" data-lk2rx="1"><details /.test(k00) && k00.endsWith('</details></div>'), 'pemeriksaan: dibungkus wadah .lk2-rx untuk React (E4)');
+  const k0 = k00.replace(/^<div class="lk2-rx" data-lk2rx="1">/, '').replace(/<\/div>$/, '');
   ok(/^<details class="lk2-ck2" data-lk2d="ck-1"><summary>/.test(k0) && !/ open>/.test(k0.slice(0, 60)) && /data-lk-field="actual1"/.test(k0) && /data-lk-field="status1"/.test(k0) && />Belum diisi<\/span><\/summary>/.test(k0) && /<b>Pemeriksaan<\/b>/.test(k0) && />Foto wajib<\/small>/.test(k0), 'pemeriksaan: lipatan tertutup, judul Pemeriksaan, Belum diisi, penanda foto wajib di isi, isian tetap ada');
   const k1 = G('lk2CekHtml')(m, 1, { actual1: '12,6', status1: 'Baik' }, c);
   ok(/>Sudah diisi<\/span><\/summary>/.test(k1), 'pemeriksaan: status dipilih menandai Sudah diisi');

@@ -303,6 +303,9 @@ body:has([data-act^=lkc-],[data-act^=lks-],[data-act^=lk-]) main :is(.btn,.chips
 .lk2-ck2 textarea{min-height:84px}
 @media print{.lk2-ck2{border:0}.lk2-ck2>summary::after{display:none}}
 
+/* Wadah React untuk kartu Pemeriksaan dan baris kamera: tidak menambah kotak, jadi aturan .lk2-ex > kartu tetap berlaku */
+.lk2-rx,.lk2-rxcam{display:contents}
+
 /* Lembar Kerja: kartu langkah kerja seringkas kartu Observasi UKK. Langkah, pemeriksaan, dan analisisnya satu kartu.
    Merah = masih ada yang belum, hijau = langkah ditandai dan semua isiannya terisi. Kotak centang disembunyikan (tetap ada untuk simpan,
    keyboard, dan pembaca layar); bagian langkah bisa diketuk. Peramban tanpa :has() tetap memakai tampilan lama. Cetak tidak berubah. */
