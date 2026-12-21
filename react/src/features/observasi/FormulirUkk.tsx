@@ -81,7 +81,7 @@ export function AspekUkk(p: Aspek) {
                       <button key={k} type="button" data-act="obu-set" data-id={it.id} data-v={k} aria-pressed={l === k} title={p.skala[k].k}>{k}</button>
                     ))}
                   </div>
-                  <input className="obu-nil" type="number" inputMode="numeric" step="1" data-id={it.id} aria-label={'Nilai butir ' + it.no}
+                  <input className="obu-nil" type="number" inputMode="numeric" enterKeyHint="go" step="1" data-id={it.id} aria-label={'Nilai butir ' + it.no}
                     min={L?.min} max={L?.max} placeholder={L ? L.min + '-' + L.max : 'Nilai'} disabled={!L}
                     defaultValue={v === undefined ? '' : String(v)} aria-invalid={bad} />
                 </div>

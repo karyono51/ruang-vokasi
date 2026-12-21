@@ -1,3 +1,9 @@
+## 21 Des 2026 (7): Observasi UKK: nama manual hilang dari daftar, dan tombol enter keyboard
+Dilaporkan dari HP (uji kelas X). Tanpa perubahan data atau izin.
+- **Tersimpan tetapi tidak tampil:** pada rombel Administrasi Akademik, observasi dengan nama siswa yang diketik manual disaring keluar (tidak punya akun). Kini ikut tampil pada rombel setingkat; catatan lama yang tersembunyi muncul kembali. Bila kelas di formulir berbeda dari rombel yang dipilih, setelah Simpan daftar pindah ke rombel yang memuatnya.
+- **Enter di kolom nilai:** pindah ke aspek berikutnya (ke tombol skala bila kolomnya masih terkunci), tidak lagi melompat ke Catatan penguji.
+- Diuji di Chromium; perilaku keyboard Android belum bisa diuji di sini.
+
 ## 21 Des 2026 (6): E3 Observasi UKK: identitas dan daftar aspek formulir digambar React
 Sesuai acuan Ruang Vokasi. Tanpa perubahan data, ID, atau izin.
 - `react/src/features/observasi/FormulirUkk.tsx` (baru) menggambar identitas (lembar, siswa, NIS, kelas, tanggal, penguji) dan daftar aspek (skala 1-4, nilai, catatan). Pengisian, validasi, draf otomatis, dan Simpan tetap dikelola JavaScript lama; HTML lama menjadi isi awal dan cadangan.

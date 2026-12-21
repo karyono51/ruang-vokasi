@@ -183,7 +183,8 @@ function obuTingkat(op){var t=op&&(op.kelas||op.tingkat);return t&&KELAS[t]?t:''
 function obuDalamRb(r,op){
  if(!op)return true;
  var t=obuTingkat(op);
- if(op.ids)return op.ids.indexOf(r.guruId)>-1&&(!t||r.kelas===t);
+ /* nama yang diketik manual tidak punya akun (guruId kosong): ikut rombel setingkat, jangan disembunyikan */
+ if(op.ids)return (!r.guruId||op.ids.indexOf(r.guruId)>-1)&&(!t||r.kelas===t);
  if(op.tanpa)return !(op.used&&op.used[r.guruId]);
  return !t||r.kelas===t}
 function obuLembarTampil(){
@@ -274,7 +275,7 @@ function obuItemHtml(it,d){
  var l=d.lvl[it.id]||0,v=d.nilai[it.id],L=OBU_LVL[l],bad=!!l&&v!==undefined&&!obuValid(l,v),cat=d.cat[it.id]||'';
  return '<div class="item obu-item" id="obi-'+it.id+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+it.no+'. '+esc(it.t)+'</b>'+(it.d?'<div class="note obu-hint">'+esc(it.d)+'</div>':'')+'</div>'+
   '<div class="obu-baris"><div class="seg rate" role="group" aria-label="Skor butir '+it.no+'">'+[1,2,3,4].map(function(k){return '<button type="button" data-act="obu-set" data-id="'+it.id+'" data-v="'+k+'" aria-pressed="'+(l===k)+'" title="'+OBU_LVL[k].k+'">'+k+'</button>'}).join('')+'</div>'+
-  '<input class="obu-nil" type="number" inputmode="numeric" step="1" data-id="'+it.id+'" aria-label="Nilai butir '+it.no+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="'+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'"></div>'+
+  '<input class="obu-nil" type="number" inputmode="numeric" enterkeyhint="go" step="1" data-id="'+it.id+'" aria-label="Nilai butir '+it.no+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="'+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'"></div>'+
   '<div class="note obu-ket'+(bad?' bad':'')+'">'+esc(obuKet(l))+'</div>'+
   '<details class="obu-catd"'+(cat?' open':'')+'><summary>Catatan</summary><input class="obu-cat" data-id="'+it.id+'" maxlength="300" placeholder="Keterangan (opsional)" value="'+esc(cat)+'"></details></div>';
 }
@@ -404,6 +405,20 @@ function obuFormView(){
   '<div class="obu-bar" role="region" aria-label="Ringkasan dan simpan"><div class="obu-bar-in"><div class="obu-stat"><b class="mono"><span id="obuprog2">'+h.done+'</span> / '+h.n+' terisi</b><span class="note" id="obunilai2">'+esc(obuBarTxt(h))+'</span></div>'+
    '<div class="obu-bar-btns"><button type="button" class="btn" id="obunext" data-act="obu-next"'+(h.done>=h.n?' hidden':'')+'>Belum diisi</button><button type="button" class="btn primary" data-act="obu-save">Simpan</button></div></div></div>';
 }
+/* Tombol enter di kolom nilai: ke aspek berikutnya. Bila skalanya belum dipilih (kolom terkunci), fokus ke tombol skala 1 aspek itu;
+   tanpa ini keyboard HP melompati semua kolom terkunci sampai Catatan penguji. */
+function obuAspekBerikut(inp){
+ var semua=[].slice.call(document.querySelectorAll('#obu-butir .obu-item')),el=semua[semua.indexOf(inp.closest('.obu-item'))+1];
+ if(!el){inp.blur();return}
+ var n=el.querySelector('.obu-nil'),t=n&&!n.disabled?n:el.querySelector('.seg button');
+ el.scrollIntoView({block:'center'});
+ if(t)t.focus({preventScroll:true});
+}
+document.addEventListener('keydown',function(e){
+ var t=e.target;
+ if(e.key!=='Enter'||e.isComposing||OU.mode!=='form'||!t.classList||!t.classList.contains('obu-nil')||t.classList.contains('ob2-nil'))return;
+ e.preventDefault();obuAspekBerikut(t);
+});
 function obuBarTxt(h){return h.done?'Nilai '+h.nilai+(h.done>=h.n?' · '+h.hasil:' (sementara)'):'Nilai -'}
 /* Gulir ke aspek pertama yang belum lengkap dan beri sorotan singkat. Mengembalikan aspek itu, atau null bila lengkap. */
 function obuKeBelum(){
@@ -457,6 +472,9 @@ function obuSave(){
  var rec=d.id?S.observasi.find(function(x){return x.id===d.id}):null;
  if(rec){Object.assign(rec,f);if(rec.r)rec.d=1}
  else S.observasi.push(Object.assign({id:uid(),ts:Date.now(),pengamatId:S.user.id},f));
+ /* catatan di luar rombel yang sedang dipilih (kelas diganti di formulir): pindah ke rombel yang memuatnya agar tidak tampak hilang */
+ var tersimpan=rec||S.observasi[S.observasi.length-1];
+ if(!obuDalamRb(tersimpan,obuRbPilih())){var rbBaru=obuRbOpsi().filter(function(o){return obuDalamRb(tersimpan,o)})[0];if(rbBaru)OU.rb=rbBaru.key}
  persist();var lain=obuLanjut();render();window.scrollTo(0,0);toast(lain?'Observasi '+nama+' tersimpan. Lanjut ke observasi berikutnya.':'Observasi tersimpan');
 }
 async function obuDelete(id){
