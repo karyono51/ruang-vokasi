@@ -1,3 +1,10 @@
+## 21 Des 2026 (6): E3 Observasi UKK: identitas dan daftar aspek formulir digambar React
+Sesuai acuan Ruang Vokasi. Tanpa perubahan data, ID, atau izin.
+- `react/src/features/observasi/FormulirUkk.tsx` (baru) menggambar identitas (lembar, siswa, NIS, kelas, tanggal, penguji) dan daftar aspek (skala 1-4, nilai, catatan). Pengisian, validasi, draf otomatis, dan Simpan tetap dikelola JavaScript lama; HTML lama menjadi isi awal dan cadangan.
+- `js/observasi-ukk.js`: `obuFormSiswa` (daftar siswa, satu sumber untuk HTML lama dan React), `obuFormData`, `obuReactForm`. Bila bundel datang terlambat saat penguji sedang mengisi, tampilan lama dibiarkan.
+- Bukti: `formukk.test.tsx` (1.000 keadaan acak, 18 dari 18 perubahan sengaja terdeteksi); `tools/uji-observasi-ukk-form-peramban.py` (Chromium 360 dan 390 px, terang dan gelap: tangkapan layar sama persis dengan tampilan lama; isi, pindah siswa, muat ulang, Simpan, Ubah).
+- Belum: ringkasan, catatan penguji, tanda tangan, bilah Simpan, halaman detail, dan Rekap nilai masih JavaScript. Belum dicoba di HP.
+
 ## 21 Des 2026 (5): CI gagal (deploy #835): batas waktu uji daftar Observasi UKK
 - Uji 3.000 keadaan di `ukk.test.tsx` berjalan 5,4 detik di runner GitHub, melewati batas bawaan 5 detik. Batas uji itu dinaikkan menjadi 60 detik; isi uji dan kode aplikasi tidak berubah.
 

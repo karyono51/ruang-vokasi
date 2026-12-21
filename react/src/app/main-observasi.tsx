@@ -1,4 +1,5 @@
 import { pasang } from './pasang';
+import { AspekUkk, IdentitasUkk, type DataFormUkk } from '../features/observasi/FormulirUkk';
 import { KartuObservasi, StatistikObservasi, type DataDaftarObservasi } from '../features/observasi/Daftar';
 import { KartuUkk, StatistikUkk, type DataDaftarUkk } from '../features/observasi/DaftarUkk';
 
@@ -7,6 +8,10 @@ import { KartuUkk, StatistikUkk, type DataDaftarUkk } from '../features/observas
   daftar: (statistik: Element, kartu: Element, d: DataDaftarObservasi, sesudah?: () => void) => {
     pasang(statistik, <StatistikObservasi {...d} />);
     pasang(kartu, <KartuObservasi {...d} sesudah={sesudah} />);
+  },
+  formulir: (identitas: Element, butir: Element, d: DataFormUkk) => {
+    pasang(identitas, <IdentitasUkk {...d.identitas} />);
+    pasang(butir, <AspekUkk {...d.butir} />);
   },
   ukk: (statistik: Element, kartu: Element, d: DataDaftarUkk, sesudah?: () => void) => {
     pasang(statistik, <StatistikUkk {...d} />);

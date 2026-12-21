@@ -349,23 +349,55 @@ function obuSudahDinilai(lk,idAbaikan){
  A.forEach(function(r){if(r.guruId)id[r.guruId]=1;else nm[String(r.guru).trim().toLowerCase()+'|'+r.kelas]=1});
  return function(u){return !!id[u.id]||!!nm[String(u.nama).trim().toLowerCase()+'|'+u.kelas]};
 }
+/* siswa yang sudah punya nilai pada lembar/job ini tidak ditampilkan (yang sedang dipilih tetap ada) */
+function obuFormSiswa(d){
+ var sisSemua=obsOrang('siswa').filter(function(u){return u.kelas===d.kelas||u.id===d.sel}),sudah=obuSudahDinilai(d.lembar,d.id);
+ var sis=sisSemua.filter(function(u){return u.id===d.sel||!sudah(u)}),tersembunyi=sisSemua.length-sis.length;
+ return {sis:sis,tersembunyi:tersembunyi};
+}
+/* Identitas dan daftar aspek digambar React-TS (ObservasiReact.formulir, bundel yang sama dengan daftar). HTML lama tetap isi awal dan cadangan.
+   React hanya menggambar: isian tidak dikendalikan React, semua perubahan tetap dicatat penangan dokumen di berkas ini. Daftar siswa, pilihan lembar,
+   dan butir yang nilainya salah dihitung di sini, bukan di React. */
+function obuFormData(){
+ var d=OU.d,LB=obuLb(d.lembar),ds=obuFormSiswa(d),skala={},salah={},ket={};
+ for(var k=1;k<=4;k++)skala[k]={k:OBU_LVL[k].k,min:OBU_LVL[k].min,max:OBU_LVL[k].max};
+ LB.flat.forEach(function(i){var l=d.lvl[i.id]||0,v=d.nilai[i.id];if(l&&v!==undefined&&!obuValid(l,v))salah[i.id]=true;ket[i.id]=obuKet(l)});
+ return {
+  identitas:{lembarPilihan:obuGanda()&&!d.id?obuLembarTampil().map(function(x){return {k:x.k,nama:x.nama}}):null,
+   lembar:d.lembar,sel:d.sel,nama:d.nama,nis:d.nis,kelas:d.kelas,tanggal:d.tanggal,penguji:d.penguji,kelasOpsi:Object.keys(KELAS),
+   siswa:ds.sis.map(function(u){return {id:u.id,nama:u.nama,kelas:u.kelas}}),tersembunyi:ds.tersembunyi},
+  butir:{grup:LB.grup,lvl:Object.assign({},d.lvl),nilai:Object.assign({},d.nilai),cat:Object.assign({},d.cat),skala:skala,salah:salah,ket:ket}
+ };
+}
+function obuReactForm(){
+ var pasang=function(){
+  var a=document.getElementById('obu-identitas'),b=document.getElementById('obu-butir');
+  if(!a||!b||!OU.d||OU.mode!=='form'||!window.ObservasiReact||!window.ObservasiReact.formulir||a.getAttribute('data-react'))return;
+  /* bundel datang terlambat saat penguji sudah mengisi: jangan ganti isian yang sedang dipakai */
+  var f=document.activeElement;if(f&&(a.contains(f)||b.contains(f)))return;
+  a.setAttribute('data-react','1');window.ObservasiReact.formulir(a,b,obuFormData());
+ };
+ if(!document.getElementById('obu-butir'))return;
+ if(window.ObservasiReact&&window.ObservasiReact.formulir){pasang();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/observasi-react.js'])return;
+ muatMalas('js/observasi-react.js').then(pasang,function(){});
+}
 function obuFormView(){
+ setTimeout(obuReactForm,0);
  var d=OU.d,h=obuHitung(d,d.lembar),LB=obuLb(d.lembar);
  /* NIS yang masih kosong diisi dari akun siswa terpilih (juga untuk observasi lama atau pilihan yang dipulihkan) */
  if(!d.nis&&d.sel){var su=S.users.find(function(x){return x.id===d.sel});if(su&&typeof akNis==='function')d.nis=akNis(su)}
- var sisSemua=obsOrang('siswa').filter(function(u){return u.kelas===d.kelas||u.id===d.sel}),sudah=obuSudahDinilai(d.lembar,d.id);
- /* siswa yang sudah punya nilai pada lembar/job ini tidak ditampilkan (yang sedang dipilih tetap ada) */
- var sis=sisSemua.filter(function(u){return u.id===d.sel||!sudah(u)}),tersembunyi=sisSemua.length-sis.length;
+ var ds=obuFormSiswa(d),sis=ds.sis,tersembunyi=ds.tersembunyi;
  var gopt='<option value="">'+(sis.length?'Pilih siswa Kelas '+esc(d.kelas):(tersembunyi?'Semua siswa Kelas '+esc(d.kelas)+' sudah dinilai':'Belum ada siswa Kelas '+esc(d.kelas)))+'</option>'+sis.map(function(u){return '<option value="'+esc(u.id)+'"'+(d.sel===u.id?' selected':'')+'>'+esc(u.nama)+(u.kelas&&u.kelas!==d.kelas?' ('+esc(u.kelas)+')':'')+'</option>'}).join('')+'<option value="__lain"'+(d.sel==='__lain'?' selected':'')+'>Lainnya (ketik nama)</option>';
  var kopt=Object.keys(KELAS).map(function(k){return '<option value="'+k+'"'+(d.kelas===k?' selected':'')+'>Kelas '+k+'</option>'}).join('');
  var items=LB.grup.map(function(g){return '<h3 class="obs-group">'+esc(g.g)+'</h3>'+g.items.map(function(it){return obuItemHtml(it,d)}).join('')}).join('');
  return '<div class="row sb"><h2>'+(d.id?'Ubah: ':'Baru: ')+'Observasi UKK</h2><button type="button" class="btn small" data-act="obu-cancel">Batal</button></div>'+obuSlotBar()+obuInfoCard(d.lembar)+
-  '<form class="card" data-form="obs-noop">'+obuLembarPilih(d)+
+  '<form class="card" data-form="obs-noop" id="obu-identitas">'+obuLembarPilih(d)+
   '<label class="f">Nama siswa<select data-obu="sel">'+gopt+'</select>'+(tersembunyi?'<span class="note">'+tersembunyi+' siswa yang sudah punya nilai di lembar ini tidak ditampilkan.</span>':'')+'</label>'+
   (d.sel==='__lain'?'<label class="f">Nama siswa (manual)<input data-obu="nama" maxlength="120" value="'+esc(d.nama)+'"></label>':'')+
   '<div class="two"><label class="f">NIS<input data-obu="nis" maxlength="30" value="'+esc(d.nis)+'"></label><label class="f">Kelas<select data-obu="kelas">'+kopt+'</select></label></div>'+
   '<div class="two"><label class="f">Tanggal<input type="date" data-obu="tanggal" value="'+esc(d.tanggal)+'"></label><label class="f">Penguji<input data-obu="penguji" maxlength="120" value="'+esc(d.penguji)+'"></label></div></form>'+
-  (d.krLama?'<p class="note">Kriteria penilaian berubah sejak observasi ini dibuat. Nilai aspek di luar rentang baru perlu diisi ulang sebelum menyimpan.</p>':'')+(d.lama?'<p class="note">Observasi ini dibuat dengan format lama (Kompeten / Belum Kompeten). Isi ulang setiap aspek dengan skala 1-4 sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: '+obuKriTeks(1)+'. Isi keterangan bila perlu.</p>'+items+
+  (d.krLama?'<p class="note">Kriteria penilaian berubah sejak observasi ini dibuat. Nilai aspek di luar rentang baru perlu diisi ulang sebelum menyimpan.</p>':'')+(d.lama?'<p class="note">Observasi ini dibuat dengan format lama (Kompeten / Belum Kompeten). Isi ulang setiap aspek dengan skala 1-4 sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: '+obuKriTeks(1)+'. Isi keterangan bila perlu.</p><div class="obu-butir" id="obu-butir">'+items+'</div>'+
   '<div class="card"><div class="row sb"><span class="note">Terisi</span><b class="mono"><span id="obuprog">'+h.done+'</span> / '+h.n+'</b></div><div class="row sb"><span class="note">Jumlah / N · nilai</span><b class="mono" id="obunilai">'+obuRingkas(h)+'</b></div>'+
   '<p class="note">Nilai akhir = jumlah nilai semua aspek dibagi '+h.n+' (dibulatkan). Kesimpulan: '+obuKriKes()+'.</p></div>'+
   '<div class="card"><label class="f">Catatan penguji<textarea data-obu="catatan" maxlength="800">'+esc(d.catatan)+'</textarea></label></div>'+(typeof ttdKartu==='function'?ttdKartu():'')+

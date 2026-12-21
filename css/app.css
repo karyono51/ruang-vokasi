@@ -694,3 +694,5 @@ html,body{overflow-anchor:none}
 /* ringkasan PKL bisa diketuk */
 .pk-stats button.card{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
 .pk-stats button.card:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.obu-butir{display:contents}
