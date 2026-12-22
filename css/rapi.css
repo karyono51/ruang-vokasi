@@ -114,3 +114,7 @@ main .tiles.n7 .tile:last-child{grid-column:auto;flex-direction:column}
  footer.school i{display:none}
 }
 .card .pill,.note .pill{max-width:100%;white-space:normal;text-align:left}
+/* Rekap nilai UKK: kolom Nama Lengkap tetap menempel di kiri saat tabel digeser. Latar harus pekat agar angka di belakangnya tertutup. */
+.obr-st thead th:nth-child(3),.obr-st tbody th{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+.obr-st tbody tr:nth-child(even) th{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.obr-st tbody th{max-width:160px}

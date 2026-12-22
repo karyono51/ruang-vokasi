@@ -1,3 +1,6 @@
+## 22 Des 2026 (4): Rekap nilai UKK, kolom Nama Lengkap dikunci
+Saat tabel digeser ke kanan, nama siswa tetap terlihat (`css/rapi.css`). Diuji di Chromium 360 px terang dan gelap (`tools/uji-ukk-rekap-kunci-peramban.py`). Data tidak berubah.
+
 ## 22 Des 2026 (3): E4 Observasi, baris Rekap nilai UKK digambar React
 `RekapUkk.tsx` lewat `ObservasiReact.rekap`; data, hitungan, dan unduhan tetap JavaScript. Lint bersih, Vitest 233/233, build Vite, dan pembanding DOM di Chromium (`tools/uji-ukk-rekap-peramban.py`, data tiruan) lolos. Uji di HP menyusul.
 
