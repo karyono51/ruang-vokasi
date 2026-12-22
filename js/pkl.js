@@ -1028,7 +1028,7 @@ function pkTabRekapData(){
  var R0=pkRekapBaris(),Z=pkSaring('rekap',R0,function(x){return x.g}),R=Z.list;
  PK._rekap=R;
  return {judul:'Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':''),
-  catatan:(pkHanyaBimbingan()?'Hanya siswa bimbingan Anda yang tampil, urut NIS.':'Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS.')+' Tanpa keterangan = hari kerja bengkel sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).',
+  catatan:(pkHanyaBimbingan()?'Hanya siswa bimbingan Anda yang tampil, urut NIS.':'Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS.')+' Tanpa keterangan = hari kerja bengkel sejak mulai PKL sampai kemarin, dikurangi hadir, izin, dan sakit. Libur yang diisi di Pengaturan PKL atau data tempat tidak dihitung.',
   tombol:pkTombolEkspor('rekap'),saring:pkKotakSaring('rekap',Z,R0.length),bulanan:pkBulananData(),daftar:pkRekapData()};
 }
 function pkXls(){

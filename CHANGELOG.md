@@ -1,3 +1,8 @@
+## 22 Des 2026 (17): Laporan teknologi dan catatan Rekap
+- Catatan tab Rekap diperbaiki: libur yang diisi memang tidak dihitung. Hitungan tidak berubah.
+- zod 4.6.7, vitest 4.1.12, typescript-eslint 8.75.0; lockfile dibuat ulang; `npm audit` 0. Validasi zod lama dan baru sama pada 30.000 masukan acak.
+- Laporan `docs/docs-TEKNOLOGI.md`; menu React-TS diperbarui.
+
 ## 22 Des 2026 (16): Aturan hitung PKL ke TypeScript
 - Hari kerja bengkel, hari libur, rekap kehadiran, nilai akhir, dan predikat pindah ke `react/src/features/pkl/aturan.ts` (ikut `js/pkl-inti.js`). Fungsi di `js/pkl.js` tinggal mengambil data. Hasil, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-aturan.mjs` (24.000 perbandingan dengan salinan JS lama) dan `aturan.test.ts`. Tiga uji PKL lama kini memuat `pkl-inti.js`.

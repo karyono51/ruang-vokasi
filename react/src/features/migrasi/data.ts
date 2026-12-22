@@ -16,12 +16,12 @@ export const MODUL: Modul[] = [
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
 export const PKL_SISA = ['Alur simpan dan logika layar', 'Akses database', 'Ekspor Excel dan PDF', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Lengkapi laporan teknologi (tahap 2 acuan).', 'Pindahkan akses database PKL ke TypeScript.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
+export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Putuskan pembaruan pustaka yang tercatat di laporan teknologi.', 'Pindahkan akses database PKL ke TypeScript.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],
   ['React Router', false], ['Zustand', false], ['TanStack Query', false], ['TanStack Table', false], ['React Hook Form', false], ['Tailwind', false], ['Prettier', false]];
-export const TAHAP = ['Audit sumber', 'Validasi teknologi', 'Inti arsitektur', 'Migrasi fitur', 'Integrasi database (data nyata)', 'Keamanan dan performa', 'Pengujian', 'Produksi dan rollback'];
+export const TAHAP = ['Audit sumber (selesai)', 'Validasi teknologi (laporan selesai, ada keputusan menunggu)', 'Inti arsitektur (sebagian)', 'Migrasi fitur (berjalan)', 'Integrasi database (data nyata)', 'Keamanan dan performa', 'Pengujian', 'Produksi dan rollback'];
 export const ATURAN: { judul: string; butir: string[] }[] = [
   { judul: 'Langkah tiap modul', butir: ['Audit dan petakan dependensi.', 'Implementasi React-TS dan integrasi database.', 'Uji, bandingkan dengan perilaku lama, periksa otorisasi.', 'Deploy dengan rencana rollback. Kode lama dihapus setelah pengganti terbukti.'] },
   { judul: 'Keamanan', butir: ['Izin per peran dan fitur, diperiksa di server.', 'Data antarsekolah terpisah; input divalidasi.', 'Tidak ada rahasia di frontend. Menyembunyikan tombol bukan pengamanan.'] },
