@@ -1,3 +1,8 @@
+## 22 Des 2026 (7): PKL hanya untuk kelas XII; uji peramban di GitHub Actions
+- **PKL:** siswa selain kelas XII (termasuk yang isian Kelas-nya kosong) tidak melihat menu, pintasan, atau pengingat PKL; membuka alamat PKL kembali ke Beranda; absen tetap lewat absen kelas. Staf tidak berubah dan data penempatan lama tidak dihapus. Ini pembatasan tampilan: izin Appwrite dan fungsi server tidak diubah.
+- **`pages.yml`:** job `peramban` menjalankan `tools/uji-*.py` di Chromium; `deploy` menunggu job ini. Bila perlu memasang tanpa uji peramban, ubah `needs: [build, peramban]` menjadi `needs: build`.
+- **Uji:** baru `tools/uji-pkl-kelas-peramban.py`; `uji-layar-peramban.py` menambah siswa XII; tiga uji UKK kini memblokir jaringan luar.
+
 ## 22 Des 2026 (6): Audit render seluruh layar, uji layar tetap, tiga perbaikan kecil
 Sesuai acuan Ruang Vokasi (pengujian nyata sebelum dinyatakan selesai). Data, ID, dan izin tidak berubah.
 - **Diperiksa:** `npm ci`, lint, Vitest 233/233, build (hasil sama dengan `js/`); halaman publik di 360 px dan desktop; menu aplikasi untuk 9 peran; teks berisi HTML pada data contoh tidak ada yang terbaca sebagai HTML. Ini termasuk bagian E5c yang dahulu belum melewati tsc, lint, Vitest, dan build.

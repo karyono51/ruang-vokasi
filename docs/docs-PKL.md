@@ -108,3 +108,6 @@ Siswa menulis pkl_catat hanya lewat aksi `catat` di foto-drive (scope users.read
 - Server (`functions/foto-drive/src/catat.js`) menilai dari tanggal absen, bukan jam kirim, jadi antrean offline tetap diterima. Galat baca data penempatan: pemeriksaan dilewati.
 - Rekap kelas: hari PKL tidak dihitung alpa (`aksRekap` dan `rekap` di `laporan.js`, parameter `libur`).
 - Jurnal PKL baru hanya dibuka setelah absen masuk pada tanggal itu.
+
+## Peserta
+PKL hanya untuk kelas XII (22 Des 2026). Siswa kelas lain tidak melihat menu PKL dan tetap absen lewat absen kelas. Isian Kelas pada akun siswa XII harus berawalan XII atau 12.

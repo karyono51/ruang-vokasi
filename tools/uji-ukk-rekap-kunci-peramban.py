@@ -11,6 +11,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox']); hasil = []
     for gelap in ('light', 'dark'):
         g = b.new_context(service_workers='block', color_scheme=gelap, viewport={'width': 360, 'height': 800}).new_page()
+        g.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())  # tanpa jaringan luar (CI)
         g.goto('http://127.0.0.1:%d/index.html' % s.server_address[1]); g.wait_for_function("typeof obuRekapView==='function'&&typeof OU!=='undefined'")
         g.evaluate("()=>{document.body.innerHTML=''}") ; g.evaluate(ISI); g.wait_for_timeout(1200)
         x = g.evaluate(UKUR); print(gelap, x)

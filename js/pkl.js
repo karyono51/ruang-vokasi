@@ -634,6 +634,7 @@ function pkMasukMalam(sid){
    pkSedangPkl = PKL berjalan SEKARANG (penempatan aktif, tanggal di antara Mulai dan Selesai) -> penempatan, atau null.
    pkMasaPkl = tanggal itu tercakup masa PKL siswa (untuk rekap harian lampau; penempatan yang sudah selesai tetap dihitung menurut tanggalnya). */
 function pkSedangPkl(sid,tgl){
+ if(pkSiswaBukanXII(sid))return null;   /* tetap absen kelas biasa */
  var g=pkTugasSiswa(sid);tgl=tgl||pkToday();
  if(!g||g.status!=='aktif'||(g.mulai&&tgl<g.mulai)||(g.selesai&&tgl>g.selesai))return null;
  return g;
@@ -1321,12 +1322,15 @@ viewKatalog=function(){
  return _viewKatP.apply(this,arguments);
 };
 if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('pkl')<0)NAVTABS.push('pkl');
-/* Menu PKL disembunyikan dari guru yang bukan pembimbing (tidak ada penempatan atas namanya, selain yang dibatalkan).
+/* Menu PKL disembunyikan dari siswa bukan kelas XII, dan dari guru yang bukan pembimbing (tidak ada penempatan atas namanya, selain yang dibatalkan).
    Hasil terakhir diingat per akun agar menu tidak berkedip. Belum pernah diketahui (mis. offline) = tetap tampil. */
 var PKB={id:''};
 function pkBimbingKunci(){return 'tbsm-pkl-bimb.'+((S.user&&S.user.id)||'')}
 function pkAdaBimbingan(){var id=S.user.id;return pkList('tugas').some(function(g){return g.guruId===id&&g.status!=='dibatalkan'})}
+/* PKL hanya untuk kelas XII: true bila yang login siswa bukan XII (dan sid, bila diisi, adalah dirinya). Data penempatan lama tidak dihapus. */
+function pkSiswaBukanXII(sid){return !!S.user&&actRole()==='siswa'&&(sid==null||sid===S.user.id)&&!pkTingkatXII(S.user.kelas)}
 function pkSembunyi(){
+ if(pkSiswaBukanXII())return true;
  if(!S.user||actRole()!=='guru')return false;
  if(pkAdaBimbingan())return false;
  try{return localStorage.getItem(pkBimbingKunci())==='0'}catch(e){return false}
@@ -1454,6 +1458,7 @@ async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
    Tanpa server push: spanduk di halaman PKL, notifikasi selagi aplikasi masih terbuka, dan pengingat kalender HP (jalan walau aplikasi ditutup). */
 function pkJamPulang(tp){var m=/(\d{1,2})[.:](\d{2})\s*$/.exec(String(tp&&tp.jam||''));return m&&+m[1]<24&&+m[2]<60?('0'+m[1]).slice(-2)+':'+m[2]:'16:00'}
 function pkPerluJurnal(sid){
+ if(typeof pkSiswaBukanXII==='function'&&pkSiswaBukanXII(sid))return null;
  var g=pkTugasSiswa(sid),d=pkToday(),sama=function(x){return x.sid===sid&&x.tanggal===d};
  var tipe=pkList('absen').filter(function(x){return sama(x)&&!x.uji}).map(function(x){return x.tipe});
  return PklInti.perluJurnal(g,d,tipe,pkList('jurnal').some(sama))?{tugas:g,tempat:pkById('tempat',g.tempatId)}:null;

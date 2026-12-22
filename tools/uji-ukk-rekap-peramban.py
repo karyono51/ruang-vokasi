@@ -12,6 +12,7 @@ window.obuRekapData=()=>[{key:'1',nis:'001',nama:'Ani <b>&',kelas:'XI',n:2,avg:8
 OU.kel='';OU.rk='';OU.rs='';const d=document.createElement('div');d.id='uji';document.body.appendChild(d);d.innerHTML=obuRekapView();return d.querySelector('#obr-baris').innerHTML}"""
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox']); g = b.new_context(service_workers='block', viewport={'width': 390, 'height': 800}).new_page()
+    g.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())  # tanpa jaringan luar (CI)
     galat = []; g.on('pageerror', lambda e: galat.append(str(e)))
     g.goto('http://127.0.0.1:%d/index.html' % s.server_address[1]); g.wait_for_function("typeof obuRekapView==='function'&&typeof OU!=='undefined'")
     lama = g.evaluate(ISI)

@@ -19,13 +19,13 @@ def T(n,c,info=''):
     jumlah+=1
     if not c: gagal+=1;print('  GAGAL',n,str(info)[:300])
 # Tiap isian teks berisi potongan HTML. Bila ada layar yang lupa esc(), muncul <img src=x> dan window.__x terisi.
-DATA=r"""(peran)=>{
+DATA=r"""([peran,KELAS_UJI])=>{
 const X='"><img src=x onerror="window.__x=1">';
 const K='nama judul title alamat kontak bidang kota catatan ket pesan isi kegiatan kendala oleh dudi pembimbing instruktur jabatan hp email username guru mapel pengamat siswa jobId moduleId moduleTitle penilai umpan topik tujuan sesiJudul kode pendek prodi nisn label status kategori'.split(' ');
 const o=e=>Object.assign(Object.fromEntries(K.map(k=>[k,X+k])),e),ts=Date.now(),td='2026-12-22';
-S.user={id:'u1',nama:'Pak Uji Coba Panjang Sekali Namanya, S.Pd.',username:'uji',role:peran,peran:[peran],aktif:true,kelas:peran==='siswa'?'X':'',sekolah:'MEDINA'};
+S.user={id:'u1',nama:'Pak Uji Coba Panjang Sekali Namanya, S.Pd.',username:'uji',role:peran,peran:[peran],aktif:true,kelas:peran==='siswa'?KELAS_UJI:'',sekolah:'MEDINA'};
 const u=(id,role,kelas)=>o({id,role,peran:[role],kelas,sekolah:'MEDINA',aktif:true,ts});
-S.users=[u('u1',peran,peran==='siswa'?'X':''),u('g1','guru',''),u('s1','siswa','X'),u('s2','siswa','XII')];
+S.users=[u('u1',peran,peran==='siswa'?KELAS_UJI:''),u('g1','guru',''),u('s1','siswa','X'),u('s2','siswa','XII')];
 S.results=[o({id:'r1',ts,kelas:'X',sid:'s1',tipe:'Latihan',score:80,kompeten:true,detik:60,payload:'{}'})];
 S.lkpd=[o({id:'l1',ts,kelas:'X',sid:'s1',score:80,practice:80,theory:80,kompeten:true,payload:'{}',koreksi:'',verifTs:0})];
 S.observasi=['guru','siswa','ukk'].map((t,i)=>o({id:'o'+i,ts,tipe:t,guruId:'g1',kelas:'XII',tanggal:td,pengamatId:'u1',skor:80,payload:'{}'}));
@@ -52,10 +52,11 @@ with sync_playwright() as p:
         pg.close()
     ctx.close()
     layar=0
-    for i,peran in enumerate(['admin','guru','siswa','kepsek','proktor','pengawas','hubin','pengawassek','penguji']):
+    for i,peran in enumerate(['admin','guru','siswa','kepsek','proktor','pengawas','hubin','pengawassek','penguji','siswa XII']):
+        peran,kelas=(peran.split()+['X'])[:2]
         ctx=konteks(b,i%2==1);pg=ctx.new_page();galat=[];pg.on('pageerror',lambda e:galat.append(str(e)));pg.on('dialog',lambda d:d.dismiss())
         pg.goto(URL+'index.html?s=medina');pg.wait_for_function("typeof render==='function'&&typeof akCek==='function'");pg.wait_for_timeout(600)
-        pg.evaluate(DATA,peran);pg.wait_for_timeout(900)
+        pg.evaluate(DATA,[peran,kelas]);pg.wait_for_timeout(900)
         menu=pg.evaluate("[...new Set([...document.querySelectorAll('#drawer [data-act=menu]')].map(e=>e.dataset.v))]")
         T(peran+': laci menu terisi',len(menu)>0)
         for m in menu:

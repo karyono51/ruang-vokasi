@@ -14,6 +14,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox']); ok = True
     for v2 in (True, False):
         g = b.new_context(service_workers='block').new_page(); galat = []; g.on('pageerror', lambda e: galat.append(str(e)))
+        g.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())  # tanpa jaringan luar (CI)
         g.goto('http://127.0.0.1:%d/index.html' % s.server_address[1]); g.wait_for_function("typeof obuDetailView==='function'&&typeof OU!=='undefined'")
         lama = g.evaluate(ISI, v2)
         g.wait_for_function("(()=>{const t=document.querySelector('#obd-aspek');return t&&Object.keys(t).some(k=>k.startsWith('__reactContainer'))})()", timeout=15000)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Jalankan semua uji otomatis (tools/uji-*.mjs) berurutan-paralel; keluar 1 bila ada yang gagal.
-   node tools/uji-semua.mjs              (hanya uji tanpa peramban: *.mjs; dipakai GitHub Actions)
-   node tools/uji-semua.mjs --peramban   (tambah uji *.py yang butuh Playwright + Chromium; lewati bila belum terpasang)
+   node tools/uji-semua.mjs              (hanya uji tanpa peramban: *.mjs; job build di GitHub Actions)
+   node tools/uji-semua.mjs --peramban   (tambah uji *.py yang butuh Playwright + Chromium; lewati bila belum terpasang; job peramban di GitHub Actions)
    node tools/uji-semua.mjs --cocok csp  (hanya uji yang namanya memuat kata itu) */
 import fs from 'node:fs';
 import path from 'node:path';
