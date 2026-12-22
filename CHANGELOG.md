@@ -1,3 +1,6 @@
+## 23 Des 2026 (28): catatan progres menu React-TS
+- Angka baris dan PKL dihitung ulang (TS 5.164, JS 31.220); catatan LKPD E5 dan peran bertipe ditambahkan. Hanya isi menu React-TS; perilaku, data, dan izin tidak berubah. Bundel disunting langsung; Vitest, lint, dan build belum dijalankan.
+
 ## 23 Des 2026 (27): impor Penempatan PKL ke TypeScript
 - Aturan baris impor Penempatan (kuota, satu penempatan aktif, pindah tempat, duplikat) pindah ke `react/src/features/pkl/impor.ts`. Membaca berkas, pratinjau, dan simpan tetap JS. Perilaku, data, ID, dan izin tidak berubah.
 - `tools/uji-pkl-impor-ts.mjs` kini 120.000 perbandingan dengan salinan JS lama. Menu React-TS diperbarui. Belum dicoba di HP.

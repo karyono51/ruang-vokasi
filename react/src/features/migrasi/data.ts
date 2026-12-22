@@ -3,11 +3,11 @@
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '23 Desember 2026';
-export const BARIS = { ts: 5148, js: 31203 };
+export const BARIS = { ts: 5164, js: 31220 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 1976, 2328, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
-  m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja.'),
+  m('PKL', 1980, 2345, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
+  m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
   m('Alumni', 334, 437, 'Daftar, dasbor, formulir tracer.'),
@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 28: catatan progres diperbarui. LKPD E5 (Analisa, baris Lembar Kerja, kartu tersaring) dan peran bertipe sudah React-TS.',
   'Versi 27: aturan impor Penempatan (kuota, satu penempatan aktif, pindah tempat) ke TypeScript. Belum diuji di HP.',
   'Versi 26: aturan impor Monitoring, Nilai, dan Kelengkapan PKL ke TypeScript. Belum diuji di HP.',
   'Versi 25: PDF jurnal minggu terpilih mengikuti pilihan Baris tabel; aturan barisnya di TypeScript. Kota tanda tangan mengikuti sekolah (Jatinangor atau Bandung).',
