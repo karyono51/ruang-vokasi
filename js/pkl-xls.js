@@ -241,10 +241,11 @@ function pkxTemplate(){
 }
 
 /* ---------- Tombol dan peristiwa ---------- */
-function pkxBar(){
- var lihat=typeof isLihat==='function'&&isLihat();
- return '<div class="row" style="gap:6px;flex-wrap:wrap">'+(lihat?'':'<label class="btn small" style="cursor:pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" data-pkximp hidden></label><button type="button" class="btn small" data-act="pkl-tpl-tempat">Template</button>')+
-  '<button type="button" class="btn small" data-act="pkl-xls-tempat">Ekspor Excel</button><button type="button" class="btn small" data-act="pkl-pdf-tab" data-v="tempat">Cetak PDF</button></div>';
+function pkxTombol(){
+ var lihat=typeof isLihat==='function'&&isLihat(),t=[];
+ if(!lihat)t.push({impor:true,xls:true,act:'',v:'',label:'Impor Excel'},{act:'pkl-tpl-tempat',v:'',label:'Template'});
+ t.push({act:'pkl-xls-tempat',v:'',label:'Ekspor Excel'},{act:'pkl-pdf-tab',v:'tempat',label:'Cetak PDF'});
+ return t;
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;

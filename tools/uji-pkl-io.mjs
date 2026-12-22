@@ -2,6 +2,7 @@
    SheetJS dan jsPDF diganti tiruan kecil (XLSX.read/utils/writeFile, jsPDF.text/autoTable/save) karena tidak dimuat di node.
    Diuji: tombol per tab dan peran, isi ekspor mengikuti saringan, template, impor Penempatan/Monitoring/Nilai/Kelengkapan
    (pencocokan siswa/tempat/guru, kuota, satu penempatan aktif, pindah tempat, sel kosong, pratinjau, Appwrite), PDF per tab, pemasangan skrip. */
+import { pasangBingkai } from './bingkai-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
@@ -54,6 +55,7 @@ function boot(opt = {}) {
   vm.runInContext(['akun-contoh', 'komponen', 'pkl-inti', 'pkl-repo', 'pkl', 'pkl-xls', 'pkl-io', 'pkl-pdf'].map((n) => baca('js/' + n + '.js')).join('\n') + '\n;this.PK=PK;this.PKO=PKO;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (tab, f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkoimp: tab }, files: [f], value: 'x' } }));
+  pasangBingkai(ctx);
   return { ctx, log, hs, store, dbDocs, pdf, klik, ubah };
 }
 const base = (o) => ({ sekolah: 'MEDINA', r: 1, d: 0, ts: 1, ...o });
@@ -79,10 +81,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
 (async () => {
   console.log('Tombol per tab dan peran');
   let b = await siap(), x = b.ctx;
-  const tampil = (tab) => { x.PK.tab = tab; return x.viewPkl() + (DATA_TAB[tab] ? tombolDari(x[DATA_TAB[tab]]()) : ''); };
-  // tab Absensi digambar React: tombolnya diperiksa dari data yang dikirim ke TabAbsen
-  const DATA_TAB = { absen: 'pkTabAbsenData', jurnal: 'pkTabJurnalData', kunjungan: 'pkTabKunjunganData', nilai: 'pkTabNilaiData', cek: 'pkTabCekData' };
-  const tombolDari = (d) => d.tombol.map((t) => t.impor ? 'data-pkoimp="' + t.v + '"' : 'data-act="' + t.act + '" data-v="' + t.v + '"').join(' ');
+  const tampil = (tab) => { x.PK.tab = tab; return x.viewPkl(); };
   const tombol = (v, tab) => ({ imp: new RegExp('data-pkoimp="' + tab + '"').test(v), tpl: new RegExp('pkl-tpl-tab" data-v="' + tab + '"').test(v), xls: new RegExp('pkl-xls-tab" data-v="' + tab + '"').test(v), pdf: new RegExp('pkl-pdf-tab" data-v="' + tab + '"').test(v) });
   const jj = (o) => JSON.stringify(o);
   const semua = { imp: true, tpl: true, xls: true, pdf: true };
@@ -125,7 +124,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   const kol = x.pkRekapData().baris;
   T('layar Rekap PKL: kolom awal NIS, Nama, Kelas, Tempat dan siswa belum ditempatkan tampil', hRek.includes('id="pk-rekapsiswa"') && kol.length === 5 && kol.some((b) => b.nis === '2603.0395' && b.nama === 'Eka' && b.kelas === 'XII' && b.tempat === '-'));
   const hr = x.pkAbsenData().harian;
-  T('layar Absensi harian: daftar hadir kelas utuh (Ani Hadir, Budi Izin, Eka Belum absen)', hAbs.includes('id="pk-tababsen"') && hr.some((r) => r.nama === 'Ani' && r.tempat === 'PT Maju Motor' && r.status === 'Hadir') && hr.some((r) => r.status === 'Izin') && hr.some((r) => r.nama === 'Eka' && r.status === 'Belum absen'));
+  T('layar Absensi harian: daftar hadir kelas utuh (Ani Hadir, Budi Izin, Eka Belum absen)', hAbs.includes('id="pk-absen"') && hr.some((r) => r.nama === 'Ani' && r.tempat === 'PT Maju Motor' && r.status === 'Hadir') && hr.some((r) => r.status === 'Izin') && hr.some((r) => r.nama === 'Eka' && r.status === 'Belum absen'));
   b = await siap({}, (d) => { d.jurnal = Array.from({ length: 70 }, (_, i) => base({ id: 'jj' + i, sid: 's1', tanggal: '2026-10-' + String(1 + (i % 28)).padStart(2, '0'), uraian: 'u' + i, tempatId: 't1' })); }); x = b.ctx; b.klik('pkl-xls-tab', { v: 'jurnal' });
   T('Jurnal: semua 70 baris diekspor (layar hanya 60)', sheet(b.log.files[0], 'Jurnal').length === 71);
   b = await siap({ peran: 'admin' }); x = b.ctx; b.klik('pkl-xls-tab', { v: 'jurnal' }); w = sheet(b.log.files[0], 'Jurnal');
@@ -298,7 +297,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   }
   T('nama global pkl-io.js dan pkl-pdf.js (pko*, pkp*, PKO*) tidak bentrok', nama.length > 40 && bentrok.length === 0, bentrok);
   const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'));
-  T('pkl.js memanggil pkoBar/pkxBar hanya bila ada (tetap jalan tanpa modul tambahan)', ['tugas', 'rekap'].every((t) => srcPkl.includes("typeof pkoBar==='function'?pkoBar('" + t + "')")) && srcPkl.includes("typeof pkxBar==='function'") && srcPkl.includes("typeof pkoTombol==='function'"));
+  T('pkl.js memanggil pkoTombol/pkxTombol hanya bila ada (tetap jalan tanpa modul tambahan)', srcPkl.includes("typeof pkoTombol==='function'") && srcPkl.includes("typeof pkxTombol==='function'?pkxTombol():[]"));
   console.log('Rekap per siswa: guru biasa hanya siswa bimbingan, admin semua');
   const namaRekap = (b2) => b2.ctx.pkRekapBaris().map((r) => r.nama);
   b = await siap({ peran: 'guru' }); x = b.ctx;

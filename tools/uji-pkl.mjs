@@ -1,6 +1,7 @@
 /* Uji menu PKL (js/pkl.js): node tools/uji-pkl.mjs
    Mencakup: hitungan (jarak, hari kerja, rekap, nilai), absen selfie siswa (validasi, duplikat, lokasi), penempatan (kuota, ganda),
    tempat, nilai, jurnal, kelengkapan, mode Appwrite (koleksi, payload, kueri siswa), Kepala Sekolah hanya melihat, appwrite.json, menu. */
+import { pasangBingkai } from './bingkai-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
@@ -36,6 +37,7 @@ function boot(opt = {}) {
   vm.createContext(ctx);
   vm.runInContext(baca('js/akun-contoh.js') + '\n' + baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
+  pasangBingkai(ctx);
   return { ctx, log, hs, store, dbDocs, klik };
 }
 const tempat = (o = {}) => ({ id: 't1', nama: 'PT Maju Motor', alamat: 'Jl. Soekarno-Hatta 1', kota: 'Bandung', instruktur: 'Pak Dedi', instrTelp: '0812', kuota: 2, lat: -6.9175, lng: 107.6191, radius: 200, pks: '012/PKS', pksSelesai: '2027-12-31', sekolah: 'MEDINA', dibuatOleh: 'g1', r: 1, d: 0, ...o });

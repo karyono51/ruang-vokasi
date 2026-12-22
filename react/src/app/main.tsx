@@ -18,6 +18,7 @@ import Setelan, { type DataSetelan } from '../features/pkl/Setelan';
 import TabJurnal, { type DataTabJurnal } from '../features/pkl/TabJurnal';
 import TabPeta, { type DataTabPeta } from '../features/pkl/TabPeta';
 import { TabCek, TabKunjungan, TabNilai, type DataTabCek, type DataTabKunjungan, type DataTabNilai } from '../features/pkl/TabDaftar';
+import { TabRekap, TabTempat, TabTugas, type DataTabRekap, type DataTabTempat, type DataTabTugas } from '../features/pkl/TabUtama';
 import TabAbsen, { type DataTabAbsen } from '../features/pkl/TabAbsen';
 import Koreksi, { type DataKoreksi } from '../features/pkl/Koreksi';
 import Beranda, { type DataBeranda } from '../features/pkl/Beranda';
@@ -54,6 +55,9 @@ document.head.appendChild(style);
   tabkunjungan: (el: Element, d: DataTabKunjungan) => pasang(el, <TabKunjungan {...d} />),
   tabnilai: (el: Element, d: DataTabNilai) => pasang(el, <TabNilai {...d} />),
   tabcek: (el: Element, d: DataTabCek) => pasang(el, <TabCek {...d} />),
+  tabtempat: (el: Element, d: DataTabTempat) => pasang(el, <TabTempat {...d} />),
+  tabtugas: (el: Element, d: DataTabTugas) => pasang(el, <TabTugas {...d} />),
+  tabrekap: (el: Element, d: DataTabRekap) => pasang(el, <TabRekap {...d} />),
   tababsen: (el: Element, d: DataTabAbsen) => pasang(el, <TabAbsen {...d} />),
   koreksi: (el: Element, d: DataKoreksi) => pasang(el, <Koreksi {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),

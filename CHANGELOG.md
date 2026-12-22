@@ -1,3 +1,11 @@
+## 22 Des 2026 (15): Menu React-TS diperbarui
+- Angka baris per modul dihitung ulang, ditambah kartu Rincian PKL dan langkah berikutnya.
+
+## 22 Des 2026 (14): Tab Tempat, Penempatan, Rekap PKL ke React
+- Bingkai ketiga tab digambar React (`TabUtama.tsx`). Logika dan data tetap JS. Data, ID, dan izin tidak berubah.
+- `pkoBar`, `pkTambah`, `pkxBar`, `pkKoordBanner` (pembuat HTML yang tidak dipakai lagi) dihapus.
+- Uji PKL di Node memakai `tools/bingkai-pkl.mjs` untuk mengisi slot React.
+
 ## 22 Des 2026 (13): Tab Monitoring, Nilai, Kelengkapan PKL ke React
 - Bingkai ketiga tab digambar React (`TabDaftar.tsx`). Logika dan data tetap JS. Data, ID, dan izin tidak berubah.
 

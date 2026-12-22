@@ -2,6 +2,7 @@
    SheetJS tidak dimuat di node, jadi XLSX diganti tiruan kecil (read, sheet_to_json, aoa_to_sheet, writeFile, SSF.parse_date_code).
    Yang diuji: penguraian baris dan pesan galat, pencocokan tempat yang ada, sel kosong tidak menghapus, pratinjau lalu terapkan,
    mode lokal dan Appwrite, peran (Guru/Admin impor, Kepsek hanya ekspor), ekspor lalu impor ulang tanpa perubahan, template, batas, pemuatan skrip. */
+import { pasangBingkai } from './bingkai-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
@@ -51,6 +52,7 @@ function boot(opt = {}) {
   vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n' + baca('js/pkl-xls.js') + '\n;this.PK=PK;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkximp: '' }, files: [f], value: 'x' } }));
+  pasangBingkai(ctx);
   return { ctx, log, hs, store, dbDocs, klik, ubah };
 }
 const tempat = (o = {}) => ({ id: 't1', nama: 'PT Maju Motor', bidang: 'Bengkel', alamat: 'Jl. Soekarno-Hatta 1', kota: 'Bandung', negeri: 'dalam', telp: '022111', instruktur: 'Pak Dedi', instrTelp: '0812', kuota: 2, jam: '08.00-16.00', pks: '012/PKS', pksSelesai: '2027-12-31', lat: -6.9175, lng: 107.6191, radius: 200, sekolah: 'MEDINA', dibuatOleh: 'g1', r: 1, d: 0, ts: 1, ...o });
@@ -222,6 +224,6 @@ async function siap(opt = {}, data = []) {
     const t = baca('js/' + fl); nama.forEach((n) => { if (new RegExp('(?:^|[;\\n])\\s*(?:async\\s+)?(?:function|var|let|const)\\s+' + n + '\\b').test(t)) bentrok.push(fl + ':' + n); });
   }
   T('nama global pkl-xls.js (pkx*, PKX*) tidak bentrok dengan berkas lain', nama.length > 20 && bentrok.length === 0, bentrok);
-  T('pkl.js hanya memanggil pkxBar bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxBar==='function'\?pkxBar\(\):''/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'))));
+  T('pkl.js hanya memanggil pkxTombol bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxTombol==='function'\?pkxTombol\(\):\[\]/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'))));
   console.log(`\nUji PKL Excel: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);
 })();

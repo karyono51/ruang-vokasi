@@ -40,7 +40,7 @@ assert.strictEqual(T.t2.lat, -6.9, 'peran lihat tidak bisa mengubah'); c.isLihat
 // saringan, banner, penanda
 assert.match(src, /tempat:\['kota','bidang','pks','monitor','koord'\]/);
 assert.match(src, /if\(a==='koord'\)return pkTempatBerkoordinat\(o\)\?'ada':'belum'/);
-assert.match(src, /data-act="pkl-koord-belum"/); assert.match(src, /a==='pkl-koord-simpan'\)pkKoordSimpan\(v\)/);
+assert.match(fs.readFileSync(new URL('../react/src/features/pkl/TabUtama.tsx', import.meta.url), 'utf8'), /data-act="pkl-koord-belum"/); assert.match(src, /a==='pkl-koord-simpan'\)pkKoordSimpan\(v\)/);
 assert.match(src, /dataset\.pkkoord\)\{\(PK\.kq=PK\.kq\|\|\{\}\)\[t\.dataset\.pkkoord\]=t\.value;return\}/, 'ketikan disimpan agar tidak hilang saat render ulang');
 // saringan jurnal "Belum diberi catatan" mengikuti catatan guru
 assert.match(src, /if\(a==='verif'\)return \(o\.verif\|\|o\.cat\)\?'sudah':'belum'/);

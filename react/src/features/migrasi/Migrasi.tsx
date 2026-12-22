@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ATURAN, BARIS, BERIKUT, MODUL, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, type Status } from './data';
+import { ATURAN, BARIS, BERIKUT, MODUL, PKL_SELESAI, PKL_SISA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, type Status } from './data';
 
 const angka = (n: number) => n.toLocaleString('id-ID');
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
@@ -22,6 +22,12 @@ function Progres() {
     <Kartu judul={`Porsi TypeScript: ${total}%`}>
       <Bilah nilai={total} label="Porsi TypeScript" />
       <div className="note">{angka(BARIS.ts)} baris TS/TSX dan {angka(BARIS.js)} baris JavaScript, per {TANGGAL}. Ini jumlah baris, bukan persentase fitur selesai.</div>
+    </Kartu>
+    <Kartu judul="Rincian PKL">
+      <div className="note">Tab staf yang tampilannya sudah React-TS ({PKL_SELESAI.length}):</div>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>{PKL_SELESAI.map(x => <Pill key={x} nada="ok">{'✓ ' + x}</Pill>)}</div>
+      <div className="note">Masih JavaScript:</div>
+      <ul className="note">{PKL_SISA.map(x => <li key={x}>{x}</li>)}</ul>
     </Kartu>
     <Pilihan label="Saring status" isi={['Semua', 'Sebagian', 'Belum'] as const} aktif={saring} pilih={setSaring} />
     {MODUL.filter(x => saring === 'Semua' || x.status === saring).map(x => (

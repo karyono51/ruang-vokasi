@@ -409,7 +409,7 @@ async function pkoImpor(tab,file){
 }
 
 /* ---------- Tombol dan peristiwa ---------- */
-/* daftar tombol per tab: satu aturan untuk bingkai HTML (pkoBar) dan bingkai React */
+/* daftar tombol ekspor/impor per tab (digambar React: Bingkai.tsx) */
 function pkoTombol(tab){
  var A=PKO_AKSI[tab]||[],lihat=pkoKepsek(),t=[];
  if(tab==='tugas'&&!pkBolehTempatkan())lihat=true;
@@ -418,10 +418,6 @@ function pkoTombol(tab){
  if(A.indexOf('xls')>-1)t.push({act:'pkl-xls-tab',v:tab,label:tab==='rekap'?'Excel tabel ini':'Ekspor Excel'});
  if(A.indexOf('pdf')>-1)t.push({act:'pkl-pdf-tab',v:tab,label:PKO_PDFLABEL[tab]});
  return t;
-}
-function pkoBar(tab){
- var h=pkoTombol(tab).map(function(x){return x.impor?'<label class="btn small" style="cursor:pointer">'+x.label+'<input type="file" accept=".xlsx,.xls,.csv" data-pkoimp="'+x.v+'" hidden></label>':'<button type="button" class="btn small" data-act="'+x.act+'" data-v="'+x.v+'">'+x.label+'</button>'}).join('');
- return h?'<div class="row" style="gap:6px;flex-wrap:wrap">'+h+'</div>':'';
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;

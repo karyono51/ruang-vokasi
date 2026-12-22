@@ -829,7 +829,6 @@ function pkTabs(){return PK_TABS.concat(actRole()==='admin'?[['setelan','Pengatu
 function pkIkon(k,n){return typeof svg==='function'?svg(PK_IKON[k],n):''}
 function pkMenuData(){return {tab:PK.tab,daftar:pkTabs().map(function(x){return {k:x[0],l:x[1],ikon:pkIkon(x[0],16)}})}}
 /* tab aktif digeser ke tengah setelah layar digambar ulang */
-function pkTambah(k,label){return '<div class="row"><button type="button" class="btn small primary" data-act="pkl-new" data-k="'+k+'">+ '+esc(label)+'</button></div>'}
 function pkAksi(k,id){return '<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="pkl-edit" data-k="'+k+'" data-v="'+esc(id)+'">Ubah</button><button type="button" class="btn small danger" data-act="pkl-del" data-k="'+k+'" data-v="'+esc(id)+'">Hapus</button></div>'}
 function pkRingkasData(){
  var t=pkToday(),T=pkListSaya('tempat'),G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),A=pkListSaya('absen').filter(function(x){return x.tanggal===t&&x.tipe==='masuk'&&!x.uji}),
@@ -875,10 +874,9 @@ function pkListSaya(k){
  if(k==='info')return L.filter(function(x){return x.dari===id});
  return L;
 }
-function pkKoordBanner(L){
- var n=L.filter(function(t){return !pkTempatBerkoordinat(t)}).length;if(!n||isLihat())return '';
- var f=(PK.flt.tempat||{}).koord==='belum';
- return '<div class="note"><b>'+n+' dari '+L.length+' tempat belum berkoordinat.</b> Absen di tempat itu tidak bisa dicek lokasinya. '+(f?'':'<button type="button" class="btn small" data-act="pkl-koord-belum">Tampilkan yang belum</button>')+'</div>';
+function pkKoordData(L){
+ var n=L.filter(function(t){return !pkTempatBerkoordinat(t)}).length;if(!n||isLihat())return null;
+ return {jumlah:n,total:L.length,saringAktif:(PK.flt.tempat||{}).koord==='belum'};
 }
 function pkTempatData(){
  var L=PK._tempat||{T:[],kosong:''};
@@ -891,10 +889,12 @@ function pkTempatData(){
    koord:!!(t.lat&&t.lng),bolehIsi:!isLihat(),isi:(PK.kq&&PK.kq[t.id])||'',surat:!!t.pksFile,aksi:pkAksi('tempat',t.id)};
  })};
 }
-function pkTabTempat(){
+function pkTabTempat(){return pkReact('tabtempat','pk-tabtempat',pkTabTempatData())}
+function pkTabTempatData(){
  var sy=pkTempatSaya(),T0=(sy||pkList('tempat')).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}),Z=pkSaring('tempat',T0),T=Z.list;
  PK._tempat={T:T,kosong:T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':(sy?'Anda belum membimbing bengkel mana pun.':'Belum ada tempat PKL.')};
- return '<div class="card"><b>'+(sy?'Bengkel bimbingan saya':'Daftar tempat PKL')+' ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+(sy?'<div class="note">Hanya bengkel tempat siswa bimbingan Anda.</div>':'')+pkTambah('tempat','Tempat PKL baru')+(typeof pkxBar==='function'?pkxBar():'')+pkKoordBanner(T0)+Z.bar+pkReact('tempat','pk-tempat')+'</div>';
+ return {judul:(sy?'Bengkel bimbingan saya':'Daftar tempat PKL')+' ('+T.length+(Z.aktif?' dari '+T0.length:'')+')',bimbingan:!!sy,
+  tombol:typeof pkxTombol==='function'?pkxTombol():[],koord:pkKoordData(T0),saring:pkKotakSaring('tempat',Z,T0.length),daftar:pkTempatData()};
 }
 function pkTugasData(){
  var L=PK._tugas||{G:[],kosong:''};
@@ -903,12 +903,13 @@ function pkTugasData(){
    periode:pkPeriodeTeks(g)+(g.mulai&&g.mulai>pkToday()?' (belum mulai)':''),status:g.status||'aktif',aksi:pkBolehTempatkan()?pkAksi('tugas',g.id):''};
  })};
 }
-function pkTabTugas(){
+function pkTabTugas(){return pkReact('tabtugas','pk-tabtugas',pkTabTugasData())}
+function pkTabTugasData(){
  var G0=pkListSaya('tugas').sort(function(a,b){return pkTempatNama(a.tempatId).localeCompare(pkTempatNama(b.tempatId),'id')||pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('tugas',G0),G=Z.list,bel=pkHanyaBimbingan()?[]:pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)});
  PK._tugas={G:G,kosong:G0.length?'Tidak ada penempatan yang cocok dengan saringan.':'Belum ada penempatan.'};
- return '<div class="card"><b>Penempatan siswa ('+G.length+(Z.aktif?' dari '+G0.length:'')+')</b>'+(pkBolehTempatkan()?pkTambah('tugas','Penempatan baru')+pkReact('tempatkan','pk-cepat'):'<div class="note">Penempatan diatur oleh Admin atau Wakasek Hubin.</div>')+(typeof pkoBar==='function'?pkoBar('tugas'):'')+Z.bar+
-  (bel.length?'<details><summary class="note">'+bel.length+' siswa belum ditempatkan</summary><div class="note">'+bel.map(function(u){return esc(u.nama)+(u.kelas?' ('+esc(u.kelas)+')':'')}).join(', ')+'</div></details>':'')+
-  pkReact('tugas','pk-tugas')+'</div>';
+ return {judul:'Penempatan siswa ('+G.length+(Z.aktif?' dari '+G0.length:'')+')',cepat:pkBolehTempatkan()?pkCepatData():null,
+  tombol:pkTombolEkspor('tugas'),saring:pkKotakSaring('tugas',Z,G0.length),
+  belum:bel.length?{jumlah:bel.length,nama:bel.map(function(u){return u.nama+(u.kelas?' ('+u.kelas+')':'')}).join(', ')}:null,daftar:pkTugasData()};
 }
 /* Daftar hadir satu kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
 function pkAbsenData(){
@@ -1040,12 +1041,13 @@ function pkRekapData(){
  return {baris:(PK._rekap||[]).map(function(x){return {sid:x.g.sid,nis:String(x.nis||'-'),nama:x.nama||'',kelas:x.kelas||'',tempat:x.g.stub?'-':pkTempatNama(x.g.tempatId),stub:!!x.g.stub,
   angka:[x.r.hadir,x.r.izin,x.r.sakit,x.r.alpa,x.r.luar,x.jurnal,x.cek+'/'+PK_CEK.length,x.nilai==null?'-':x.nilai]}})};
 }
-function pkTabRekap(){
+function pkTabRekap(){return pkReact('tabrekap','pk-tabrekap',pkTabRekapData())}
+function pkTabRekapData(){
  var R0=pkRekapBaris(),Z=pkSaring('rekap',R0,function(x){return x.g}),R=Z.list;
  PK._rekap=R;
- return '<div class="card"><b>Kehadiran bulanan</b>'+pkReact('rekap','pk-bulanan')+'</div><div class="card"><b>Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':'')+'</b><div class="row"><button type="button" class="btn small primary" data-act="pkl-xls">Unduh Excel</button></div>'+(typeof pkoBar==='function'?pkoBar('rekap'):'')+Z.bar+
-  '<div class="note">'+(pkHanyaBimbingan()?'Hanya siswa bimbingan Anda yang tampil, urut NIS.':'Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS.')+' Tanpa keterangan = hari kerja bengkel sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).</div>'+
-  pkReact('rekapsiswa','pk-rekapsiswa')+'</div>';
+ return {judul:'Rekap PKL per siswa'+(Z.aktif?' ('+R.length+' dari '+R0.length+')':''),
+  catatan:(pkHanyaBimbingan()?'Hanya siswa bimbingan Anda yang tampil, urut NIS.':'Seluruh siswa kelas tampil, termasuk yang belum ditempatkan (Tempat "-"), urut NIS.')+' Tanpa keterangan = hari kerja bengkel sejak mulai PKL dikurangi hadir, izin, dan sakit (perkiraan; hari libur belum dikurangi).',
+  tombol:pkTombolEkspor('rekap'),saring:pkKotakSaring('rekap',Z,R0.length),bulanan:pkBulananData(),daftar:pkRekapData()};
 }
 function pkXls(){
  if(typeof XLSX==='undefined'){toast('Pustaka Excel belum termuat.');return}
