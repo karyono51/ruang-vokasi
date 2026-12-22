@@ -1,3 +1,7 @@
+## 22 Des 2026 (24): aturan Excel Tempat PKL ke TypeScript
+- Daftar kolom, pembacaan sel, penguraian baris impor, serta isi ekspor, template, dan petunjuk Tempat PKL pindah ke `react/src/features/pkl/tempatXls.ts` (ikut `js/pkl-inti.js`). Membaca/menulis berkas dan menyimpan tetap JS. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-xls-ts.mjs` (20.000 keadaan) dan `tempatXls.test.ts`. Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 22 Des 2026 (23): isi tabel ekspor PKL ke TypeScript
 - Isi Ekspor Excel dan Cetak PDF tiap tab (`pkoTabel`) pindah ke `react/src/features/pkl/ekspor.ts` (ikut `js/pkl-inti.js`). Menggambar PDF, menulis berkas, template, impor, dan Excel Tempat PKL tetap JS. Hasil, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-ekspor.mjs` (3.000 keadaan) dan `ekspor.test.ts`. Menu React-TS diperbarui. Belum dicoba di HP.

@@ -1,0 +1,156 @@
+/* Salinan beku aturan Excel Tempat PKL (js/pkl-xls.js, 22 Des 2026) untuk uji pembanding. Jangan diubah. */
+var PKX_MAKS=500,PKX_TEKS=1000;
+/* k = kunci data (sama dengan pkSchema('tempat')), h = judul kolom di Excel, a = nama lain yang dikenali, ml = boleh beberapa baris */
+var PKX_KOL=[
+ {k:'nama',h:'Nama dunia kerja',a:['nama','namatempat','namatempatpkl','tempatpkl','namaperusahaan','perusahaan','dudi','mitra']},
+ {k:'bidang',h:'Bidang usaha',a:['bidang','bidangusahakompetensi','bidangusahakompetensiyangdilatih']},
+ {k:'alamat',h:'Alamat',a:[],ml:1},
+ {k:'kota',h:'Kota/kabupaten',a:['kota','kabupaten']},
+ {k:'negeri',h:'Lokasi',a:['negeri','dalamluarnegeri']},
+ {k:'telp',h:'Telepon/WA',a:['telepon','telp','wa','hp','nohp','notelepon']},
+ {k:'pimpinan',h:'Pimpinan/HRD',a:['pimpinan','hrd']},
+ {k:'instruktur',h:'Instruktur',a:['pembimbingduniakerja','instrukturpembimbingduniakerja']},
+ {k:'instrTelp',h:'Kontak instruktur',a:['telpinstruktur','teleponinstruktur','hpinstruktur']},
+ {k:'kuota',h:'Kuota',a:['kuotasiswa']},
+ {k:'jam',h:'Jam kerja',a:['jam']},
+ {k:'pks',h:'No. PKS sekolah',a:['pkssekolah','noperjanjiansekolah']},
+ {k:'pksMitra',h:'No. PKS mitra',a:['pksmitra','noperjanjianmitra']},
+ {k:'pksMulai',h:'PKS mulai',a:['berlakumulai','perjanjianberlakumulai']},
+ {k:'pksSelesai',h:'PKS selesai',a:['berlakusampai','perjanjianberlakusampai']},
+ {k:'fasilitas',h:'Fasilitas',a:['fasilitasinsentif'],ml:1},
+ {k:'lat',h:'Lintang',a:['lat','latitude']},
+ {k:'lng',h:'Bujur',a:['lng','long','lon','longitude']},
+ {k:'radius',h:'Radius (m)',a:['radiusabsen','radiusabsenm']},
+ {k:'cat',h:'Catatan',a:['keterangan'],ml:1},
+ {k:'hari',h:'Hari kerja',a:['hari','harikerjabengkel']},
+ {k:'libur',h:'Libur bengkel',a:['libur','tanggalliburbengkel'],ml:1}
+];
+/* Kolom informasi: ikut di berkas ekspor, diabaikan saat impor */
+var PKX_INFO=['Siswa aktif','Status PKS','Monitoring terakhir'];
+function pkxHdr(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'')}
+var PKX_MAP={};
+PKX_KOL.forEach(function(c){[pkxHdr(c.h)].concat(c.a,[c.k.toLowerCase()]).forEach(function(a){if(!PKX_MAP[a])PKX_MAP[a]=c})});
+function pkxNorm(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function pkxKey(n,k){return pkxNorm(n)+'|'+pkxNorm(k)}
+function pkxKosong(v){return v===''||v==null||(typeof v==='string'&&!v.trim())}
+
+/* ---------- Pembacaan nilai sel ---------- */
+function pkxTeks(v,ml){
+ if(v==null)return '';
+ var s=typeof v==='number'?(isFinite(v)?String(v):''):String(v);
+ s=s.replace(/\r\n?/g,'\n').trim();
+ return ml?s.replace(/[ \t]+\n/g,'\n'):s.replace(/\s*\n\s*/g,' ').replace(/\s{2,}/g,' ');
+}
+function pkxAngka(v){
+ if(typeof v==='number')return isFinite(v)?v:null;
+ var s=String(v==null?'':v).replace(/\s/g,'').replace(',','.');
+ return /^-?\d+(\.\d+)?$/.test(s)?+s:null;
+}
+function pkxP2(n){return (n<10?'0':'')+n}
+/* Tanggal: sel tanggal Excel (angka seri), yyyy-mm-dd, atau dd/mm/yyyy (hari lebih dulu). '' bila kosong, null bila tidak terbaca. */
+function pkxTgl(v){
+ if(pkxKosong(v))return '';
+ var y,m,d,t;
+ if(typeof v==='number'){
+  if(!(v>=20000&&v<80000)||!(window.XLSX&&XLSX.SSF&&XLSX.SSF.parse_date_code))return null;
+  var p=XLSX.SSF.parse_date_code(v);if(!p)return null;y=p.y;m=p.m;d=p.d;
+ }else{
+  var s=String(v).trim(),a=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/),b=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2}|\d{4})$/);
+  if(a){y=+a[1];m=+a[2];d=+a[3]}
+  else if(b){d=+b[1];m=+b[2];y=+b[3];if(b[3].length===2)y+=2000}
+  else return null;
+ }
+ t=new Date(Date.UTC(y,m-1,d));
+ if(y<1990||y>2100||t.getUTCFullYear()!==y||t.getUTCMonth()!==m-1||t.getUTCDate()!==d)return null;
+ return y+'-'+pkxP2(m)+'-'+pkxP2(d);
+}
+
+/* ---------- Penguraian baris (murni, tanpa pustaka Excel kecuali pembacaan tanggal seri) ----------
+   raw: larik objek dari sheet_to_json (judul kolom → nilai). ada: tempat yang sudah tersimpan.
+   Hasil: {ok:[{line,baru,rec,p}], err:[{line,msg}], same, contoh}. line = nomor baris di Excel (judul = baris 1). */
+function pkxParse(raw,ada){
+ var ok=[],err=[],seen={},same=0,contoh=0,byKey={},byNama={};
+ (ada||[]).forEach(function(t){var k=pkxKey(t.nama,t.kota);if(!byKey[k])byKey[k]=t;var n=pkxNorm(t.nama);(byNama[n]=byNama[n]||[]).push(t)});
+ raw.forEach(function(r0,i){
+  var line=i+2,r={},any=false;
+  Object.keys(r0).forEach(function(h){
+   var c=PKX_MAP[pkxHdr(h)];if(!c)return;
+   var v=r0[h];if(pkxKosong(v))return;
+   any=true;if(pkxKosong(r[c.k]))r[c.k]=v;
+  });
+  if(!any)return;
+  function bad(m){err.push({line:line,msg:m})}
+  var nama=pkxTeks(r.nama,false);
+  if(!nama)return bad('Nama dunia kerja kosong');
+  if(/^\(contoh\)/i.test(nama)){contoh++;return}
+  if(nama.length>200)return bad('Nama dunia kerja terlalu panjang (maksimal 200 karakter)');
+  var p={nama:nama},gagal='';
+  PKX_KOL.forEach(function(c){
+   if(gagal||c.k==='nama')return;
+   var v=r[c.k];if(pkxKosong(v))return;
+   var n,s;
+   if(c.k==='negeri'){
+    s=pkxTeks(v).toLowerCase();
+    if(/luar/.test(s))p.negeri='luar';else if(/dalam/.test(s))p.negeri='dalam';else gagal='Lokasi harus "Dalam negeri" atau "Luar negeri": '+pkxTeks(v);
+   }else if(c.k==='hari'){
+    s=pkxNorm(v);var h=PK_HARI.filter(function(x){return x[0]===s||pkxNorm(x[1])===s})[0];
+    if(h)p.hari=h[0];else gagal='Hari kerja tidak dikenali: '+pkxTeks(v);
+   }else if(c.k==='kuota'){
+    n=pkxAngka(v);
+    if(n==null||n<0||n>1000||n!==Math.floor(n))gagal='Kuota harus bilangan bulat 0 sampai 1000: '+pkxTeks(v);else p.kuota=n;
+   }else if(c.k==='lat'||c.k==='lng'){
+    var mx=c.k==='lat'?90:180;n=pkxAngka(v);
+    if(n==null||Math.abs(n)>mx)gagal=c.h+' harus angka antara -'+mx+' dan '+mx+': '+pkxTeks(v);else p[c.k]=n;
+   }else if(c.k==='radius'){
+    n=pkxAngka(v);
+    if(n==null||n<=0||n>50000)gagal='Radius harus angka lebih dari 0 (meter): '+pkxTeks(v);else p.radius=Math.round(n);
+   }else if(c.k==='pksMulai'||c.k==='pksSelesai'){
+    s=pkxTgl(v);
+    if(s===null)gagal='Tanggal "'+c.h+'" tidak terbaca (tulis yyyy-mm-dd atau dd/mm/yyyy): '+pkxTeks(v);else p[c.k]=s;
+   }else{
+    s=pkxTeks(v,c.ml);
+    if(s.length>PKX_TEKS)gagal='Kolom "'+c.h+'" terlalu panjang (maksimal '+PKX_TEKS+' karakter)';else p[c.k]=s;
+   }
+  });
+  if(gagal)return bad(gagal);
+  if(p.pksMulai&&p.pksSelesai&&p.pksSelesai<p.pksMulai)return bad('PKS selesai lebih awal dari PKS mulai');
+  var key=pkxKey(nama,p.kota||'');
+  if(seen[key])return bad('Duplikat di dalam berkas (sama dengan baris '+seen[key]+'): '+nama);
+  seen[key]=line;
+  var ex=byKey[key]||null;
+  if(!ex&&!p.kota){var L=byNama[pkxNorm(nama)]||[];if(L.length===1)ex=L[0]}
+  if(!ex)return ok.push({line:line,baru:true,rec:null,p:p});
+  var beda=Object.keys(p).filter(function(k){
+   var cur=ex[k];if(k==='negeri'&&!cur)cur='dalam';if(k==='radius'&&!cur)cur=200;if(k==='hari'&&!cur)cur='12345';
+   return String(cur==null?'':cur)!==String(p[k]);
+  });
+  if(!beda.length)return same++;
+  ok.push({line:line,baru:false,rec:ex,p:p});
+ });
+ return {ok:ok,err:err,same:same,contoh:contoh};
+}
+/* ---------- Ekspor dan template ---------- */
+function pkxJudul(){return PKX_KOL.map(function(c){return c.h})}
+function pkxBaris(t){
+ return PKX_KOL.map(function(c){
+  var v=t[c.k];
+  if(c.k==='negeri')return v==='luar'?'Luar negeri':'Dalam negeri';
+  if(c.k==='hari')return (PK_HARI.filter(function(x){return x[0]===(v||'12345')})[0]||PK_HARI[0])[1];
+  return v==null?'':v;
+ });
+}
+function pkxPetunjuk(){
+ return [['Kolom','Aturan'],
+  ['Nama dunia kerja','Wajib. Nama + Kota yang sama dengan data yang sudah ada memperbarui tempat itu; selain itu ditambahkan sebagai tempat baru.'],
+  ['Lokasi','Dalam negeri atau Luar negeri. Kosong pada tempat baru = Dalam negeri.'],
+  ['Kuota','Bilangan bulat. Kosong atau 0 = tanpa batas kuota.'],
+  ['PKS mulai, PKS selesai','Tanggal: yyyy-mm-dd (2027-06-30), dd/mm/yyyy (30/06/2027), atau sel tanggal Excel.'],
+  ['Lintang, Bujur','Angka desimal, mis. -6.9175 dan 107.6191 (koma desimal juga diterima). Dipakai untuk cek lokasi absen siswa.'],
+  ['Radius (m)','Toleransi jarak absen dalam meter. Kosong pada tempat baru = 200.'],
+  ['Telepon/WA, Kontak instruktur','Format kolom sebagai Teks agar angka 0 di depan tidak hilang.'],
+  ['Sel kosong','Tidak menghapus isi yang sudah ada pada tempat yang diperbarui.'],
+  ['Kolom informasi','Siswa aktif, Status PKS, dan Monitoring terakhir hanya ada di berkas ekspor dan diabaikan saat impor.'],
+  ['Baris contoh','Baris yang namanya diawali (CONTOH) dilewati otomatis. Hapus atau ganti dengan data Anda.'],
+  ['Batas','Maksimal '+PKX_MAKS+' baris per impor. Impor hanya untuk Guru dan Admin; sebelum diterapkan ada pratinjau jumlah baru, diperbarui, dan ditolak.']];
+}
+function pkxLebar(extra){return PKX_KOL.map(function(c){return {wch:{nama:32,alamat:34,fasilitas:30,cat:26,bidang:26,instruktur:20,pimpinan:20}[c.k]||16}}).concat(extra?[{wch:12},{wch:20},{wch:18}]:[])}
