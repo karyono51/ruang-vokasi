@@ -15,11 +15,12 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 30: hitungan evaluasi mingguan (harian dan PKL) ke TypeScript. Belum diuji di HP.',
-  'Versi 29: hitungan minggu jurnal PKL (Senin, nomor minggu, daftar minggu, rekap hadir) ke TypeScript. Belum diuji di HP.',
+  'Versi 31: versi 25 sampai 30 sudah diuji di HP dan aman. Workflow bangun bundel kini menjalankan lint dan Vitest.',
+  'Versi 30: hitungan evaluasi mingguan (harian dan PKL) ke TypeScript. Sudah diuji di HP.',
+  'Versi 29: hitungan minggu jurnal PKL (Senin, nomor minggu, daftar minggu, rekap hadir) ke TypeScript. Sudah diuji di HP.',
   'Versi 28: catatan progres diperbarui. LKPD E5 (Analisa, baris Lembar Kerja, kartu tersaring) dan peran bertipe sudah React-TS.',
-  'Versi 27: aturan impor Penempatan (kuota, satu penempatan aktif, pindah tempat) ke TypeScript. Belum diuji di HP.',
-  'Versi 26: aturan impor Monitoring, Nilai, dan Kelengkapan PKL ke TypeScript. Belum diuji di HP.',
+  'Versi 27: aturan impor Penempatan (kuota, satu penempatan aktif, pindah tempat) ke TypeScript. Sudah diuji di HP.',
+  'Versi 26: aturan impor Monitoring, Nilai, dan Kelengkapan PKL ke TypeScript. Sudah diuji di HP.',
   'Versi 25: PDF jurnal minggu terpilih mengikuti pilihan Baris tabel; aturan barisnya di TypeScript. Kota tanda tangan mengikuti sekolah (Jatinangor atau Bandung).',
   'Versi 24: aturan Excel Tempat PKL ke TypeScript. Ekspor tab (versi 23) aman saat diuji.',
   'Versi 23: isi tabel ekspor Excel dan PDF PKL ke TypeScript. Kunci nama dan simpan monitoring sudah jalan di HP.',
@@ -30,7 +31,7 @@ export const CATATAN = [
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
 export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Gambar PDF jurnal mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji di HP: impor Penempatan, Monitoring, Nilai, Kelengkapan sampai pratinjau, lalu PDF jurnal 5, 6, 7 baris.', 'Kemudian Bank soal atau CBT.'];
+export const BERIKUT = ['Pindahkan alur simpan PKL (pkl.js) sedikit demi sedikit.', 'Kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

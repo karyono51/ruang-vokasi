@@ -1,3 +1,6 @@
+## 23 Des 2026 (31): lint dan Vitest di workflow bangun bundel
+- `bangun-bundel.yml` menjalankan `npm run lint` dan `npm test` sebelum build; bila gagal, bundel tidak disimpan. Menu React-TS: versi 25-30 ditandai sudah diuji di HP.
+
 ## 23 Des 2026 (30): evaluasi mingguan ke TypeScript
 - Hitungan hadir/sakit/izin/alpa mingguan (harian dan PKL) pindah ke `react/src/features/pkl/evaluasi.ts`. Tampilan, ekspor Excel, arsip, dan hapus tetap JS. Data, ID, dan izin tidak berubah.
 - `tools/uji-pkl-eval-ts.mjs` (4.000 keadaan, Asia/Jakarta dan UTC). `js/pkl-inti.js` ditambah fungsi hasil esbuild; Vitest, lint, dan build Vite belum dijalankan. Belum dicoba di HP.
