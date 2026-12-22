@@ -70,3 +70,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - 22 Des 2026: aturan akses database PKL (kueri, izin dokumen, lewat fungsi server) pindah ke `react/src/features/pkl/repo.ts`, dibuktikan sama dengan JS lama oleh `tools/uji-pkl-repo.mjs` (6.486 keadaan). Belum diuji dengan Appwrite asli. Pustaka xlsx sudah 0.20.3; tersisa keputusan lisensi react-leaflet.
 
 - 22 Des 2026 (22): kunci Nama Lengkap di tabel Absensi harian; progres dicatat di menu React-TS. Deploy v21 berhasil, absen dan jurnal siswa terekam di HP. Simpan nilai/monitoring oleh guru belum dikonfirmasi.
+- 22 Des 2026 (23): isi tabel ekspor Excel/PDF PKL di `react/src/features/pkl/ekspor.ts`, sama dengan JS lama (`tools/uji-pkl-ekspor.mjs`). Kunci nama dan data monitoring terkonfirmasi di HP. Berikutnya (usulan): uji ekspor di HP, lalu Excel Tempat PKL dan jurnal mingguan.

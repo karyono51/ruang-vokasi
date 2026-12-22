@@ -38,3 +38,4 @@ export function perluJurnal(g: Tugas | null | undefined, hari: string, tipeAbsen
 
 export { periksa } from './skema';
 export { repoKueri, repoBuat, repoLewatServer, repoBaru, repoUbah, repoHapus } from './repo';
+export { tabelEkspor } from './ekspor';

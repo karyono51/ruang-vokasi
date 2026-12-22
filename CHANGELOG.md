@@ -1,3 +1,7 @@
+## 22 Des 2026 (23): isi tabel ekspor PKL ke TypeScript
+- Isi Ekspor Excel dan Cetak PDF tiap tab (`pkoTabel`) pindah ke `react/src/features/pkl/ekspor.ts` (ikut `js/pkl-inti.js`). Menggambar PDF, menulis berkas, template, impor, dan Excel Tempat PKL tetap JS. Hasil, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-ekspor.mjs` (3.000 keadaan) dan `ekspor.test.ts`. Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 22 Des 2026 (22): kunci nama siswa
 - Tabel Absensi harian: saat digeser ke samping, yang tetap terlihat kini Nama Lengkap, bukan No.
 - Menu React-TS memuat kartu Catatan progres.
