@@ -14,9 +14,15 @@ export const MODUL: Modul[] = [
   m('Bank soal', 0, 2389), m('CBT', 0, 1092), m('Absen selfie', 0, 1458), m('Halaman publik', 0, 460),
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
+export const CATATAN = [
+  'Versi 22: tabel Absensi harian mengunci Nama Lengkap saat digeser.',
+  'Versi 21: akses database PKL ke TypeScript. Di HP, absen selfie masuk, pulang, dan jurnal siswa sudah berhasil.',
+  'Absen akun contoh hanya tampil di Admin, tidak di Guru.',
+  'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
+];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
 export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Ekspor Excel dan PDF', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Uji simpan absen dan jurnal dengan akun siswa sungguhan.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
+export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Uji kunci nama di HP, lalu simpan nilai atau monitoring sebagai guru dan muat ulang.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

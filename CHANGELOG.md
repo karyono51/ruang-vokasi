@@ -1,3 +1,7 @@
+## 22 Des 2026 (22): kunci nama siswa
+- Tabel Absensi harian: saat digeser ke samping, yang tetap terlihat kini Nama Lengkap, bukan No.
+- Menu React-TS memuat kartu Catatan progres.
+
 ## 22 Des 2026 (21): akses database PKL ke TypeScript
 - Kueri, izin dokumen, dan jalur fungsi server pindah ke `react/src/features/pkl/repo.ts` (ikut `js/pkl-inti.js`); `js/pkl-repo.js` tinggal menyediakan lingkungan. Perilaku, data, ID, dan izin tidak berubah (`tools/uji-pkl-repo.mjs`, 6.486 keadaan).
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ATURAN, BARIS, BERIKUT, MODUL, PKL_SELESAI, PKL_SISA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, type Status } from './data';
+import { ATURAN, BARIS, BERIKUT, CATATAN, MODUL, PKL_SELESAI, PKL_SISA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, type Status } from './data';
 
 const angka = (n: number) => n.toLocaleString('id-ID');
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
@@ -37,6 +37,7 @@ function Progres() {
         {x.sudah && <details><summary className="note">Yang sudah React-TS</summary><div className="note">{x.sudah}</div></details>}
       </Kartu>
     ))}
+    <Kartu judul="Catatan progres"><ul className="note">{CATATAN.map(x => <li key={x}>{x}</li>)}</ul></Kartu>
     <Kartu judul="Langkah berikutnya"><ol className="note">{BERIKUT.map(x => <li key={x}>{x}</li>)}</ol></Kartu>
   </div>;
 }

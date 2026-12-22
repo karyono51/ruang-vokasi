@@ -589,6 +589,11 @@ fieldset.roles .chk:has(input:focus-visible){outline:2px solid var(--accent);out
 .akd-tbl th,.akd-tbl td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .akd-tbl thead th{background:var(--surface,#fff);color:var(--muted);font-weight:600;white-space:nowrap;position:sticky;top:0}
 .akd-tbl td:first-child,.akd-tbl th:first-child{position:sticky;left:0;background:var(--surface,#fff);white-space:nowrap;z-index:1}
+/* absensi harian: yang dikunci saat digeser adalah nama siswa, bukan nomor */
+.akd-kunci-nama th:first-child,.akd-kunci-nama td:first-child{position:static}
+.akd-kunci-nama thead th:first-child{position:sticky}
+.akd-kunci-nama th:nth-child(3),.akd-kunci-nama td:nth-child(3){position:sticky;left:0;z-index:1;background:var(--surface,#fff);min-width:130px;max-width:150px;white-space:normal;box-shadow:1px 0 0 var(--line)}
+.akd-kunci-nama thead th:nth-child(3){z-index:2}
 .akd-tbl .akd-tg td{background:var(--bg,#f4f6f8);position:static;white-space:normal}
 .akd-tbl .akd-ts td{font-weight:600;background:var(--bg,#f4f6f8)}
 .akd-tbl .akd-tj{min-width:220px}

@@ -10,7 +10,7 @@ const nadaStatus = (s: string) => s === 'Hadir' ? 'ok' : NETRAL.includes(s) ? 'p
 
 export default function Absen({ harian, ringkas, catatan, kosong }: DataAbsen) {
   return <>
-    {harian.length > 0 && <div className="akd-twrap"><table className="akd-tbl akd-tbl-l">
+    {harian.length > 0 && <div className="akd-twrap"><table className="akd-tbl akd-tbl-l akd-kunci-nama">
       <thead><tr>{KOLOM.map(k => <th key={k}>{k}</th>)}</tr></thead>
       <tbody>{harian.map(r => (
         <tr key={r.no}><td>{r.no}</td><td>{r.nis}</td><td>{r.nama}</td><td>{r.kelas}</td><td>{r.tempat}</td>
