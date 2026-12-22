@@ -5,7 +5,7 @@
  var M={rekap:['Rekap nilai','rekap'],banksoal:['Bank soal','menu'],cbtonline:['CBT Online','menu'],riwayatlatihan:['Riwayat latihan siswa','rekap'],
   kompetensi:['Rekap kompetensi siswa','rekap'],'nilai-akhir-ukk':['Rekap nilai akhir UKK','rekap'],ruangujian:['Ruang ujian','menu'],
   absensi:['Absensi','absensi'],observasi:['Observasi guru','observasi'],'observasi-siswa':['Observasi LKPD Praktik','observasi'],'observasi-ukk':['Observasi UKK','observasi'],
-  alumni:['Alumni dan Tracer','alumni'],acuan:['Acuan dan aturan','acuan'],akun:['Akun','akun'],hapusnilai:['Hapus nilai','menu'],arsipsemester:['Arsip semester','menu'],logaudit:['Log audit','menu'],cadangan:['Backup','segarkan'],sinkron:['Cek sinkronisasi','segarkan']};
+  alumni:['Alumni dan Tracer','alumni'],acuan:['Acuan dan aturan','acuan'],reactts:['React-TS','acuan'],akun:['Akun','akun'],hapusnilai:['Hapus nilai','menu'],arsipsemester:['Arsip semester','menu'],logaudit:['Log audit','menu'],cadangan:['Backup','segarkan'],sinkron:['Cek sinkronisasi','segarkan']};
  function grup(id){
   var siswa=!isStaff()&&actRole()!=='proktor';
   return menuLabel(menuKelompok(id,siswa),siswa);
@@ -51,4 +51,34 @@
    '<div class="row akd-ctx">'+pil(teks)+(sk?pil(sk.nama,1):'')+(typeof isLihat==='function'&&isLihat()?pil(actRole()==='pengawassek'&&S.tab==='observasi'?'Boleh mengisi supervisi':'Hanya lihat',1):'')+'</div></div>');
  }
  if(typeof render==='function'){var lama=render;render=function(){var r=lama.apply(this,arguments);try{pasang()}catch(e){if(window.console)console.warn('judul-menu',e)}return r}}
+})();
+
+/* Menu "React-TS" (Admin): hanya penghubung. Tampilannya React-TS di react/src/features/migrasi (js/migrasi-react.js, dimuat malas). */
+(function(){
+ var wadah=null;
+ function boleh(){return !!S.user&&actRole()==='admin'}
+ if(NAVTABS.indexOf('reactts')<0)NAVTABS.push('reactts');
+ NAVPERM.reactts='hapus';
+ var lihat=viewKatalog;
+ viewKatalog=function(){
+  if(S.tab==='reactts'&&boleh())return '<div id="migrasi-slot"><p class="note">Memuat…</p></div>';
+  return lihat.apply(this,arguments);
+ };
+ function pasang(){
+  var slot=document.getElementById('migrasi-slot');if(!slot)return;
+  muatMalas('js/migrasi-react.js').then(function(){
+   slot=document.getElementById('migrasi-slot');if(!slot)return;
+   if(!wadah)wadah=document.createElement('div');
+   if(wadah.parentNode!==slot){slot.textContent='';slot.appendChild(wadah)}
+   window.MigrasiReact.render(wadah);
+  },function(e){slot.textContent=e.message});
+ }
+ var gambar=render;
+ render=function(){
+  gambar.apply(this,arguments);
+  if(!S.user||!boleh())return;
+  var sb=document.querySelector('.sbody');
+  if(sb&&!sb.querySelector('[data-v="reactts"]'))sb.insertAdjacentHTML('beforeend','<button type="button" class="srow" data-act="menu" data-v="reactts"'+(V.mode==='list'&&S.tab==='reactts'?' aria-current="page"':'')+'><span class="ico">'+svg(ICO.acuan||ICO.arsip,22)+'</span><span class="st"><b>React-TS</b><small>Progres migrasi dan acuan</small></span>'+svg(ICO.chev,18)+'</button>');
+  setTimeout(pasang,0);
+ };
 })();

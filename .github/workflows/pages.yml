@@ -30,7 +30,7 @@ jobs:
         run: node ../tools/uji-lkpd-panel.mjs
       - run: npm run build
       - name: Hasil build di js/ harus sama dengan sumber React
-        run: git diff --exit-code -- ../js/pkl-peta-react.js ../js/pkl-siswa-react.js ../js/pkl-inti.js ../js/alumni-react.js ../js/akademik-react.js ../js/lkpd-react.js ../js/observasi-react.js
+        run: git diff --exit-code -- ../js/pkl-peta-react.js ../js/pkl-siswa-react.js ../js/pkl-inti.js ../js/alumni-react.js ../js/akademik-react.js ../js/lkpd-react.js ../js/observasi-react.js ../js/migrasi-react.js
   build:
     needs: react
     runs-on: ubuntu-latest

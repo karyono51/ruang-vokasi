@@ -5,6 +5,8 @@ export type Hari = { no: number; nis: string; nama: string; kelas: string; tempa
 export type Catatan = { id: string; foto: string; tipe: string; tanggal: string; jam: string; nama: string; lokasi: [string, string] | null; cat: string; terkirim: boolean; tanda: string; hapus: boolean };
 export type DataAbsen = { harian: Hari[]; ringkas: string; catatan: Catatan[]; kosong: string };
 const KOLOM = ['No', 'NIS', 'Nama Lengkap', 'Kelas', 'Tempat', 'Status', 'Masuk', 'Pulang', 'Lokasi'];
+const NETRAL = ['Belum absen', 'Belum mulai', 'Selesai'];
+const nadaStatus = (s: string) => s === 'Hadir' ? 'ok' : NETRAL.includes(s) ? 'plain' : 'warn';
 
 export default function Absen({ harian, ringkas, catatan, kosong }: DataAbsen) {
   return <>
@@ -12,7 +14,7 @@ export default function Absen({ harian, ringkas, catatan, kosong }: DataAbsen) {
       <thead><tr>{KOLOM.map(k => <th key={k}>{k}</th>)}</tr></thead>
       <tbody>{harian.map(r => (
         <tr key={r.no}><td>{r.no}</td><td>{r.nis}</td><td>{r.nama}</td><td>{r.kelas}</td><td>{r.tempat}</td>
-          <td><Pill nada={r.status === 'Hadir' ? 'ok' : r.status === 'Belum absen' ? 'plain' : 'warn'}>{r.status}</Pill></td>
+          <td><Pill nada={nadaStatus(r.status)}>{r.status}</Pill></td>
           <td>{r.masuk}</td><td>{r.pulang}</td><td>{r.lokasi}</td></tr>
       ))}</tbody>
     </table></div>}

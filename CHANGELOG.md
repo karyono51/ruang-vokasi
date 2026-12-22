@@ -1,3 +1,12 @@
+## 22 Des 2026 (10): Menu React-TS
+- Menu baru **React-TS** di Sistem dan acuan (khusus Admin): Progres Migrasi dan Acuan Ruang Vokasi, ditulis React-TS (`react/src/features/migrasi/`, `js/migrasi-react.js` dimuat malas; penghubung di akhir `js/judul-menu.js`).
+- Angka di layar adalah potret, diperbarui di `data.ts`. Data, ID, dan izin tidak berubah.
+
+## 22 Des 2026 (9): Warna status absensi harian PKL
+- Status "Belum mulai" dan "Selesai" di tabel absensi harian kembali netral (`Absen.tsx`), sama dengan aturan lama. Data tidak berubah.
+- `pkTabelHarian` (tidak dipakai lagi) dihapus dari `js/pkl.js`.
+- Uji baru `react/src/features/pkl/absen.test.tsx`.
+
 ## 22 Des 2026 (8): Observasi LKPD Praktik pindah ke Pembelajaran
 Di laci menu, "Observasi LKPD Praktik" kini di bawah LKPD Kelas pada kelompok Pembelajaran; Supervisi berisi Observasi guru. Judul halaman mengikuti ("Pembelajaran"). Hak akses, alamat, dan data tidak berubah.
 

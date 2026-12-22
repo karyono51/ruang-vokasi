@@ -911,13 +911,6 @@ function pkTabTugas(){
   pkReact('tugas','pk-tugas')+'</div>';
 }
 /* Daftar hadir satu kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
-function pkTabelHarian(){
- if(typeof pkoAbsenHari!=='function')return '';
- var L=pkoAbsenHari();if(!L.length)return '';
- var pill=function(st){return pkPill(st==='Hadir'?'ok':st==='Belum absen'||st==='Belum mulai'||st==='Selesai'?'plain':'warn',st)};
- return '<div class="akd-twrap"><table class="akd-tbl akd-tbl-l"><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Tempat</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Lokasi</th></tr></thead><tbody>'+
-  L.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(r.nis||'-')+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.kelas)+'</td><td>'+(r.g.stub?'-':esc(pkTempatNama(r.g.tempatId)))+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.masuk||'-')+'</td><td>'+esc(r.pulang||'-')+'</td><td>'+esc(r.lokasi||'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
-}
 function pkAbsenData(){
  var L=PK._absen||{A:[],blm:[],total:0},H=typeof pkoAbsenHari==='function'?pkoAbsenHari():[];
  return {
