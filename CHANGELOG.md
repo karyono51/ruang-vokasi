@@ -1,3 +1,6 @@
+## 22 Des 2026 (21): akses database PKL ke TypeScript
+- Kueri, izin dokumen, dan jalur fungsi server pindah ke `react/src/features/pkl/repo.ts` (ikut `js/pkl-inti.js`); `js/pkl-repo.js` tinggal menyediakan lingkungan. Perilaku, data, ID, dan izin tidak berubah (`tools/uji-pkl-repo.mjs`, 6.486 keadaan).
+
 ## 22 Des 2026 (20): impor CSV
 - Huruf beraksen di CSV tidak rusak lagi (UTF-8, windows-1252, UTF-16).
 - Tanggal dan angka di CSV diteruskan seperti diketik; impor PKL tidak lagi menukar tanggal dengan bulan. Diperbaiki di `js/pustaka.js`, uji `tools/uji-csv.mjs`. Berkas .xlsx/.xls tidak berubah.

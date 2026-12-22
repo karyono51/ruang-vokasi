@@ -67,3 +67,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - 22 Des 2026: aturan hitung PKL (hari kerja, rekap, nilai) pindah ke `react/src/features/pkl/aturan.ts`, dibuktikan sama dengan JS lama oleh `tools/uji-pkl-aturan.mjs`. Belum dicoba di HP. Berikutnya (usulan): laporan teknologi final (tahap 2), lalu akses database PKL.
 - 22 Des 2026: tahap 2 punya laporan (`docs/docs-TEKNOLOGI.md`); zod, vitest, typescript-eslint dinaikkan. Menunggu keputusan: xlsx, jspdf, lisensi react-leaflet.
 - 22 Des 2026: jsPDF dan autotable dinaikkan; tersisa xlsx dan keputusan lisensi react-leaflet.
+- 22 Des 2026: aturan akses database PKL (kueri, izin dokumen, lewat fungsi server) pindah ke `react/src/features/pkl/repo.ts`, dibuktikan sama dengan JS lama oleh `tools/uji-pkl-repo.mjs` (6.486 keadaan). Belum diuji dengan Appwrite asli. Pustaka xlsx sudah 0.20.3; tersisa keputusan lisensi react-leaflet.

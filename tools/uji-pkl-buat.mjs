@@ -1,7 +1,6 @@
 /* Uji pkBuat (js/pkl.js): izin dokumen yang dibuat staf dari aplikasi. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = (fs.readFileSync(new URL('../js/pkl-repo.js', import.meta.url), 'utf8') + '/* pkl.js-mulai */');
-const blok = src.slice(src.indexOf('async function pkBuat('), src.indexOf('/* pkl.js-mulai */'));
+const src = ['pkl-inti', 'pkl-repo'].map((n) => fs.readFileSync(new URL('../js/' + n + '.js', import.meta.url), 'utf8')).join('\n');
 const ar = (x) => JSON.parse(JSON.stringify(x));
 let panggil = [], tolakDenganLabel = false, tolakSemua = false;
 const R = { label: (l) => 'label:' + l, user: (u) => 'user:' + u };
@@ -12,7 +11,7 @@ const c = { isStaff: () => true, schNorm: (v) => v, CFG: { DB: 'tbsm' }, Appwrit
   if (perm && perm.length && (tolakSemua || (tolakDenganLabel && label))) { const e = new Error('x'); e.code = 401; throw e; }
   return {};
 } } } };
-vm.createContext(c); vm.runInContext(blok, c);
+vm.createContext(c); vm.runInContext(src, c);
 await c.pkBuat('pkl_nilai', 'n1', { sekolah: 'MEDINA' });
 assert.deepStrictEqual(ar(panggil[0]), ['read("label:medina")', 'update("label:medina")', 'delete("label:medina")', 'read("user:ag")', 'update("user:ag")', 'delete("user:ag")'], 'label sekolah + pembuat');
 panggil = []; tolakDenganLabel = true;

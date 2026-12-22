@@ -434,7 +434,7 @@ console.log('Hemat kuota baca (siswa)');
  calls.length=0;await X.muat(true);
  T('muat paksa (force) tetap membaca',calls.some(x=>x.col==='pkl_catat'),calls.length);
  const sp=(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl-repo.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'));
- T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',/\['pkl_catat',\[Q\.equal\('sid',\[me\]\),Q\.equal\('jenis',\['absen','jurnal'\]\)\]\]/.test(sp),null);
+ T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',(()=>{const c={Appwrite:{Query:{equal:(a,v)=>a+'='+v}}};vm.createContext(c);vm.runInContext(sp.split(fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'))[0],c);return JSON.stringify(c.pkRepoKueri(false,'a').filter(q=>q[0]==='pkl_catat'))===JSON.stringify([['pkl_catat',['sid=a','jenis=absen,jurnal']]])})(),null);
  T('pkLoad siswa tidak mengosongkan absen kelas dan setelan kelas yang dimuat absen-selfie.js',/if\(!staf&&\(k==='absenkelas'\|\|k==='selfiekelas'\)\)return;/.test(sp),null);
  ctx.Cloud={on:false};
 }
