@@ -40,5 +40,5 @@ export { periksa } from './skema';
 export { repoKueri, repoBuat, repoLewatServer, repoBaru, repoUbah, repoHapus } from './repo';
 export { tabelEkspor } from './ekspor';
 export * as xls from './tempatXls';
-export { barisMinggu, jumlahHari } from './mingguan';
+export { barisMinggu, jumlahHari, tambahHari, senin, selisihMinggu, daftarSenin, rekapMinggu } from './mingguan';
 export * as impor from './impor';

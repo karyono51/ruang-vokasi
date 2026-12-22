@@ -12,9 +12,8 @@ var PKMG_CAT1='Jurnal kegiatan disusun oleh peserta didik sebagai dokumen pekerj
 var PKMG_CAT2='*) Catatan diberikan oleh pembimbing dunia kerja pada setiap kegiatan atau waktu tertentu.';
 
 /* ---------- Tanggal dan minggu ---------- */
-function pkmgTambah(tgl,n){var d=new Date(tgl+'T00:00:00');d.setDate(d.getDate()+n);return pkIso(d)}
-function pkmgSenin(tgl){var d=new Date(tgl+'T00:00:00'),w=d.getDay()||7;d.setDate(d.getDate()-(w-1));return pkIso(d)}
-function pkmgSelisihMinggu(a,b){return Math.round((Date.parse(b+'T00:00:00')-Date.parse(a+'T00:00:00'))/(7*86400000))}
+function pkmgTambah(tgl,n){return PklInti.tambahHari(tgl,n)}
+function pkmgSenin(tgl){return PklInti.senin(tgl)}
 function pkmgTglPendek(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}
 function pkmgTglPanjang(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
 function pkmgHariTgl(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):PKMG_HARI[d.getDay()]+', '+d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
@@ -23,22 +22,15 @@ function pkmgAwal(sid){
  var tg=pkTugasSiswa(sid),J=pkJurnalSiswa(sid);
  return (tg&&tg.mulai)||(J[0]&&J[0].tanggal)||pkToday();
 }
-function pkmgNomor(sid,senin){return pkmgSelisihMinggu(pkmgSenin(pkmgAwal(sid)),senin)+1}
+function pkmgNomor(sid,senin){return PklInti.selisihMinggu(pkmgSenin(pkmgAwal(sid)),senin)+1}
 /* rentang tanggal di kepala halaman = baris pertama sampai baris terakhir tabel */
 function pkmgRentang(R){return pkmgTglPanjang(R[0].tgl)+' s.d. '+pkmgTglPanjang(R[R.length-1].tgl)}
 /* daftar Senin minggu-minggu PKL beberapa siswa: dari minggu pertama sampai minggu ini (atau minggu Selesai / jurnal terakhir bila lebih lambat) */
 function pkmgDaftarSenin(sids){
- var awal='',akhir='',today=pkToday();
- sids.forEach(function(sid){
-  var tg=pkTugasSiswa(sid),a=pkmgAwal(sid),J=pkJurnalSiswa(sid),b=(tg&&tg.selesai&&tg.selesai<today)?tg.selesai:today;
-  if(J.length&&J[J.length-1].tanggal>b)b=J[J.length-1].tanggal;
-  if(b<a)b=a;
-  if(!awal||a<awal)awal=a;if(!akhir||b>akhir)akhir=b;
- });
- if(!awal)return [];
- var out=[],s=pkmgSenin(awal),e=pkmgSenin(akhir);
- for(var n=0;s<=e&&n<80;n++,s=pkmgTambah(s,7))out.push(s);
- return out;
+ return PklInti.daftarSenin(sids.map(function(sid){
+  var tg=pkTugasSiswa(sid),J=pkJurnalSiswa(sid);
+  return {awal:pkmgAwal(sid),selesai:tg&&tg.selesai,jurnalAkhir:J.length?J[J.length-1].tanggal:''};
+ }),pkToday());
 }
 
 /* ---------- Isi satu minggu ---------- */
@@ -51,16 +43,9 @@ function pkmgBaris(sid,senin){
 function pkmgTinggi(n){return Math.min(26,Math.floor(132/n))}
 /* Rekap kehadiran satu minggu: hanya dalam periode PKL; tanpa keterangan dihitung sampai kemarin (sama dengan pkRekap) */
 function pkmgRekap(sid,senin){
- var tg=pkTugasSiswa(sid),hr=pkHariTempat(tg&&tg.tempatId),today=pkToday(),mulai=(tg&&tg.mulai)||'',selesai=(tg&&tg.selesai)||'',
-  A=pkList('absen').filter(function(x){return x.sid===sid&&!x.uji}),r={hadir:0,izin:0,sakit:0,alpa:0};
- for(var i=0;i<7;i++){
-  var t=pkmgTambah(senin,i);
-  if((mulai&&t<mulai)||(selesai&&t>selesai)||t>today)continue;
-  var has=function(tp){return A.some(function(x){return x.tanggal===t&&x.tipe===tp})};
-  if(has('masuk'))r.hadir++;else if(has('izin'))r.izin++;else if(has('sakit'))r.sakit++;
-  else if(t<today&&pkMasukKerja(t,hr))r.alpa++;
- }
- return r;
+ var tg=pkTugasSiswa(sid),hr=pkHariTempat(tg&&tg.tempatId);
+ return PklInti.rekapMinggu(senin,pkList('absen').filter(function(x){return x.sid===sid&&!x.uji}),
+  {mulai:tg&&tg.mulai,selesai:tg&&tg.selesai},pkToday(),function(t){return pkMasukKerja(t,hr)});
 }
 
 /* ---------- Gambar PDF ---------- */

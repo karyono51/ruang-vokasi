@@ -1,3 +1,7 @@
+## 23 Des 2026 (29): hitungan minggu jurnal PKL ke TypeScript
+- Tambah hari, Senin, nomor minggu, daftar minggu, dan rekap hadir mingguan pindah ke `react/src/features/pkl/mingguan.ts`. Gambar PDF dan kartu tetap JS. Perilaku, data, ID, dan izin tidak berubah.
+- `tools/uji-pkl-mg-ts.mjs` (5.000 keadaan, Asia/Jakarta dan UTC). `js/pkl-inti.js` ditambah fungsi hasil esbuild; Vitest, lint, dan build Vite belum dijalankan. Belum dicoba di HP.
+
 ## 23 Des 2026 (28): catatan progres menu React-TS
 - Angka baris dan PKL dihitung ulang (TS 5.164, JS 31.220); catatan LKPD E5 dan peran bertipe ditambahkan. Hanya isi menu React-TS; perilaku, data, dan izin tidak berubah. Bundel disunting langsung; Vitest, lint, dan build belum dijalankan.
 
