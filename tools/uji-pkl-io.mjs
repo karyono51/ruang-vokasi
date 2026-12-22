@@ -79,9 +79,9 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
 (async () => {
   console.log('Tombol per tab dan peran');
   let b = await siap(), x = b.ctx;
-  const tampil = (tab) => { x.PK.tab = tab; return x.viewPkl() + (tab === 'absen' ? tombolAbsen() : ''); };
+  const tampil = (tab) => { x.PK.tab = tab; return x.viewPkl() + (tab === 'absen' ? tombolDari(x.pkTabAbsenData()) : tab === 'jurnal' ? tombolDari(x.pkTabJurnalData()) : ''); };
   // tab Absensi digambar React: tombolnya diperiksa dari data yang dikirim ke TabAbsen
-  const tombolAbsen = () => x.pkTabAbsenData().tombol.map((t) => 'data-act="' + t.act + '" data-v="' + t.v + '"').join(' ');
+  const tombolDari = (d) => d.tombol.map((t) => 'data-act="' + t.act + '" data-v="' + t.v + '"').join(' ');
   const tombol = (v, tab) => ({ imp: new RegExp('data-pkoimp="' + tab + '"').test(v), tpl: new RegExp('pkl-tpl-tab" data-v="' + tab + '"').test(v), xls: new RegExp('pkl-xls-tab" data-v="' + tab + '"').test(v), pdf: new RegExp('pkl-pdf-tab" data-v="' + tab + '"').test(v) });
   const jj = (o) => JSON.stringify(o);
   const semua = { imp: true, tpl: true, xls: true, pdf: true };
@@ -93,7 +93,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   T('Rekap: Excel tabel ini + PDF, tombol Unduh Excel lama tetap ada', (() => { const v = tampil('rekap'); return jj(tombol(v, 'rekap')) === jj({ imp: false, tpl: false, xls: true, pdf: true }) && /Excel tabel ini/.test(v) && /data-act="pkl-xls"/.test(v); })());
   T('Tempat PKL: impor/template/ekspor lama + tombol PDF', (() => { const v = tampil('tempat'); return /data-pkximp/.test(v) && /pkl-xls-tempat/.test(v) && jj(tombol(v, 'tempat')) === jj({ imp: false, tpl: false, xls: false, pdf: true }); })());
   T('tombol berada setelah tombol tambah dan sebelum daftar', (() => { ba.ctx.PK.tab = 'tugas'; const v = ba.ctx.viewPkl(); return v.indexOf('Penempatan baru') < v.indexOf('Impor Excel') && v.indexOf('Impor Excel') < v.indexOf('id="pk-tugas"'); })());
-  T('catatan Jurnal menyebut Excel/PDF memuat semua yang tampil', /Excel dan PDF memuat semua/.test(tampil('jurnal')));
+  T('catatan Jurnal menyebut Excel/PDF memuat semua yang tampil', /Excel dan PDF memuat semua/.test(baca('react/src/features/pkl/TabJurnal.tsx')));
   b = await siap({ peran: 'kepsek', me: { id: 'k1', nama: 'Kepsek', peran: 'kepsek', sekolah: 'MEDINA' } }); x = b.ctx;
   T('kepsek: hanya ekspor dan PDF di semua tab', ['tugas', 'absen', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap'].every((t) => { x.PK.tab = t; const o = tombol(tampil(t), t); return !o.imp && !o.tpl && o.xls && o.pdf; }));
   b.klik('pkl-tpl-tab', { v: 'tugas' }); T('kepsek: template diblokir', b.log.files.length === 0);
@@ -297,7 +297,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   }
   T('nama global pkl-io.js dan pkl-pdf.js (pko*, pkp*, PKO*) tidak bentrok', nama.length > 40 && bentrok.length === 0, bentrok);
   const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'));
-  T('pkl.js memanggil pkoBar/pkxBar hanya bila ada (tetap jalan tanpa modul tambahan)', ['tugas', 'jurnal', 'kunjungan', 'nilai', 'cek', 'rekap'].every((t) => srcPkl.includes("typeof pkoBar==='function'?pkoBar('" + t + "')")) && srcPkl.includes("typeof pkxBar==='function'") && srcPkl.includes("typeof PKO_AKSI!=='undefined'"));
+  T('pkl.js memanggil pkoBar/pkxBar hanya bila ada (tetap jalan tanpa modul tambahan)', ['tugas', 'kunjungan', 'nilai', 'cek', 'rekap'].every((t) => srcPkl.includes("typeof pkoBar==='function'?pkoBar('" + t + "')")) && srcPkl.includes("typeof pkxBar==='function'") && srcPkl.includes("typeof PKO_AKSI!=='undefined'"));
   console.log('Rekap per siswa: guru biasa hanya siswa bimbingan, admin semua');
   const namaRekap = (b2) => b2.ctx.pkRekapBaris().map((r) => r.nama);
   b = await siap({ peran: 'guru' }); x = b.ctx;

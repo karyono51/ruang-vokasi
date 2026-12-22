@@ -930,8 +930,8 @@ function pkTabAbsenData(){
   sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&!(g.mulai&&d<g.mulai)&&!(g.selesai&&d>g.selesai)&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
  PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
  return {uji:pkUjiData(),tanggal:d,koreksi:pkKoreksiData(d),
-   tombol:typeof PKO_AKSI!=='undefined'?PKO_AKSI.absen.map(function(v){return {act:'pkl-'+v+'-tab',v:'absen',label:v==='pdf'?PKO_PDFLABEL.absen:'Ekspor Excel'}}):[],
-   saring:{item:(PK.sar||{}).absen||[],buka:!!(PK.sarBuka||{}).absen,aktif:Z.aktif,tampil:A.length,total:A0.length,satuan:PK_SATUAN.absen||'data'},
+   tombol:pkTombolEkspor('absen'),
+   saring:pkKotakSaring('absen',Z,A0.length),
    absen:pkAbsenData()};
 }
 /* tanda untuk guru: data uji, atau tanggal absen berbeda dengan tanggal diterima server (WIB) */
@@ -968,10 +968,20 @@ function pkJurnalData(){
   return {id:j.id,tanggal:j.tanggal?pkTglRingkas(j.tanggal):'',unit:j.unit||'',nama:j.nama||'',uraian:j.uraian||'',kendala:j.kendala||'',cat:j.cat||'',diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',terkirim:!!j.r,foto:pkThumb(j)};
  })};
 }
+function pkTombolEkspor(tab){
+ return typeof PKO_AKSI!=='undefined'?PKO_AKSI[tab].map(function(v){return {act:'pkl-'+v+'-tab',v:tab,label:v==='pdf'?PKO_PDFLABEL[tab]:'Ekspor Excel'}}):[];
+}
+function pkKotakSaring(tab,Z,total){
+ return {item:(PK.sar||{})[tab]||[],buka:!!(PK.sarBuka||{})[tab],aktif:Z.aktif,tampil:Z.list.length,total:total,satuan:PK_SATUAN[tab]||'data'};
+}
 function pkTabJurnal(){
+ var d=pkTabJurnalData();
+ return (typeof pkMingguKartu==='function'?pkMingguKartu():'')+pkReact('tabjurnal','pk-tabjurnal',d);
+}
+function pkTabJurnalData(){
  var J0=pkListSaya('jurnal').sort(function(a,b){return (a.verif?1:0)-(b.verif?1:0)||String(b.tanggal).localeCompare(String(a.tanggal))}),Z=pkSaring('jurnal',J0),J=Z.list.slice(0,60);
  PK._jurnal={J:J,kosong:J0.length?'Tidak ada jurnal yang cocok dengan saringan.':'Belum ada jurnal.'};
- return (typeof pkMingguKartu==='function'?pkMingguKartu():'')+'<div class="card"><b>Jurnal kegiatan siswa ('+(Z.aktif?Z.list.length+' dari ':'')+J0.length+')</b><div class="note">Yang belum diberi catatan tampil lebih dulu. Maksimal 60 terbaru di layar; Excel dan PDF memuat semua yang tampil sesuai saringan.</div>'+(typeof pkoBar==='function'?pkoBar('jurnal'):'')+Z.bar+pkReact('jurnal','pk-jurnal')+'</div>';
+ return {jumlah:(Z.aktif?Z.list.length+' dari ':'')+J0.length,tombol:pkTombolEkspor('jurnal'),saring:pkKotakSaring('jurnal',Z,J0.length),daftar:pkJurnalData()};
 }
 function pkKunjunganData(){
  var L=PK._kunjungan||{K:[],kosong:''};
@@ -1389,15 +1399,8 @@ function pkPetaData(){
  });
  return {tanggal:d,bengkel:Object.keys(T).map(function(k){var b=T[k];b.pembimbing=b.pembimbing.join(', ');return b}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id')})};
 }
-function pkPetaPasang(){
- var slot=document.getElementById('pk-peta');if(!slot)return;
- if(!PK._petaEl){PK._petaEl=document.createElement('div');PK._petaEl.textContent='Memuat peta…'}
- slot.appendChild(PK._petaEl);
- muatMalas('js/pkl-peta-react.js').then(function(){window.PklPeta.render(PK._petaEl,pkPetaData())},function(e){PK._petaEl.textContent=e.message});
-}
 function pkTabPeta(){
- setTimeout(pkPetaPasang,0);
- return '<div class="card"><b>Peta pantau</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(PK.ft||pkToday())+'"></label><div id="pk-peta"></div></div>';
+ return pkReact('tabpeta','pk-tabpeta',{tanggal:PK.ft||pkToday(),peta:pkPetaData()});
 }
 
 /* ---------- Tempat PKL, Kehadiran bulanan, dan Penempatan cepat (React-TS, berkas yang sama dengan Peta) ---------- */

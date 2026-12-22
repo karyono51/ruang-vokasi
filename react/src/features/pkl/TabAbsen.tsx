@@ -1,16 +1,15 @@
-import KelompokTombol from '../../components/ui/KelompokTombol';
 import TombolAksi from '../../components/ui/TombolAksi';
 import Absen, { type DataAbsen } from './Absen';
 import Koreksi, { type DataKoreksi } from './Koreksi';
-import Saring, { type ItemSaring } from './Saring';
+import { BarisEkspor, KotakSaring, type DataKotakSaring, type Tombol } from './Bingkai';
 
 export type DataTabAbsen = {
   /** null bila bukan admin */
   uji: { siswa: { sid: string; nama: string }[]; hari: string } | null;
   tanggal: string;
   koreksi: DataKoreksi;
-  tombol: { act: string; v: string; label: string }[];
-  saring: { item: ItemSaring[]; buka: boolean; aktif: number; tampil: number; total: number; satuan: string };
+  tombol: Tombol[];
+  saring: DataKotakSaring;
   absen: DataAbsen;
 };
 
@@ -32,16 +31,8 @@ export default function TabAbsen({ uji, tanggal, koreksi, tombol, saring, absen 
     <div className="card">
       <b>Absensi harian</b>
       <label className="f">Tanggal<input key={tanggal} type="date" data-pkft="" defaultValue={tanggal} /></label>
-      {tombol.length > 0 && <KelompokTombol>
-        {tombol.map(t => <TombolAksi key={t.act} kecil data-act={t.act} data-v={t.v}>{t.label}</TombolAksi>)}
-      </KelompokTombol>}
-      {saring.item.length > 0 && <>
-        <details className="pk-sar" data-pksar="absen" open={saring.buka}>
-          <summary>Saring{saring.aktif > 0 && <span className="pk-sar-n">{saring.aktif} aktif</span>}</summary>
-          <Saring tab="absen" item={saring.item} />
-        </details>
-        {saring.aktif > 0 && <div className="note">Menampilkan {saring.tampil} dari {saring.total} {saring.satuan}. <TombolAksi kecil data-act="pkl-flt-reset" data-v="absen">Setel ulang saringan</TombolAksi></div>}
-      </>}
+      <BarisEkspor tombol={tombol} />
+      <KotakSaring tab="absen" {...saring} />
       <Absen {...absen} />
     </div>
   </div>;
