@@ -158,56 +158,14 @@ function pkoAkhir(h,rows){h.kosong=rows.kosong||0;h.ok.sort(function(a,b){return
 function pkoContoh(v){return /^\(contoh\)/i.test(pkxTeks(v))}
 function pkoSama(ex,o,keys,def){return keys.every(function(k){var a=ex[k],b=o[k];if(a==null||a==='')a=def&&def[k]!==undefined?def[k]:'';if(b==null||b==='')b=def&&def[k]!==undefined?def[k]:'';return String(a)===String(b)})}
 
-/* Penempatan */
-function pkoParseTugas(rows){
- var h=pkoHasil(),pool=pkSiswaAll(),virt=pkList('tugas').map(function(t){return {id:t.id,sid:t.sid,tempatId:t.tempatId,status:t.status||'aktif',o:t,baru:false}});
- function vAkt(sid,exc){return virt.filter(function(v){return v.sid===sid&&v.status==='aktif'&&v.id!==exc})[0]||null}
- function vIsi(tid,exc){return virt.filter(function(v){return v.tempatId===tid&&v.status==='aktif'&&v.id!==exc}).length}
- /* baris Selesai/Dibatalkan diproses lebih dulu agar slot aktif dan kuota terbebas sebelum penempatan aktif baru (siswa pindah tempat) */
- var rank=function(w){return /^(selesai|batal|dibatal)/i.test(pkxTeks(w.r.status))?0:1};
- rows.slice().sort(function(a,b){return rank(a)-rank(b)||a.line-b.line}).forEach(function(w){
-  var r=w.r;function bad(m){h.err.push({line:w.line,msg:m})}
-  if(pkoContoh(r.nama))return h.contoh++;
-  var s=pkoSiswaCari(r,pool);if(s.err)return bad(s.err);var u=s.u;
-  if(!pkoPeserta(u))return bad(u.nama+' bukan peserta PKL (kelas XII atau sudah punya penempatan)');
-  if(pkxKosong(r.tempat))return bad('Tempat PKL kosong');
-  var tc=pkoTempatCari(pkxTeks(r.tempat),pkxTeks(r.kota));if(tc.err)return bad(tc.err);var tp=tc.t;
-  var gu=null;if(!pkxKosong(r.guru)){var gc=pkoGuruCari(pkxTeks(r.guru));if(gc.err)return bad(gc.err);gu=gc.g}
-  var mulai=pkxTgl(r.mulai),selesai=pkxTgl(r.selesai);
-  if(mulai===null)return bad('Tanggal "Mulai" tidak terbaca (tulis yyyy-mm-dd atau dd/mm/yyyy): '+pkxTeks(r.mulai));
-  if(selesai===null)return bad('Tanggal "Selesai" tidak terbaca (tulis yyyy-mm-dd atau dd/mm/yyyy): '+pkxTeks(r.selesai));
-  var st='';
-  if(!pkxKosong(r.status)){var sx=pkxTeks(r.status).toLowerCase();st=/^aktif/.test(sx)?'aktif':/^selesai/.test(sx)?'selesai':/^(batal|dibatal)/.test(sx)?'dibatalkan':null;if(st===null)return bad('Status harus Aktif, Selesai, atau Dibatalkan: '+pkxTeks(r.status))}
-  var cands=virt.filter(function(v){return v.sid===u.id&&v.tempatId===tp.id}),ex=null,ev=null;
-  if(cands.length===1)ev=cands[0];
-  else if(cands.length>1){ev=mulai&&cands.filter(function(c){return c.o.mulai===mulai})[0]||null;if(!ev)return bad('Siswa ini punya '+cands.length+' penempatan di tempat yang sama. Isi Mulai persis seperti data yang ada.')}
-  if(ev){if(ev.baru)return bad('Duplikat di dalam berkas: '+u.nama+' di '+tp.nama);ex=ev.o}
-  var o;
-  if(ex)o=Object.assign({},ex);
-  else{if(!mulai||!selesai)return bad('Mulai dan Selesai wajib diisi untuk penempatan baru');o={id:uid(),sid:u.id,status:'aktif'}}
-  o.sid=u.id;o.tempatId=tp.id;
-  if(gu){o.guruId=gu.id;o.guruNama=gu.nama}
-  if(mulai)o.mulai=mulai;if(selesai)o.selesai=selesai;if(st)o.status=st;
-  var ins=pkxTeks(r.instruktur);if(ins)o.instruktur=ins;else if(!o.instruktur)o.instruktur=tp.instruktur||'';
-  if(o.selesai<o.mulai)return bad('Tanggal selesai lebih awal dari mulai');
-  if((o.status||'aktif')==='aktif'){
-   var dup=vAkt(u.id,o.id);if(dup)return bad(u.nama+' sudah punya penempatan aktif di '+pkTempatNama(dup.tempatId)+'. Tulis baris penempatan lama sebagai Selesai atau Dibatalkan.');
-   if(tp.kuota&&vIsi(tp.id,o.id)>=+tp.kuota)return bad('Kuota '+tp.nama+' ('+tp.kuota+') sudah penuh');
-  }
-  if(ev){ev.tempatId=o.tempatId;ev.status=o.status||'aktif';ev.o=Object.assign({},ex,o)}
-  else virt.push({id:o.id,sid:o.sid,tempatId:o.tempatId,status:o.status||'aktif',o:o,baru:true});
-  if(ex&&pkoSama(ex,o,['tempatId','guruId','instruktur','mulai','selesai','status'],{status:'aktif'}))return h.same++;
-  h.ok.push({line:w.line,baru:!ex,rec:ex,o:o});
- });
- return pkoAkhir(h,rows);
-}
-/* Monitoring, Nilai, Kelengkapan: aturan barisnya di TypeScript (react/src/features/pkl/impor.ts). */
+/* Penempatan, Monitoring, Nilai, Kelengkapan: aturan barisnya di TypeScript (react/src/features/pkl/impor.ts). */
 function pkoLingkungan(){
  var pool=null;
  return {maksTeks:PKX_TEKS,tgl:pkxTgl,uid:uid,daftar:pkList,cariSiswa:function(r){return pkoSiswaCari(r,pool||(pool=pkSiswaAll()))},
-  cariTempat:pkoTempatCari,cariGuru:pkoGuruCari,peserta:pkoPeserta,user:pkUser,tugasSiswa:pkTugasSiswa,cekOf:pkCekOf,
+  cariTempat:pkoTempatCari,tempatNama:pkTempatNama,cariGuru:pkoGuruCari,peserta:pkoPeserta,user:pkUser,tugasSiswa:pkTugasSiswa,cekOf:pkCekOf,
   kolomCek:PK_CEK.map(function(x){return x[0]}),labelCek:PKO_PENDEK};
 }
+function pkoParseTugas(rows){return PklInti.impor.tugas(rows,pkoLingkungan())}
 function pkoParseKunjungan(rows){return PklInti.impor.kunjungan(rows,pkoLingkungan())}
 function pkoParseNilai(rows){return PklInti.impor.nilai(rows,pkoLingkungan())}
 function pkoParseCek(rows){return PklInti.impor.cek(rows,pkoLingkungan())}

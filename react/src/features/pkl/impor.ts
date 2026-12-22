@@ -1,4 +1,4 @@
-// Penguraian baris impor Monitoring, Nilai, dan Kelengkapan PKL. Membaca berkas, pratinjau, dan menyimpan tetap JavaScript.
+// Penguraian baris impor Penempatan, Monitoring, Nilai, dan Kelengkapan PKL. Membaca berkas, pratinjau, dan menyimpan tetap JavaScript.
 import { kosong, teks, angka } from './tempatXls';
 
 export type Sel = Record<string, unknown>;
@@ -13,7 +13,8 @@ export type Lingkungan = {
   uid: () => string;
   daftar: (nama: 'kunjungan' | 'tugas' | 'nilai') => Sel[];
   cariSiswa: (r: Sel) => Cari<'u', Orang>;
-  cariTempat: (nama: string, kota: string) => Cari<'t', { id: string }>;
+  cariTempat: (nama: string, kota: string) => Cari<'t', { id: string; nama: string; kuota?: number | string; instruktur?: string }>;
+  tempatNama: (id: unknown) => string;
   cariGuru: (nama: string) => Cari<'g', Orang>;
   peserta: (u: Orang) => boolean;
   user: (id: unknown) => Orang | null | undefined;
@@ -167,6 +168,77 @@ export function cek(rows: Baris[], L: Lingkungan): Hasil {
     Object.assign(o, { items: { ...(ex?.items ?? {}), ...p }, sid: u.id, nama: u.nama });
     const beda = Object.keys(p).some((k) => !!ex?.items?.[k] !== p[k]);
     if ((ex && !beda) || (!ex && !Object.values(p).some(Boolean))) return 'sama';
+    return { line, baru: !ex, rec: ex, o };
+  });
+}
+
+type Slot = { id: unknown; sid: unknown; tempatId: unknown; status: unknown; o: Sel; baru: boolean };
+
+/** Penempatan: kuota dan satu penempatan aktif per siswa dihitung berurutan atas data lama dan baris yang sudah diterima. */
+export function tugas(rows: Baris[], L: Lingkungan): Hasil {
+  const virt: Slot[] = L.daftar('tugas').map((t) => ({ id: t.id, sid: t.sid, tempatId: t.tempatId, status: t.status || 'aktif', o: t, baru: false }));
+  // baris Selesai/Dibatalkan diproses lebih dulu agar slot aktif dan kuota terbebas sebelum penempatan aktif baru
+  const rank = (w: Baris) => (/^(selesai|batal|dibatal)/i.test(teks(w.r.status)) ? 0 : 1);
+  const urut = Object.assign(rows.slice().sort((a, b) => rank(a) - rank(b) || a.line - b.line), { kosong: (rows as Baris[] & { kosong?: number }).kosong });
+  return urai(urut, ({ r, line }) => {
+    if (contoh(r.nama)) return 'contoh';
+    const s = L.cariSiswa(r);
+    if (s.err !== undefined) return tolak(s.err);
+    const u = s.u;
+    if (!L.peserta(u)) tolak(u.nama + ' bukan peserta PKL (kelas XII atau sudah punya penempatan)');
+    if (kosong(r.tempat)) tolak('Tempat PKL kosong');
+    const tc = L.cariTempat(teks(r.tempat), teks(r.kota));
+    if (tc.err !== undefined) return tolak(tc.err);
+    const tp = tc.t;
+    let gu: Orang | null = null;
+    if (!kosong(r.guru)) {
+      const gc = L.cariGuru(teks(r.guru));
+      if (gc.err !== undefined) return tolak(gc.err);
+      gu = gc.g;
+    }
+    const mulai = L.tgl(r.mulai);
+    const selesai = L.tgl(r.selesai);
+    if (mulai === null) tolak('Tanggal "Mulai" tidak terbaca (tulis yyyy-mm-dd atau dd/mm/yyyy): ' + teks(r.mulai));
+    if (selesai === null) tolak('Tanggal "Selesai" tidak terbaca (tulis yyyy-mm-dd atau dd/mm/yyyy): ' + teks(r.selesai));
+    let status = '';
+    if (!kosong(r.status)) {
+      const x = teks(r.status).toLowerCase();
+      status = /^aktif/.test(x) ? 'aktif' : /^selesai/.test(x) ? 'selesai' : /^(batal|dibatal)/.test(x) ? 'dibatalkan'
+        : tolak('Status harus Aktif, Selesai, atau Dibatalkan: ' + teks(r.status));
+    }
+    const calon = virt.filter((v) => v.sid === u.id && v.tempatId === tp.id);
+    let ev: Slot | undefined = calon[0];
+    if (calon.length > 1) {
+      ev = mulai ? calon.find((c) => c.o.mulai === mulai) : undefined;
+      if (!ev) tolak(`Siswa ini punya ${calon.length} penempatan di tempat yang sama. Isi Mulai persis seperti data yang ada.`);
+    }
+    if (ev?.baru) tolak(`Duplikat di dalam berkas: ${u.nama} di ${tp.nama}`);
+    const ex = ev ? ev.o : null;
+    let o: Sel;
+    if (ex) o = { ...ex };
+    else {
+      if (!mulai || !selesai) tolak('Mulai dan Selesai wajib diisi untuk penempatan baru');
+      o = { id: L.uid(), sid: u.id, status: 'aktif' };
+    }
+    o.sid = u.id;
+    o.tempatId = tp.id;
+    if (gu) { o.guruId = gu.id; o.guruNama = gu.nama; }
+    if (mulai) o.mulai = mulai;
+    if (selesai) o.selesai = selesai;
+    if (status) o.status = status;
+    const ins = teks(r.instruktur);
+    if (ins) o.instruktur = ins;
+    else if (!o.instruktur) o.instruktur = tp.instruktur || '';
+    if ((o.selesai as string) < (o.mulai as string)) tolak('Tanggal selesai lebih awal dari mulai');
+    const st = o.status || 'aktif';
+    if (st === 'aktif') {
+      const dup = virt.find((v) => v.sid === u.id && v.status === 'aktif' && v.id !== o.id);
+      if (dup) tolak(`${u.nama} sudah punya penempatan aktif di ${L.tempatNama(dup.tempatId)}. Tulis baris penempatan lama sebagai Selesai atau Dibatalkan.`);
+      if (tp.kuota && virt.filter((v) => v.tempatId === tp.id && v.status === 'aktif' && v.id !== o.id).length >= +tp.kuota) tolak(`Kuota ${tp.nama} (${tp.kuota}) sudah penuh`);
+    }
+    if (ev) { ev.tempatId = o.tempatId; ev.status = st; ev.o = { ...ex, ...o }; }
+    else virt.push({ id: o.id, sid: o.sid, tempatId: o.tempatId, status: st, o, baru: true });
+    if (ex && sama(ex, o, ['tempatId', 'guruId', 'instruktur', 'mulai', 'selesai', 'status'], { status: 'aktif' })) return 'sama';
     return { line, baru: !ex, rec: ex, o };
   });
 }

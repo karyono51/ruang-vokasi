@@ -1,12 +1,12 @@
-// Potret 22 Des 2026, sesudah impor tiga tab PKL pindah ke TypeScript. Perbarui saat tahap migrasi selesai.
+// Potret 23 Des 2026, sesudah impor PKL pindah ke TypeScript. Perbarui saat tahap migrasi selesai.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
-export const TANGGAL = '22 Desember 2026';
-export const BARIS = { ts: 5077, js: 31260 };
+export const TANGGAL = '23 Desember 2026';
+export const BARIS = { ts: 5148, js: 31203 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 1905, 2385, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Monitoring, Nilai, Kelengkapan.'),
+  m('PKL', 1976, 2328, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 27: aturan impor Penempatan (kuota, satu penempatan aktif, pindah tempat) ke TypeScript. Belum diuji di HP.',
   'Versi 26: aturan impor Monitoring, Nilai, dan Kelengkapan PKL ke TypeScript. Belum diuji di HP.',
   'Versi 25: PDF jurnal minggu terpilih mengikuti pilihan Baris tabel; aturan barisnya di TypeScript. Kota tanda tangan mengikuti sekolah (Jatinangor atau Bandung).',
   'Versi 24: aturan Excel Tempat PKL ke TypeScript. Ekspor tab (versi 23) aman saat diuji.',
@@ -25,8 +26,8 @@ export const CATATAN = [
   'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Gambar PDF, tulis Excel, serta impor Penempatan', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji di HP: impor Monitoring, Nilai, Kelengkapan sampai pratinjau, lalu PDF jurnal 5, 6, 7 baris.', 'Lalu impor Penempatan dan sisa jurnal mingguan.', 'Kemudian Bank soal atau CBT.'];
+export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
+export const BERIKUT = ['Uji di HP: impor Penempatan, Monitoring, Nilai, Kelengkapan sampai pratinjau, lalu PDF jurnal 5, 6, 7 baris.', 'Lalu sisa jurnal mingguan dan evaluasi mingguan.', 'Kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

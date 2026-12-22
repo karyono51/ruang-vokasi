@@ -1,3 +1,7 @@
+## 23 Des 2026 (27): impor Penempatan PKL ke TypeScript
+- Aturan baris impor Penempatan (kuota, satu penempatan aktif, pindah tempat, duplikat) pindah ke `react/src/features/pkl/impor.ts`. Membaca berkas, pratinjau, dan simpan tetap JS. Perilaku, data, ID, dan izin tidak berubah.
+- `tools/uji-pkl-impor-ts.mjs` kini 120.000 perbandingan dengan salinan JS lama. Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 22 Des 2026 (26): impor tiga tab PKL ke TypeScript
 - Penguraian baris impor Monitoring, Nilai, dan Kelengkapan pindah ke `react/src/features/pkl/impor.ts` (ikut `js/pkl-inti.js`). Membaca berkas, pratinjau, simpan, dan impor Penempatan tetap JS. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-impor-ts.mjs` (90.000 perbandingan dengan salinan JS lama). Menu React-TS diperbarui. Belum dicoba di HP.
