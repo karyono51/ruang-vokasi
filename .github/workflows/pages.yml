@@ -17,8 +17,8 @@ jobs:
       run:
         working-directory: react
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci
@@ -35,8 +35,8 @@ jobs:
     needs: react
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Periksa sintaks, berkas, SRI, dan rahasia
@@ -51,8 +51,8 @@ jobs:
         run: npm install --no-save --no-package-lock esbuild@0.24.0
       - name: Bangun dist/ (hanya berkas publik, CSP terpasang di tiap halaman)
         run: node tools/bangun-dist.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   # Uji peramban (tools/uji-*.py) di Chromium. Bila gagal, deploy dibatalkan. Data hanya contoh di memori.
@@ -61,11 +61,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - name: Pasang dependensi React (dipakai uji panel LKPD)
@@ -89,4 +89,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

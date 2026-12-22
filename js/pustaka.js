@@ -1,11 +1,11 @@
 /* pustaka.js: pemuat pustaka berat (Excel, PDF) setelah aplikasi tampil, bukan sebelumnya.
    SheetJS (sekitar 900 KB) dan jsPDF (sekitar 350 KB) tidak dibutuhkan untuk membuka aplikasi, jadi
    tidak lagi memblokir tampilan awal. Dimuat saat perangkat senggang, atau segera bila fitur ekspor/impor dipakai.
-   Alamat dan SRI sama dengan sebelumnya; service worker tetap menyimpannya untuk offline.
+   SheetJS 0.20.3 disimpan di js/vendor/ (tidak terbit di npm/cdnjs); service worker tetap menyimpannya untuk offline.
    Hubungan: Pustaka.muat() mengembalikan Promise; export.js (needX, needP) dan pemeriksa XLSX lain memanggilnya. */
 (function(){
  var LIB=[
-  ['xlsx','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'],
+  ['xlsx','js/vendor/xlsx-0.20.3.full.min.js?v=cc015130','sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'],
   ['jspdf','https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js','sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3'],
   ['autotable','https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js','sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3']
  ];

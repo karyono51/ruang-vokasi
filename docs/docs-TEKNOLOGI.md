@@ -21,7 +21,7 @@ Versi mayor lebih baru (TypeScript 7, Vite 8, Vitest 5, ESLint 10) tidak diambil
 |---|---|---|
 | appwrite | 16.0.2 | tidak ada temuan npm |
 | leaflet | 1.9.4 | tidak ada temuan npm |
-| xlsx (SheetJS) | 0.18.5 | **high**: prototype pollution dan ReDoS. Aplikasi membaca Excel impor, jadi relevan. Versi perbaikan tidak terbit di npm. |
+| xlsx (SheetJS) | 0.20.3 (`js/vendor/`) | versi yang memperbaiki prototype pollution dan ReDoS; tidak tercakup `npm audit` |
 | jspdf | 4.2.1 (naik dari 2.5.1, lewat jsdelivr) | tidak ada temuan npm |
 | jspdf-autotable | 5.0.9 (naik dari 3.8.2, lewat jsdelivr) | tidak ada temuan npm |
 
@@ -29,7 +29,7 @@ SRI dihitung dari berkas paket npm. Cara ini dicek dulu: hash paket npm versi la
 16 PDF (48 halaman: PKL, jurnal mingguan, rekap praktik, lembar observasi UKK kosong, prasyarat UKK) sama secara visual antara versi lama dan baru.
 Belum dibandingkan: PDF observasi terisi (guru, siswa, UKK), lembar UKK terisi, kompetensi, lembar nilai praktik, rekap UKK.
 
-xlsx 0.20.3 hanya ada di cdn.sheetjs.com, yang tidak terjangkau saat pengerjaan. Perlu berkas resmi `xlsx-0.20.3/package/dist/xlsx.full.min.js`.
+xlsx diperbarui manual: unduh dari cdn.sheetjs.com, ganti berkas di `js/vendor/`, hitung SRI baru.
 
 ## Kompatibilitas dan kebutuhan browser
 - Bundel React dibangun dengan target ES2019. Ini hanya sintaks hasil build; browser lama belum diuji, dan JavaScript lama tidak diperiksa.
@@ -42,8 +42,7 @@ xlsx 0.20.3 hanya ada di cdn.sheetjs.com, yang tidak terjangkau saat pengerjaan.
 - `pkl-inti.js` (dimuat di awal): 19 KB menjadi 22 KB (gzip 7 KB menjadi 8 KB) sesudah zod naik.
 
 ## Keputusan yang menunggu pemilik
-1. xlsx: pindah ke 0.20.3 (berkas disimpan di repo atau dari cdn.sheetjs.com dengan CSP dan SRI baru), uji semua impor/ekspor.
-2. react-leaflet: lisensi Hippocratic-2.1 memuat syarat etika. Terima, atau ganti dengan leaflet langsung.
+1. react-leaflet: lisensi Hippocratic-2.1 memuat syarat etika. Terima, atau ganti dengan leaflet langsung.
 
 ## Belum dipasang dari daftar acuan
 React Router, Zustand, TanStack Query/Table, React Hook Form, Tailwind, Prettier: dipasang hanya bila tahap 3 membutuhkannya.

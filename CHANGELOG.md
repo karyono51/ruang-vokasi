@@ -1,3 +1,8 @@
+## 22 Des 2026 (19): xlsx 0.20.3 dan action Node 24
+- xlsx 0.18.5 (cdnjs) diganti 0.20.3, disimpan di `js/vendor/`, dengan SRI. Berkas identik dengan `@e965/xlsx@0.20.3` di npm.
+- Baca .xlsx/.xls sama dengan versi lama. Impor CSV: tanggal kini diteruskan seperti diketik (versi lama mengubah 2026-07-01 menjadi 7/1/26, yang dibaca 7 Januari oleh impor nilai).
+- Action GitHub dinaikkan ke versi Node 24.
+
 ## 22 Des 2026 (18): jsPDF 4.2.1 dan perbaikan pemuat pustaka
 - jsPDF 2.5.1 ke 4.2.1, jspdf-autotable 3.8.2 ke 5.0.9 (jsdelivr, SRI baru). 16 PDF (48 halaman) sama secara visual dengan versi lama.
 - `js/pustaka.js`: `Pustaka.muat()` selalu melapor gagal karena memeriksa hasil ketiga yang tidak ada. Diperbaiki; uji `tools/uji-pustaka.mjs`.
