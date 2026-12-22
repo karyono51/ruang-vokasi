@@ -3,10 +3,10 @@
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '23 Desember 2026';
-export const BARIS = { ts: 5216, js: 31205 };
+export const BARIS = { ts: 5272, js: 31194 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 2031, 2330, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
+  m('PKL', 2086, 2330, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 30: hitungan evaluasi mingguan (harian dan PKL) ke TypeScript. Belum diuji di HP.',
   'Versi 29: hitungan minggu jurnal PKL (Senin, nomor minggu, daftar minggu, rekap hadir) ke TypeScript. Belum diuji di HP.',
   'Versi 28: catatan progres diperbarui. LKPD E5 (Analisa, baris Lembar Kerja, kartu tersaring) dan peran bertipe sudah React-TS.',
   'Versi 27: aturan impor Penempatan (kuota, satu penempatan aktif, pindah tempat) ke TypeScript. Belum diuji di HP.',
@@ -28,8 +29,8 @@ export const CATATAN = [
   'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Gambar PDF jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji di HP: impor Penempatan, Monitoring, Nilai, Kelengkapan sampai pratinjau, lalu PDF jurnal 5, 6, 7 baris.', 'Lalu evaluasi mingguan.', 'Kemudian Bank soal atau CBT.'];
+export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Gambar PDF jurnal mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
+export const BERIKUT = ['Uji di HP: impor Penempatan, Monitoring, Nilai, Kelengkapan sampai pratinjau, lalu PDF jurnal 5, 6, 7 baris.', 'Kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

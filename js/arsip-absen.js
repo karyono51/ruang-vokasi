@@ -1,27 +1,16 @@
 /* Evaluasi absensi mingguan (harian dan PKL) serta tombol arsip ke Drive (admin). Dipasang di rekap absensi dan rekap PKL. */
 var AR={m:{}};
 function arYmd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function arSenin(t){var d=t?new Date(t+'T00:00:00'):new Date();if(!t)d.setDate(d.getDate()-7);d.setDate(d.getDate()-(d.getDay()+6)%7);return arYmd(d)}
-function arAkhir(s){var d=new Date(s+'T00:00:00');d.setDate(d.getDate()+6);return arYmd(d)}
-/* baris: satu per siswa. Harian dihitung per sesi kehadiran; PKL per hari. */
+function arSenin(t){return PklInti.senin(t||PklInti.tambahHari(arYmd(new Date()),-7))}
+function arAkhir(s){return PklInti.tambahHari(s,6)}
+/* baris: satu per siswa. Aturan hitung di react/src/features/pkl/evaluasi.ts (js/pkl-inti.js). */
 function arHitung(j,senin){
- var akhir=arAkhir(senin),M={};
- function B(id,n,k){return M[id]||(M[id]={nama:n,kelas:k,H:0,S:0,I:0,A:0,hari:{}})}
- function dalam(t){return t>=senin&&t<=akhir}
- if(j==='harian'){
-  var U={};(S.users||[]).forEach(function(u){U[u.id]=u});
-  (typeof schObsList==='function'?schObsList(S.observasi||[]):S.observasi||[]).forEach(function(r){
-   if(r.tipe!=='absen'||r.kategori!=='hadir'||!dalam(String(r.tanggal)))return;
-   var R=abPay(r).rows;Object.keys(R).forEach(function(id){var u=U[id];if(!u)return;var b=B(id,u.nama,u.kelas||'');if(b[R[id].s]!=null)b[R[id].s]++});
-  });
- }else{
-  pkList('absen').forEach(function(a){
-   if(a.uji||!dalam(a.tanggal)||a.tipe==='pulang')return;
-   var b=B(a.sid,pkNm(a),pkKl(a)),k=a.tipe==='masuk'?'H':a.tipe==='sakit'?'S':a.tipe==='izin'?'I':'';
-   if(k&&!b.hari[a.tanggal]){b.hari[a.tanggal]=1;b[k]++}
-  });
- }
- return Object.keys(M).map(function(id){return M[id]}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
+ if(j!=='harian')return PklInti.evaluasiPkl(pkList('absen'),senin,function(a){return {nama:pkNm(a),kelas:pkKl(a)}});
+ var U={};(S.users||[]).forEach(function(u){U[u.id]=u});
+ var akhir=arAkhir(senin),sesi=(typeof schObsList==='function'?schObsList(S.observasi||[]):S.observasi||[]).filter(function(r){
+  var t=String(r.tanggal);return r.tipe==='absen'&&r.kategori==='hadir'&&t>=senin&&t<=akhir;
+ }).map(function(r){return {tanggal:String(r.tanggal),baris:abPay(r).rows}});
+ return PklInti.evaluasiHarian(sesi,senin,function(id){var u=U[id];return u&&{nama:u.nama,kelas:u.kelas||''}});
 }
 function arUji(m){return pkList('absen').filter(function(a){return a.uji&&a.tanggal>=m&&a.tanggal<=arAkhir(m)}).length}
 function arTgl(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}

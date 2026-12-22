@@ -1,3 +1,7 @@
+## 23 Des 2026 (30): evaluasi mingguan ke TypeScript
+- Hitungan hadir/sakit/izin/alpa mingguan (harian dan PKL) pindah ke `react/src/features/pkl/evaluasi.ts`. Tampilan, ekspor Excel, arsip, dan hapus tetap JS. Data, ID, dan izin tidak berubah.
+- `tools/uji-pkl-eval-ts.mjs` (4.000 keadaan, Asia/Jakarta dan UTC). `js/pkl-inti.js` ditambah fungsi hasil esbuild; Vitest, lint, dan build Vite belum dijalankan. Belum dicoba di HP.
+
 ## 23 Des 2026 (29): hitungan minggu jurnal PKL ke TypeScript
 - Tambah hari, Senin, nomor minggu, daftar minggu, dan rekap hadir mingguan pindah ke `react/src/features/pkl/mingguan.ts`. Gambar PDF dan kartu tetap JS. Perilaku, data, ID, dan izin tidak berubah.
 - `tools/uji-pkl-mg-ts.mjs` (5.000 keadaan, Asia/Jakarta dan UTC). `js/pkl-inti.js` ditambah fungsi hasil esbuild; Vitest, lint, dan build Vite belum dijalankan. Belum dicoba di HP.
