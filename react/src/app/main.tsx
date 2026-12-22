@@ -15,6 +15,7 @@ import Saring, { type DataSaring } from '../features/pkl/Saring';
 import Tempatkan, { type DataTempatkan } from '../features/pkl/Tempatkan';
 import Ringkas, { type DataRingkas } from '../features/pkl/Ringkas';
 import Setelan, { type DataSetelan } from '../features/pkl/Setelan';
+import TabAbsen, { type DataTabAbsen } from '../features/pkl/TabAbsen';
 import Koreksi, { type DataKoreksi } from '../features/pkl/Koreksi';
 import Beranda, { type DataBeranda } from '../features/pkl/Beranda';
 import { pasang } from './pasang';
@@ -45,6 +46,7 @@ document.head.appendChild(style);
   ringkas: (el: Element, d: DataRingkas) => pasang(el, <Ringkas {...d} />),
   setelan: (el: Element, d: DataSetelan) => pasang(el, <Setelan {...d} />),
   beranda: (el: Element, d: DataBeranda) => pasang(el, <Beranda {...d} />),
+  tababsen: (el: Element, d: DataTabAbsen) => pasang(el, <TabAbsen {...d} />),
   koreksi: (el: Element, d: DataKoreksi) => pasang(el, <Koreksi {...d} />),
   tempatkan: (el: Element, d: DataTempatkan) => pasang(el, <Tempatkan {...d} />),
 };

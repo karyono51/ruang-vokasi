@@ -1,3 +1,7 @@
+## 22 Des 2026 (11): Bingkai tab absensi PKL ke React
+- Kartu uji coba, koreksi, tanggal, tombol ekspor, saringan, dan daftar di tab Absensi digambar satu komponen (`TabAbsen.tsx`). Logika dan data tetap di JS. Data, ID, dan izin tidak berubah.
+- Uji baru `tabAbsen.test.tsx`; menu React-TS diperbarui.
+
 ## 22 Des 2026 (10): Menu React-TS
 - Menu baru **React-TS** di Sistem dan acuan (khusus Admin): Progres Migrasi dan Acuan Ruang Vokasi, ditulis React-TS (`react/src/features/migrasi/`, `js/migrasi-react.js` dimuat malas; penghubung di akhir `js/judul-menu.js`).
 - Angka di layar adalah potret, diperbarui di `data.ts`. Data, ID, dan izin tidak berubah.

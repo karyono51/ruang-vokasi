@@ -923,12 +923,16 @@ function pkAbsenData(){
     cat:a.cat||'',terkirim:!!a.r,tanda:pkTandaAbsen(a),hapus:actRole()==='admin'&&!a.koreksi};
   })};
 }
-function pkTabAbsen(){
+/* seluruh tab digambar React (TabAbsen.tsx); di sini hanya datanya */
+function pkTabAbsen(){return pkReact('tababsen','pk-tababsen',pkTabAbsenData())}
+function pkTabAbsenData(){
  var d=PK.ft||pkToday(),A0=pkListSaya('absen').filter(function(x){return x.tanggal===d&&akunTampilNama(x.nama)}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
   sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&!(g.mulai&&d<g.mulai)&&!(g.selesai&&d>g.selesai)&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
  PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
- return pkUjiKartu()+pkKoreksiKartu(d)+'<div class="card"><b>Absensi harian</b><label class="f">Tanggal<input type="date" data-pkft value="'+esc(d)+'"></label>'+(typeof pkoBar==='function'?pkoBar('absen'):'')+Z.bar+
-  pkReact('absen','pk-absen')+'</div>';
+ return {uji:pkUjiData(),tanggal:d,koreksi:pkKoreksiData(d),
+   tombol:typeof PKO_AKSI!=='undefined'?PKO_AKSI.absen.map(function(v){return {act:'pkl-'+v+'-tab',v:'absen',label:v==='pdf'?PKO_PDFLABEL.absen:'Ekspor Excel'}}):[],
+   saring:{item:(PK.sar||{}).absen||[],buka:!!(PK.sarBuka||{}).absen,aktif:Z.aktif,tampil:A.length,total:A0.length,satuan:PK_SATUAN.absen||'data'},
+   absen:pkAbsenData()};
 }
 /* tanda untuk guru: data uji, atau tanggal absen berbeda dengan tanggal diterima server (WIB) */
 function pkTandaAbsen(a){
@@ -946,13 +950,10 @@ function pkTandaAbsen(a){
  return '';
 }
 /* fasilitas uji coba: hanya admin, tanpa selfie, selalu bertanda uji */
-function pkUjiKartu(){
- if(actRole()!=='admin')return '';
+function pkUjiData(){
+ if(actRole()!=='admin')return null;
  var G=pkList('tugas').filter(function(g){return g.status==='aktif'&&!pkContohTersembunyi(g)});
- return '<details class="card"><summary><b>Uji coba absen (khusus admin)</b></summary><div class="note">Data bertanda uji, tanpa selfie, tidak dihitung di rekap. Hapus setelah selesai menguji.</div>'+
-  '<label class="f">Siswa<select id="pkuji-sid">'+G.map(function(g){return '<option value="'+esc(g.sid)+'">'+esc(pkNm(g))+'</option>'}).join('')+'</select></label>'+
-  '<label class="f">Tanggal<input type="date" id="pkuji-tgl" max="'+pkToday()+'" value="'+pkToday()+'"></label>'+
-  '<button type="button" class="btn small primary" data-act="pkl-uji"'+(G.length?'':' disabled')+'>Buat data uji (Masuk)</button></details>';
+ return {hari:pkToday(),siswa:G.map(function(g){return {sid:g.sid,nama:pkNm(g)}})};
 }
 function pkUjiBuat(){
  if(actRole()!=='admin')return toast('Hanya admin.');
@@ -1518,7 +1519,6 @@ function pkTerapkanKoreksi(A,K){
  return A.filter(function(a){return !ganti[a.sid+'|'+a.tanggal]}).concat(K.filter(function(k){return k.tipe!=='alpa'}).map(function(k){
   return {id:k.id,sid:k.sid,nama:k.nama,kelas:k.kelas,sekolah:k.sekolah,tanggal:k.tanggal,tipe:k.tipe,cat:k.cat,olehNama:k.oleh,jam:'',ts:k.ts,lokasi:'?',koreksi:1,r:k.r}}));
 }
-function pkKoreksiKartu(d){return pkReact('koreksi','pk-r-koreksi',function(){return pkKoreksiData(d)})}
 function pkKoreksiData(d){
  return {boleh:!isLihat(),baris:pkList('koreksi').filter(function(k){return k.tanggal===d}).map(function(k){
   return {id:k.id,nama:k.nama||pkNm(k),jenis:(PK_KOREKSI.filter(function(x){return x[0]===k.tipe})[0]||['',k.tipe])[1],cat:k.cat||''}})};

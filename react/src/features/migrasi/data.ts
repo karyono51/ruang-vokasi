@@ -6,14 +6,14 @@ export const TANGGAL = '22 Desember 2026';
 export const BARIS = { ts: 4134, js: 31506 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 1076, 2682, 'Peta, rekap bulanan, penempatan, ringkasan, pengaturan, koreksi, beranda, absensi harian, dan banyak daftar.'),
+  m('PKL', 1076, 2682, 'Peta, rekap bulanan, penempatan, ringkasan, pengaturan, koreksi, beranda, seluruh tab absensi, dan banyak daftar.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
   m('Alumni', 334, 437, 'Daftar, dasbor, formulir tracer.'),
   m('Bank soal', 0, 2389), m('CBT', 0, 1092), m('Absen selfie', 0, 1458), m('Halaman publik', 0, 460),
 ];
-export const BERIKUT = ['Uji tab absensi PKL di HP.', 'Pindahkan bingkai tab absensi PKL ke React.', 'Selesaikan tab PKL lain, lalu logika dan akses data, terakhir ekspor/PDF.', 'Setelah itu Bank soal atau CBT.'];
+export const BERIKUT = ['Uji tab absensi PKL di HP.', 'Selesaikan tab PKL lain, lalu logika dan akses data, terakhir ekspor/PDF.', 'Setelah itu Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

@@ -18,7 +18,7 @@ const Bilah = ({ nilai, label }: { nilai: number; label: string }) =>
 function Progres() {
   const [saring, setSaring] = useState<'Semua' | Status>('Semua');
   const total = persen(BARIS.ts, BARIS.js);
-  return <>
+  return <div className="stack">
     <Kartu judul={`Porsi TypeScript: ${total}%`}>
       <Bilah nilai={total} label="Porsi TypeScript" />
       <div className="note">{angka(BARIS.ts)} baris TS/TSX dan {angka(BARIS.js)} baris JavaScript, per {TANGGAL}. Ini jumlah baris, bukan persentase fitur selesai.</div>
@@ -32,11 +32,11 @@ function Progres() {
       </Kartu>
     ))}
     <Kartu judul="Langkah berikutnya"><ol className="note">{BERIKUT.map(x => <li key={x}>{x}</li>)}</ol></Kartu>
-  </>;
+  </div>;
 }
 
 function Acuan() {
-  return <>
+  return <div className="stack">
     <Kartu judul="Tujuan"><div className="note">{TUJUAN}</div></Kartu>
     <Kartu judul="Teknologi sasaran">
       <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
@@ -46,14 +46,14 @@ function Acuan() {
     </Kartu>
     <Kartu judul="Tahapan"><ol className="note">{TAHAP.map(x => <li key={x}>{x}</li>)}</ol></Kartu>
     {ATURAN.map(a => <Kartu key={a.judul} judul={a.judul}><details><summary className="note">Lihat rincian</summary><ul className="note">{a.butir.map(x => <li key={x}>{x}</li>)}</ul></details></Kartu>)}
-  </>;
+  </div>;
 }
 
 const TAB = ['Progres Migrasi', 'Acuan Ruang Vokasi'] as const;
 export default function Migrasi() {
   const [tab, setTab] = useState<(typeof TAB)[number]>(TAB[0]);
-  return <>
+  return <div className="stack">
     <Pilihan label="Bagian" isi={TAB} aktif={tab} pilih={setTab} />
     {tab === TAB[0] ? <Progres /> : <Acuan />}
-  </>;
+  </div>;
 }
