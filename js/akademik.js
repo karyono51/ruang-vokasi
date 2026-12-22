@@ -199,6 +199,21 @@ function akKataCocok(t,k){return k.length<=3?t.indexOf(' '+k+' ')>-1:t.indexOf('
 function akNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 
 /* ---------- Pemeriksaan tata kelola ---------- */
+/* Kalimat saat butir lolos: judul masalah di samping tanda OK terbaca seperti masalahnya masih ada. */
+var AKD_CEK_OK={
+ 'Tahun ajaran aktif belum diatur':'Tahun ajaran aktif sudah diatur',
+ 'Rombel tanpa wali kelas':'Semua rombel punya wali kelas',
+ 'Siswa aktif belum masuk rombel':'Semua siswa aktif sudah masuk rombel',
+ 'Mata pelajaran belum punya guru pengampu':'Semua mata pelajaran punya guru pengampu',
+ 'Guru belum punya tugas mengajar':'Semua guru punya tugas mengajar',
+ 'Akun guru/admin tanpa sekolah':'Semua akun guru/admin sudah punya sekolah',
+ 'Akun siswa tanpa sekolah':'Semua akun siswa sudah punya sekolah',
+ 'Elemen mata pelajaran tanpa induk':'Semua elemen mata pelajaran punya induk',
+ 'Rombel belum punya anggota':'Semua rombel punya anggota',
+ 'Siswa masuk lebih dari satu rombel':'Tidak ada siswa di dua rombel',
+ 'Tingkat rombel berbeda dengan kelas pada akun':'Tingkat rombel cocok dengan kelas pada akun',
+ 'Anggota rombel yang akunnya nonaktif atau hilang':'Semua anggota rombel punya akun aktif'
+};
 function akCek(){
  var out=[],kl=akAktif(akKelasAll()),mp=akAktif(akMapelAll()).filter(akProduktif),guru=S.users.filter(function(u){return hasRole(u,'guru')&&u.aktif!==false&&akOk(u)}),
   pet=akAnggotaPeta(),sw=akSiswaAktif();
@@ -638,7 +653,7 @@ function viewAkdTata(){
  /* pemeriksaan */
  var cek=akCek(),bad=cek.filter(function(c){return c.n}).length;
  h+='<div class="card"><div class="row sb"><b>Pemeriksaan kelengkapan</b>'+akPill(bad?bad+' perlu tindakan':'Semua lengkap',bad?'warn':'ok')+'</div>';
- h+=cek.map(function(c){return '<div class="akd-cek"><span>'+esc(c.t)+(c.n&&c.list.length?'<br><small class="note">'+esc(c.list.join(', '))+(c.n>c.list.length?' dan '+(c.n-c.list.length)+' lainnya':'')+'</small>':'')+'</span>'+(c.n?'<button type="button" class="pill '+c.tone+'" data-act="menu" data-v="'+c.tab+'">'+c.n+'</button>':akPill('OK','ok'))+'</div>'}).join('');
+ h+=cek.map(function(c){return '<div class="akd-cek"><span>'+esc(c.n?c.t:AKD_CEK_OK[c.t]||c.t)+(c.n&&c.list.length?'<br><small class="note">'+esc(c.list.join(', '))+(c.n>c.list.length?' dan '+(c.n-c.list.length)+' lainnya':'')+'</small>':'')+'</span>'+(c.n?'<button type="button" class="pill '+c.tone+'" data-act="menu" data-v="'+c.tab+'">'+c.n+'</button>':akPill('OK','ok'))+'</div>'}).join('');
  h+='</div>';
  if(ed){
   h+='<div class="card"><b>Sinkronisasi dan ekspor</b><p class="note">Memuat mata pelajaran kurikulum bawaan, mengimpor nama mapel dari bank soal, dan membuat rombel awal dari akun siswa. Aman diulang: data yang sudah ada tidak ditimpa.</p><div class="row">'+akBtn('sinkron',null,AKD.busy?'Menyinkronkan…':'Sinkronkan sekarang','primary')+akBtn('ekspor',null,'Ekspor Excel')+'</div>';

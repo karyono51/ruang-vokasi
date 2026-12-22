@@ -136,7 +136,7 @@ function viewArsipSemester(){
   '<p class="note" aria-live="polite">'+(udah?'Arsip untuk pilihan ini sudah diunduh.':'Belum diunduh untuk pilihan ini.')+(AS.msg?' '+esc(AS.msg):'')+'</p></section>'+
   '<section class="card"><label for="as-ket"><b>Langkah 2. Ketik '+asFrasa()+' untuk menghapus</b></label><input id="as-ket" type="text" autocomplete="off" autocapitalize="characters" value="'+esc(AS.ket)+'"'+(AS.busy?' disabled':'')+' style="margin:8px 0">'+
   '<button type="button" id="as-go" class="btn danger" data-act="as-go"'+(ok?'':' disabled')+'>'+(AS.busy?'Menghapus…':'Hapus '+tot+' data dari server')+'</button><p id="as-prog" class="note" aria-live="polite"></p></section>'+
-  '<section class="card"><b>Pulihkan dari arsip</b><p class="note">Pilih berkas JSON arsip sekolah ini. Data yang id-nya sudah ada dilewati.</p><input id="as-file" type="file" accept=".json,application/json"'+(AS.busy?' disabled':'')+'></section>'+log;
+  '<section class="card"><b>Pulihkan dari arsip</b><p class="note">Pilih berkas JSON arsip sekolah ini. Data yang id-nya sudah ada dilewati.</p><input id="as-file" type="file" aria-label="Berkas arsip JSON" accept=".json,application/json"'+(AS.busy?' disabled':'')+'></section>'+log;
 }
 
 var _viewKatAs=viewKatalog;

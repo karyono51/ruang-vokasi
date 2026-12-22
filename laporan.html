@@ -132,7 +132,7 @@ function hitungBulan(ds,b){
 }
 function reset(){ST.open=ST.ortu?{0:1}:{}}
 async function muat(){
- if(!T){app.innerHTML='<p class="msg err">Link tidak lengkap. Mintalah link laporan kepada wali kelas.</p>';return}
+ if(!T){app.innerHTML='<h1 style="text-align:center">Laporan kehadiran</h1><p class="msg err">Link tidak lengkap. Mintalah link laporan kepada wali kelas.</p>';return}
  var tok=++ST.tok;
  app.innerHTML='<p class="msg">Memuat laporan…</p>';
  try{

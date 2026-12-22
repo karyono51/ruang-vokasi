@@ -1,3 +1,12 @@
+## 22 Des 2026 (6): Audit render seluruh layar, uji layar tetap, tiga perbaikan kecil
+Sesuai acuan Ruang Vokasi (pengujian nyata sebelum dinyatakan selesai). Data, ID, dan izin tidak berubah.
+- **Diperiksa:** `npm ci`, lint, Vitest 233/233, build (hasil sama dengan `js/`); halaman publik di 360 px dan desktop; menu aplikasi untuk 9 peran; teks berisi HTML pada data contoh tidak ada yang terbaca sebagai HTML. Ini termasuk bagian E5c yang dahulu belum melewati tsc, lint, Vitest, dan build.
+- **Tata kelola:** butir yang lolos kini berbunyi positif (misalnya "Tahun ajaran aktif sudah diatur"), bukan judul masalah bertanda OK.
+- **laporan.html:** tautan tidak lengkap kini berjudul "Laporan kehadiran".
+- **Arsip semester:** isian berkas diberi nama untuk pembaca layar.
+- **`tools/uji-layar-peramban.py` (baru):** merender halaman publik dan semua menu tiap peran; gagal bila ada galat JavaScript, gulir samping, layar kosong, atau teks pengguna jadi HTML. Dengan `esc()` dimatikan sementara, uji ini gagal (terbukti menangkap). Jalan lewat `node tools/uji-semua.mjs --peramban`.
+- **Batas:** semua dengan data contoh dan tanpa jaringan luar; Appwrite, CDN, font, dan HP sungguhan belum diuji.
+
 ## 22 Des 2026 (5): Detail Observasi UKK, daftar aspek digambar React
 `DetailUkk.tsx` lewat `ObservasiReact.detail`; hitungan, PDF, dan Ubah tetap JavaScript. Lint, Vitest 233/233, build, dan pembanding di Chromium (skala 1-4 dan Kompeten/Belum, data tiruan) lolos. Uji di HP menyusul.
 
