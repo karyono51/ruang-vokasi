@@ -1,3 +1,6 @@
+## 22 Des 2026 (8): Observasi LKPD Praktik pindah ke Pembelajaran
+Di laci menu, "Observasi LKPD Praktik" kini di bawah LKPD Kelas pada kelompok Pembelajaran; Supervisi berisi Observasi guru. Judul halaman mengikuti ("Pembelajaran"). Hak akses, alamat, dan data tidak berubah.
+
 ## 22 Des 2026 (7): PKL hanya untuk kelas XII; uji peramban di GitHub Actions
 - **PKL:** siswa selain kelas XII (termasuk yang isian Kelas-nya kosong) tidak melihat menu, pintasan, atau pengingat PKL; membuka alamat PKL kembali ke Beranda; absen tetap lewat absen kelas. Staf tidak berubah dan data penempatan lama tidak dihapus. Ini pembatasan tampilan: izin Appwrite dan fungsi server tidak diubah.
 - **`pages.yml`:** job `peramban` menjalankan `tools/uji-*.py` di Chromium; `deploy` menunggu job ini. Bila perlu memasang tanpa uji peramban, ubah `needs: [build, peramban]` menjadi `needs: build`.

@@ -8,12 +8,12 @@
 /* keys = id baris; pre = awalan id (menu per kelas); urutan di sini = urutan tampil (keys, lalu pre, lalu post) */
 var MENU_KELOMPOK=[
  {key:'home',label:'',keys:['beranda','barcode','ruangujian']},
- {key:'ajar',label:'Pembelajaran',siswa:'Pembelajaran saya',ic:'kelas',pre:['lkpd:'],post:['absensi']},
+ {key:'ajar',label:'Pembelajaran',siswa:'Pembelajaran saya',ic:'kelas',pre:['lkpd:'],post:['observasi-siswa','absensi']},
  {key:'ukk',label:'Uji Kompetensi (UKK)',ic:'kelas',pre:['kelas:'],post:['observasi-ukk','nilai-akhir-ukk']},
  {key:'uji',label:'CBT dan bank soal',siswa:'Latihan dan CBT',ic:'menu',keys:['banksoal','cbtonline','riwayatlatihan']},
  {key:'nilai',label:'Nilai dan laporan',siswa:'Nilai dan acuan',ic:'rekap',keys:['rekap','kompetensi'],postSiswa:['acuan']},
  {key:'pkl',label:'Praktik Kerja Lapangan',ic:'pkl',keys:['pkl'],compact:true},
- {key:'obs',label:'Supervisi',ic:'observasi',keys:['observasi','observasi-siswa']},
+ {key:'obs',label:'Supervisi',ic:'observasi',keys:['observasi']},
  {key:'akd',label:'Administrasi Akademik',ic:'akdTata',keys:['akd-guru','akd-kelas','akd-siswa','akd-mapel','akd-lkpd','akd-tata'],compact:true},
  {key:'alm',label:'Alumni dan Tracer',ic:'alumni',keys:['alumni'],compact:true},
  {key:'sys',label:'Sistem dan acuan',ic:'acuan',keys:['acuan','akun','hapusnilai','arsipsemester','logaudit','cadangan','sinkron']},
