@@ -58,7 +58,7 @@ Kolom: `Nama, Username, Email, Sandi, Peran, Kelas, Status`. Unduh contoh dari t
 - Pembatasan peran di antarmuka hanya mengatur tampilan. Penegakan sebenarnya ada pada **izin koleksi Appwrite**. Dengan izin bawaan, semua pengguna login bisa membaca koleksi; filter data siswa dilakukan aplikasi. Untuk privasi ketat, tambahkan Appwrite Function atau izin per dokumen.
 - Mode lokal menyimpan akun di peramban dan hanya cocok untuk demo atau satu perangkat. Gunakan Appwrite untuk penggunaan bersama.
 - Endpoint dan Project ID bersifat publik. Jangan menaruh API key di repo.
-- Pustaka dimuat dari CDN dengan versi dipatok: appwrite 16.0.2, SheetJS 0.18.5, jsPDF 2.5.1, jspdf-autotable 3.8.2.
+- Pustaka dimuat dari CDN dengan versi dipatok: appwrite 16.0.2, SheetJS 0.18.5, jsPDF 4.2.1, jspdf-autotable 5.0.9.
 
 Pengamanan lanjutan: `docs-PENGAMANAN-APPWRITE.md`, `docs-PENGAMANAN-V72.md`, `docs-PENGAMANAN-V73.md`. Audit izin koleksi dijalankan otomatis (`tools/audit-izin.mjs`).
 

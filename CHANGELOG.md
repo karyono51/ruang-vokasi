@@ -1,3 +1,8 @@
+## 22 Des 2026 (18): jsPDF 4.2.1 dan perbaikan pemuat pustaka
+- jsPDF 2.5.1 ke 4.2.1, jspdf-autotable 3.8.2 ke 5.0.9 (jsdelivr, SRI baru). 16 PDF (48 halaman) sama secara visual dengan versi lama.
+- `js/pustaka.js`: `Pustaka.muat()` selalu melapor gagal karena memeriksa hasil ketiga yang tidak ada. Diperbaiki; uji `tools/uji-pustaka.mjs`.
+- xlsx belum diganti: berkas resmi 0.20.3 tidak terjangkau.
+
 ## 22 Des 2026 (17): Laporan teknologi dan catatan Rekap
 - Catatan tab Rekap diperbaiki: libur yang diisi memang tidak dihitung. Hitungan tidak berubah.
 - zod 4.6.7, vitest 4.1.12, typescript-eslint 8.75.0; lockfile dibuat ulang; `npm audit` 0. Validasi zod lama dan baru sama pada 30.000 masukan acak.

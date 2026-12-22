@@ -66,3 +66,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - 22 Des 2026: E5c LKPD, baris Rekap nilai UKK, dan daftar aspek Detail Observasi UKK digambar React (lihat CHANGELOG 22 Des (2), (3), (5)). Audit render seluruh layar dan `tools/uji-layar-peramban.py` (22 Des (6)). Berikutnya (usulan): uji di HP dengan akun sungguhan, Uji peramban di GitHub Actions dipasang (22 Des (7)).
 - 22 Des 2026: aturan hitung PKL (hari kerja, rekap, nilai) pindah ke `react/src/features/pkl/aturan.ts`, dibuktikan sama dengan JS lama oleh `tools/uji-pkl-aturan.mjs`. Belum dicoba di HP. Berikutnya (usulan): laporan teknologi final (tahap 2), lalu akses database PKL.
 - 22 Des 2026: tahap 2 punya laporan (`docs/docs-TEKNOLOGI.md`); zod, vitest, typescript-eslint dinaikkan. Menunggu keputusan: xlsx, jspdf, lisensi react-leaflet.
+- 22 Des 2026: jsPDF dan autotable dinaikkan; tersisa xlsx dan keputusan lisensi react-leaflet.

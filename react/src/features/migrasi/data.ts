@@ -16,7 +16,7 @@ export const MODUL: Modul[] = [
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
 export const PKL_SISA = ['Alur simpan dan logika layar', 'Akses database', 'Ekspor Excel dan PDF', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Putuskan pembaruan pustaka yang tercatat di laporan teknologi.', 'Pindahkan akses database PKL ke TypeScript.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
+export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Selesaikan pembaruan pustaka Excel (pustaka PDF sudah dinaikkan).', 'Pindahkan akses database PKL ke TypeScript.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

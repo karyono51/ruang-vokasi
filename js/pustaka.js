@@ -6,8 +6,8 @@
 (function(){
  var LIB=[
   ['xlsx','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'],
-  ['jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'],
-  ['autotable','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3']
+  ['jspdf','https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js','sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3'],
+  ['autotable','https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js','sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3']
  ];
  var P=window.Pustaka={p:null,ok:false};
  function satu(x){
@@ -23,7 +23,7 @@
  P.muat=function(){
   if(P.p)return P.p;
   P.p=Promise.all([satu(LIB[0]),satu(LIB[1]).then(function(a){return a?satu(LIB[2]):false})]).then(function(r){
-   P.ok=!!(r[0]&&r[1]&&r[2]);
+   P.ok=!!(r[0]&&r[1]);   /* r[1] = jsPDF lalu autotable */
    if(!P.ok)P.p=null;   /* gagal (offline): boleh dicoba lagi nanti */
    return P.ok;
   });
