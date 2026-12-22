@@ -83,3 +83,32 @@ export async function repoUbah(L: Lingkungan, col: string, id: string, data: Dat
 export async function repoHapus(L: Lingkungan, col: string, id: string): Promise<unknown> {
   return await lewat(L, col, { action: 'catat', id, hapus: 1 }) || await L.cloud.remove(col, id);
 }
+
+export type LingkunganFoto = {
+  aktif: () => unknown;
+  kirim: (p: Data) => Promise<unknown>;
+  pengguna: (sid: unknown) => { kelas?: unknown; nama?: unknown };
+  slug: (x: unknown, n: number) => string;
+  jam: (ts: unknown) => string;
+  simpan: (fileId: string, foto: string) => void;
+  matikan: () => void;
+};
+
+/** Unggah foto data: ke Drive, lalu ganti isinya dengan rujukan drive:<id>. Fungsi server yang belum ada mematikan Drive. */
+export async function repoUnggahFoto(L: LingkunganFoto, o: Data): Promise<void> {
+  const foto = o.foto;
+  if (!L.aktif() || typeof foto !== 'string' || !foto.startsWith('data:')) return;
+  const u = L.pengguna(o.sid);
+  const waktu = String(o.tanggal || '').replace(/-/g, '') + '-' + String(o.jam || L.jam(o.ts)).replace(':', '');
+  const nama = [o.rb ? 'ABSEN' : 'PKL', L.slug(o.kelas || u.kelas, 8), L.slug(o.nama || u.nama, 30), o.tipe || 'jurnal',
+    waktu, L.slug(String(o.id).slice(-4), 4)].filter(Boolean).join('_');
+  try {
+    const r = await L.kirim({ action: 'upload', data: foto, nama }) as { fileId: string };
+    L.simpan(r.fileId, foto);
+    o.foto = 'drive:' + r.fileId;
+  } catch (e) {
+    const g = e as Galat | null;
+    if (g && (g.code === 404 || /could not be found|not found/i.test(g.message || '')) && !g.status) { L.matikan(); return; }
+    throw e;
+  }
+}

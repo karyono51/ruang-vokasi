@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 32: unggah foto absen dan jurnal PKL ke TypeScript. Belum dicoba di HP.',
   'Versi 31: versi 25 sampai 30 sudah diuji di HP dan aman. Workflow bangun bundel kini menjalankan lint dan Vitest.',
   'Versi 30: hitungan evaluasi mingguan (harian dan PKL) ke TypeScript. Sudah diuji di HP.',
   'Versi 29: hitungan minggu jurnal PKL (Senin, nomor minggu, daftar minggu, rekap hadir) ke TypeScript. Sudah diuji di HP.',
@@ -30,7 +31,7 @@ export const CATATAN = [
   'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Alur simpan dan logika layar', 'Unggah foto dan sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Gambar PDF jurnal mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
+export const PKL_SISA = ['Alur simpan dan logika layar', 'Sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Gambar PDF jurnal mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
 export const BERIKUT = ['Pindahkan alur simpan PKL (pkl.js) sedikit demi sedikit.', 'Kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';

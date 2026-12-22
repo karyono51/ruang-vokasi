@@ -19,13 +19,7 @@ function pkRepoHapus(col,id){return PklInti.repoHapus(pkRepoEnv(),col,id)}
 function pkRepoDrive(p){return ldCall(p)}
 function pkRepoDaftar(col,q){return Cloud.list(col,q)}
 async function pkUploadFoto(o){
- if(!Cloud.on||PKD.off||typeof ldCall!=='function'||typeof o.foto!=='string'||o.foto.indexOf('data:')!==0)return;
- var u=pkUser(o.sid)||S.user||{},nama=[o.rb?'ABSEN':'PKL',pkSlug(o.kelas||u.kelas,8),pkSlug(o.nama||u.nama,30),o.tipe||'jurnal',String(o.tanggal||'').replace(/-/g,'')+'-'+String(o.jam||pkJam(o.ts)).replace(':',''),pkSlug(String(o.id).slice(-4),4)].filter(Boolean).join('_');
- try{
-  var r=await pkRepoDrive({action:'upload',data:o.foto,nama:nama});
-  PKD.cache[r.fileId]=o.foto;o.foto='drive:'+r.fileId;
- }catch(e){
-  if(e&&(e.code===404||/could not be found|not found/i.test(e.message||''))&&!e.status){PKD.off=true;return}
-  throw e;
- }
+ await PklInti.repoUnggahFoto({aktif:function(){return Cloud.on&&!PKD.off&&typeof ldCall==='function'},kirim:pkRepoDrive,
+  pengguna:function(sid){return pkUser(sid)||S.user||{}},slug:pkSlug,jam:pkJam,
+  simpan:function(id,foto){PKD.cache[id]=foto},matikan:function(){PKD.off=true}},o);
 }
