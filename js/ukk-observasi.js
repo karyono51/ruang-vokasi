@@ -33,7 +33,7 @@ function uoMeta(lk,sek){
  var L=obuLb(lk),M=OBU.meta,j=uoUnit(lk,sek),f=(j&&j.form)||FORM_UKK;
  /* lembar kelas X hanya mengamati sebagian tugas unit, jadi judulnya tetap judul lembar */
  return {job:j,satuan:j?schSatuan(j,f):M.satuan,konsentrasi:f.konsentrasi||M.konsentrasi,kode:f.kode||M.kode,tahun:f.tahun||M.tahun,bentuk:f.bentuk||FORM_UKK.bentuk,
-  paket:f.paket||'1',tempat:f.tempat||FORM_UKK.tempat||'Sumedang',waktu:j?j.menit+' Menit':(L.waktu||M.waktu),penguji2:M.penguji2,
+  paket:f.paket||'1',tempat:f.tempat||FORM_UKK.tempat||(typeof schEf==='function'?schEf().kota:''),waktu:j?j.menit+' Menit':(L.waktu||M.waktu),penguji2:M.penguji2,
   kendaraan:j?j.unit:(M.unit[lk]||''),judul:j&&L.tk!=='X'?j.judul+' ('+j.unit+')':L.judul};
 }
 function uoMetaRekap(){return uoMeta(OU.lembar,'')}

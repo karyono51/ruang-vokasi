@@ -94,7 +94,7 @@ function ukkJpegDim(d){
 }
 function ukkPdfDoc(st){
  var j=st.job,f=j.form||{},doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
- var nama=st.nama,hs=st.hs,hn=st.hn,ck=st.ck,fo=st.fo,fin=st.fin,paket=String(f.paket||'1'),tempat=f.tempat||'Sumedang',tgl=st.tgl;
+ var nama=st.nama,hs=st.hs,hn=st.hn,ck=st.ck,fo=st.fo,fin=st.fin,paket=String(f.paket||'1'),tempat=f.tempat||(typeof schEf==='function'?schEf().kota:''),tgl=st.tgl;
 
  /* Kop */
  doc.setLineWidth(.3).rect(14,10,44,9);

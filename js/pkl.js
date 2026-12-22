@@ -1072,7 +1072,7 @@ function pkTtd(doc,y,kiri,kanan){
  var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
  if(y>H-55){doc.addPage();y=24}
  doc.setFontSize(10).setTextColor(0);
- doc.text('Bandung, '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-50,y,{align:'center'});
+ doc.text((typeof schEf==='function'?schEf().kota:'Bandung')+', '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-50,y,{align:'center'});
  doc.text(kiri[0],50,y+6,{align:'center'});doc.text(kanan[0],W-50,y+6,{align:'center'});
  doc.text('('+pkAscii(kiri[1]||'..............................')+')',50,y+30,{align:'center'});doc.text('('+pkAscii(kanan[1]||'..............................')+')',W-50,y+30,{align:'center'});
 }

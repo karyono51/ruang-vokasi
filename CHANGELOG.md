@@ -1,3 +1,7 @@
+## 22 Des 2026 (25): baris jurnal mingguan
+- PDF minggu terpilih (dan semua minggu) mengikuti pilihan **Baris tabel** (5, 6, atau 7), sama dengan format kosong: tiap hari punya baris bertanggal, kosong bila belum diisi. Dua jurnal sehari menambah baris; data di hari di luar pilihan tetap tercetak. Kota pada tanda tangan mengikuti sekolah: Darul Fatwa **Jatinangor**, Medina **Bandung** (PDF PKL, rekap, UKK, LKPD). Rentang tanggal di kepala halaman mengikuti tabel.
+- Aturan baris di `react/src/features/pkl/mingguan.ts`. Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 22 Des 2026 (24): aturan Excel Tempat PKL ke TypeScript
 - Daftar kolom, pembacaan sel, penguraian baris impor, serta isi ekspor, template, dan petunjuk Tempat PKL pindah ke `react/src/features/pkl/tempatXls.ts` (ikut `js/pkl-inti.js`). Membaca/menulis berkas dan menyimpan tetap JS. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-xls-ts.mjs` (20.000 keadaan) dan `tempatXls.test.ts`. Menu React-TS diperbarui. Belum dicoba di HP.

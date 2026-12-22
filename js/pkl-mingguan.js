@@ -24,16 +24,8 @@ function pkmgAwal(sid){
  return (tg&&tg.mulai)||(J[0]&&J[0].tanggal)||pkToday();
 }
 function pkmgNomor(sid,senin){return pkmgSelisihMinggu(pkmgSenin(pkmgAwal(sid)),senin)+1}
-/* hari kerja dalam satu minggu menurut jadwal bengkel (Senin-Jumat bila tidak diketahui) */
-function pkmgHariKerja(sid,senin){
- var tg=pkTugasSiswa(sid),hr=pkHariTempat(tg&&tg.tempatId),out=[];
- for(var i=0;i<7;i++){var t=pkmgTambah(senin,i);if(pkMasukKerja(t,hr))out.push(t)}
- if(!out.length)for(var j=0;j<5;j++)out.push(pkmgTambah(senin,j));
- return out;
-}
-function pkmgRentang(sid,senin){
- var H=pkmgHariKerja(sid,senin);return pkmgTglPanjang(H[0])+' s.d. '+pkmgTglPanjang(H[H.length-1]);
-}
+/* rentang tanggal di kepala halaman = baris pertama sampai baris terakhir tabel */
+function pkmgRentang(R){return pkmgTglPanjang(R[0].tgl)+' s.d. '+pkmgTglPanjang(R[R.length-1].tgl)}
 /* daftar Senin minggu-minggu PKL beberapa siswa: dari minggu pertama sampai minggu ini (atau minggu Selesai / jurnal terakhir bila lebih lambat) */
 function pkmgDaftarSenin(sids){
  var awal='',akhir='',today=pkToday();
@@ -50,27 +42,13 @@ function pkmgDaftarSenin(sids){
 }
 
 /* ---------- Isi satu minggu ---------- */
-function pkmgCatatan(j){
- var t=String(j.cat||'').trim();
- if(t&&j.diberi)t+='\n('+j.diberi+')';
- if(j.verif){var v=({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif);t+=(t?'\n':'')+'Diketahui: '+v}
- return t;
-}
-/* Baris tabel: tiap jurnal satu baris; hari kerja dalam periode PKL yang belum berjurnal tetap muncul (kosong, atau Izin/Sakit) agar celahnya terlihat. */
+/* Aturan baris ada di react/src/features/pkl/mingguan.ts (dibangun ke js/pkl-inti.js). */
 function pkmgBaris(sid,senin){
- var tg=pkTugasSiswa(sid),hr=pkHariTempat(tg&&tg.tempatId),J=pkJurnalSiswa(sid),today=pkToday(),
-  A=pkList('absen').filter(function(x){return x.sid===sid&&!x.uji}),mulai=(tg&&tg.mulai)||'',selesai=(tg&&tg.selesai)||'',rows=[];
- for(var i=0;i<7;i++){
-  var tgl=pkmgTambah(senin,i),js=J.filter(function(j){return j.tanggal===tgl});
-  if(js.length){js.forEach(function(j){rows.push({tgl:tgl,unit:j.unit||'',uraian:j.uraian||'',cat:pkmgCatatan(j),ada:1})});continue}
-  if((mulai&&tgl<mulai)||(selesai&&tgl>selesai)||tgl>today)continue;
-  var ket=function(tp){var a=A.filter(function(x){return x.tanggal===tgl&&x.tipe===tp})[0];return a?(a.cat||''):null},iz=ket('izin'),sk=ket('sakit');
-  if(iz!==null)rows.push({tgl:tgl,unit:'Izin',uraian:iz,cat:'',ada:0});
-  else if(sk!==null)rows.push({tgl:tgl,unit:'Sakit',uraian:sk,cat:'',ada:0});
-  else if(pkMasukKerja(tgl,hr))rows.push({tgl:tgl,unit:'',uraian:'',cat:'',ada:0});
- }
- return rows;
+ var hari=[];for(var i=0;i<7;i++)hari.push(pkmgTambah(senin,i));
+ return PklInti.barisMinggu(hari,PKMG.jml,pkJurnalSiswa(sid),pkList('absen').filter(function(x){return x.sid===sid&&!x.uji}));
 }
+/* tinggi baris kosong agar satu halaman muat untuk 5, 6, atau 7 hari */
+function pkmgTinggi(n){return Math.min(26,Math.floor(132/n))}
 /* Rekap kehadiran satu minggu: hanya dalam periode PKL; tanpa keterangan dihitung sampai kemarin (sama dengan pkRekap) */
 function pkmgRekap(sid,senin){
  var tg=pkTugasSiswa(sid),hr=pkHariTempat(tg&&tg.tempatId),today=pkToday(),mulai=(tg&&tg.mulai)||'',selesai=(tg&&tg.selesai)||'',
@@ -86,6 +64,8 @@ function pkmgRekap(sid,senin){
 }
 
 /* ---------- Gambar PDF ---------- */
+/* kota tanda tangan mengikuti sekolah aktif (js/sekolah.js) */
+function pkmgKota(){return (typeof schEf==='function'?schEf().kota:'Bandung')}
 function pkmgTtd(doc,y,nama,tglTeks){
  var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
  if(y>H-50){doc.addPage();y=24}
@@ -112,25 +92,24 @@ function pkmgIdent(doc,I,minggu){
 function pkmgHalIsi(doc,sid,senin){
  var I=pkIdentSiswa(sid),no=pkmgNomor(sid,senin),R=pkmgBaris(sid,senin),rk=pkmgRekap(sid,senin);
  pkKop(doc,'JURNAL KEGIATAN PKL');
- var y=pkmgIdent(doc,I,'Minggu ke-'+no+'   ('+pkmgRentang(sid,senin)+')');
+ var y=pkmgIdent(doc,I,'Minggu ke-'+no+'   ('+pkmgRentang(R)+')');
  var body=R.map(function(r,i){
   var isi=[r.unit,r.uraian].filter(Boolean).join('\n');
   return [String(i+1),pkAscii(pkmgHariTgl(r.tgl)),pkAscii(isi),pkAscii(r.cat)];
  });
- if(!body.length)body=[['','','(Belum ada kegiatan tercatat pada minggu ini)','']];
- doc.autoTable({startY:y,theme:'grid',styles:{fontSize:9,cellPadding:2,valign:'top',minCellHeight:12},headStyles:PK_TH,
+ doc.autoTable({startY:y,theme:'grid',styles:{fontSize:9,cellPadding:2,valign:'top',},bodyStyles:{minCellHeight:Math.min(24,Math.floor(120/R.length))},headStyles:PK_TH,
   head:[['No','Hari/Tanggal','Unit Kerja/Pekerjaan','Catatan*']],body:body,
   columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:34},3:{cellWidth:50}}});
  y=doc.lastAutoTable.finalY+4;
  doc.setFontSize(8.5).setTextColor(60).text('Kehadiran minggu ini: Hadir '+rk.hadir+' hari, Izin '+rk.izin+', Sakit '+rk.sakit+', Tanpa keterangan '+rk.alpa+'.',14,y);
  doc.setTextColor(0);
  y=pkmgCatKaki(doc,y+6);
- pkmgTtd(doc,y+4,[(I.u&&I.u.nama)||'',I.instr,I.guru],'Bandung, '+pkmgTglPanjang(pkToday()));
+ pkmgTtd(doc,y+4,[(I.u&&I.u.nama)||'',I.instr,I.guru],pkmgKota()+', '+pkmgTglPanjang(pkToday()));
 }
 /* satu halaman format kosong; sid boleh kosong (identitas dititik-titik) atau diisi (identitas terisi, baris kosong) */
 function pkmgHalKosong(doc,sid,jml){
- var I=sid?pkIdentSiswa(sid):{u:{},tp:null,instr:'',guru:''},dot='..............................................',n=Math.max(5,Math.min(7,+jml||6)),
-  h=Math.min(26,Math.floor(132/n));
+ var I=sid?pkIdentSiswa(sid):{u:{},tp:null,instr:'',guru:''},dot='..............................................',n=PklInti.jumlahHari(jml),
+  h=pkmgTinggi(n);
  pkKop(doc,'JURNAL KEGIATAN PKL');
  var u=I.u||{},nis=sid?pkNisSiswa(u):'';
  var y=pkPdfIdent(doc,[['Nama peserta didik',u.nama||dot],['Kelas / NIS',sid?((u.kelas||'-')+' / '+(nis||'-')):dot],['Dunia kerja tempat PKL',I.tp?I.tp.nama:dot],['Nama instruktur',I.instr||dot],['Nama guru pembimbing',I.guru||dot],['Minggu ke / tanggal','Minggu ke-........   (tanggal ........................ s.d. ........................)']],44)+3;
@@ -139,7 +118,7 @@ function pkmgHalKosong(doc,sid,jml){
   head:[['No','Hari/Tanggal','Unit Kerja/Pekerjaan','Catatan*']],body:body,
   columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:34},3:{cellWidth:50}}});
  y=pkmgCatKaki(doc,doc.lastAutoTable.finalY+4);
- pkmgTtd(doc,y+4,[u.nama||'','',I.guru||''],'Bandung, ........................ 20....');
+ pkmgTtd(doc,y+4,[u.nama||'','',I.guru||''],pkmgKota()+', ........................ 20....');
 }
 
 /* ---------- Siapa boleh dicetak ---------- */
@@ -213,8 +192,8 @@ function pkMingguKartu(){
    '<button type="button" class="btn small primary" data-act="pkl-mg-isi"'+(ada?'':' disabled')+'>PDF minggu terpilih</button>'+
    (P.sids.length===1?'<button type="button" class="btn small" data-act="pkl-mg-semua">PDF semua minggu</button>':'')+
    '<button type="button" class="btn small" data-act="pkl-mg-kosong">Format kosong</button></div>'+
-  '<div class="pk-bar" style="margin-top:6px"><label class="f">Baris format kosong'+bpSelect(' data-pkmg="jml"',[pkO('5','5 baris (Senin - Jumat)'),pkO('6','6 baris (Senin - Sabtu)'),pkO('7','7 baris (setiap hari)')],PKMG.jml,{judul:'Jumlah baris',tanpaCari:true}).html+'</label></div>'+
-  '<div class="note">Format kosong memuat isian titik-titik untuk ditulis tangan. '+(P.staf&&P.sids.length===1?'Identitas siswa yang dipilih ikut terisi.':'Pilih satu siswa agar identitasnya terisi.')+'</div></div>';
+  '<div class="pk-bar" style="margin-top:6px"><label class="f">Baris tabel'+bpSelect(' data-pkmg="jml"',[pkO('5','5 baris (Senin - Jumat)'),pkO('6','6 baris (Senin - Sabtu)'),pkO('7','7 baris (setiap hari)')],PKMG.jml,{judul:'Jumlah baris',tanpaCari:true}).html+'</label></div>'+
+  '<div class="note">Baris tabel berlaku untuk PDF minggu dan format kosong. Format kosong memuat isian titik-titik untuk ditulis tangan. '+(P.staf&&P.sids.length===1?'Identitas siswa yang dipilih ikut terisi.':'Pilih satu siswa agar identitasnya terisi.')+'</div></div>';
 }
 
 document.addEventListener('click',function(e){

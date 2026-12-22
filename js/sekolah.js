@@ -2,7 +2,7 @@
    Dimuat setelah logo.js dan sebelum data.js. Kode sekolah: DF (SMKS Darul Fatwa), MEDINA (SMKS Medina Bandung). Admin berisi sekolah ALL (atau kosong) = lintas sekolah. */
 var SCH_KEY='tbsm-sch';
 var SCH_LIST={
- DF:{kode:'DF',param:'df',nama:'SMKS Darul Fatwa',pendek:'Darul Fatwa',npsn:'20253021',kota:'Sumedang',
+ DF:{kode:'DF',param:'df',nama:'SMKS Darul Fatwa',pendek:'Darul Fatwa',npsn:'20253021',kota:'Jatinangor',
   program:'Program Keahlian Teknik Sepeda Motor',
   alamat:'Jl. Letda Lukito No. 90, Jatiroke, Kec. Jatinangor, Kab. Sumedang, Jawa Barat 45363',
   a1:'Jl. Letda Lukito No. 90, Jatiroke,',a2:'Kec. Jatinangor, Kab. Sumedang, Jawa Barat 45363',

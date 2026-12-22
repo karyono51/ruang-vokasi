@@ -72,3 +72,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - 22 Des 2026 (22): kunci Nama Lengkap di tabel Absensi harian; progres dicatat di menu React-TS. Deploy v21 berhasil, absen dan jurnal siswa terekam di HP. Simpan nilai/monitoring oleh guru belum dikonfirmasi.
 - 22 Des 2026 (23): isi tabel ekspor Excel/PDF PKL di `react/src/features/pkl/ekspor.ts`, sama dengan JS lama (`tools/uji-pkl-ekspor.mjs`). Kunci nama dan data monitoring terkonfirmasi di HP. Berikutnya (usulan): uji ekspor di HP, lalu Excel Tempat PKL dan jurnal mingguan.
 - 22 Des 2026 (24): aturan Excel Tempat PKL di `react/src/features/pkl/tempatXls.ts` (`tools/uji-pkl-xls-ts.mjs`). Ekspor versi 23 aman saat diuji. Berikutnya (usulan): uji di HP, lalu jurnal mingguan dan impor tab lain.
+- 22 Des 2026 (25): baris jurnal mingguan mengikuti pilihan Baris tabel, aturannya di `react/src/features/pkl/mingguan.ts`. Berikutnya (usulan): uji di HP, lalu impor tab PKL lain.
