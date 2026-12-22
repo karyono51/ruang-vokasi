@@ -10,11 +10,32 @@
   ['autotable','https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js','sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3']
  ];
  var P=window.Pustaka={p:null,ok:false};
+ /* CSV: SheetJS menebak sendiri huruf dan tanggalnya, sehingga "é" rusak dan 01/07/2026 dibaca 7 Januari.
+    Teksnya dibaca sendiri (UTF-8, atau windows-1252 bila bukan) dan setiap sel dibiarkan sebagai teks apa adanya.
+    Berkas .xlsx (diawali PK), .xls, dan .xls berisi HTML/XML tidak diubah. */
+ function csvAman(){
+  var X=window.XLSX;if(!X||X.csvAman)return;
+  var asli=X.read;
+  X.read=function(data,opsi){
+   if(opsi&&opsi.type==='array'){
+    var b=new Uint8Array(data),t=null;
+    if(!(b[0]===0x50&&b[1]===0x4B)&&!(b[0]===0xD0&&b[1]===0xCF)&&!(b[0]===9)){
+     if(b[0]===0xFF&&b[1]===0xFE)t=new TextDecoder('utf-16le').decode(b);
+     else if(b.indexOf(0)<0){
+      try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1252').decode(b)}
+     }
+    }
+    if(t!==null&&!/^\s*</.test(t))return asli.call(X,t,{type:'string',raw:true});
+   }
+   return asli.apply(X,arguments);
+  };
+  X.csvAman=true;
+ }
  function satu(x){
   return new Promise(function(res){
    var s=document.createElement('script');
    s.src=x[1];s.integrity=x[2];s.crossOrigin='anonymous';
-   s.onload=function(){res(true)};
+   s.onload=function(){if(x[0]==='xlsx')csvAman();res(true)};
    s.onerror=function(){res(false)};
    document.head.appendChild(s);
   });

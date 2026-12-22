@@ -1,3 +1,7 @@
+## 22 Des 2026 (20): impor CSV
+- Huruf beraksen di CSV tidak rusak lagi (UTF-8, windows-1252, UTF-16).
+- Tanggal dan angka di CSV diteruskan seperti diketik; impor PKL tidak lagi menukar tanggal dengan bulan. Diperbaiki di `js/pustaka.js`, uji `tools/uji-csv.mjs`. Berkas .xlsx/.xls tidak berubah.
+
 ## 22 Des 2026 (19): xlsx 0.20.3 dan action Node 24
 - xlsx 0.18.5 (cdnjs) diganti 0.20.3, disimpan di `js/vendor/`, dengan SRI. Berkas identik dengan `@e965/xlsx@0.20.3` di npm.
 - Baca .xlsx/.xls sama dengan versi lama. Impor CSV: tanggal kini diteruskan seperti diketik (versi lama mengubah 2026-07-01 menjadi 7/1/26, yang dibaca 7 Januari oleh impor nilai).
