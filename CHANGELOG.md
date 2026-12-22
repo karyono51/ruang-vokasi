@@ -1,3 +1,6 @@
+## 22 Des 2026 (13): Tab Monitoring, Nilai, Kelengkapan PKL ke React
+- Bingkai ketiga tab digambar React (`TabDaftar.tsx`). Logika dan data tetap JS. Data, ID, dan izin tidak berubah.
+
 ## 22 Des 2026 (12): Tab Jurnal dan Peta PKL ke React
 - Bingkai tab Jurnal (`TabJurnal.tsx`) dan Peta (`TabPeta.tsx`) digambar React; tombol ekspor dan saringan dipakai bersama (`Bingkai.tsx`). Kartu jurnal mingguan, logika, dan data tetap JS. Data, ID, dan izin tidak berubah.
 

@@ -968,9 +968,7 @@ function pkJurnalData(){
   return {id:j.id,tanggal:j.tanggal?pkTglRingkas(j.tanggal):'',unit:j.unit||'',nama:j.nama||'',uraian:j.uraian||'',kendala:j.kendala||'',cat:j.cat||'',diketahui:j.verif?({instruktur:'instruktur',guru:'guru pembimbing',keduanya:'instruktur dan guru'}[j.verif]||j.verif):'',terkirim:!!j.r,foto:pkThumb(j)};
  })};
 }
-function pkTombolEkspor(tab){
- return typeof PKO_AKSI!=='undefined'?PKO_AKSI[tab].map(function(v){return {act:'pkl-'+v+'-tab',v:tab,label:v==='pdf'?PKO_PDFLABEL[tab]:'Ekspor Excel'}}):[];
-}
+function pkTombolEkspor(tab){return typeof pkoTombol==='function'?pkoTombol(tab):[]}
 function pkKotakSaring(tab,Z,total){
  return {item:(PK.sar||{})[tab]||[],buka:!!(PK.sarBuka||{})[tab],aktif:Z.aktif,tampil:Z.list.length,total:total,satuan:PK_SATUAN[tab]||'data'};
 }
@@ -989,12 +987,6 @@ function pkKunjunganData(){
   return {id:k.id,tanggal:k.tanggal?pkTglRingkas(k.tanggal):'',tempat:pkTempatNama(k.tempatId),daring:k.mode==='daring',guru:gu?gu.nama:(k.guruNama||'-'),temuan:k.temuan||'',tindak:k.tindak||'',aksi:pkAksi('kunjungan',k.id)};
  })};
 }
-function pkTabKunjungan(){
- var K0=pkListSaya('kunjungan').sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))}),Z=pkSaring('kunjungan',K0),K=Z.list;
- PK._kunjungan={K:K,kosong:K0.length?'Tidak ada monitoring yang cocok dengan saringan.':'Belum ada monitoring.'};
- return '<div class="card"><b>Daftar monitoring ('+K.length+(Z.aktif?' dari '+K0.length:'')+')</b><div class="note">Panduan: guru pembimbing memantau minimal sebulan sekali (kunjungan atau komunikasi dengan dunia kerja).</div>'+pkTambah('kunjungan','Monitoring baru')+(typeof pkoBar==='function'?pkoBar('kunjungan'):'')+Z.bar+
-  pkReact('kunjungan','pk-kunjungan')+'</div>';
-}
 function pkNilaiData(){
  var L=PK._nilai||{N:[],kosong:''};
  return {kosong:L.kosong,nilai:L.N.map(function(n){var v=pkNilaiAkhir(n),r=pkRekap(n.sid);
@@ -1003,13 +995,6 @@ function pkNilaiData(){
    aksi:pkAksi('nilai',n.id).replace('</div>','<button type="button" class="btn small" data-act="pkl-pdf-nilai" data-v="'+esc(n.sid)+'">PDF</button></div>')};
  })};
 }
-function pkTabNilai(){
- var N0=pkListSaya('nilai').sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}),Z=pkSaring('nilai',N0),N=Z.list;
- PK.vis.nilai=N.map(function(x){return x.sid});
- PK._nilai={N:N,kosong:N0.length?'Tidak ada nilai yang cocok dengan saringan.':'Belum ada nilai.'};
- return '<div class="card"><b>Nilai PKL ('+N.length+(Z.aktif?' dari '+N0.length:'')+')</b><div class="note">Empat TP (Lampiran 4 dan 5 panduan). Kehadiran diambil otomatis dari absensi.</div>'+pkTambah('nilai','Nilai baru').replace('</div>',N.length?'<button type="button" class="btn small" data-act="pkl-pdf-nilai" data-v="semua">'+(Z.aktif?'PDF nilai yang tampil ('+N.length+')':'PDF semua nilai')+'</button></div>':'</div>')+(typeof pkoBar==='function'?pkoBar('nilai'):'')+Z.bar+
-  pkReact('nilai','pk-nilai')+'</div>';
-}
 function pkCekOf(sid){return pkById('cek','cek_'+sid)}
 function pkCekData(){
  var L=PK._cek||{G:[],kosong:''};
@@ -1017,10 +1002,24 @@ function pkCekData(){
   return {sid:g.sid,nama:pkNm(g),tempat:pkTempatNama(g.tempatId),items:PK_CEK.map(function(x){return !!(c.items&&c.items[x[0]])})};
  })};
 }
-function pkTabCek(){
+function pkTabKunjungan(){return pkReact('tabkunjungan','pk-tabkunjungan',pkTabKunjunganData())}
+function pkTabKunjunganData(){
+ var K0=pkListSaya('kunjungan').sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))}),Z=pkSaring('kunjungan',K0),K=Z.list;
+ PK._kunjungan={K:K,kosong:K0.length?'Tidak ada monitoring yang cocok dengan saringan.':'Belum ada monitoring.'};
+ return {jumlah:K.length+(Z.aktif?' dari '+K0.length:''),tombol:pkTombolEkspor('kunjungan'),saring:pkKotakSaring('kunjungan',Z,K0.length),daftar:pkKunjunganData()};
+}
+function pkTabNilai(){return pkReact('tabnilai','pk-tabnilai',pkTabNilaiData())}
+function pkTabNilaiData(){
+ var N0=pkListSaya('nilai').sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}),Z=pkSaring('nilai',N0),N=Z.list;
+ PK.vis.nilai=N.map(function(x){return x.sid});
+ PK._nilai={N:N,kosong:N0.length?'Tidak ada nilai yang cocok dengan saringan.':'Belum ada nilai.'};
+ return {jumlah:N.length+(Z.aktif?' dari '+N0.length:''),semua:N.length?(Z.aktif?'PDF nilai yang tampil ('+N.length+')':'PDF semua nilai'):'',tombol:pkTombolEkspor('nilai'),saring:pkKotakSaring('nilai',Z,N0.length),daftar:pkNilaiData()};
+}
+function pkTabCek(){return pkReact('tabcek','pk-tabcek',pkTabCekData())}
+function pkTabCekData(){
  var G0=pkListSaya('tugas').filter(function(x){return x.status!=='dibatalkan'}).sort(function(a,b){return pkNm(a).localeCompare(pkNm(b),'id')}),Z=pkSaring('cek',G0),G=Z.list;
  PK._cek={G:G,kosong:G0.length?'Tidak ada siswa yang cocok dengan saringan.':'Belum ada penempatan.'};
- return '<div class="card"><b>Kelengkapan PKL per siswa</b><div class="note">Centang saat dokumen atau tahapan sudah terpenuhi. Tersimpan otomatis.</div>'+(typeof pkoBar==='function'?pkoBar('cek'):'')+Z.bar+pkReact('cek','pk-cek')+'</div>';
+ return {tombol:pkTombolEkspor('cek'),saring:pkKotakSaring('cek',Z,G0.length),daftar:pkCekData()};
 }
 /* Guru biasa (peran aktif guru) hanya memuat siswa bimbingannya; siswa yang belum ditempatkan hanya tampil bagi peran lain (admin). */
 /* Penempatan siswa (tambah, ubah, hapus, impor) hanya Admin dan Wakasek Hubin; peran lain hanya melihat. */

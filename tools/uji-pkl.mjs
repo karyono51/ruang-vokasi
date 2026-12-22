@@ -313,7 +313,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     d.klik('pkl-pdf-nilai', { v: 's1' }); T('siswa tidak bisa mencetak daftar nilai', saved.length === s0 + 1);
     T('tombol PDF jurnal ada di tampilan siswa (komponen) dan data jurnal siswa terisi', /data-act="pkl-pdf-jurnal"/.test(baca('react/src/features/pkl/Siswa.tsx')) && x.pkSiswaData().jurnal.length > 0);
     d = boot({ peran: 'guru', ctx: pdfCtx }); x = d.ctx; x.PK.D.tempat.push(tempat()); x.PK.D.tugas.push(tugas()); x.PK.D.nilai.push({ id: 'n1', sid: 's1', nama: 'Ani', tp1: 80, r: 1 });
-    x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl(), rk = x.pkRekapData().baris;
+    x.PK.tab = 'nilai'; const vn = x.viewPkl() + x.pkTabNilaiData().semua + x.pkNilaiData().nilai.map((n) => n.aksi).join(''); x.PK.tab = 'rekap'; const vr = x.viewPkl(), rk = x.pkRekapData().baris;
     T('tombol PDF ada di tab Nilai (per siswa dan semua) dan tab Rekap (Nilai, Jurnal)', /pkl-pdf-nilai" data-v="s1"/.test(vn) && /PDF semua nilai/.test(vn) && vr.includes('id="pk-rekapsiswa"') && rk.some((b) => b.sid === 's1' && !b.stub));
     d = boot({ peran: 'guru' }); d.ctx.PK.D.nilai.push({ id: 'n1', sid: 's1', tp1: 80 }); d.klik('pkl-pdf-nilai', { v: 's1' });
     T('pustaka PDF belum termuat: pesan, tanpa galat', d.log.toast.some((m) => /Pustaka PDF/.test(m)));
@@ -456,10 +456,10 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('tab Tempat: saringan Monitoring memakai aturan 30 hari yang sama dengan ringkasan', /Bengkel bimbingan saya \(1 dari 3\)/.test(tm) && /CV Bintang/.test(tm), tm.match(/Bengkel bimbingan saya \([^)]*\)/));
     x.PK.flt.tempat = {};
     x.PK.tab = 'nilai'; x.PK.flt.nilai = {};
-    const tn0 = x.viewPkl();
+    const tn0 = x.viewPkl() + x.pkTabNilaiData().semua;
     T('tab Nilai tanpa saringan: tombol tetap "PDF semua nilai"', /PDF semua nilai/.test(tn0) && x.PK.vis.nilai.length === 1);
     x.PK.D.nilai.push({ id: 'n2', sid: 's2', nama: 'Budi', kelas: 'XII', tempatId: 'tp2', tp1: 70 });
-    x.PK.flt.nilai = { siswa: 's2' }; const tn1 = x.viewPkl();
+    x.PK.flt.nilai = { siswa: 's2' }; const tn1 = x.viewPkl() + x.pkTabNilaiData().semua;
     T('tab Nilai disaring: tombol PDF memuat jumlah yang tampil dan hanya mencetak yang tampil', /PDF nilai yang tampil \(1\)/.test(tn1) && JSON.stringify(x.PK.vis.nilai) === '["s2"]', x.PK.vis);
     x.PK.flt.nilai = {};
     x.PK.tab = 'rekap'; x.PK.flt.rekap = { tempat: 'tp2' }; const tr = x.viewPkl();

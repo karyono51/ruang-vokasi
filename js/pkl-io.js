@@ -409,13 +409,18 @@ async function pkoImpor(tab,file){
 }
 
 /* ---------- Tombol dan peristiwa ---------- */
-function pkoBar(tab){
- var A=PKO_AKSI[tab]||[],lihat=pkoKepsek(),h='';
+/* daftar tombol per tab: satu aturan untuk bingkai HTML (pkoBar) dan bingkai React */
+function pkoTombol(tab){
+ var A=PKO_AKSI[tab]||[],lihat=pkoKepsek(),t=[];
  if(tab==='tugas'&&!pkBolehTempatkan())lihat=true;
- if(A.indexOf('imp')>-1&&!lihat)h+='<label class="btn small" style="cursor:pointer">Impor Excel<input type="file" accept=".xlsx,.xls,.csv" data-pkoimp="'+tab+'" hidden></label>';
- if(A.indexOf('tpl')>-1&&!lihat)h+='<button type="button" class="btn small" data-act="pkl-tpl-tab" data-v="'+tab+'">Template</button>';
- if(A.indexOf('xls')>-1)h+='<button type="button" class="btn small" data-act="pkl-xls-tab" data-v="'+tab+'">'+(tab==='rekap'?'Excel tabel ini':'Ekspor Excel')+'</button>';
- if(A.indexOf('pdf')>-1)h+='<button type="button" class="btn small" data-act="pkl-pdf-tab" data-v="'+tab+'">'+PKO_PDFLABEL[tab]+'</button>';
+ if(A.indexOf('imp')>-1&&!lihat)t.push({impor:true,act:'',v:tab,label:'Impor Excel'});
+ if(A.indexOf('tpl')>-1&&!lihat)t.push({act:'pkl-tpl-tab',v:tab,label:'Template'});
+ if(A.indexOf('xls')>-1)t.push({act:'pkl-xls-tab',v:tab,label:tab==='rekap'?'Excel tabel ini':'Ekspor Excel'});
+ if(A.indexOf('pdf')>-1)t.push({act:'pkl-pdf-tab',v:tab,label:PKO_PDFLABEL[tab]});
+ return t;
+}
+function pkoBar(tab){
+ var h=pkoTombol(tab).map(function(x){return x.impor?'<label class="btn small" style="cursor:pointer">'+x.label+'<input type="file" accept=".xlsx,.xls,.csv" data-pkoimp="'+x.v+'" hidden></label>':'<button type="button" class="btn small" data-act="'+x.act+'" data-v="'+x.v+'">'+x.label+'</button>'}).join('');
  return h?'<div class="row" style="gap:6px;flex-wrap:wrap">'+h+'</div>':'';
 }
 document.addEventListener('click',function(e){

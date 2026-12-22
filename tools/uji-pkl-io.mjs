@@ -79,9 +79,10 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
 (async () => {
   console.log('Tombol per tab dan peran');
   let b = await siap(), x = b.ctx;
-  const tampil = (tab) => { x.PK.tab = tab; return x.viewPkl() + (tab === 'absen' ? tombolDari(x.pkTabAbsenData()) : tab === 'jurnal' ? tombolDari(x.pkTabJurnalData()) : ''); };
+  const tampil = (tab) => { x.PK.tab = tab; return x.viewPkl() + (DATA_TAB[tab] ? tombolDari(x[DATA_TAB[tab]]()) : ''); };
   // tab Absensi digambar React: tombolnya diperiksa dari data yang dikirim ke TabAbsen
-  const tombolDari = (d) => d.tombol.map((t) => 'data-act="' + t.act + '" data-v="' + t.v + '"').join(' ');
+  const DATA_TAB = { absen: 'pkTabAbsenData', jurnal: 'pkTabJurnalData', kunjungan: 'pkTabKunjunganData', nilai: 'pkTabNilaiData', cek: 'pkTabCekData' };
+  const tombolDari = (d) => d.tombol.map((t) => t.impor ? 'data-pkoimp="' + t.v + '"' : 'data-act="' + t.act + '" data-v="' + t.v + '"').join(' ');
   const tombol = (v, tab) => ({ imp: new RegExp('data-pkoimp="' + tab + '"').test(v), tpl: new RegExp('pkl-tpl-tab" data-v="' + tab + '"').test(v), xls: new RegExp('pkl-xls-tab" data-v="' + tab + '"').test(v), pdf: new RegExp('pkl-pdf-tab" data-v="' + tab + '"').test(v) });
   const jj = (o) => JSON.stringify(o);
   const semua = { imp: true, tpl: true, xls: true, pdf: true };
@@ -297,7 +298,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
   }
   T('nama global pkl-io.js dan pkl-pdf.js (pko*, pkp*, PKO*) tidak bentrok', nama.length > 40 && bentrok.length === 0, bentrok);
   const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'));
-  T('pkl.js memanggil pkoBar/pkxBar hanya bila ada (tetap jalan tanpa modul tambahan)', ['tugas', 'kunjungan', 'nilai', 'cek', 'rekap'].every((t) => srcPkl.includes("typeof pkoBar==='function'?pkoBar('" + t + "')")) && srcPkl.includes("typeof pkxBar==='function'") && srcPkl.includes("typeof PKO_AKSI!=='undefined'"));
+  T('pkl.js memanggil pkoBar/pkxBar hanya bila ada (tetap jalan tanpa modul tambahan)', ['tugas', 'rekap'].every((t) => srcPkl.includes("typeof pkoBar==='function'?pkoBar('" + t + "')")) && srcPkl.includes("typeof pkxBar==='function'") && srcPkl.includes("typeof pkoTombol==='function'"));
   console.log('Rekap per siswa: guru biasa hanya siswa bimbingan, admin semua');
   const namaRekap = (b2) => b2.ctx.pkRekapBaris().map((r) => r.nama);
   b = await siap({ peran: 'guru' }); x = b.ctx;

@@ -3,12 +3,14 @@ import TombolAksi from '../../components/ui/TombolAksi';
 import Saring, { type ItemSaring } from './Saring';
 
 // Potongan bingkai yang dipakai beberapa tab PKL. Aksi ditangani penangan global di js/pkl.js.
-export type Tombol = { act: string; v: string; label: string };
+export type Tombol = { act: string; v: string; label: string; impor?: boolean };
 export type DataKotakSaring = { item: ItemSaring[]; buka: boolean; aktif: number; tampil: number; total: number; satuan: string };
 
 export function BarisEkspor({ tombol }: { tombol: Tombol[] }) {
   if (!tombol.length) return null;
-  return <KelompokTombol>{tombol.map(t => <TombolAksi key={t.act} kecil data-act={t.act} data-v={t.v}>{t.label}</TombolAksi>)}</KelompokTombol>;
+  return <KelompokTombol>{tombol.map(t => t.impor
+    ? <label key="impor" className="btn small" style={{ cursor: 'pointer' }}>{t.label}<input type="file" accept=".xlsx,.xls,.csv" data-pkoimp={t.v} hidden /></label>
+    : <TombolAksi key={t.act} kecil data-act={t.act} data-v={t.v}>{t.label}</TombolAksi>)}</KelompokTombol>;
 }
 
 export function KotakSaring({ tab, item, buka, aktif, tampil, total, satuan }: DataKotakSaring & { tab: string }) {
