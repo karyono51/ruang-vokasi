@@ -1,3 +1,7 @@
+## 22 Des 2026 (26): impor tiga tab PKL ke TypeScript
+- Penguraian baris impor Monitoring, Nilai, dan Kelengkapan pindah ke `react/src/features/pkl/impor.ts` (ikut `js/pkl-inti.js`). Membaca berkas, pratinjau, simpan, dan impor Penempatan tetap JS. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-impor-ts.mjs` (90.000 perbandingan dengan salinan JS lama). Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 22 Des 2026 (25): baris jurnal mingguan
 - PDF minggu terpilih (dan semua minggu) mengikuti pilihan **Baris tabel** (5, 6, atau 7), sama dengan format kosong: tiap hari punya baris bertanggal, kosong bila belum diisi. Dua jurnal sehari menambah baris; data di hari di luar pilihan tetap tercetak. Kota pada tanda tangan mengikuti sekolah: Darul Fatwa **Jatinangor**, Medina **Bandung** (PDF PKL, rekap, UKK, LKPD). Rentang tanggal di kepala halaman mengikuti tabel.
 - Aturan baris di `react/src/features/pkl/mingguan.ts`. Menu React-TS diperbarui. Belum dicoba di HP.

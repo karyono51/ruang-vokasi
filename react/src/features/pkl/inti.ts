@@ -41,3 +41,4 @@ export { repoKueri, repoBuat, repoLewatServer, repoBaru, repoUbah, repoHapus } f
 export { tabelEkspor } from './ekspor';
 export * as xls from './tempatXls';
 export { barisMinggu, jumlahHari } from './mingguan';
+export * as impor from './impor';
