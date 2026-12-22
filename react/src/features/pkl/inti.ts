@@ -1,5 +1,7 @@
 // Perhitungan murni PKL (tanpa DOM dan tanpa data global). Dibangun menjadi js/pkl-inti.js, dimuat sebelum pkl.js.
 
+export { iso, tglLibur, masukKerja, hariKerja, rekap, nilaiAkhir, predikat } from './aturan';
+
 /** Jarak dua koordinat dalam meter (haversine). */
 export function jarak(a: number, b: number, c: number, d: number): number {
   const R = 6371000, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;

@@ -214,39 +214,21 @@ function pkHariSejak(tgl){if(!tgl)return null;return Math.floor((Date.parse(pkTo
 /* Hari kerja mengikuti kebijakan tiap bengkel: deretan angka hari (0=Minggu ... 6=Sabtu). Kosong = Senin-Jumat. */
 var PK_HARI=[['12345','Senin - Jumat'],['123456','Senin - Sabtu'],['234560','Selasa - Minggu (libur Senin)'],['012346','Libur hari Jumat saja'],['0123456','Setiap hari']];
 /* Jadwal = 'angkahari|tanggal libur,...': libur sekolah (Pengaturan) dan libur mendadak bengkel (formulir tempat). */
-function pkIso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function pkTglLibur(teks){
- var out=[];String(teks||'').split(/\n|;/).forEach(function(b){
-  var m=b.match(/\d{4}-\d{2}-\d{2}/g);if(!m)return;
-  var d=new Date(m[0]+'T00:00:00'),e=new Date((m[1]||m[0])+'T00:00:00');
-  for(var n=0;d<=e&&n<62;n++,d.setDate(d.getDate()+1))out.push(pkIso(d));
- });return out;
-}
+function pkIso(d){return PklInti.iso(d)}
+function pkTglLibur(teks){return PklInti.tglLibur(teks)}
 function pkHariTempat(tid){
  var t=pkById('tempat',tid),l=pkTglLibur((typeof pkSet==='function'?pkSet().libur||'':'')+'\n'+((t&&t.libur)||''));
  return ((t&&t.hari)||'12345')+(l.length?'|'+l.join(','):'');
 }
-function pkMasukKerja(tgl,jadwal){var j=String(jadwal||'12345').split('|');return j[0].indexOf(new Date(tgl+'T00:00:00').getDay())>-1&&(j[1]||'').indexOf(tgl)<0}
-function pkHariKerja(a,b,hari){
- if(!a||!b||b<a)return 0;var n=0,d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');
- for(;d<=e;d.setDate(d.getDate()+1)){if(pkMasukKerja(pkIso(d),hari))n++}return n;
-}
+/* Aturan hitung ada di react/src/features/pkl/aturan.ts (js/pkl-inti.js); di sini hanya mengambil datanya. */
+function pkMasukKerja(tgl,jadwal){return PklInti.masukKerja(tgl,jadwal)}
+function pkHariKerja(a,b,hari){return PklInti.hariKerja(a,b,hari)}
 function pkRekap(sid){
- var t=pkTugasSiswa(sid),A=pkList('absen').filter(function(x){return x.sid===sid&&!x.uji}),from=t&&t.mulai||'',to=t&&t.selesai&&t.selesai<pkToday()?t.selesai:pkToday();
- if(from)A=A.filter(function(x){return x.tanggal>=from&&x.tanggal<=to});
- function hari(tp){var s={};A.filter(function(x){return x.tipe===tp}).forEach(function(x){s[x.tanggal]=1});return Object.keys(s)}
- var h=hari('masuk'),iz=hari('izin'),sk=hari('sakit'),ada={};h.concat(iz,sk).forEach(function(x){ada[x]=1});
- var hr=pkHariTempat(t&&t.tempatId),hk=from?pkHariKerja(from,to,hr):0,
-  /* hari ini belum selesai: tanpa absen sampai sore ia belum boleh dihitung tanpa keterangan, jadi alpa dihitung sampai kemarin */
-  tdy=pkToday(),kmrn=(function(){var d=new Date(tdy+'T00:00:00');d.setDate(d.getDate()-1);return pkIso(d)})(),akhir=to>=tdy?kmrn:to,
-  alpa=from?Math.max(0,pkHariKerja(from,akhir,hr)-Object.keys(ada).filter(function(x){return x<=akhir&&pkMasukKerja(x,hr)}).length):0;
- return {hadir:h.length,izin:iz.length,sakit:sk.length,alpa:alpa,hk:hk,luar:A.filter(function(x){return x.tipe==='masuk'&&x.lokasi==='tidak'}).length};
+ var t=pkTugasSiswa(sid),A=pkList('absen').filter(function(x){return x.sid===sid&&!x.uji});
+ return PklInti.rekap(t,A,pkToday(),pkHariTempat(t&&t.tempatId));
 }
-function pkNilaiAkhir(n){
- if(!n)return null;var s=[1,2,3,4].map(function(i){return n['tp'+i]===''||n['tp'+i]==null?null:+n['tp'+i]}).filter(function(x){return x!==null&&!isNaN(x)});
- return s.length?Math.round(s.reduce(function(a,b){return a+b},0)/s.length*10)/10:null;
-}
-function pkPredikat(v){return v==null?'':v>=90?'Sangat baik':v>=75?'Baik':v>=60?'Cukup':'Perlu bimbingan'}
+function pkNilaiAkhir(n){return PklInti.nilaiAkhir(n)}
+function pkPredikat(v){return PklInti.predikat(v)}
 
 /* ---------- Pilihan (select) ----------
    Semua <select> PKL (isian formulir, saringan tab, dan pengaturan) dibuat lewat SATU pembangun bersama, bpSelect di js/komponen.js,

@@ -1,12 +1,12 @@
-// Potret 22 Des 2026, sesudah bingkai semua tab PKL dipindah. Perbarui saat tahap migrasi selesai.
+// Potret 22 Des 2026, sesudah aturan hitung PKL pindah ke TypeScript. Perbarui saat tahap migrasi selesai.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '22 Desember 2026';
-export const BARIS = { ts: 4438, js: 31542 };
+export const BARIS = { ts: 4518, js: 31524 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 1275, 2688, 'Semua tab staf, ringkasan, koreksi, pengaturan, dan banyak daftar.'),
+  m('PKL', 1346, 2670, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,8 +15,8 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Logika hitung dan alur simpan', 'Akses database', 'Ekspor Excel dan PDF', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji semua tab PKL di HP.', 'Pindahkan aturan hitung PKL (rekap dan nilai) ke TypeScript dengan uji pembanding.', 'Lalu akses database PKL, terakhir ekspor/PDF.', 'Setelah itu Bank soal atau CBT.'];
+export const PKL_SISA = ['Alur simpan dan logika layar', 'Akses database', 'Ekspor Excel dan PDF', 'Jurnal mingguan dan evaluasi mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
+export const BERIKUT = ['Uji Rekap dan Nilai PKL di HP.', 'Lengkapi laporan teknologi (tahap 2 acuan).', 'Pindahkan akses database PKL ke TypeScript.', 'Lalu ekspor/PDF, kemudian Bank soal atau CBT.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

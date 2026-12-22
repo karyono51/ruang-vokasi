@@ -1,3 +1,8 @@
+## 22 Des 2026 (16): Aturan hitung PKL ke TypeScript
+- Hari kerja bengkel, hari libur, rekap kehadiran, nilai akhir, dan predikat pindah ke `react/src/features/pkl/aturan.ts` (ikut `js/pkl-inti.js`). Fungsi di `js/pkl.js` tinggal mengambil data. Hasil, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-aturan.mjs` (24.000 perbandingan dengan salinan JS lama) dan `aturan.test.ts`. Tiga uji PKL lama kini memuat `pkl-inti.js`.
+- Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 22 Des 2026 (15): Menu React-TS diperbarui
 - Angka baris per modul dihitung ulang, ditambah kartu Rincian PKL dan langkah berikutnya.
 
