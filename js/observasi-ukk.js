@@ -440,15 +440,27 @@ function obuBusy(b,fn){
 }
 function obuRingkas(h){return h.done?h.sum+' / '+h.n+' = '+h.nilai+(h.done>=h.n?' · '+h.hasil:''):'-'}
 function obuSync(){if(!OU.d)return;var h=obuHitung(OU.d,OU.d.lembar),a=$('#obuprog'),b=$('#obunilai'),a2=$('#obuprog2'),b2=$('#obunilai2'),nx=$('#obunext');if(a)a.textContent=h.done;if(b)b.textContent=obuRingkas(h);if(a2)a2.textContent=h.done;if(b2)b2.textContent=obuBarTxt(h);if(nx){if(h.done>=h.n)nx.setAttribute('hidden','');else nx.removeAttribute('hidden')}}
+/* Daftar aspek halaman detail digambar React (ObservasiReact.detail). HTML lama tetap isi awal dan cadangan. */
+function obuReactDetail(){
+ var pasang=function(){var t=document.getElementById('obd-aspek');if(t&&!t.getAttribute('data-react')&&window.ObservasiReact&&window.ObservasiReact.detail){t.setAttribute('data-react','1');window.ObservasiReact.detail(t,OU.detailData)}};
+ if(window.ObservasiReact){pasang();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/observasi-react.js'])return;
+ muatMalas('js/observasi-react.js').then(pasang,function(){});
+}
 function obuDetailView(){
  var r=OU.view,p=obsPay(r),lk=obuKey(r),LB=obuLb(lk),h=obuHitung(p,lk),kt=obuKat(r.skor),m=uoMeta(lk,uoSek(r.guruId));
  var rows=LB.grup.map(function(g){return '<h3 class="obs-group">'+esc(g.g)+'</h3>'+g.items.map(function(it){
   var v=p.nilai[it.id],l=h.v2?((p.lvl||{})[it.id]||0):0,pill=h.v2?(l?'<span class="pill '+obuPill(OBU_LVL[l].k)+'">'+l+' · '+esc(OBU_LVL[l].k)+' · '+esc(v)+'</span>':'<span class="pill plain">-</span>'):'<span class="pill '+(v===1?'ok':v===0?'bad':'plain')+'">'+(v===1?'Kompeten':v===0?'Belum Kompeten':'-')+'</span>';
   return '<div class="card" style="gap:4px"><div class="row sb"><span>'+it.no+'. '+esc(it.t)+'</span>'+pill+'</div>'+(it.d?'<div class="note" style="font-style:italic">'+esc(it.d)+'</div>':'')+(p.cat[it.id]?'<div class="note">'+esc(p.cat[it.id])+'</div>':'')+'</div>'}).join('')}).join('');
+ OU.detailData=LB.grup.map(function(g){return {g:String(g.g),items:g.items.map(function(it){
+  var v=p.nilai[it.id],l=h.v2?((p.lvl||{})[it.id]||0):0;
+  return {id:String(it.id),judul:it.no+'. '+it.t,kelas:h.v2?(l?obuPill(OBU_LVL[l].k):'plain'):(v===1?'ok':v===0?'bad':'plain'),
+   label:h.v2?(l?l+' · '+OBU_LVL[l].k+' · '+v:'-'):(v===1?'Kompeten':v===0?'Belum Kompeten':'-'),desk:String(it.d||''),catatan:String(p.cat[it.id]||'')}})}});
+ setTimeout(obuReactDetail,0);
  return '<div class="row sb"><h2>Detail observasi UKK</h2></div>'+
   '<div class="card"><h3>'+esc(r.guru)+'</h3><div class="meta"><span>NIS '+esc(p.nis||'-')+'</span><span>Kelas '+esc(r.kelas)+'</span><span>'+esc(obsTgl(r.tanggal))+'</span></div>'+
   '<div class="note">'+esc(m.judul)+' · Kode '+esc(m.kode)+'</div><div class="note">Penguji: '+esc(p.penguji||r.pengamat||'-')+'</div>'+
-  '<div class="row sb"><span class="pill '+obuPill(kt)+'">'+esc(kt)+'</span><b class="mono">Nilai '+(+r.skor||0)+(h.v2?' · jumlah '+h.sum+' / '+h.n:' · '+h.kom+'/'+h.n+' kompeten')+'</b></div></div>'+uoPaketCard(r)+rows+
+  '<div class="row sb"><span class="pill '+obuPill(kt)+'">'+esc(kt)+'</span><b class="mono">Nilai '+(+r.skor||0)+(h.v2?' · jumlah '+h.sum+' / '+h.n:' · '+h.kom+'/'+h.n+' kompeten')+'</b></div></div>'+uoPaketCard(r)+'<div id="obd-aspek" style="display:contents">'+rows+'</div>'+
   (p.catatan?'<div class="card"><b>Catatan penguji</b><p>'+esc(p.catatan).replace(/\n/g,'<br>')+'</p></div>':'')+
   '<div class="row obu-act" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn primary" data-act="obu-pdf" data-v="'+esc(r.id)+'">Unduh PDF</button>'+(obsBoleh(r)?'<button type="button" class="btn" data-act="obu-edit" data-v="'+esc(r.id)+'">Ubah</button>':'')+'</div>';
 }

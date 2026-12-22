@@ -1,3 +1,6 @@
+## 22 Des 2026 (5): Detail Observasi UKK, daftar aspek digambar React
+`DetailUkk.tsx` lewat `ObservasiReact.detail`; hitungan, PDF, dan Ubah tetap JavaScript. Lint, Vitest 233/233, build, dan pembanding di Chromium (skala 1-4 dan Kompeten/Belum, data tiruan) lolos. Uji di HP menyusul.
+
 ## 22 Des 2026 (4): Rekap nilai UKK, kolom Nama Lengkap dikunci
 Saat tabel digeser ke kanan, nama siswa tetap terlihat (`css/rapi.css`). Diuji di Chromium 360 px terang dan gelap (`tools/uji-ukk-rekap-kunci-peramban.py`). Data tidak berubah.
 
