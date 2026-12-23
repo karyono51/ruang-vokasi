@@ -55,3 +55,4 @@ export { halamanIsi, halamanKosong } from './halaman';
 export { susunEkspor } from './tulisXls';
 export { absenHarian } from './absenHarian';
 export { saring } from './saring';
+export * as tab from './susunTab';

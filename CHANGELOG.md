@@ -1,3 +1,7 @@
+## 23 Des 2026 (33): susunan baris tab PKL ke TypeScript
+- Baris layar Tempat PKL, Penempatan, Absensi, Jurnal, Monitoring, Nilai, Kelengkapan, dan Rekap disusun di `react/src/features/pkl/susunTab.ts` (ikut `js/pkl-inti.js`). Saringan, judul tab, dan tombol tetap JS. Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-tab.mjs` (3.000 keadaan, salinan JS lama) dan `susunTab.test.ts`. Belum dicoba di HP.
+
 ## 23 Des 2026 (32): saringan daftar PKL ke TypeScript
 - Nilai atribut, pilihan beserta jumlahnya, dan daftar tersaring pindah ke `react/src/features/pkl/saring.ts` (ikut `js/pkl-inti.js`). Tampilan saringan tetap seperti semula. Data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-saring.mjs` (3.000 keadaan, salinan JS lama) dan `saring.test.ts`. Menu React-TS diperbarui. Belum dicoba di HP.
