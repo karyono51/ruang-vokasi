@@ -44,7 +44,13 @@ function pkoAbsenHari(){
   sudahSelesai:function(sid){return pkList('tugas').some(function(x){return x.sid===sid&&x.status==='selesai'})},
   masukKerja:function(tgl,tid){return pkMasukKerja(tgl,pkHariTempat(tid))}},G,A,F,d).sort(pkBandingNis);
 }
+/* daftar untuk PDF dan Excel: akun contoh tidak pernah ikut diunduh, walaupun saklar tampilkan menyala */
 function pkoList(tab){
+ var L=pkoListSemua(tab);
+ if(tab==='tempat'||tab==='kunjungan'||typeof akunContohByNama!=='function')return L;
+ return L.filter(function(x){return !akunContohByNama(x.g?x.g.nama:x.nama)});
+}
+function pkoListSemua(tab){
  if(tab==='tempat')return pkSaring('tempat',pkListSaya('tempat').sort(pkUrutNama)).list;
  if(tab==='tugas')return pkSaring('tugas',pkListSaya('tugas').sort(pkoUrutTN)).list;
  if(tab==='jurnal')return pkSaring('jurnal',pkListSaya('jurnal').sort(pkoAsc)).list;
