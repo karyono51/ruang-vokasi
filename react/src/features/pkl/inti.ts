@@ -49,3 +49,5 @@ export { periksaPenempatan, periksaKoreksi } from './formulir';
 export { cetakPdf } from './pdf';
 export { cariSiswa, cariTempat, cariGuru, ringkasImpor } from './cari';
 export { tglPendek, tglPanjang, hariTgl, awalJurnal, tinggiBaris } from './tanggal';
+export { tugasSiswa, statusPks, kunjunganAkhir, terisi, bimbingan, masukMalam } from './penempatan';
+export { pilihanTempat } from './pilihan';

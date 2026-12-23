@@ -198,18 +198,14 @@ function pkBandingNis(a,b){
 function pkRosterSiswa(){return pkSiswaAll().filter(pkPeserta)}
 function pkGuruAll(){return S.users.filter(function(u){return hasRole(u,'guru')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
 function pkUser(id){return S.users.filter(function(u){return u.id===id})[0]||null}
-function pkTugasSiswa(sid){var L=pkList('tugas').filter(function(t){return t.sid===sid&&t.status!=='dibatalkan'});return L.filter(function(t){return t.status!=='selesai'})[0]||L[0]||null}
+function pkTugasSiswa(sid){return PklInti.tugasSiswa(pkList('tugas'),sid)}
 /* Penempatan tersimpan di koleksi pkl yang dapat dibaca semua pengguna login, jadi tanpa nama siswa: nama dan kelas diambil dari akun lewat sid. */
 function pkNm(o){var u=pkUser(o.sid);return (u&&u.nama)||o.nama||'(siswa tidak ditemukan)'}
 function pkKl(o){var u=pkUser(o.sid);return (u&&u.kelas)||o.kelas||''}
 function pkTempatNama(id){var t=pkById('tempat',id);return t?t.nama:'(tempat dihapus)'}
 function pkJarak(a,b,c,d){return PklInti.jarak(a,b,c,d)}
-function pkPksStatus(t){
- if(!t.pks&&!t.pksMitra)return ['bad','Perjanjian belum diisi'];
- if(t.pksSelesai&&t.pksSelesai<pkToday())return ['bad','Perjanjian berakhir'];
- return ['ok','Perjanjian berlaku'];
-}
-function pkKunjunganAkhir(tid){var L=pkList('kunjungan').filter(function(k){return k.tempatId===tid}).sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))});return L[0]||null}
+function pkPksStatus(t){return PklInti.statusPks(t,pkToday())}
+function pkKunjunganAkhir(tid){return PklInti.kunjunganAkhir(pkList('kunjungan'),tid)}
 function pkHariSejak(tgl){if(!tgl)return null;return Math.floor((Date.parse(pkToday())-Date.parse(tgl))/86400000)}
 
 /* ---------- Rekap kehadiran ---------- */
@@ -244,10 +240,10 @@ function pkFlat(L){return bpFlat(L)}
 function pkSelectHtml(attr,L,cur,opt){return bpSelect(attr,L,cur,opt)}
 function pkUrutNama(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}
 function pkAktifTugas(sid,exc){return pkList('tugas').filter(function(t){return t.sid===sid&&t.status==='aktif'&&t.id!==exc})[0]||null}
-function pkTerisi(tid,exc){return pkList('tugas').filter(function(t){return t.tempatId===tid&&t.status==='aktif'&&t.id!==exc}).length}
+function pkTerisi(tid,exc){return PklInti.terisi(pkList('tugas'),tid,exc)}
 /* hanya penempatan aktif yang sedang berjalan hari ini (dasar aturan monitoring; yang belum mulai tidak perlu dipantau) */
 function pkTerisiJalan(tid,exc){var t=pkToday();return pkList('tugas').filter(function(g){return g.tempatId===tid&&g.status==='aktif'&&g.id!==exc&&pkSedangJalan(g,t)}).length}
-function pkBimbing(gid,exc){return pkList('tugas').filter(function(t){return t.guruId===gid&&t.status==='aktif'&&t.id!==exc}).length}
+function pkBimbing(gid,exc){return PklInti.bimbingan(pkList('tugas'),gid,exc)}
 /* Siswa. ctx 'tugas': yang belum punya penempatan aktif lebih dulu, yang sudah punya dinonaktifkan (aturan satu penempatan aktif). ctx 'nilai': belum dinilai, sudah dinilai, belum ditempatkan. */
 function pkOptSiswa(ctx,f){
  var exc=f&&f.id||'',cur=f&&f.sid||'',A=[],B=[],C=[];
@@ -272,17 +268,12 @@ function pkOptSiswa(ctx,f){
 }
 /* Tempat. ctx 'tugas': yang masih ada kuota lebih dulu, yang penuh dinonaktifkan. ctx 'kunjungan': yang perlu monitoring (lebih dari 30 hari tanpa monitoring) lebih dulu. */
 function pkOptTempat(ctx,f){
- var exc=ctx==='tugas'&&f&&f.id||'',A=[],B=[],C=[];
- (ctx==='kunjungan'&&pkTempatSaya()||pkList('tempat')).slice().sort(pkUrutNama).forEach(function(t){
-  var n=pkTerisi(t.id,exc),nj=pkTerisiJalan(t.id,exc),kuota=+t.kuota||0,isi=n+(kuota?'/'+kuota:'')+' siswa',ps=pkPksStatus(t),k=pkKunjunganAkhir(t.id),h=k?pkHariSejak(k.tanggal):null;
-  if(ctx==='tugas'){
-   var penuh=!!kuota&&n>=kuota;
-   (penuh?B:A).push(pkO(t.id,t.nama,[t.kota,isi,ps[0]==='bad'?ps[1]:''].filter(Boolean).join(' · '),penuh));
-  }else{
-   (nj?(h==null||h>30?A:B):C).push(pkO(t.id,t.nama,[t.kota,isi,k?'Terakhir dimonitor '+h+' hari lalu':'Belum pernah dimonitor'].filter(Boolean).join(' · ')));
-  }
+ var exc=ctx==='tugas'&&f&&f.id||'';
+ var R=PklInti.pilihanTempat(ctx,(ctx==='kunjungan'&&pkTempatSaya()||pkList('tempat')),function(t){
+  var k=pkKunjunganAkhir(t.id);
+  return {n:pkTerisi(t.id,exc),jalan:pkTerisiJalan(t.id,exc),pks:pkPksStatus(t),kunjungan:!!k,hari:k?pkHariSejak(k.tanggal):null};
  });
- return [pkO('','(pilih tempat PKL)')].concat(ctx==='tugas'?[pkG('Masih ada kuota',A),pkG('Kuota penuh',B)]:[pkG('Perlu monitoring (lebih dari 30 hari)',A),pkG('Sudah dipantau',B),pkG('Belum ada siswa aktif',C)]);
+ return [pkO('','(pilih tempat PKL)')].concat(R.map(function(g){return pkG(g.judul,g.isi.map(function(x){return pkO(x.v,x.l,x.ket,x.off)}))}));
 }
 /* Guru biasa hanya bisa memilih dirinya (dan nilai yang sudah tersimpan saat mengubah catatan). */
 function pkGuruPilihan(cur){return pkHanyaBimbingan()?pkGuruAll().filter(function(u){return u.id===S.user.id||u.id===cur}):pkGuruAll()}
@@ -609,11 +600,7 @@ function pkCompress(file,cb,cap){
  img.src=url;
 }
 /* Shift malam: pulang setelah tengah malam dicatat pada tanggal masuknya (masuk belum pulang, kurang dari 18 jam). */
-function pkMasukMalam(sid){
- var A=pkList('absen').filter(function(x){return x.sid===sid}),t=pkToday();
- if(A.some(function(x){return x.tanggal===t&&x.tipe==='masuk'}))return null;
- return A.filter(function(m){return m.tipe==='masuk'&&!m.koreksi&&m.tanggal<t&&Date.now()-m.ts<18*3600000&&!A.some(function(p){return p.tipe==='pulang'&&p.tanggal===m.tanggal})})[0]||null;
-}
+function pkMasukMalam(sid){return PklInti.masukMalam(pkList('absen'),sid,pkToday(),Date.now())}
 /* Masa PKL: absen harian kelas (js/absen-selfie.js) berlaku di luar masa ini, dan selama masa ini absen lewat Selfie PKL.
    pkSedangPkl = PKL berjalan SEKARANG (penempatan aktif, tanggal di antara Mulai dan Selesai) -> penempatan, atau null.
    pkMasaPkl = tanggal itu tercakup masa PKL siswa (untuk rekap harian lampau; penempatan yang sudah selesai tetap dihitung menurut tanggalnya). */
