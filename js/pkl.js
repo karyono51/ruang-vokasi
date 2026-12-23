@@ -847,6 +847,8 @@ function pkSidSaya(){
 }
 function pkListSaya(k){
  var L=pkList(k);
+ /* jurnal akun contoh: sama seperti absen, tidak tampil ke guru; admin melihatnya bila saklar contoh menyala */
+ if(k==='jurnal'&&isStaff())L=L.filter(function(x){return akunTampilNama(x.nama)});
  if(!pkHanyaBimbingan())return L;
  var id=S.user.id,m={};
  if(k==='tugas')return L.filter(function(g){return g.guruId===id});
