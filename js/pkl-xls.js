@@ -22,19 +22,9 @@ var pkxAngka=PklInti.xls.angka;
 function pkxSeri(){return window.XLSX&&XLSX.SSF&&XLSX.SSF.parse_date_code?function(n){return XLSX.SSF.parse_date_code(n)}:null}
 function pkxTgl(v){return PklInti.xls.tgl(v,pkxSeri())}
 function pkxParse(raw,ada){return PklInti.xls.urai(raw,ada,PK_HARI,pkxSeri())}
-function pkxRakit(it){
- var o=it.rec?Object.assign({},it.rec,it.p):Object.assign({id:uid(),negeri:'dalam',radius:200,dibuatOleh:(typeof S!=='undefined'&&S.user&&S.user.id)||''},it.p);
- if(!o.radius)o.radius=200;
- return o;
-}
-function pkxRingkas(h){
- var b=h.ok.filter(function(x){return x.baru}).length,u=h.ok.length-b,t=[];
- if(b)t.push(b+' tempat baru');if(u)t.push(u+' diperbarui');if(h.same)t.push(h.same+' tidak berubah');if(h.err.length)t.push(h.err.length+' ditolak');
- return t.join(', ');
-}
-function pkxGalat(h){
- return h.err.slice(0,6).map(function(x){return 'Baris '+x.line+': '+x.msg}).join('\n')+(h.err.length>6?'\n…dan '+(h.err.length-6)+' lainnya':'');
-}
+function pkxRakit(it){return PklInti.xls.rakit(it,uid,(typeof S!=='undefined'&&S.user&&S.user.id)||'')}
+function pkxRingkas(h){return PklInti.xls.ringkas(h)}
+function pkxGalat(h){return PklInti.xls.galat(h)}
 async function pkxTerapkan(items){
  var baru=0,ubah=0,tunda=0;
  for(var i=0;i<items.length;i+=5){

@@ -160,3 +160,23 @@ export function petunjuk(): string[][] {
 export function lebar(extra: boolean): { wch: number }[] {const W: Record<string, number> = {nama:32,alamat:34,fasilitas:30,cat:26,bidang:26,instruktur:20,pimpinan:20};
  return KOL.map((c) => ({ wch: W[c.k]||16 })).concat(extra?[{wch:12},{wch:20},{wch:18}]:[])}
 export const contoh = (): Sel[] => ['(CONTOH) PT Mitra Otomotif Sejahtera','Bengkel dan servis sepeda motor','Jl. Soekarno-Hatta No. 100','Bandung','Dalam negeri','022-1234567','Bapak Andi (HRD)','Bapak Dedi','081234567890',5,'08.00-16.00','012/PKS/2026','045/MITRA/2026','2026-07-01','2027-06-30','Uang saku dan makan siang',-6.9175,107.6191,200,'','',''];
+
+type HasilImpor = { ok: { baru?: unknown }[]; same?: number; err: { line: unknown; msg: unknown }[] };
+type ItemImpor = { rec?: Record<string, unknown> | null; p: Record<string, unknown> };
+
+/** Dokumen tempat yang akan disimpan: gabungan data lama dan baris impor, atau tempat baru. */
+export function rakit(it: ItemImpor, id: () => string, pembuat: string): Record<string, unknown> {
+  const o: Record<string, unknown> = it.rec ? { ...it.rec, ...it.p } : { id: id(), negeri: 'dalam', radius: 200, dibuatOleh: pembuat, ...it.p };
+  if (!o.radius) o.radius = 200;
+  return o;
+}
+
+export function ringkas(h: HasilImpor): string {
+  const baru = h.ok.filter((x) => x.baru).length, ubah = h.ok.length - baru;
+  return [baru && baru + ' tempat baru', ubah && ubah + ' diperbarui', h.same && h.same + ' tidak berubah', h.err.length && h.err.length + ' ditolak']
+    .filter(Boolean).join(', ');
+}
+
+export function galat(h: HasilImpor): string {
+  return h.err.slice(0, 6).map((x) => 'Baris ' + String(x.line) + ': ' + String(x.msg)).join('\n') + (h.err.length > 6 ? '\n…dan ' + (h.err.length - 6) + ' lainnya' : '');
+}
