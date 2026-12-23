@@ -48,60 +48,13 @@ function pkmgRekap(sid,senin){
 /* ---------- Gambar PDF ---------- */
 /* kota tanda tangan mengikuti sekolah aktif (js/sekolah.js) */
 function pkmgKota(){return (typeof schEf==='function'?schEf().kota:'Bandung')}
-function pkmgTtd(doc,y,nama,tglTeks){
- var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
- if(y>H-50){doc.addPage();y=24}
- doc.setFontSize(10).setTextColor(0).setFont('helvetica','normal');
- doc.text(pkAscii(tglTeks),W-14,y,{align:'right'});
- var xs=[W*0.2,W*0.5,W*0.8],lb=['Peserta Didik','Instruktur Dunia Kerja','Guru Pembimbing'];
- for(var i=0;i<3;i++){
-  doc.text(lb[i],xs[i],y+6,{align:'center'});
-  doc.text('('+pkAscii(nama[i]||'..............................')+')',xs[i],y+30,{align:'center'});
- }
- return y+34;
+/* Gambar halaman ada di react/src/features/pkl/halaman.ts; di sini hanya penyambung. */
+function pkmgEnv(){
+ return {ascii:pkAscii,kop:pkKop,identPdf:pkPdfIdent,gayaKepala:PK_TH,cat:[PKMG_CAT1,PKMG_CAT2],hari:PKMG_HARI,nis:pkNisSiswa,identitas:pkIdentSiswa,nomor:pkmgNomor,
+  baris:pkmgBaris,rekap:pkmgRekap,rentang:pkmgRentang,hariTgl:pkmgHariTgl,tglPanjang:pkmgTglPanjang,hariIni:pkToday,kota:pkmgKota,tinggi:pkmgTinggi};
 }
-function pkmgCatKaki(doc,y){
- doc.setFontSize(8).setTextColor(90);
- doc.text(PKMG_CAT1,14,y);doc.text(PKMG_CAT2,14,y+4);doc.setTextColor(0);
- return y+8;
-}
-function pkmgIdent(doc,I,minggu){
- var u=I.u||{},nis=pkNisSiswa(u),rows=[['Nama peserta didik',u.nama||'-'],['Kelas / NIS',(u.kelas||'-')+' / '+(nis||'-')],['Dunia kerja tempat PKL',I.tp?I.tp.nama:'-'],['Nama instruktur',I.instr||'-'],['Nama guru pembimbing',I.guru||'-']];
- if(minggu)rows.push(['Minggu ke / tanggal',minggu]);
- return pkPdfIdent(doc,rows,44)+3;
-}
-/* satu halaman terisi */
-function pkmgHalIsi(doc,sid,senin){
- var I=pkIdentSiswa(sid),no=pkmgNomor(sid,senin),R=pkmgBaris(sid,senin),rk=pkmgRekap(sid,senin);
- pkKop(doc,'JURNAL KEGIATAN PKL');
- var y=pkmgIdent(doc,I,'Minggu ke-'+no+'   ('+pkmgRentang(R)+')');
- var body=R.map(function(r,i){
-  var isi=[r.unit,r.uraian].filter(Boolean).join('\n');
-  return [String(i+1),pkAscii(pkmgHariTgl(r.tgl)),pkAscii(isi),pkAscii(r.cat)];
- });
- doc.autoTable({startY:y,theme:'grid',styles:{fontSize:9,cellPadding:2,valign:'top',},bodyStyles:{minCellHeight:Math.min(24,Math.floor(120/R.length))},headStyles:PK_TH,
-  head:[['No','Hari/Tanggal','Unit Kerja/Pekerjaan','Catatan*']],body:body,
-  columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:34},3:{cellWidth:50}}});
- y=doc.lastAutoTable.finalY+4;
- doc.setFontSize(8.5).setTextColor(60).text('Kehadiran minggu ini: Hadir '+rk.hadir+' hari, Izin '+rk.izin+', Sakit '+rk.sakit+', Tanpa keterangan '+rk.alpa+'.',14,y);
- doc.setTextColor(0);
- y=pkmgCatKaki(doc,y+6);
- pkmgTtd(doc,y+4,[(I.u&&I.u.nama)||'',I.instr,I.guru],pkmgKota()+', '+pkmgTglPanjang(pkToday()));
-}
-/* satu halaman format kosong; sid boleh kosong (identitas dititik-titik) atau diisi (identitas terisi, baris kosong) */
-function pkmgHalKosong(doc,sid,jml){
- var I=sid?pkIdentSiswa(sid):{u:{},tp:null,instr:'',guru:''},dot='..............................................',n=PklInti.jumlahHari(jml),
-  h=pkmgTinggi(n);
- pkKop(doc,'JURNAL KEGIATAN PKL');
- var u=I.u||{},nis=sid?pkNisSiswa(u):'';
- var y=pkPdfIdent(doc,[['Nama peserta didik',u.nama||dot],['Kelas / NIS',sid?((u.kelas||'-')+' / '+(nis||'-')):dot],['Dunia kerja tempat PKL',I.tp?I.tp.nama:dot],['Nama instruktur',I.instr||dot],['Nama guru pembimbing',I.guru||dot],['Minggu ke / tanggal','Minggu ke-........   (tanggal ........................ s.d. ........................)']],44)+3;
- var hari=[1,2,3,4,5,6,0].slice(0,n),body=hari.map(function(d,i){return [String(i+1),PKMG_HARI[d]+'\n......../......../..........','','']});
- doc.autoTable({startY:y,theme:'grid',styles:{fontSize:9,cellPadding:2,valign:'top'},bodyStyles:{minCellHeight:h},headStyles:PK_TH,
-  head:[['No','Hari/Tanggal','Unit Kerja/Pekerjaan','Catatan*']],body:body,
-  columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:34},3:{cellWidth:50}}});
- y=pkmgCatKaki(doc,doc.lastAutoTable.finalY+4);
- pkmgTtd(doc,y+4,[u.nama||'','',I.guru||''],pkmgKota()+', ........................ 20....');
-}
+function pkmgHalIsi(doc,sid,senin){PklInti.halamanIsi(pkmgEnv(),doc,sid,senin)}
+function pkmgHalKosong(doc,sid,jml){PklInti.halamanKosong(pkmgEnv(),doc,sid,jml)}
 
 /* ---------- Siapa boleh dicetak ---------- */
 function pkmgSiswaBoleh(){

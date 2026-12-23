@@ -79,13 +79,12 @@ function pkxTulis(wb,nama){
 }
 function pkxEkspor(){
  if(!needX())return;
- var T=pkList('tempat').slice().sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
- if(!T.length){toast('Belum ada tempat PKL untuk diekspor. Pakai Template untuk mengisi data awal.');return}
- var data=[pkxJudul().concat(PKX_INFO)].concat(T.map(function(t){
+ var E=PklInti.susunEkspor(pkList('tempat'),pkxJudul().concat(PKX_INFO),function(t){
   var k=pkKunjunganAkhir(t.id);
   return pkxBaris(t).concat([pkTerisi(t.id,''),pkPksStatus(t)[1],k?k.tanggal:'']);
- }));
- pkxTulis({data:data,lebar:pkxLebar(true)},'tempat-pkl-'+(typeof schKode==='function'&&schKode()||'semua').toLowerCase()+'-'+pkToday()+'.xlsx');
+ },typeof schKode==='function'&&schKode(),pkToday());
+ if(!E){toast('Belum ada tempat PKL untuk diekspor. Pakai Template untuk mengisi data awal.');return}
+ pkxTulis({data:E.data,lebar:pkxLebar(true)},E.nama);
 }
 function pkxTemplate(){
  if(!needX())return;
