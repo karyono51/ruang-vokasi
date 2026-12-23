@@ -1,3 +1,7 @@
+## 23 Des 2026 (34): judul tab PKL ke TypeScript
+- Judul, jumlah, pesan kosong, dan catatan Rekap dipindah ke `react/src/features/pkl/judulTab.ts` (ikut `js/pkl-inti.js`). Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-judul.mjs` (salinan JS lama) dan `judulTab.test.ts`. Belum dicoba di HP.
+
 ## 23 Des 2026 (33): susunan baris tab PKL ke TypeScript
 - Baris layar Tempat PKL, Penempatan, Absensi, Jurnal, Monitoring, Nilai, Kelengkapan, dan Rekap disusun di `react/src/features/pkl/susunTab.ts` (ikut `js/pkl-inti.js`). Saringan, judul tab, dan tombol tetap JS. Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-tab.mjs` (3.000 keadaan, salinan JS lama) dan `susunTab.test.ts`. Belum dicoba di HP.

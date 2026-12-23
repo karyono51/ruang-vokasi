@@ -56,3 +56,4 @@ export { susunEkspor } from './tulisXls';
 export { absenHarian } from './absenHarian';
 export { saring } from './saring';
 export * as tab from './susunTab';
+export * as judul from './judulTab';
