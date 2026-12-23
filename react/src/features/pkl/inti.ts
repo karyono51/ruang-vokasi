@@ -47,3 +47,4 @@ export { bolehJurnal, pertahankanCatatan } from './jurnal';
 export { statusHari } from './pantau';
 export { periksaPenempatan, periksaKoreksi } from './formulir';
 export { cetakPdf } from './pdf';
+export { cariSiswa, cariTempat, cariGuru, ringkasImpor } from './cari';

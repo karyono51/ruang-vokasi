@@ -130,29 +130,9 @@ function pkoBaris(raw,sp){
  });
  out.kosong=kosong;return out;
 }
-function pkoSiswaCari(r,pool){
- var nis=pkxTeks(r.nis),nama=pkxTeks(r.nama),kl=pkxTeks(r.kelas),L;
- if(nis){
-  var k=pkoNo(nis);L=pool.filter(function(u){return pkoNo(pkoNis(u))===k||pkoNo(u.username)===k||pkoNo(String(u.email||'').split('@')[0])===k});
-  if(L.length===1)return {u:L[0]};
-  return {err:L.length?'NIS/Username "'+nis+'" cocok dengan '+L.length+' akun':'NIS/Username tidak ditemukan: '+nis};
- }
- if(!nama)return {err:'Nama siswa atau NIS/Username wajib diisi'};
- L=pool.filter(function(u){return pkxNorm(u.nama)===pkxNorm(nama)});
- if(kl&&L.length>1)L=L.filter(function(u){return pkxNorm(u.kelas)===pkxNorm(kl)});
- if(L.length===1)return {u:L[0]};
- return {err:L.length?'Ada '+L.length+' siswa bernama "'+nama+'". Isi NIS/Username.':'Siswa tidak ditemukan: '+nama+' (nama harus sama dengan akun, atau isi NIS/Username)'};
-}
-function pkoTempatCari(nama,kota){
- var n=pkxNorm(nama),k=pkxNorm(kota),L=pkList('tempat').filter(function(t){return pkxNorm(t.nama)===n&&(!k||pkxNorm(t.kota)===k)});
- if(L.length===1)return {t:L[0]};
- return {err:L.length?'Ada '+L.length+' tempat bernama "'+nama+'". Isi kolom Kota tempat.':'Tempat PKL tidak ditemukan: '+nama+(kota?' ('+kota+')':'')+'. Tambahkan dulu di tab Tempat PKL.'};
-}
-function pkoGuruCari(nama){
- var n=pkxNorm(nama),L=pkGuruAll().filter(function(u){return pkxNorm(u.nama)===n});
- if(L.length===1)return {g:L[0]};
- return {err:L.length?'Ada '+L.length+' guru bernama "'+nama+'"':'Guru pembimbing tidak ditemukan: '+nama+' (nama harus sama dengan akun guru)'};
-}
+function pkoSiswaCari(r,pool){return PklInti.cariSiswa({teks:pkxTeks,norm:pkxNorm,no:pkoNo,nis:pkoNis},r,pool)}
+function pkoTempatCari(nama,kota){return PklInti.cariTempat(pkxNorm,pkList('tempat'),nama,kota)}
+function pkoGuruCari(nama){return PklInti.cariGuru(pkxNorm,pkGuruAll(),nama)}
 function pkoHasil(){return {ok:[],err:[],same:0,contoh:0,kosong:0}}
 function pkoAkhir(h,rows){h.kosong=rows.kosong||0;h.ok.sort(function(a,b){return a.line-b.line});h.err.sort(function(a,b){return a.line-b.line});return h}
 function pkoContoh(v){return /^\(contoh\)/i.test(pkxTeks(v))}
@@ -211,11 +191,7 @@ function pkoTemplate(tab){
 }
 
 /* ---------- Impor ---------- */
-function pkoRingkas(h,sp){
- var b=h.ok.filter(function(x){return x.baru}).length,u=h.ok.length-b,t=[];
- if(b)t.push(b+' '+sp.satuan+' baru');if(u)t.push(u+' diperbarui');if(h.same)t.push(h.same+' tidak berubah');if(h.err.length)t.push(h.err.length+' ditolak');
- return t.join(', ');
-}
+function pkoRingkas(h,sp){return PklInti.ringkasImpor(h,sp.satuan)}
 async function pkoTerapkan(sp,items){
  var baru=0,ubah=0,tunda=0;
  for(var i=0;i<items.length;i+=5){
