@@ -48,3 +48,4 @@ export { statusHari } from './pantau';
 export { periksaPenempatan, periksaKoreksi } from './formulir';
 export { cetakPdf } from './pdf';
 export { cariSiswa, cariTempat, cariGuru, ringkasImpor } from './cari';
+export { tglPendek, tglPanjang, hariTgl, awalJurnal, tinggiBaris } from './tanggal';

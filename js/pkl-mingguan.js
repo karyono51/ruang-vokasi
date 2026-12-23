@@ -14,14 +14,11 @@ var PKMG_CAT2='*) Catatan diberikan oleh pembimbing dunia kerja pada setiap kegi
 /* ---------- Tanggal dan minggu ---------- */
 function pkmgTambah(tgl,n){return PklInti.tambahHari(tgl,n)}
 function pkmgSenin(tgl){return PklInti.senin(tgl)}
-function pkmgTglPendek(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}
-function pkmgTglPanjang(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
-function pkmgHariTgl(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):PKMG_HARI[d.getDay()]+', '+d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function pkmgTglPendek(s){return PklInti.tglPendek(s)}
+function pkmgTglPanjang(s){return PklInti.tglPanjang(s)}
+function pkmgHariTgl(s){return PklInti.hariTgl(s,PKMG_HARI)}
 /* Minggu ke-1 = minggu (Senin-Minggu) yang memuat tanggal Mulai penempatan. Tanpa penempatan: jurnal tertua. */
-function pkmgAwal(sid){
- var tg=pkTugasSiswa(sid),J=pkJurnalSiswa(sid);
- return (tg&&tg.mulai)||(J[0]&&J[0].tanggal)||pkToday();
-}
+function pkmgAwal(sid){return PklInti.awalJurnal(pkTugasSiswa(sid),pkJurnalSiswa(sid),pkToday())}
 function pkmgNomor(sid,senin){return PklInti.selisihMinggu(pkmgSenin(pkmgAwal(sid)),senin)+1}
 /* rentang tanggal di kepala halaman = baris pertama sampai baris terakhir tabel */
 function pkmgRentang(R){return pkmgTglPanjang(R[0].tgl)+' s.d. '+pkmgTglPanjang(R[R.length-1].tgl)}
@@ -40,7 +37,7 @@ function pkmgBaris(sid,senin){
  return PklInti.barisMinggu(hari,PKMG.jml,pkJurnalSiswa(sid),pkList('absen').filter(function(x){return x.sid===sid&&!x.uji}));
 }
 /* tinggi baris kosong agar satu halaman muat untuk 5, 6, atau 7 hari */
-function pkmgTinggi(n){return Math.min(26,Math.floor(132/n))}
+function pkmgTinggi(n){return PklInti.tinggiBaris(n)}
 /* Rekap kehadiran satu minggu: hanya dalam periode PKL; tanpa keterangan dihitung sampai kemarin (sama dengan pkRekap) */
 function pkmgRekap(sid,senin){
  var tg=pkTugasSiswa(sid),hr=pkHariTempat(tg&&tg.tempatId);
