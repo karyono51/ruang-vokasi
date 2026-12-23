@@ -9,6 +9,7 @@ const c = { S: { user: { id: 'g1' } }, pkList: (k) => D[k], pkHanyaBimbingan: ()
   pkTempatNama: (id) => id, pkTugasSiswa: (s) => D.tugas.find((t) => t.sid === s), pkKunjunganAkhir: () => null, pkHariSejak: () => 0, pkToday: () => '2026-12-18', pkSedangJalan: () => true, pkPksStatus: () => [''], pkUser: () => null,
   pkTempatSaya: () => (guru ? [D.tempat[0]] : null), pkSidSaya: () => (guru ? { s1: 1 } : null) };
 vm.createContext(c);
+vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
 vm.runInContext(potong('function pkAktifTugas', 'var PK_NEGERI'), c);
 const isi = (L) => L.flatMap((x) => (x.o ? x.o : [x])).map((x) => x.v).filter(Boolean).join();
 assert.strictEqual(isi(c.pkOptSiswa('nilai', {})), 's1');

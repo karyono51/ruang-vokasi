@@ -701,3 +701,12 @@ html,body{overflow-anchor:none}
 .pk-stats button.card:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 .obu-butir{display:contents}
+/* Formulir PKL: Simpan/Kirim dan Batal melayang di bawah layar. z-index di bawah lembar pilihan (.sheet = 31). */
+.pk-aksi.btn-row{position:fixed;left:0;right:0;bottom:0;z-index:20;box-sizing:border-box;width:min(100%,560px);margin:0 auto;display:flex;flex-wrap:nowrap;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+.pk-aksi.btn-row>.btn{flex:1 1 0;min-width:0}
+body:has(.pk-aksi){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
+/* Formulir PKL: Simpan dan Batal selalu tampak, melayang di bawah layar (di bawah lembar pilihan, z-index 31) */
+.btn-row.pk-aksi{position:fixed;left:0;right:0;bottom:0;z-index:20;width:min(100%,560px);margin:0 auto;flex-wrap:nowrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+.btn-row.pk-aksi>*{flex:1 1 0;min-width:0}
+body:has(.btn-row.pk-aksi){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
