@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 45: saringan daftar PKL (pilihan, jumlah, dan daftar tersaring) ke TypeScript.',
   'Versi 44: susunan absen harian PKL (status, lokasi, catatan) ke TypeScript.',
   'Versi 43: susunan berkas ekspor Excel tempat PKL ke TypeScript.',
   'Versi 42: tombol Simpan dan Batal formulir PKL melayang di bawah layar.',

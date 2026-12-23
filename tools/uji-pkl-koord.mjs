@@ -39,9 +39,10 @@ assert.strictEqual(T.t2.lat, -6.9, 'peran lihat tidak bisa mengubah'); c.isLihat
 
 // saringan, banner, penanda
 assert.match(src, /tempat:\['kota','bidang','pks','monitor','koord'\]/);
-assert.match(src, /if\(a==='koord'\)return pkTempatBerkoordinat\(o\)\?'ada':'belum'/);
+const nilai = (a, o) => c.PklInti.saring({ berkoordinat: c.pkTempatBerkoordinat }, { atribut: [a], label: { [a]: ['x', 'y'] }, tetap: {}, satuan: 's' }, {}, [o]).item[0].opsi[1].v;
+assert.strictEqual(nilai('koord', T.t1), 'ada'); assert.strictEqual(nilai('koord', {}), 'belum');
 assert.match(fs.readFileSync(new URL('../react/src/features/pkl/TabUtama.tsx', import.meta.url), 'utf8'), /data-act="pkl-koord-belum"/); assert.match(src, /a==='pkl-koord-simpan'\)pkKoordSimpan\(v\)/);
 assert.match(src, /dataset\.pkkoord\)\{\(PK\.kq=PK\.kq\|\|\{\}\)\[t\.dataset\.pkkoord\]=t\.value;return\}/, 'ketikan disimpan agar tidak hilang saat render ulang');
 // saringan jurnal "Belum diberi catatan" mengikuti catatan guru
-assert.match(src, /if\(a==='verif'\)return \(o\.verif\|\|o\.cat\)\?'sudah':'belum'/);
+assert.strictEqual(nilai('verif', { cat: 'ok' }), 'sudah'); assert.strictEqual(nilai('verif', { verif: 'guru' }), 'sudah'); assert.strictEqual(nilai('verif', {}), 'belum');
 console.log('uji koordinat tempat PKL: lolos');
