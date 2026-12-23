@@ -48,13 +48,7 @@ function pkbBimbingan(){
  return pkListSaya('tugas').filter(function(g){return g.status==='aktif'&&!pkContohTersembunyi(g)}).sort(function(a,b){return pkNm(a).localeCompare(pkNm(b),'id')});
 }
 function pkbStatusHari(g,tgl,A,hr){
- if(g.mulai&&tgl<g.mulai)return ['Belum mulai','plain'];
- if(g.selesai&&tgl>g.selesai)return ['Selesai','plain'];
- var ada=function(t){return A.some(function(x){return x.tipe===t})};
- if(ada('izin'))return ['Izin','warn'];
- if(ada('sakit'))return ['Sakit','warn'];
- if(ada('masuk'))return ['Hadir','ok'];
- return pkMasukKerja(tgl,hr)?['Belum absen','warn']:['Libur','plain'];
+ return PklInti.statusHari(g,tgl,A.map(function(x){return x.tipe}),function(){return pkMasukKerja(tgl,hr)});
 }
 function pkbStafData(){
  var tgl=pkToday(),G=pkbBimbingan(),Aall=pkListSaya('absen').filter(function(x){return x.tanggal===tgl&&!x.uji}),Jall=pkListSaya('jurnal'),

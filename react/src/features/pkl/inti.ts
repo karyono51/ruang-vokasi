@@ -44,3 +44,4 @@ export { barisMinggu, jumlahHari, tambahHari, senin, selisihMinggu, daftarSenin,
 export * as impor from './impor';
 export { evaluasiHarian, evaluasiPkl } from './evaluasi';
 export { bolehJurnal, pertahankanCatatan } from './jurnal';
+export { statusHari } from './pantau';

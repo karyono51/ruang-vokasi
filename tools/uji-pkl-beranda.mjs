@@ -25,6 +25,7 @@ vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
 vm.runInContext(potong('function pkIso(', 'function pkRekap('), c);
 vm.runInContext(potong('function pkTglRingkas(', 'function pkPeriodeTeks('), c);
+vm.runInContext(src('pkl-inti.js'), c);
 vm.runInContext(src('pkl-beranda.js'), c);
 
 console.log('Pesan pembimbing -> siswa');
