@@ -113,7 +113,7 @@ function pkBukanMilik(o){
 async function pkFlush(){
  for(var k in PK.D){var L=PK.D[k].slice();for(var i=0;i<L.length;i++){var o=L[i];if(pkBukanMilik(o))continue;if(!o.r||o.d)await pkRemote(k,o)}}
 }
-var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc2';
+var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc3';
 function pkIncBaca(){try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch(e){return null}}
 function pkIncTulis(o){try{localStorage.setItem(PK_INC,JSON.stringify(o))}catch(e){}}
 /* Validasi dokumen dari server (skema di react/src/features/pkl/skema.ts). Hanya melaporkan, data tetap dipakai. */
@@ -133,6 +133,8 @@ async function pkLoad(){
    var Q=Appwrite.Query,me=S.user.id,jobs=[],staf=isStaff();
    /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
    var inc=staf?pkIncBaca():null,incOn=!!(inc&&inc.u===me&&inc.db===CFG.DB&&Date.now()-inc.full<PK_PENUH&&PK.D.tugas&&(PK.D.tugas.length+PK.D.tempat.length>0||(inc.pt===0&&Object.keys(PK.D).some(function(k){return PK.D[k].length>0}))));
+   /* muat akun bukan staf mengganti salinan bersama dengan data miliknya saja: staf berikutnya di HP ini harus muat penuh */
+   if(!staf)try{localStorage.removeItem(PK_INC)}catch(e){}
    jobs=pkRepoKueri(staf,me,incOn?inc.s:null);
    var rows={},okCol={},mx={};
    await Promise.all(jobs.map(async function(j){
