@@ -46,3 +46,4 @@ export { evaluasiHarian, evaluasiPkl } from './evaluasi';
 export { bolehJurnal, pertahankanCatatan } from './jurnal';
 export { statusHari } from './pantau';
 export { periksaPenempatan, periksaKoreksi } from './formulir';
+export { cetakPdf } from './pdf';
