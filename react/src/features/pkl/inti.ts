@@ -43,3 +43,4 @@ export * as xls from './tempatXls';
 export { barisMinggu, jumlahHari, tambahHari, senin, selisihMinggu, daftarSenin, rekapMinggu } from './mingguan';
 export * as impor from './impor';
 export { evaluasiHarian, evaluasiPkl } from './evaluasi';
+export { bolehJurnal, pertahankanCatatan } from './jurnal';

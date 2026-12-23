@@ -87,7 +87,7 @@ async function pkRemote(k,o){
  try{
   if(k==='absen'||k==='jurnal'||k==='absenkelas')await pkUploadFoto(o);
   /* siswa mengubah jurnal dari salinan lama (juga dari antrean offline): catatan guru di server dipertahankan */
-  if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await pkRepoAmbil(col,o.id));['cat','verif','diberi'].forEach(function(x){if(s[x])o[x]=s[x]})}
+  if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await pkRepoAmbil(col,o.id));PklInti.pertahankanCatatan(o,s)}
   var data=pkPack(k,o);
   var kirim=function(){return pkRepoBaru(col,o.id,data)};
   if(!o.r){
@@ -646,13 +646,8 @@ function pkAbsenKunci(sid){
 }
 /* Jurnal baru siswa dibuka setelah absen masuk pada tanggal itu (atau, lewat tengah malam, masuk kemarin yang belum pulang). Alasan kosong = boleh. Server memeriksa aturan yang sama (functions/foto-drive/src/catat.js). */
 function pkBolehJurnal(sid,tgl){
- var tg=pkTugasSiswa(sid),t=pkToday();tgl=tgl||t;
- if(!tg)return 'Anda belum ditempatkan di tempat PKL.';
- if(tg.mulai&&tgl<tg.mulai)return 'Jurnal dibuka mulai '+tg.mulai+'.';
- if(tgl===t&&!pkSedangPkl(sid,t)&&!pkMasukMalam(sid))return 'PKL sudah selesai, jurnal baru ditutup.';
- if(pkList('absen').some(function(x){return x.sid===sid&&x.tanggal===tgl&&x.tipe==='masuk'&&!x.uji}))return '';
- if(tgl===t&&pkMasukMalam(sid))return '';
- return 'Tulis jurnal dibuka setelah absen masuk'+(tgl===t?' hari ini':' pada '+tgl)+'.';
+ return PklInti.bolehJurnal({tugas:pkTugasSiswa(sid),hariIni:pkToday(),tanggal:tgl,sedangPkl:function(t){return pkSedangPkl(sid,t)},malam:function(){return pkMasukMalam(sid)},
+  sudahMasuk:function(t){return pkList('absen').some(function(x){return x.sid===sid&&x.tanggal===t&&x.tipe==='masuk'&&!x.uji})}});
 }
 function pkAbsenTerbuka(K){return ['masuk','pulang','izin','sakit'].filter(function(k){return !K[k]})}
 /* Draf isian formulir: tersimpan otomatis di perangkat agar tidak hilang saat aplikasi ditutup atau dimuat ulang (tab dibuang peramban) */
