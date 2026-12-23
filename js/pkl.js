@@ -1194,11 +1194,10 @@ function pkSimpan(){
  if(['tugas','nilai'].indexOf(k)>-1){var u=pkUser(o.sid);if(u&&k==='nilai'){o.nama=u.nama;o.kelas=u.kelas||''}if(k==='tugas'){delete o.nama;delete o.kelas}
   var tg=pkTugasSiswa(o.sid);if(k==='nilai'&&tg)o.tempatId=tg.tempatId}
  if(k==='tugas'){
-  if(o.mulai&&o.selesai&&o.selesai<o.mulai){PK.msg='Tanggal selesai lebih awal dari mulai.';return render()}
   var gu=o.guruId&&pkUser(o.guruId);o.guruNama=gu?gu.nama:'';
   if(!o.instruktur){var tp=pkById('tempat',o.tempatId);o.instruktur=tp&&tp.instruktur||''}
-  var dup=pkList('tugas').filter(function(x){return x.sid===o.sid&&x.id!==o.id&&x.status==='aktif'})[0];if(dup&&o.status==='aktif'){PK.msg='Siswa ini sudah punya penempatan aktif. Ubah yang lama menjadi Selesai atau Dibatalkan.';return render()}
-  var tp2=pkById('tempat',o.tempatId);if(tp2&&tp2.kuota&&o.status==='aktif'){var terisi=pkList('tugas').filter(function(x){return x.tempatId===o.tempatId&&x.status==='aktif'&&x.id!==o.id}).length;if(terisi>=+tp2.kuota){PK.msg='Kuota tempat ini ('+tp2.kuota+') sudah penuh.';return render()}}
+  var salah=PklInti.periksaPenempatan(o,pkList('tugas'),pkById('tempat',o.tempatId));
+  if(salah){PK.msg=salah;return render()}
  }
  if(k==='tempat'&&!o.dibuatOleh&&!pkById('tempat',o.id)&&me&&me.id)o.dibuatOleh=me.id;
  if(k==='tempat'){
@@ -1217,8 +1216,8 @@ function pkSimpan(){
  if(k==='kunjungan'){var g2=o.guruId&&pkUser(o.guruId);o.guruNama=g2?g2.nama:''}
  delete o.__bad;
  if(k==='koreksi'){
-  if(!isStaff()||!pkOptKoreksi().some(function(x){return x&&x.v===o.sid})&&!pkTugasSiswa(o.sid)){PK.msg='Pilih siswa yang sudah ditempatkan.';return render()}
-  if(o.tanggal>pkToday()){PK.msg='Tanggal belum lewat.';return render()}
+  var sk=PklInti.periksaKoreksi(isStaff()&&(pkOptKoreksi().some(function(x){return x&&x.v===o.sid})||!!pkTugasSiswa(o.sid)),o.tanggal,pkToday());
+  if(sk){PK.msg=sk;return render()}
   o.id='kr_'+o.tanggal.replace(/-/g,'')+o.sid.slice(0,24);o.nama=pkNm(o);o.kelas=pkKl(o);o.oleh=me.nama;
  }
  PK.simpan=1;render();
