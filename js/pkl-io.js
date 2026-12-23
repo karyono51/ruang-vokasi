@@ -40,13 +40,9 @@ function pkoAbsenHari(){
  /* seluruh siswa kelas (termasuk yang belum ditempatkan atau belum absen), tanpa akun contoh "Siswa", urut NIS */
  var G=R0.map(function(u){return akt[u.id]||{sid:u.id,nama:u.nama,kelas:u.kelas,sekolah:u.sekolah||'',tempatId:'',status:'',stub:true}});
  Object.keys(akt).forEach(function(k){if(!R0.some(function(u){return u.id===k})&&akunTampilNama(pkNm(akt[k])))G.push(akt[k])});
- return G.filter(function(g){return (!F.tempat||g.tempatId===F.tempat)&&(!F.kelas||pkKl(g)===F.kelas)&&(!F.siswa||g.sid===F.siswa)}).map(function(g){
-  var mine=A.filter(function(x){return x.sid===g.sid}),pick=function(tp){return mine.filter(function(x){return x.tipe===tp})[0]||null},m=pick('masuk'),p=pick('pulang'),iz=pick('izin'),sk=pick('sakit');
-  var selesaiSiswa=g.stub&&pkList('tugas').some(function(x){return x.sid===g.sid&&x.status==='selesai'}),
-    /* di luar masa PKL penempatannya, siswa tidak dihitung "Belum absen" */
-    st=iz?'Izin':sk?'Sakit':m?'Hadir':selesaiSiswa||(!g.stub&&g.selesai&&d>g.selesai)?'Selesai':(!g.stub&&g.mulai&&d<g.mulai)?'Belum mulai':pkMasukKerja(d,pkHariTempat(g.tempatId))?'Belum absen':'Libur',lok=m?(m.lokasi==='ya'?'Di lokasi':m.lokasi==='tidak'?'Di luar lokasi'+(m.jarak!=null?' ±'+m.jarak+' m':''):'Tidak diketahui'):'';
-  return {g:g,d:d,nis:pkNisSiswa(pkUser(g.sid)),nama:pkNm(g),kelas:pkKl(g),masuk:m?m.jam||'':'',pulang:p?p.jam||'':'',status:st,lokasi:lok,cat:[m,iz,sk].filter(Boolean).map(function(x){return x.cat||''}).filter(Boolean).join('; ')};
- }).sort(pkBandingNis);
+ return PklInti.absenHarian({kelas:pkKl,nama:pkNm,nis:function(sid){return pkNisSiswa(pkUser(sid))},
+  sudahSelesai:function(sid){return pkList('tugas').some(function(x){return x.sid===sid&&x.status==='selesai'})},
+  masukKerja:function(tgl,tid){return pkMasukKerja(tgl,pkHariTempat(tid))}},G,A,F,d).sort(pkBandingNis);
 }
 function pkoList(tab){
  if(tab==='tempat')return pkSaring('tempat',pkListSaya('tempat').sort(pkUrutNama)).list;

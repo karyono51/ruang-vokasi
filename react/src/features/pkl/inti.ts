@@ -53,3 +53,4 @@ export { tugasSiswa, statusPks, kunjunganAkhir, terisi, bimbingan, masukMalam } 
 export { pilihanTempat } from './pilihan';
 export { halamanIsi, halamanKosong } from './halaman';
 export { susunEkspor } from './tulisXls';
+export { absenHarian } from './absenHarian';
