@@ -70,3 +70,4 @@ export * as berkas from './berkas';
 export { lanjutkan } from './terapkan';
 export * as template from './template';
 export { siapkanSimpan } from './siapSimpan';
+export * as lain2 from './siapLain';

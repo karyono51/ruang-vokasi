@@ -1,3 +1,7 @@
+## 24 Des 2026 (49): pengaturan, koordinat, penempatan cepat, draf PKL ke TypeScript (versi 62)
+- `react/src/features/pkl/siapLain.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-lain2.mjs`. Belum dicoba di HP.
+
 ## 24 Des 2026 (48): tombol Simpan formulir PKL ke TypeScript (versi 61)
 - `react/src/features/pkl/siapSimpan.ts`: pemeriksaan dan penyiapan data 8 formulir. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-simpan-ts.mjs` (30.000 keadaan). Menu React-TS diperbarui. Belum dicoba di HP.
