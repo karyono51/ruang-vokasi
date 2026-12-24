@@ -15,6 +15,8 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 67: judul dan catatan di atas formulir PKL ke TypeScript. Belum dicoba di HP.',
+  'Versi 66: daftar kolom semua formulir PKL ke TypeScript. Belum dicoba di HP.',
   'Versi 65: pemeriksaan sebelum absen dikirim dan pemeriksaan zona lokasi ke TypeScript. Belum dicoba di HP.',
   'Versi 64: data layar formulir absen siswa ke TypeScript. Belum dicoba di HP.',
   'Versi 63: susunan isian formulir dan nilai awal formulir PKL ke TypeScript. Belum dicoba di HP.',
@@ -66,7 +68,7 @@ export const CATATAN = [
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
 export const PKL_SISA = ['Susunan isian formulir dan logika layar', 'Formulir dan pengiriman absen (selfie, GPS)', 'Sisa panggilan database', 'Gambar PDF serta buka dan tulis berkas Excel', 'Gambar PDF jurnal mingguan'];
-export const BERIKUT = ['Uji versi 64 dan 65 di HP (absen siswa).', 'Kemudian daftar kolom tiap formulir (versi 66).'];
+export const BERIKUT = ['Uji versi 66 dan 67 di HP (semua formulir staf).', 'Kemudian sisa panggilan database (versi 68).'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

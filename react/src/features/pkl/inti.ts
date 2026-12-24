@@ -74,3 +74,5 @@ export * as lain2 from './siapLain';
 export { susunKolom, nilaiAwal } from './kolom';
 export { dataFormAbsen } from './absenForm';
 export { periksaKirim, periksaLokasi } from './kirimAbsen';
+export { skemaFormulir } from './skemaForm';
+export { kepalaFormulir } from './layarForm';

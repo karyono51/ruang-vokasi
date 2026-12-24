@@ -1,3 +1,11 @@
+## 24 Des 2026 (54): kepala formulir PKL ke TypeScript (versi 67)
+- `react/src/features/pkl/layarForm.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-layarform.mjs`. Belum dicoba di HP.
+
+## 24 Des 2026 (53): daftar kolom formulir PKL ke TypeScript (versi 66)
+- `react/src/features/pkl/skemaForm.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-skema.mjs`. Belum dicoba di HP.
+
 ## 24 Des 2026 (52): pemeriksaan kirim absen ke TypeScript (versi 65)
 - `react/src/features/pkl/kirimAbsen.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-kirim.mjs`. Belum dicoba di HP.
