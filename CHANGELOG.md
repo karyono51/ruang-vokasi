@@ -1,3 +1,7 @@
+## 24 Des 2026 (50): susunan isian formulir PKL ke TypeScript (versi 63)
+- `react/src/features/pkl/kolom.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-kolom.mjs`. Belum dicoba di HP.
+
 ## 24 Des 2026 (49): pengaturan, koordinat, penempatan cepat, draf PKL ke TypeScript (versi 62)
 - `react/src/features/pkl/siapLain.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-lain2.mjs`. Belum dicoba di HP.

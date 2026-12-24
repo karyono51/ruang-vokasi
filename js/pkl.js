@@ -308,16 +308,8 @@ function pkField(fl,val,f){
 }
 /* data satu kolom formulir untuk react/src/features/pkl/Formulir.tsx */
 function pkKolom(fl,val,f){
- var v=val==null?'':String(val);
  if(fl.t==='foto')return {t:'html',k:fl.k,html:pkField(fl,val,f)};
- var x={t:fl.t,k:fl.k,l:fl.l+(fl.r?' *':''),cur:v,ph:fl.ph};
- if(fl.t==='select'){
-  var L=pkNorm(typeof fl.o==='function'?fl.o(f||{}):fl.o);
-  if(v&&!pkFlat(L).some(function(o){return String(o.v)===v}))L=L.concat([pkO(v,fl.fb||'(data tidak ditemukan)','Pilih ulang')]);
-  var sel=pkFlat(L).filter(function(o){return String(o.v)===v})[0];
-  x.opsi=L;x.ket=sel&&sel.ket||'';x.judul=fl.jd||fl.l;x.cari=!!fl.cari;
- }
- return x;
+ return PklInti.susunKolom({norm:pkNorm,datar:pkFlat,opsi:pkO},fl,val,f||{});
 }
 
 /* ---------- Saringan (select) per tab ----------
@@ -337,14 +329,8 @@ function pkSaring(tab,recs,get){
  return {list:out,aktif:aktif,bar:item.length?'<details class="pk-sar" data-pksar="'+tab+'"'+((PK.sarBuka||{})[tab]?' open':'')+'><summary>Saring'+(aktif?'<span class="pk-sar-n">'+aktif+' aktif</span>':'')+'</summary>'+pkReact('saring','pk-saring-'+tab,{tab:tab,item:item})+'</details>'+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
 }
 function pkDefault(k){
- var t=pkToday(),sy=pkHanyaBimbingan()?S.user.id:'';
- if(sy&&k==='kunjungan')return {tanggal:t,mode:'luring',guruId:sy};
- if(k==='tempat')return {negeri:'dalam',radius:200};
- if(k==='tugas')return {status:'aktif',mulai:t};
- if(k==='koreksi')return {tanggal:PK.ft||t,tipe:'masuk'};
- if(k==='info'){var un=PK.pesanUntuk||'semua';PK.pesanUntuk='';return {untuk:un,prioritas:'biasa'}}
- if(k==='jurnal'||k==='kunjungan')return {tanggal:t,mode:'luring'};
- return {};
+ var u=PK.pesanUntuk;if(k==='info')PK.pesanUntuk='';
+ return PklInti.nilaiAwal(k,{hariIni:pkToday(),guruSendiri:pkHanyaBimbingan()?S.user.id:'',tanggalDipilih:PK.ft,pesanUntuk:u});
 }
 var PK_JUDUL={koreksi:'Koreksi absen',tempat:'Tempat PKL',tugas:'Penempatan siswa',jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',kunjungan:'Monitoring PKL',nilai:'Nilai PKL',info:'Pesan ke siswa'};
 /* Tombol Simpan/Batal ada di atas formulir (tidak perlu menggulir), disusul pesan galat tepat di bawahnya. */
