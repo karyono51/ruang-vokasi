@@ -2,7 +2,7 @@ import { KeadaanKosong } from '../../components/ui/Keadaan';
 import Pill from '../../components/ui/Pill';
 import TombolAksi from '../../components/ui/TombolAksi';
 export type Hari = { no: number; nis: string; nama: string; kelas: string; tempat: string; status: string; masuk: string; pulang: string; lokasi: string };
-export type Catatan = { id: string; foto: string; tipe: string; tanggal: string; jam: string; nama: string; lokasi: [string, string] | null; cat: string; terkirim: boolean; tanda: string; hapus: boolean };
+export type Catatan = { id: string; foto: string; tipe: string; tanggal: string; jam: string; nama: string; lokasi: [string, string] | null; cat: string; terkirim: boolean; arsip?: boolean; tanda: string; hapus: boolean };
 export type DataAbsen = { harian: Hari[]; ringkas: string; catatan: Catatan[]; kosong: string };
 const KOLOM = ['No', 'NIS', 'Nama Lengkap', 'Kelas', 'Tempat', 'Status', 'Masuk', 'Pulang', 'Lokasi'];
 const NETRAL = ['Belum absen', 'Belum mulai', 'Selesai'];
@@ -27,6 +27,7 @@ export default function Absen({ harian, ringkas, catatan, kosong }: DataAbsen) {
           <div className="note grow">
             <b>{a.tipe}</b> · {a.tanggal} {a.jam}{a.nama && ` · ${a.nama}`} {a.lokasi && <span className={'pill ' + a.lokasi[0]}>{a.lokasi[1]}</span>}
             {a.cat && <><br />{a.cat}</>}
+            {a.arsip && <><br /><Pill nada="warn">Arsip Drive</Pill></>}
             {!a.terkirim && <><br /><Pill nada="warn">Belum terkirim</Pill></>}
           </div>
         </div>

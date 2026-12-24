@@ -69,7 +69,7 @@ export function absen(A: AlatTab, L: { A: Data[]; blm: Data[]; total: number; ak
       id: a.id, foto: A.thumb(a), tipe: A.tipe[a.tipe] || a.tipe, tanggal: a.tanggal || '', jam: a.jam || '',
       nama: a.nama && staf ? a.nama + (a.kelas ? ' (' + a.kelas + ')' : '') : '',
       lokasi: a.lokasi === 'ya' ? ['ok', 'Di lokasi'] : a.lokasi === 'tidak' ? ['warn', 'Di luar lokasi' + (a.jarak != null ? ' ±' + a.jarak + ' m' : '')] : null,
-      cat: a.cat || '', terkirim: !!a.r, tanda: A.tanda(a), hapus: admin && !a.koreksi,
+      cat: a.cat || '', terkirim: !!a.r, ...(a.arsip ? { arsip: true } : {}), tanda: A.tanda(a), hapus: admin && !a.koreksi,
     })),
   };
 }

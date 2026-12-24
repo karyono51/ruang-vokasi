@@ -371,6 +371,57 @@ export async function bacaArsipPkl(callerId, body, key, h) {
   for (const w of minggu.slice(mulai, mulai + 5)) ((await cariArsip(w, tok, parent, h, 'pkl', daftar)) || []).forEach((d) => { if (!uji(d) && (staf || d.sid === sid)) dokumen.push(d); });
   return { ok: true, dokumen, lanjut: mulai + 5 < minggu.length ? mulai + 5 : null };
 }
+const idFoto = (d) => { try { const m = /^drive:([A-Za-z0-9_-]+)$/.exec(JSON.parse(d.payload || '{}').foto || ''); return m ? m[1] : ''; } catch (e) { return ''; } };
+/* hanya gambar unggahan aplikasi di folder aplikasi (bukan soal, surat, atau berkas arsip). Dihapus permanen. */
+async function hapusSelfie(fid, parent, tok, h) {
+  const url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fid);
+  const r = await h.gfetch(url + '?fields=mimeType,parents,appProperties', {}, tok);
+  if (r.status === 404) return false;
+  if (!r.ok) throw new h.Fail('Foto tidak bisa diperiksa (' + r.status + ').', 502);
+  const m = await r.json(), ap = m.appProperties || {};
+  if (!String(m.mimeType).startsWith('image/') || !(m.parents || []).includes(parent) || !ap.uid || ap.kind) return false;
+  const x = await h.gfetch(url, { method: 'DELETE' }, tok);
+  if (!x.ok && x.status !== 404) throw new h.Fail('Gagal menghapus foto (' + x.status + ').', 502);
+  return true;
+}
+/* hapus SATU absen PKL dari Appwrite (bila masih ada) dan dari semua berkas arsip minggunya. Hanya admin, hanya sekolahnya. */
+export async function hapusDokArsipPkl(callerId, body, auth, key, h) {
+  if (!key || !(await peran(callerId, key, h)).includes('admin')) throw new h.Fail('Hanya admin yang boleh menghapus.', 403);
+  const id = String(body.id || ''), t = Date.parse(String(body.tanggal || '') + 'T00:00:00Z');
+  if (!/^[A-Za-z0-9_.-]{1,36}$/.test(id) || isNaN(t)) throw new h.Fail('Permintaan tidak valid.', 400);
+  const senin = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+  const tok = await h.accessToken(), parent = await h.folderId(tok);
+  const berkas = (await daftarBerkas('pkl', tok, parent, h)).filter((f) => f.minggu === senin);
+  const punya = await pemilahSekolah(callerId, body, 'pkl', key, h), isi = [];
+  /* semua berkas dibaca dan diperiksa dulu, baru ada yang diubah */
+  for (const f of berkas) {
+    const x = await h.gfetch('https://www.googleapis.com/drive/v3/files/' + f.id + '?alt=media', {}, tok);
+    if (!x.ok) throw new h.Fail('Arsip tidak bisa dibaca (' + x.status + ').', 502);
+    const j = JSON.parse(await x.text()), d = (j.dokumen || []).find((y) => y.$id === id);
+    if (!d) continue;
+    if (!punya(d)) throw new h.Fail('Data ini milik sekolah lain.', 403);
+    isi.push({ f, j });
+  }
+  const path = '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/pkl_catat/documents/' + encodeURIComponent(id);
+  let hidup = null;
+  try { hidup = await h.aw(path, { 'X-Appwrite-Key': key }); } catch (e) { if (!/\b404\b/.test(String(e && e.message))) throw e; }
+  if (hidup && (hidup.jenis !== 'absen' || !punya(hidup))) throw new h.Fail('Hanya absen sekolah sendiri yang boleh dihapus di sini.', 403);
+  /* selfie dihapus lebih dulu: bila gagal, catatannya masih ada sehingga bisa diulang */
+  const semua = isi.map(({ j }) => j.dokumen.find((y) => y.$id === id)).concat(hidup ? [hidup] : []);
+  let foto = 0;
+  for (const fid of new Set(semua.map(idFoto).filter(Boolean))) if (await hapusSelfie(fid, parent, tok, h)) foto++;
+  await h.hapusDok(path, auth);
+  let masih = true;
+  try { await h.aw(path, { 'X-Appwrite-Key': key }); } catch (e) { if (!/\b404\b/.test(String(e && e.message))) throw e; masih = false; }
+  if (masih) throw new h.Fail('Data masih ada di Appwrite, arsip tidak diubah.', 502);
+  for (const { f, j } of isi) {
+    j.dokumen = j.dokumen.filter((y) => y.$id !== id);
+    const w = await h.gfetch('https://www.googleapis.com/upload/drive/v3/files/' + f.id + '?uploadType=media', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(j) }, tok);
+    if (!w.ok) throw new h.Fail('Gagal menulis arsip (' + w.status + ').', 502);
+  }
+  return { ok: true, id, berkas: isi.length, foto };
+}
+
 /* dokumen absen PKL yang sudah dihapus dari Appwrite, untuk membuka selfie. Hak: guru/admin atau pemilik. */
 export async function dokPklArsip(callerId, docId, tanggal, key, h) {
   const t = Date.parse(tanggal + 'T00:00:00Z');

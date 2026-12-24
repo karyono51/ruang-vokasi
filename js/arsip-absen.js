@@ -166,6 +166,16 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-xls"],[data-act^="pkl-pdf"],[data-act^="pko"],[data-arxls="pkl"]');
  if(b){e.preventDefault();e.stopImmediatePropagation();toast('Tunggu arsip absen selesai dimuat, atau ketuk Coba lagi.')}
 },true);
+/* Hapus absen (admin) lewat server: selfie, dokumen Appwrite, dan salinan di arsip Drive. */
+if(typeof pkDel==='function'){var _arPd=pkDel;pkDel=function(k,id){
+ var sama=function(x){return x.id===id},a=k==='absen'&&(ARP.L.filter(sama)[0]||(Cloud.on&&PK.D.absen.filter(function(x){return sama(x)&&x.r})[0]));
+ if(!a)return _arPd(k,id);
+ toast('Menghapus data dan foto…');
+ return ldCall({action:'hapus-dok-arsip',id:id,tanggal:a.tanggal,sekolah:schKode()}).then(function(){
+  var beda=function(x){return x.id!==id};
+  ARP.L=ARP.L.filter(beda);PK.D.absen=PK.D.absen.filter(beda);pkSaveLocal();toast('Data absen dihapus.');
+ }).catch(function(e){toast('Hapus gagal: '+e.message)});
+}}
 function arpHapus(m,mulai,t){
  return ldCall({action:'hapus-arsip',jenis:'pkl',minggu:m,mulai:mulai,sekolah:ARP.sk}).then(function(r){
   var buang={};r.ids.forEach(function(i){buang[i]=1});

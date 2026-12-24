@@ -1,5 +1,5 @@
 import { aksiCadangan, buatCadangan, masihSegar } from './cadangan.js';
-import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
+import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, hapusDokArsipPkl, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { catat } from './catat.js';
 import { bacaTautan } from './peta.js';
 import { laporanOrtu, laporanBulan, laporanFoto } from './laporan.js';
@@ -298,6 +298,11 @@ export default async ({ req, res, error }) => {
       const jwt = req.headers['x-appwrite-user-jwt'], key = req.headers['x-appwrite-key'];
       const auth = jwt ? { 'X-Appwrite-JWT': jwt } : { 'X-Appwrite-Key': key || '' };
       return res.json(await hapusArsip(callerId, body, auth, key, { aw, hapusDok, accessToken, folderId, gfetch, Fail }));
+    }
+    if (body.action === 'hapus-dok-arsip') {
+      const jwt = req.headers['x-appwrite-user-jwt'], key = req.headers['x-appwrite-key'];
+      const auth = jwt ? { 'X-Appwrite-JWT': jwt } : { 'X-Appwrite-Key': key || '' };
+      return res.json(await hapusDokArsipPkl(callerId, body, auth, key, { aw, hapusDok, accessToken, folderId, gfetch, Fail }));
     }
     if (body.action === 'getpks') {
       const jwt = req.headers['x-appwrite-user-jwt'];
