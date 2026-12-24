@@ -288,12 +288,7 @@ function pkAksiAtas(aksi,label){return pkReact('tombol','pk-tombol',function(){r
 function pkFormView(){
  var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
  var h=PklInti.kepalaFormulir(k,f,PK_JUDUL,function(){return pkHanyaBimbingan()&&!(k==='nilai'?Object.keys(pkSidSaya()).length:pkTempatSaya().length)},esc);
- var kolom=[];
- F.forEach(function(fl){
-  kolom.push(pkKolom(fl,f[fl.k],f));
-  if(k==='tempat'&&fl.k==='lng')kolom.push(pkLokData());
-  if(k==='tempat'&&fl.k==='pksSelesai')kolom.push(pkSuratData(f));
- });
+ var kolom=PklInti.tombolForm.susunIsian(k,F,function(fl){return pkKolom(fl,f[fl.k],f)},function(){return pkLokData()},function(){return pkSuratData(f)});
  PK.formulir=kolom;
  h+=pkReact('formulir','pk-formulir',{id:k+':'+(f.id||'')+':'+(PK.fno||0),kolom:kolom});
  if(k==='nilai')h+='<div class="note" id="pk-na">'+pkNilaiTeks(f)+'</div>';
@@ -326,17 +321,13 @@ function pkSetelanData(){
 var PK_LEAF={css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
  cssSri:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',jsSri:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='};
 function pkLokData(){return {t:'lok',k:'_lok',ket:PK.lokMsg||'Atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.'}}
-function pkLokIsi(lat,lng,msg){PK.f.lat=(+lat).toFixed(6);PK.f.lng=(+lng).toFixed(6);PK.lokMsg=msg||'';render()}
+function pkEnvLok(){return {pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},galat:function(e){return pkLokGalat(e)}}}
+function pkLokIsi(lat,lng,msg){PklInti.tombolForm.lokIsi(pkEnvLok(),lat,lng,msg)}
 function pkLokGalat(e){
  var c=e&&e.code;
  return (c===1?'Izin lokasi ditolak. Izinkan lokasi untuk situs ini di pengaturan peramban.':c===3?'Lokasi belum didapat. Pastikan GPS menyala, lalu coba lagi.':'GPS mati atau tidak tersedia. Nyalakan Lokasi di HP, lalu coba lagi.')+' Bisa juga pilih di peta.';
 }
-function pkLokGps(){
- if(!navigator.geolocation){PK.lokMsg='Perangkat tidak mendukung lokasi.';return render()}
- PK.lokMsg='Mengambil lokasi…';render();
- navigator.geolocation.getCurrentPosition(function(p){pkLokIsi(p.coords.latitude,p.coords.longitude,'Lokasi terisi (akurasi ±'+Math.round(p.coords.accuracy)+' m). Pastikan Anda sedang berada di tempat PKL.')},
-  function(e){PK.lokMsg=pkLokGalat(e);toast(PK.lokMsg);render()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-}
+function pkLokGps(){PklInti.tombolForm.lokGps(pkEnvLok())}
 /* "-6.9175, 107.6191" atau tautan Google Maps lengkap (…@-6.9,107.6,17z, …!3d-6.9!4d107.6, ?q=-6.9,107.6) di kolom Lintang dipecah otomatis ke Lintang dan Bujur.
    Tautan pendek (maps.app.goo.gl) tidak bisa dibaca dari peramban: pkLokPendek memberi tahu agar koordinatnya disalin dari Maps. */
 function pkLokTempel(v){return PklInti.lokTempel(v)}
@@ -413,21 +404,8 @@ function pkPeta(){
    bisa dibuka dan dilepas; surat baru diunggah sebagai berkas PDF dari HP (guru/admin). */
 function pkSuratData(f){return {t:'surat',k:'_surat',ada:!!f.pksFile,hal:Number(f.pksHal)||0,boleh:!isLihat()}}
 function pkSuratUnggah(file){
- var f=PK.f;
- if(!file||!f||isLihat())return;
- if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return toast('Pilih berkas PDF.');
- if(file.size>4*1024*1024)return toast('PDF terlalu besar (maksimal 4 MB).');
- if(typeof ldCall!=='function')return toast('Unggah memerlukan koneksi ke server.');
- var r=new FileReader();
- r.onload=function(){
-  var data='data:application/pdf;base64,'+String(r.result).split(',')[1];
-  toast('Mengunggah surat…');
-  pkRepoDrive({action:'upload',kind:'pks',data:data,nama:'PKS_'+(f.nama||'tempat')}).then(function(x){
-   if(PK.f!==f)return toast('Formulir sudah ditutup. Unggah ulang suratnya.');
-   f.pksFile='drive:'+x.fileId;f.pksHal='';render();toast('Surat terunggah. Ketuk Simpan.');
-  }).catch(function(e){toast((e&&e.message)||'Unggah gagal.')});
- };
- r.readAsDataURL(file);
+ PklInti.tombolForm.suratUnggah({pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},lihat:function(){return isLihat()},
+  kirim:typeof ldCall==='function'?function(p){return pkRepoDrive(p)}:null},file);
 }
 function pkBukaPdf(dataUrl,nama){
  var a=String(dataUrl).split(','),b=atob(a[1]||''),u=new Uint8Array(b.length),i;

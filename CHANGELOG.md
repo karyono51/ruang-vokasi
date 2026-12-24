@@ -1,3 +1,6 @@
+## 24 Des 2026 (v74): tahap 3 bagian 2, tombol khusus formulir PKL ke TypeScript
+- `react/src/features/pkl/tombolForm.ts`: koordinat, GPS, unggah surat PKS, susunan isian. Belum dicoba di HP.
+
 ## 24 Des 2026 (v73): tahap 3 bagian 1, sesi formulir PKL ke TypeScript
 - `react/src/features/pkl/sesiForm.ts`: buka, simpan, simpan draf, izin tombol. Belum dicoba di HP.
 
