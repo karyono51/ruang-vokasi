@@ -78,3 +78,4 @@ Saat meminta tahap pengembangan baru, tulis "sesuai acuan Ruang Vokasi" lalu seb
 - 23 Des 2026 (28)-(30): progres menu React-TS dicatat; hitungan minggu jurnal (`mingguan.ts`) dan evaluasi mingguan (`evaluasi.ts`) di TypeScript. Build Vite dan Vitest belum dijalankan; belum dicoba di HP. Berikutnya (usulan): uji di HP, lalu Bank soal atau CBT.
 - 23 Des 2026 (31): versi 25-30 sudah diuji di HP (laporan pemilik). Workflow bangun bundel menjalankan lint dan Vitest. Berikutnya (usulan): alur simpan PKL.
 - 23 Des 2026 (32): saringan daftar PKL di `react/src/features/pkl/saring.ts` (`tools/uji-pkl-saring.mjs`). Belum dicoba di HP. Berikutnya (usulan): uji di HP, lalu susunan data tab PKL.
+- 24 Des 2026 (42): koreksi absen dan kalender jurnal di `react/src/features/pkl/lain.ts`. PKL belum 100%: alur simpan dan muat, formulir, kamera/GPS, peta, PDF, dan impor/ekspor berkas masih JavaScript.

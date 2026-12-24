@@ -1333,7 +1333,7 @@ async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
 
 /* ---------- Pengingat jurnal harian ----------
    Tanpa server push: spanduk di halaman PKL, notifikasi selagi aplikasi masih terbuka, dan pengingat kalender HP (jalan walau aplikasi ditutup). */
-function pkJamPulang(tp){var m=/(\d{1,2})[.:](\d{2})\s*$/.exec(String(tp&&tp.jam||''));return m&&+m[1]<24&&+m[2]<60?('0'+m[1]).slice(-2)+':'+m[2]:'16:00'}
+function pkJamPulang(tp){return PklInti.lain.jamPulang(tp)}
 function pkPerluJurnal(sid){
  if(typeof pkSiswaBukanXII==='function'&&pkSiswaBukanXII(sid))return null;
  var g=pkTugasSiswa(sid),d=pkToday(),sama=function(x){return x.sid===sid&&x.tanggal===d};
@@ -1346,15 +1346,7 @@ function pkIngatHtml(){
  return pkReactMod('js/pkl-siswa-react.js','PklSiswa','ingat','pk-ingat',pkIngatData);
 }
 /* berkas kalender berulang pada hari kerja bengkel, di jam pulang, sampai PKL selesai */
-function pkIcs(g,tp,jadwal){
- var hari=jadwal.split('|')[0],libur=(jadwal.split('|')[1]||'').split(',').filter(Boolean);
- var jam=pkJamPulang(tp).replace(':','')+'00',mulai=g.mulai&&g.mulai>pkToday()?g.mulai:pkToday(),d=new Date(mulai+'T00:00:00');
- while(hari.indexOf(d.getDay())<0)d.setDate(d.getDate()+1);
- var by=hari.split('').map(function(x){return ['SU','MO','TU','WE','TH','FR','SA'][+x]}).join(','),tgl=ymd(d.getTime()).replace(/-/g,'');
- return [].concat(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ruang Vokasi//PKL//ID','BEGIN:VEVENT','UID:jurnal-'+g.id+'@ruang-vokasi','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),
-  'DTSTART:'+tgl+'T'+jam,'DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY='+by+(g.selesai?';UNTIL='+g.selesai.replace(/-/g,'')+'T235959':''),
-  ]).concat(libur.length?['EXDATE:'+libur.map(function(x){return x.replace(/-/g,'')+'T'+jam}).join(',')]:[],['SUMMARY:Isi jurnal PKL','DESCRIPTION:Buka Ruang Vokasi\\, menu PKL\\, Tulis jurnal.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Isi jurnal PKL','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR','']).join('\r\n');
-}
+function pkIcs(g,tp,jadwal){return PklInti.lain.ics(g,tp,jadwal,pkToday(),new Date())}
 function pkKalender(){
  var g=pkTugasSiswa(S.user.id);if(!g)return;
  var a=document.createElement('a'),url=URL.createObjectURL(new Blob([pkIcs(g,pkById('tempat',g.tempatId),pkHariTempat(g.tempatId))],{type:'text/calendar'}));
@@ -1397,11 +1389,7 @@ function pkOptKoreksi(){
  var sy=pkTempatSaya();
  return [pkO('','(pilih siswa)')].concat(pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&(!sy||g.guruId===S.user.id)}).map(function(g){return pkO(g.sid,pkNm(g),pkTempatNama(g.tempatId))}));
 }
-function pkTerapkanKoreksi(A,K){
- var ganti={};K.forEach(function(k){ganti[k.sid+'|'+k.tanggal]=k});
- return A.filter(function(a){return !ganti[a.sid+'|'+a.tanggal]}).concat(K.filter(function(k){return k.tipe!=='alpa'}).map(function(k){
-  return {id:k.id,sid:k.sid,nama:k.nama,kelas:k.kelas,sekolah:k.sekolah,tanggal:k.tanggal,tipe:k.tipe,cat:k.cat,olehNama:k.oleh,jam:'',ts:k.ts,lokasi:'?',koreksi:1,r:k.r}}));
-}
+function pkTerapkanKoreksi(A,K){return PklInti.lain.terapkanKoreksi(A,K)}
 function pkKoreksiData(d){
  return {boleh:!isLihat(),baris:pkList('koreksi').filter(function(k){return k.tanggal===d}).map(function(k){
   return {id:k.id,nama:k.nama||pkNm(k),jenis:(PK_KOREKSI.filter(function(x){return x[0]===k.tipe})[0]||['',k.tipe])[1],cat:k.cat||''}})};

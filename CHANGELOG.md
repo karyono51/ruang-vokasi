@@ -1,3 +1,7 @@
+## 24 Des 2026 (42): koreksi absen dan kalender jurnal PKL ke TypeScript
+- Penerapan koreksi absen, jam pulang, dan berkas kalender pengingat ada di `react/src/features/pkl/lain.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-lain.mjs` (3.000 keadaan). Belum dicoba di HP.
+
 ## 24 Des 2026 (41): kunci tombol absen PKL ke TypeScript
 - Alasan tombol Masuk, Pulang, Izin, dan Sakit terkunci ditentukan di `react/src/features/pkl/kunciAbsen.ts`. Aturan dan kalimatnya tidak berubah.
 - Uji pembanding `tools/uji-pkl-kunci.mjs` (30.000 keadaan) dan `kunciAbsen.test.ts`. Belum dicoba di HP.
