@@ -111,27 +111,11 @@ function pkoSpec(tab){
    id:['nama','nis','kelas','tempat'],data:PK_CEK.map(function(x){return x[0]}),parse:function(rows){return pkoParseCek(rows)}}
  }[tab];
  if(!sp)return null;
- sp.tab=tab;sp.map={};
- sp.kol.forEach(function(c){[pkxHdr(c[1]),pkxHdr(c[0])].concat((c[2]||[]).map(pkxHdr)).forEach(function(a){if(a&&!sp.map[a])sp.map[a]=c[0]})});
+ sp.tab=tab;sp.map=PklInti.berkas.petaKolom(sp.kol);
  return PKO.spec[tab]=sp;
 }
-/* Baca baris Excel menjadi {line,r:{kunci:nilai}}; baris tanpa isian sama sekali dilewati, baris yang hanya berisi identitas dilewati bila spesifikasi punya kolom data. */
-function pkoBaris(raw,sp){
- var out=[],kosong=0;
- raw.forEach(function(r0,i){
-  var r={},ada=false,data=false;
-  Object.keys(r0).forEach(function(h){
-   var hn=pkxHdr(h),k=sp.map[hn]||(sp.res?sp.res(hn):'');if(!k)return;
-   var v=r0[h];if(pkxKosong(v))return;
-   if(pkxKosong(r[k]))r[k]=v;
-   ada=true;if(!sp.data||sp.data.indexOf(k)>-1)data=true;
-  });
-  if(!ada)return;
-  if(sp.data&&!data){kosong++;return}
-  out.push({line:i+2,r:r});
- });
- out.kosong=kosong;return out;
-}
+/* Pengenalan judul kolom dan pembacaan baris: react/src/features/pkl/berkas.ts. */
+function pkoBaris(raw,sp){return PklInti.berkas.baris(raw,sp)}
 function pkoSiswaCari(r,pool){return PklInti.cariSiswa({teks:pkxTeks,norm:pkxNorm,no:pkoNo,nis:pkoNis},r,pool)}
 function pkoTempatCari(nama,kota){return PklInti.cariTempat(pkxNorm,pkList('tempat'),nama,kota)}
 function pkoGuruCari(nama){return PklInti.cariGuru(pkxNorm,pkGuruAll(),nama)}
@@ -216,10 +200,8 @@ async function pkoImpor(tab,file){
   if(!wb.SheetNames||!wb.SheetNames.length){toast('Berkas tidak berisi lembar data.');return}
   var nm=wb.SheetNames.filter(function(n){return pkxHdr(n)===pkxHdr(sp.sheet)})[0]||wb.SheetNames[0];
   var raw=XLSX.utils.sheet_to_json(wb.Sheets[nm],{defval:'',raw:true});
-  if(!raw.length){toast('Berkas kosong atau judul kolom tidak terbaca. Pakai tombol Template.');return}
-  var heads=Object.keys(raw[0]).map(function(x){return sp.map[pkxHdr(x)]||(sp.res?sp.res(pkxHdr(x)):'')});
-  if(!sp.wajib.some(function(k){return heads.indexOf(k)>-1})){toast('Judul kolom tidak dikenali ('+sp.judul+'). Pakai tombol Template.');return}
-  if(raw.length>PKX_MAKS){toast('Maksimal '+PKX_MAKS+' baris per impor.');return}
+  var salah=PklInti.berkas.periksa(raw,sp,PKX_MAKS);
+  if(salah){toast(salah);return}
   var rows=pkoBaris(raw,sp),h=sp.parse(rows);
   if(!h.ok.length){
    var m0='Tidak ada baris yang dapat diimpor.'+(h.same?' '+h.same+' baris sama dengan data yang sudah ada.':'')+(h.kosong?' '+h.kosong+' baris tanpa isian dilewati.':'')+(h.contoh&&!h.err.length&&!h.same?' Hanya baris contoh yang ditemukan.':'')+(h.err.length?'\n\n'+pkxGalat(h):'');

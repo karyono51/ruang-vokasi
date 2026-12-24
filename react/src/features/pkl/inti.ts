@@ -66,3 +66,4 @@ export * as kunci from './kunciAbsen';
 export * as lain from './lain';
 export * as antrean from './antrean';
 export * as muat from './muat';
+export * as berkas from './berkas';

@@ -1,3 +1,7 @@
+## 24 Des 2026 (45): baca berkas impor PKL ke TypeScript (versi 58)
+- `react/src/features/pkl/berkas.ts`: pengenalan judul kolom, pembacaan baris, dan pesan penolakan berkas. Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-berkas.mjs` (3.000 keadaan). Belum dicoba di HP.
+
 ## 24 Des 2026 (44): muat dan hapus data PKL ke TypeScript
 - `react/src/features/pkl/muat.ts`: syarat muat inkremental, gabung data, tanda waktu, hapus.
 - Perbaikan: hapus yang gagal kini kembali ke daftar terbaru walau data dimuat ulang di tengah jalan.
