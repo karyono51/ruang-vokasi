@@ -587,13 +587,9 @@ function pkAbsenBuka(){
  PK.mode='absen';PK.msg='';PK.absenSesi=(PK.absenSesi||0)+1;PK.f={tipe:tipe,cat:'',foto:''};pkGps();render();
 }
 function pkAbsenFormData(){
- var f=PK.f||{},tg=pkTugasSiswa(S.user.id),tp=tg&&pkById('tempat',tg.tempatId),hadir=f.tipe==='masuk'||f.tipe==='pulang',wajib=pkFotoWajib(f.tipe),st=pkSet(),ada=pkTempatBerkoordinat(tp),g=PK.gps;
- return {sesi:PK.absenSesi||0,tanggal:pkToday(),jam:pkJam(),tempat:tp?tp.nama:'',tipe:f.tipe||'',
-  jenis:Object.keys(PK_TIPE).map(function(k){return {k:k,l:PK_TIPE[k]}}),
-  foto:f.foto||'',kosong:wajib?(hadir?'Selfie wajib':'Foto wajib'):'Foto surat/bukti (opsional)',tombol:f.foto?'Ulangi foto':(hadir?'Ambil selfie':'Ambil foto'),ikonKamera:svg(ICO.camera||'',18),
-  lokasi:g?'Lokasi terbaca (akurasi ±'+g.acc+' m).':(PK.gpsMsg||'Lokasi belum terbaca.'),jarak:g&&ada?pkJarak(+tp.lat,+tp.lng,g.lat,g.lng):null,
-  zona:hadir&&ada&&st.tolak==='tolak'?'Absen '+PK_TIPE[f.tipe].toLowerCase()+' hanya diterima di dalam zona tempat PKL (radius '+(+tp.radius||200)+' m).':'',
-  cat:f.cat||'',labelCat:'Catatan'+(hadir?' (opsional)':' / keterangan *'),pesan:PK.msg||'',kirim:!!PK.kirim,tombolKirim:(function(K,tp){return PK.kirim?'Mengirim…':!K[tp]?'Kirim absen':K.mulai?'Belum dibuka':/lengkap/.test(K[tp])?'Sudah lengkap':/sudah/.test(K[tp])?PK_TIPE[tp]+' sudah tercatat':PK_TIPE[tp]+' belum bisa'})(pkAbsenKunci(S.user.id),f.tipe),kunci:pkAbsenKunci(S.user.id),kunciTeks:(function(K){var u=[];['masuk','pulang','izin','sakit'].forEach(function(k){if(K[k]&&u.indexOf(K[k])<0)u.push(K[k])});return u})(pkAbsenKunci(S.user.id))};
+ var f=PK.f||{},tg=pkTugasSiswa(S.user.id),tp=tg&&pkById('tempat',tg.tempatId);
+ return PklInti.dataFormAbsen({sesi:PK.absenSesi,tanggal:pkToday(),jam:pkJam(),f:f,tempat:tp,wajib:pkFotoWajib(f.tipe),tolak:pkSet().tolak,berkoordinat:pkTempatBerkoordinat(tp),
+  gps:PK.gps,gpsPesan:PK.gpsMsg,jenis:PK_TIPE,ikonKamera:svg(ICO.camera||'',18),pesan:PK.msg,kirim:PK.kirim,kunci:pkAbsenKunci(S.user.id),jarak:pkJarak});
 }
 /* Layar absen siswa digambar React-TS (js/pkl-siswa-react.js); kamera, GPS, validasi, dan antrean offline tetap di sini. */
 function pkAbsenView(){return pkReactMod('js/pkl-siswa-react.js','PklSiswa','absenform','pk-absenform',pkAbsenFormData)}
@@ -609,18 +605,10 @@ function pkGpsSegar(cb){
 function pkAbsenKirim(){
  if(PK.kirim)return;
  var f=PK.f||{},me=S.user,tg=pkTugasSiswa(me.id),t=pkToday(),tipe=f.tipe,hadir=tipe==='masuk'||tipe==='pulang',needFoto=pkFotoWajib(tipe);
- if(hadir&&f.foto&&!f.fotoLangsung){f.foto='';PK.msg='Ambil selfie langsung dari kamera.';return render()}
- if(actRole()!=='siswa'){PK.msg='Absen PKL hanya bisa diisi oleh siswa.';return render()}
- if(f.foto&&f.fotoTgl!==t){f.foto='';PK.msg='Foto bukan diambil hari ini. Ambil ulang.';return render()}
- if(!tg){PK.msg='Anda belum ditempatkan di tempat PKL. Hubungi guru pembimbing.';return render()}
- var K0=pkAbsenKunci(me.id);if(K0.mulai){PK.msg=K0.mulai;return render()}
- if(needFoto&&!f.foto){PK.msg=hadir?'Ambil selfie terlebih dahulu.':'Lampirkan foto terlebih dahulu.';return render()}
- if(!hadir&&!String(f.cat||'').trim()){PK.msg='Isi keterangan '+PK_TIPE[tipe].toLowerCase()+'.';return render()}
- var mm=tipe==='pulang'?pkMasukMalam(me.id):null,hariIni=t;if(mm)t=mm.tanggal;
- var A=pkList('absen').filter(function(x){return x.sid===me.id&&x.tanggal===t});
- if(A.some(function(x){return x.tipe===tipe&&(tipe==='masuk'||tipe==='pulang')})){PK.msg='Absen '+PK_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat.';return render()}
- if(tipe==='pulang'&&!A.some(function(x){return x.tipe==='masuk'})){PK.msg='Absen masuk hari ini belum tercatat.';return render()}
- if((tipe==='izin'||tipe==='sakit')&&A.some(function(x){return x.tipe===tipe})){PK.msg='Keterangan '+PK_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat.';return render()}
+ var H=PklInti.periksaKirim({f:f,sid:me.id,hariIni:t,peran:actRole(),ditempatkan:!!tg,wajib:needFoto,nama:PK_TIPE[tipe]||'',
+  belumDibuka:function(){return pkAbsenKunci(me.id).mulai},masukMalam:function(){return pkMasukMalam(me.id)},absen:function(){return pkList('absen')}});
+ if(H.pesan!==undefined){if(H.hapusFoto)f.foto='';PK.msg=H.pesan;return render()}
+ var hariIni=t;t=H.tanggal;
  var tp=pkById('tempat',tg.tempatId),ada=pkTempatBerkoordinat(tp),cek=hadir&&ada&&pkSet().tolak==='tolak';
  /* PK.kirim = penjaga ketukan ganda (lihat aksKirim): terkunci sejak ketukan pertama, sebelum cek lokasi yang bisa sampai 12 detik. gagal() membukanya lagi. */
  var tok=Date.now(),gagal=function(m){PK.kirim=0;PK.msg=m;render()};
@@ -628,13 +616,8 @@ function pkAbsenKirim(){
  setTimeout(function(){if(PK.kirim===tok&&PK.mode==='absen'){PK.kirim=0;PK.msg='Pengiriman terlalu lama. Periksa koneksi, lalu coba lagi.';render()}},30000);
  var lanjut=function(){
   if(PK.kirim!==tok)return;
-  var g=PK.gps,jarak=null,lok='?',rad=tp&&(+tp.radius||200);
-  if(g&&ada){jarak=pkJarak(+tp.lat,+tp.lng,g.lat,g.lng);lok=jarak<=rad+Math.min(g.acc||0,200)?'ya':'tidak'}
-  if(cek){
-   if(!g)return gagal('Lokasi belum terbaca. Aktifkan izin lokasi, ketuk Muat ulang lokasi, lalu kirim lagi.');
-   if((g.acc||0)>500)return gagal('Akurasi lokasi terlalu rendah (±'+g.acc+' m). Pindah ke area terbuka, ketuk Muat ulang lokasi, lalu kirim lagi.');
-   if(lok==='tidak')return gagal('Absen ditolak: Anda ±'+jarak+' m dari titik tempat PKL (batas '+rad+' m). Absen '+PK_TIPE[tipe].toLowerCase()+' hanya bisa di dalam zona tempat PKL. Bila Anda sudah di sana, ketuk Muat ulang lokasi lalu kirim lagi.');
-  }
+  var g=PK.gps,L=PklInti.periksaLokasi(g,tp,ada,cek,PK_TIPE[tipe],pkJarak),lok=L.lok,jarak=L.jarak;
+  if(L.galat)return gagal(L.galat);
   var o={id:pkAbsId(me.id,t,tipe),sid:me.id,nama:me.nama,kelas:me.kelas||'',tanggal:t,jam:pkJam(),tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),tempatId:tg.tempatId,lokasi:lok,
    lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak};
   if(t!==hariIni)o.malam=1;

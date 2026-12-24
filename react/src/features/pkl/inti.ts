@@ -72,3 +72,5 @@ export * as template from './template';
 export { siapkanSimpan } from './siapSimpan';
 export * as lain2 from './siapLain';
 export { susunKolom, nilaiAwal } from './kolom';
+export { dataFormAbsen } from './absenForm';
+export { periksaKirim, periksaLokasi } from './kirimAbsen';
