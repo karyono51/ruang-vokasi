@@ -887,23 +887,12 @@ function pkPdfNilai(sids){
  var u=pkUser(L[0]);doc.save('Nilai-PKL-'+(L.length>1?'semua':pkSlug((u&&u.nama)||'siswa',30))+'.pdf');
 }
 function pkJurnalSiswa(sid){return pkList('jurnal').filter(function(x){return x.sid===sid}).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))})}
-function pkPdfJurnalHal(doc,sid){
- var J=pkJurnalSiswa(sid),I=pkIdentSiswa(sid);
- pkKop(doc,'JURNAL KEGIATAN PRAKTIK KERJA LAPANGAN');
- var y=pkPdfIdent(doc,[I.rows[0],I.rows[2],I.rows[4],I.rows[5],I.rows[6],I.rows[7]],44)+4;
- doc.autoTable({startY:y,theme:'grid',styles:{fontSize:8.5,cellPadding:2,valign:'top'},headStyles:PK_TH,head:[['No','Hari/Tanggal','Unit kerja/Pekerjaan','Uraian kegiatan','Catatan']],
-  body:J.map(function(j,i){return [String(i+1),pkAscii(pkTglHari(j.tanggal)),pkAscii(j.unit),pkAscii(j.uraian),pkAscii(j.cat||'')]}),columnStyles:{0:{cellWidth:8,halign:'center'},1:{cellWidth:30},2:{cellWidth:34},4:{cellWidth:38}}});
- pkTtd(doc,doc.lastAutoTable.finalY+10,['Guru Pembimbing',I.guru],['Instruktur Dunia Kerja',I.instr]);
+function pkJurnalEnv(){
+ return {jurnal:pkJurnalSiswa,identitas:pkIdentSiswa,kop:pkKop,identPdf:pkPdfIdent,gayaKepala:PK_TH,ascii:pkAscii,hariTgl:pkTglHari,ttd:pkTtd,
+  siap:pkPdfSiap,toast:toast,doc:function(){return new window.jspdf.jsPDF({unit:'mm',format:'a4'})},kaki:pkPdfFoot,slug:pkSlug};
 }
-function pkPdfJurnal(sid){
- if(!pkPdfSiap())return;
- var J=pkJurnalSiswa(sid),I=pkIdentSiswa(sid);
- if(!J.length){toast('Belum ada jurnal untuk dicetak.');return}
- var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
- pkPdfJurnalHal(doc,sid);
- pkPdfFoot(doc);
- doc.save('Jurnal-PKL-'+pkSlug((I.u&&I.u.nama)||'siswa',30)+'.pdf');
-}
+function pkPdfJurnalHal(doc,sid){PklInti.cetak.halJurnal(pkJurnalEnv(),doc,sid)}
+function pkPdfJurnal(sid){PklInti.cetak.pdfJurnal(pkJurnalEnv(),sid)}
 
 /* ---------- Tampilan utama ---------- */
 var PK_CSS=document.createElement('style');

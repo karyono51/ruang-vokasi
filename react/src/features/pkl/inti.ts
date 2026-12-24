@@ -78,3 +78,4 @@ export { skemaFormulir } from './skemaForm';
 export { kepalaFormulir } from './layarForm';
 export * as alur from './alur';
 export * as perangkat from './perangkat';
+export * as cetak from './cetakMingguan';

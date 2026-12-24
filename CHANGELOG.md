@@ -1,3 +1,7 @@
+## 24 Des 2026 (57): tahap 2, cetak jurnal PKL ke TypeScript (versi 70)
+- `react/src/features/pkl/cetakMingguan.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji `tools/uji-pkl-cetak.mjs`. Belum dicoba di HP. Versi 69 sudah diuji di HP dan aman.
+
 ## 24 Des 2026 (56): tahap 1, penggerak antrean dan perangkat absen ke TypeScript (versi 69)
 - `react/src/features/pkl/alur.ts` dan `perangkat.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji `tools/uji-pkl-alur.mjs` dan `perangkat.test.ts`. Belum dicoba di HP. Kembali: `git revert` commit ini lalu push.
