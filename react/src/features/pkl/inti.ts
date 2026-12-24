@@ -69,3 +69,4 @@ export * as muat from './muat';
 export * as berkas from './berkas';
 export { lanjutkan } from './terapkan';
 export * as template from './template';
+export { siapkanSimpan } from './siapSimpan';

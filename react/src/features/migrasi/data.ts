@@ -1,12 +1,12 @@
-// Potret 23 Des 2026, sesudah impor PKL pindah ke TypeScript. Perbarui saat tahap migrasi selesai.
+// Potret 24 Des 2026, sesudah tombol Simpan formulir PKL pindah ke TypeScript. Perbarui saat tahap migrasi selesai.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '24 Desember 2026';
-export const BARIS = { ts: 5812, js: 31083 };
+export const BARIS = { ts: 6125, js: 31003 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 3116, 2039, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
+  m('PKL', 3429, 1959, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan, juga baca, simpan, dan template impor, serta pemeriksaan data tombol Simpan formulir.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,6 +15,10 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 61: pemeriksaan dan penyiapan data tombol Simpan delapan formulir PKL ke TypeScript. Belum dicoba di HP.',
+  'Versi 60: template impor PKL ke TypeScript. Sudah diuji di HP.',
+  'Versi 59: konfirmasi, penyimpanan, dan laporan hasil impor PKL ke TypeScript. Sudah diuji di HP.',
+  'Versi 58: baca berkas impor PKL ke TypeScript. Sudah diuji di HP.',
   'Versi 57: aturan muat dan hapus data PKL ke TypeScript. Pesan arsip saat offline diperjelas. Belum dicoba di HP.',
   'Versi 56: aturan antrean kirim PKL ke TypeScript. Catatan yang sama tidak lagi terkirim dua kali bersamaan. Sudah diuji di HP.',
   'Versi 55: koreksi absen dan kalender pengingat jurnal ke TypeScript. PKL belum 100%: angka baris PKL dihitung ulang, dan baris JavaScript-nya panjang-panjang.',
@@ -57,8 +61,8 @@ export const CATATAN = [
   'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Alur simpan dan logika layar', 'Sisa panggilan database', 'Gambar PDF, tulis Excel, serta baca berkas impor', 'Gambar PDF jurnal mingguan', 'Bingkai formulir dan sebagian tampilan kecil'];
-export const BERIKUT = ['Uji muat dan hapus data PKL di HP, lalu pindahkan impor berkas.', 'Kemudian Bank soal atau CBT.'];
+export const PKL_SISA = ['Susunan isian formulir dan logika layar', 'Formulir dan pengiriman absen (selfie, GPS)', 'Sisa panggilan database', 'Gambar PDF serta buka dan tulis berkas Excel', 'Gambar PDF jurnal mingguan'];
+export const BERIKUT = ['Uji tombol Simpan formulir PKL di HP, lalu susunan isian, penempatan cepat, koordinat, pengaturan, dan draf (versi 62).', 'Kemudian formulir absen (versi 63).'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],
