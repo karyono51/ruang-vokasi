@@ -112,3 +112,8 @@ export async function repoUnggahFoto(L: LingkunganFoto, o: Data): Promise<void> 
     throw e;
   }
 }
+
+type Dok = { db: { getDocument: (db: string, col: string, id: string) => unknown; updateDocument: (db: string, col: string, id: string, data: object) => unknown } };
+/** Baca dan timpa satu dokumen. */
+export const repoAmbil = (db: string, cloud: Dok, col: string, id: string) => cloud.db.getDocument(db, col, id);
+export const repoTimpa = (db: string, cloud: Dok, col: string, id: string, data: object) => cloud.db.updateDocument(db, col, id, data);

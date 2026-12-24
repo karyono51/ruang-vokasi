@@ -15,6 +15,8 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 69: tahap 1 dari 6. Penggerak antrean, GPS, foto, dan buka layar absen ke TypeScript. Belum dicoba di HP.',
+  'Versi 68: baca dan timpa dokumen PKL ke TypeScript. Penerus daftar dokumen dan server Drive masih di pkl-repo.js. Belum dicoba di HP.',
   'Versi 67: judul dan catatan di atas formulir PKL ke TypeScript. Belum dicoba di HP.',
   'Versi 66: daftar kolom semua formulir PKL ke TypeScript. Belum dicoba di HP.',
   'Versi 65: pemeriksaan sebelum absen dikirim dan pemeriksaan zona lokasi ke TypeScript. Belum dicoba di HP.',
@@ -67,8 +69,8 @@ export const CATATAN = [
   'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Susunan isian formulir dan logika layar', 'Formulir dan pengiriman absen (selfie, GPS)', 'Sisa panggilan database', 'Gambar PDF serta buka dan tulis berkas Excel', 'Gambar PDF jurnal mingguan'];
-export const BERIKUT = ['Uji versi 66 dan 67 di HP (semua formulir staf).', 'Kemudian sisa panggilan database (versi 68).'];
+export const PKL_SISA = ['Susunan isian formulir dan logika layar', 'Formulir dan pengiriman absen (selfie, GPS)', 'Gambar PDF serta buka dan tulis berkas Excel', 'Gambar PDF jurnal mingguan'];
+export const BERIKUT = ['Uji absen siswa versi 69 di HP, termasuk offline.', 'Kemudian tahap 2: jurnal dan PDF mingguan.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

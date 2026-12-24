@@ -71,37 +71,15 @@ function pkPump(){
 /* Tulisan siswa ke pkl_catat lewat Function (aksi 'catat'). false = Function lama, pakai jalur langsung. */
 /* staf: catatan dan nilai PKL baru membawa izin label sekolahnya, dan pembuatnya tetap bisa membaca dokumennya sendiri
    (penting setelah izin koleksi guru dikunci, tools/kunci-pkl.mjs). Izin per pembimbing disetel server: izin-sekolah.mjs --pkl-bimbing. */
-function pkRemote(k,o){
- if(!Cloud.on||!Cloud.db)return Promise.resolve(true);
- return PklInti.antrean.sekali(k,o,function(){return pkKirim(k,o)});
-}
-async function pkKirim(k,o){
- var col=PKC[k];
- try{
-  if(k==='absen'||k==='jurnal'||k==='absenkelas')await pkUploadFoto(o);
-  /* siswa mengubah jurnal dari salinan lama (juga dari antrean offline): catatan guru di server dipertahankan */
-  if(k==='jurnal'&&o.r&&!isStaff()){var s=pkParse(await pkRepoAmbil(col,o.id));PklInti.pertahankanCatatan(o,s)}
-  var data=pkPack(k,o);
-  var kirim=function(){return pkRepoBaru(col,o.id,data)};
-  if(!o.r){
-   try{await kirim()}
-   catch(e){
-    if(e&&e.code===409){
-     /* absen selfie kelas (k_...) dan absen PKL (p_...) memakai ID tetap per siswa+tanggal+jenis (<k|p>_YYYYMMDD<m|p|i|s><sid>): 409 berarti sudah ada catatan jenis itu.
-        Yang di server dipertahankan, salinan lokal dibuang (tidak menimpa jam dan foto yang sudah tercatat). o.dup memberi tahu pemanggil. */
-     if(PklInti.antrean.idAbsenTetap(k,o.id)){o.dup=1;var aa=PK.D[k],ii=aa.indexOf(o);if(ii>-1)aa.splice(ii,1);pkSaveLocal();return true}
-     await pkRepoTimpa(col,o.id,data);
-    }else throw e}
-   o.r=1;
-  }else await pkRepoUbah(col,o.id,data);
-  o.d=0;delete o.err;pkSaveLocal();return true;
- }catch(e){o.err=(e&&e.message)||'gagal';pkSaveLocal();return false}
+function pkRemote(k,o){return PklInti.alur.remote(pkAlur(),k,o)}
+function pkAlur(){
+ return {aktif:function(){return Cloud.on},siap:function(){return !!(Cloud.on&&Cloud.db)},data:function(){return PK.D},koleksi:PKC,staf:function(){return isStaff()},
+  foto:pkUploadFoto,ambil:pkRepoAmbil,timpa:pkRepoTimpa,baru:pkRepoBaru,ubah:pkRepoUbah,urai:pkParse,kemas:pkPack,simpan:pkSaveLocal,bukanMilik:pkBukanMilik,remote:pkRemote,
+  saya:function(){return S.user&&S.user.id},sekolah:function(){return typeof schKode==='function'?schKode():''}};
 }
 /* Antrean hanya dikirim oleh pemilik catatan. Catatan lama tanpa pm: guru tidak mengirim catatan siswa (kecuali koreksi kr_ buatan staf). */
 function pkBukanMilik(o){return PklInti.antrean.bukanMilik(o,S.user&&S.user.id,actRole())}
-async function pkFlush(){
- for(var k in PK.D){var L=PK.D[k].slice();for(var i=0;i<L.length;i++){var o=L[i];if(pkBukanMilik(o))continue;if(!o.r||o.d)await pkRemote(k,o)}}
-}
+function pkFlush(){return PklInti.alur.kuras(pkAlur())}
 var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc3';
 function pkIncBaca(){try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch(e){return null}}
 function pkIncTulis(o){try{localStorage.setItem(PK_INC,JSON.stringify(o))}catch(e){}}
@@ -146,15 +124,7 @@ async function pkLoad(){
   }else if(Cloud.on)PK.err.push('Offline: memakai salinan terakhir di perangkat.');
  }finally{PK.loading=false;PK.loaded=true;if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}
 }
-function pkPut(k,o){
- o.ts=Date.now();o.sekolah=o.sekolah||(typeof schKode==='function'?schKode():'')||'';o.d=1;
- /* catatan baru yang belum terkirim ditandai milik akun yang membuatnya (pm): akun lain di HP yang sama tidak boleh mengirimnya */
- if(!o.r&&!o.pm&&S.user&&S.user.id)o.pm=String(S.user.id);
- var a=PK.D[k],i=a.findIndex(function(x){return x.id===o.id});if(i<0)a.push(o);else a[i]=o;
- pkSaveLocal();
- if(!Cloud.on){o.r=1;o.d=0;pkSaveLocal();return Promise.resolve(true)}
- return pkRemote(k,o);
-}
+function pkPut(k,o){return PklInti.alur.taruh(pkAlur(),k,o)}
 async function pkDel(k,id){
  if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
  await PklInti.muat.hapus(function(){return PK.D[k]},id,{server:!!Cloud.on,hapusServer:function(){return pkRepoHapus(PKC[k],id)},simpan:pkSaveLocal,pesan:toast});
@@ -480,31 +450,11 @@ function pkSuratBuka(t){
 }
 
 /* ---------- Absen dengan selfie ---------- */
-function pkGps(){
- PK.gps=null;
- if(!navigator.geolocation){PK.gpsMsg='Perangkat tidak mendukung lokasi.';return}
- PK.gpsMsg='Mengambil lokasi…';
- navigator.geolocation.getCurrentPosition(function(p){
-  PK.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};PK.gpsMsg='';if(S.tab==='pkl'&&PK.mode==='absen')render();
- },function(){PK.gpsMsg='Lokasi tidak tersedia. Aktifkan izin lokasi agar kehadiran tercatat di tempat PKL.';if(S.tab==='pkl'&&PK.mode==='absen')render()},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+function pkAlatGps(){
+ return {geo:navigator.geolocation,isi:function(g,pesan){PK.gps=g;PK.gpsMsg=pesan},gambar:function(){render()},diAbsen:function(){return S.tab==='pkl'&&PK.mode==='absen'}};
 }
-function pkCompress(file,cb,cap){
- var img=new Image(),url=URL.createObjectURL(file);
- img.onerror=function(){URL.revokeObjectURL(url);cb(null)};
- img.onload=function(){
-  var side=480,out=null,now=new Date(),cap2=cap||(pkToday()+' '+pkJam());
-  for(var t=0;t<4&&!out;t++){
-   var k=Math.min(1,side/Math.max(img.width,img.height)),c=document.createElement('canvas');
-   c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
-   var g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);
-   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,c.height-22,c.width,22);g.fillStyle='#fff';g.font='13px sans-serif';g.fillText(cap2,8,c.height-7);
-   for(var q=.7;q>=.4;q-=.1){var u=c.toDataURL('image/jpeg',q);if(u.length<=PKFOTO){out=u;break}}
-   side=Math.round(side*.75);
-  }
-  URL.revokeObjectURL(url);cb(out);
- };
- img.src=url;
-}
+function pkGps(){PklInti.perangkat.gps(pkAlatGps())}
+function pkCompress(file,cb,cap){PklInti.perangkat.kecilkan(file,cb,cap||(pkToday()+' '+pkJam()),PKFOTO)}
 /* Shift malam: pulang setelah tengah malam dicatat pada tanggal masuknya (masuk belum pulang, kurang dari 18 jam). */
 function pkMasukMalam(sid){return PklInti.masukMalam(pkList('absen'),sid,pkToday(),Date.now())}
 /* Masa PKL: absen harian kelas (js/absen-selfie.js) berlaku di luar masa ini, dan selama masa ini absen lewat Selfie PKL.
@@ -556,11 +506,9 @@ function pkDrafLanjut(){
  pkFormBuka(d.k,d.id||undefined);Object.assign(PK.f,d.f);PK.fno=(PK.fno||0)+1;PK.drafKotor=1;render();
 }
 function pkAbsenBuka(){
- var me=S.user.id,t=pkToday(),K=pkAbsenKunci(me),A=pkList('absen').filter(function(x){return x.sid===me&&x.tanggal===t}),has=function(tp){return A.some(function(x){return x.tipe===tp})};
- if(K.mulai){toast(K.mulai);return}
- var buka=pkAbsenTerbuka(K);if(!buka.length){toast('Absen hari ini sudah lengkap.');return}
- var pref=pkMasukMalam(me)||(has('masuk')&&!has('pulang'))?'pulang':'masuk',tipe=K[pref]?buka[0]:pref;
- PK.mode='absen';PK.msg='';PK.absenSesi=(PK.absenSesi||0)+1;PK.f={tipe:tipe,cat:'',foto:''};pkGps();render();
+ var me=S.user.id,A=PklInti.perangkat.pilihBuka(me,pkToday(),pkAbsenKunci(me),pkList('absen'),function(){return !!pkMasukMalam(me)});
+ if(A.pesan!==undefined){toast(A.pesan);return}
+ PK.mode='absen';PK.msg='';PK.absenSesi=(PK.absenSesi||0)+1;PK.f={tipe:A.tipe,cat:'',foto:''};pkGps();render();
 }
 function pkAbsenFormData(){
  var f=PK.f||{},tg=pkTugasSiswa(S.user.id),tp=tg&&pkById('tempat',tg.tempatId);
@@ -571,12 +519,7 @@ function pkAbsenFormData(){
 function pkAbsenView(){return pkReactMod('js/pkl-siswa-react.js','PklSiswa','absenform','pk-absenform',pkAbsenFormData)}
 function pkTempatBerkoordinat(tp){return !!(tp&&tp.lat&&tp.lng&&!isNaN(+tp.lat)&&!isNaN(+tp.lng))}
 /* Lokasi dianggap segar bila dibaca kurang dari 90 detik lalu; bila tidak, dibaca ulang sebelum zona absen masuk/pulang diperiksa. */
-function pkGpsSegar(cb){
- if(!navigator.geolocation){PK.gps=null;return cb()}
- PK.gpsMsg='Memeriksa lokasi…';render();
- navigator.geolocation.getCurrentPosition(function(p){PK.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};PK.gpsMsg='';cb()},
-  function(){PK.gps=null;PK.gpsMsg='Lokasi tidak tersedia. Aktifkan izin lokasi agar kehadiran tercatat di tempat PKL.';cb()},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
-}
+function pkGpsSegar(cb){PklInti.perangkat.gpsSegar(pkAlatGps(),cb)}
 /* PK.kirim: penjaga ketukan ganda (lihat aksKirim) */
 function pkAbsenKirim(){
  if(PK.kirim)return;

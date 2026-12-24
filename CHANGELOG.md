@@ -1,3 +1,10 @@
+## 24 Des 2026 (56): tahap 1, penggerak antrean dan perangkat absen ke TypeScript (versi 69)
+- `react/src/features/pkl/alur.ts` dan `perangkat.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji `tools/uji-pkl-alur.mjs` dan `perangkat.test.ts`. Belum dicoba di HP. Kembali: `git revert` commit ini lalu push.
+
+## 24 Des 2026 (55): baca dan timpa dokumen PKL ke TypeScript (versi 68)
+- `react/src/features/pkl/repo.ts`. Perilaku, data, ID, dan izin tidak berubah. Belum dicoba di HP.
+
 ## 24 Des 2026 (54): kepala formulir PKL ke TypeScript (versi 67)
 - `react/src/features/pkl/layarForm.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-layarform.mjs`. Belum dicoba di HP.

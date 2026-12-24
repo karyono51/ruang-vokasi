@@ -6,13 +6,14 @@ const dikirim = [];
 let me = { id: 'g1' }, peran = 'guru';
 const PK = { D: { absen: [], absenkelas: [], jurnal: [], refleksi: [] } };
 const c = {
+  PKC: {}, pkUploadFoto() {}, pkRepoAmbil() {}, pkRepoTimpa() {}, pkRepoBaru() {}, pkRepoUbah() {}, pkParse() {}, pkPack() {},
   S: { get user() { return me; } }, actRole: () => peran, PK,
   pkRemote: async (k, o) => { dikirim.push(o.id); o.r = 1; o.d = 0; },
   pkSaveLocal() {}, Cloud: { on: false }, isStaff: () => peran !== 'siswa', schKode: () => 'DF', pkList: k => PK.D[k]
 };
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
-vm.runInContext(potong('function pkPut(', 'async function pkDel(') + potong('/* Antrean hanya dikirim', 'var PK_PENUH'), c);
+vm.runInContext(potong('function pkAlur(', 'function pkFlush(') + potong('function pkPut(', 'async function pkDel(') + potong('/* Antrean hanya dikirim', 'var PK_PENUH'), c);
 
 // 1. pm dicatat saat siswa membuat catatan baru
 me = { id: 's1' }; peran = 'siswa'; c.Cloud.on = true;

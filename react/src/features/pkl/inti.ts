@@ -37,7 +37,7 @@ export function perluJurnal(g: Tugas | null | undefined, hari: string, tipeAbsen
 }
 
 export { periksa } from './skema';
-export { repoKueri, repoBuat, repoLewatServer, repoBaru, repoUbah, repoHapus, repoUnggahFoto } from './repo';
+export { repoKueri, repoBuat, repoLewatServer, repoBaru, repoUbah, repoHapus, repoUnggahFoto, repoAmbil, repoTimpa } from './repo';
 export { tabelEkspor } from './ekspor';
 export * as xls from './tempatXls';
 export { barisMinggu, jumlahHari, tambahHari, senin, selisihMinggu, daftarSenin, rekapMinggu } from './mingguan';
@@ -76,3 +76,5 @@ export { dataFormAbsen } from './absenForm';
 export { periksaKirim, periksaLokasi } from './kirimAbsen';
 export { skemaFormulir } from './skemaForm';
 export { kepalaFormulir } from './layarForm';
+export * as alur from './alur';
+export * as perangkat from './perangkat';

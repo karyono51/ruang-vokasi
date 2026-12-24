@@ -4,7 +4,7 @@ const baca = f => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'
 const src = baca('pkl.js'), potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 let buat = 0, ubah = 0; const server = new Map(), tunda = () => new Promise(r => setTimeout(r, 5));
 const PK = { D: { absen: [] } };
-const c = { console, setTimeout, PK, S: { user: { id: 's1' } }, Cloud: { on: true, db: {} }, PKC: { absen: 'pkl_catat' },
+const c = { pkRepoAmbil: async () => ({}), pkParse: d => d, console, setTimeout, PK, S: { user: { id: 's1' } }, Cloud: { on: true, db: {} }, PKC: { absen: 'pkl_catat' },
   isStaff: () => false, actRole: () => 'siswa', schKode: () => 'DF', pkSaveLocal() {}, pkUploadFoto: tunda,
   pkRepoBaru: async (col, id, d) => { buat++; await tunda(); if (server.has(id)) throw Object.assign(new Error('ada'), { code: 409 }); server.set(id, d); },
   pkRepoUbah: async (col, id, d) => { ubah++; server.set(id, d); }, pkRepoTimpa: async (col, id, d) => { server.set(id, d); } };

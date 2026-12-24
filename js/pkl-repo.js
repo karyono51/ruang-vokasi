@@ -10,8 +10,8 @@ function pkRepoKueri(staf,me,sejak){return PklInti.repoKueri(Appwrite.Query,staf
 function pkBuat(col,id,data){return PklInti.repoBuat(pkRepoEnv(),col,id,data)}
 function pkLewatServer(p){return PklInti.repoLewatServer(pkRepoEnv(),p)}
 /* Operasi per dokumen. pkl_catat lewat fungsi server bila tersedia (siswa); galat diteruskan ke pemanggil. */
-function pkRepoAmbil(col,id){return Cloud.db.getDocument(CFG.DB,col,id)}
-function pkRepoTimpa(col,id,data){return Cloud.db.updateDocument(CFG.DB,col,id,data)}
+function pkRepoAmbil(col,id){return PklInti.repoAmbil(CFG.DB,Cloud,col,id)}
+function pkRepoTimpa(col,id,data){return PklInti.repoTimpa(CFG.DB,Cloud,col,id,data)}
 function pkRepoBaru(col,id,data){return PklInti.repoBaru(pkRepoEnv(),col,id,data)}
 function pkRepoUbah(col,id,data){return PklInti.repoUbah(pkRepoEnv(),col,id,data)}
 function pkRepoHapus(col,id){return PklInti.repoHapus(pkRepoEnv(),col,id)}
