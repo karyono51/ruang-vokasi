@@ -22,13 +22,8 @@ function pkTP(){return (typeof AKD_PKL_TP!=='undefined'&&AKD_PKL_TP.length===4)?
 
 /* ---------- Data ---------- */
 function pkToday(){return ymd(Date.now())}
-function pkJam(ts){var d=new Date(ts||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-/* ID tetap absen PKL per siswa, tanggal, dan jenis (p_YYYYMMDD<m|p|i|s><sid>), pola yang sama dengan absen selfie kelas (aksId):
-   Appwrite menolak ID yang sama (409), jadi kirim ulang, dua perangkat, atau dua tab tidak menghasilkan catatan ganda. Panjang maks 36. */
-function pkAbsId(sid,tgl,tipe){
- var c={masuk:'m',pulang:'p',izin:'i',sakit:'s'}[tipe],x=String(sid||'');
- return c&&/^[A-Za-z0-9_-]{1,25}$/.test(x)&&/^\d{4}-\d{2}-\d{2}$/.test(String(tgl))?'p_'+String(tgl).replace(/-/g,'')+c+x:uid();
-}
+function pkJam(ts){return PklInti.bagian3.jam(ts)}
+function pkAbsId(sid,tgl,tipe){return PklInti.bagian3.absId(sid,tgl,tipe,uid)}
 /* Selisih (menit) antara jam server ($createdAt, tersimpan di a.dibuat) dan jam perangkat siswa saat menekan Kirim (ts, epoch ms, tidak bergantung zona waktu).
    Positif: server menerima lebih lambat (offline atau jam HP mundur). Negatif: jam HP lebih maju dari server (tidak bisa disebabkan offline). */
 function pkSelisihMnt(a){return PklInti.tanda.selisihMenit(a)}
@@ -47,7 +42,7 @@ function pkLoadLocal(){
 }
 function pkPack(k,o){return PklInti.antrean.kemas(k,o,S.user&&S.user.id)}
 function pkParse(d){return PklInti.antrean.urai(d)}
-function pkSlug(x,n){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,n)}
+function pkSlug(x,n){return PklInti.bagian3.slug(x,n)}
 /* Unggah selfie ke Drive lewat fungsi foto-drive (ldCall di lkpd-drive.js). Fungsi belum dipasang: selfie tetap di payload. Galat lain: dilempar, absen diulang nanti. */
 /* Sumber gambar selfie: data URL langsung, atau dari Drive (diambil bertahap, maks 3 sekaligus) */
 /* Hanya data URL gambar base64 yang dipakai sebagai src. Kolom foto dapat ditulis siswa langsung ke database, jadi nilai lain (mis. berisi tanda kutip) dibuang agar tidak menyisipkan HTML ke tampilan guru. */
@@ -125,12 +120,7 @@ function pkSiswaAll(){return S.users.filter(function(u){return hasRole(u,'siswa'
 function pkContohTersembunyi(g){return !akunTampilNama(pkNm(g))}
 function pkAkunUmum(nama){return akunContohByNama(nama)}
 function pkNisSiswa(u){if(!u)return '';var n='';try{n=typeof pkoNis==='function'?pkoNis(u):(typeof akNis==='function'?akNis(u):'')}catch(e){}return n||''}
-function pkBandingNis(a,b){
- var k=String(a.kelas||'').localeCompare(String(b.kelas||''));if(k)return k;
- var x=String(a.nis||'').replace(/\D/g,''),y=String(b.nis||'').replace(/\D/g,'');
- if(x&&!y)return -1;if(!x&&y)return 1;
- if(x!==y)return x.length-y.length||(x<y?-1:1);
- return String(a.nama).localeCompare(String(b.nama),'id')}
+function pkBandingNis(a,b){return PklInti.bagian3.bandingNis(a,b)}
 function pkRosterSiswa(){return pkSiswaAll().filter(pkPeserta)}
 function pkGuruAll(){return S.users.filter(function(u){return hasRole(u,'guru')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
 function pkUser(id){return S.users.filter(function(u){return u.id===id})[0]||null}
@@ -142,7 +132,7 @@ function pkTempatNama(id){var t=pkById('tempat',id);return t?t.nama:'(tempat dih
 function pkJarak(a,b,c,d){return PklInti.jarak(a,b,c,d)}
 function pkPksStatus(t){return PklInti.statusPks(t,pkToday())}
 function pkKunjunganAkhir(tid){return PklInti.kunjunganAkhir(pkList('kunjungan'),tid)}
-function pkHariSejak(tgl){if(!tgl)return null;return Math.floor((Date.parse(pkToday())-Date.parse(tgl))/86400000)}
+function pkHariSejak(tgl){return PklInti.bagian3.hariSejak(tgl,tgl&&pkToday())}
 
 /* ---------- Rekap kehadiran ---------- */
 /* Hari kerja mengikuti kebijakan tiap bengkel: deretan angka hari (0=Minggu ... 6=Sabtu). Kosong = Senin-Jumat. */
@@ -182,25 +172,7 @@ function pkTerisiJalan(tid,exc){var t=pkToday();return pkList('tugas').filter(fu
 function pkBimbing(gid,exc){return PklInti.bimbingan(pkList('tugas'),gid,exc)}
 /* Siswa. ctx 'tugas': yang belum punya penempatan aktif lebih dulu, yang sudah punya dinonaktifkan (aturan satu penempatan aktif). ctx 'nilai': belum dinilai, sudah dinilai, belum ditempatkan. */
 function pkOptSiswa(ctx,f){
- var exc=f&&f.id||'',cur=f&&f.sid||'',A=[],B=[],C=[];
- var sy=pkSidSaya();
- pkSiswaAll().filter(pkPeserta).forEach(function(u){
-  if(sy&&ctx==='nilai'&&!sy[u.id])return;
-  var lab=u.nama+(u.kelas?' ('+u.kelas+')':'');
-  if(ctx==='nilai'){
-   var n=pkList('nilai').filter(function(x){return x.sid===u.id})[0],tt=pkTugasSiswa(u.id),tn=tt?pkTempatNama(tt.tempatId):'';
-   if(n)B.push(pkO(u.id,lab,'Nilai akhir '+(pkNilaiAkhir(n)==null?'-':pkNilaiAkhir(n))+(tn?' · '+tn:'')));
-   else if(tt)A.push(pkO(u.id,lab,tn));
-   else C.push(pkO(u.id,lab,'Belum ditempatkan'));
-  }else{
-   var tg=pkAktifTugas(u.id,exc);
-   if(tg&&sy&&!sy[u.id])return;
-   if(tg)B.push(pkO(u.id,lab,'Sudah aktif di '+pkTempatNama(tg.tempatId),true));else A.push(pkO(u.id,lab,''));
-  }
- });
- var ada=pkSiswaAll().some(function(u){return u.id===cur});
- if(cur&&!ada){var uu=pkUser(cur);A.unshift(pkO(cur,uu?uu.nama+(uu.kelas?' ('+uu.kelas+')':''):'(siswa tidak ditemukan)','Akun tidak aktif'))}
- return [pkO('','(pilih siswa)')].concat(ctx==='nilai'?[pkG('Belum dinilai',A),pkG('Sudah dinilai',B),pkG('Belum ditempatkan',C)]:[pkG('Belum ditempatkan',A),pkG('Sudah punya penempatan aktif',B)]);
+ return PklInti.bagian3.optSiswa({ctx:ctx,id:f&&f.id,sid:f&&f.sid,bimbingan:pkSidSaya(),siswa:pkSiswaAll(),peserta:pkPeserta,nilai:function(s){return pkList('nilai').filter(function(x){return x.sid===s})[0]},akhir:function(n){return pkNilaiAkhir(n)},tugas:pkTugasSiswa,aktif:pkAktifTugas,tempat:pkTempatNama,user:pkUser,o:pkO,g:pkG});
 }
 /* Tempat. ctx 'tugas': yang masih ada kuota lebih dulu, yang penuh dinonaktifkan. ctx 'kunjungan': yang perlu monitoring (lebih dari 30 hari tanpa monitoring) lebih dulu. */
 function pkOptTempat(ctx,f){
@@ -214,7 +186,7 @@ function pkOptTempat(ctx,f){
 /* Guru biasa hanya bisa memilih dirinya (dan nilai yang sudah tersimpan saat mengubah catatan). */
 function pkGuruPilihan(cur){return pkHanyaBimbingan()?pkGuruAll().filter(function(u){return u.id===S.user.id||u.id===cur}):pkGuruAll()}
 function pkOptGuru(f){
- return [pkO('','(pilih guru pembimbing)')].concat(pkGuruPilihan(f&&f.guruId).map(function(u){var n=pkBimbing(u.id,'');return pkO(u.id,u.nama,n?n+' siswa bimbingan aktif':'Belum membimbing siswa')}));
+ return [pkO('','(pilih guru pembimbing)')].concat(pkGuruPilihan(f&&f.guruId).map(function(u){return pkO(u.id,u.nama,PklInti.bagian3.ketBimbing(pkBimbing(u.id,'')))}));
 }
 var PK_NEGERI=[['dalam','Dalam negeri'],['luar','Luar negeri']];
 var PK_STATUS=[['aktif','Aktif','Dihitung dalam kuota tempat'],['selesai','Selesai','Tidak dihitung dalam kuota'],['dibatalkan','Dibatalkan','Tidak dihitung dalam kuota dan rekap']];
