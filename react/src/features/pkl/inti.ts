@@ -60,3 +60,4 @@ export * as judul from './judulTab';
 export * as tombol from './tombolTab';
 export * as absenTab from './absenTab';
 export * as tanda from './tandaAbsen';
+export * as siswaData from './siswaData';

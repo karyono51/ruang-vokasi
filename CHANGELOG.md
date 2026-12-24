@@ -1,3 +1,7 @@
+## 24 Des 2026 (38): ringkasan dan layar siswa PKL ke TypeScript
+- Kartu ringkasan staf serta riwayat absen dan jurnal siswa disusun di `react/src/features/pkl/siswaData.ts`. Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-siswa-data.mjs` (3.000 keadaan) dan `siswaData.test.ts`. Belum dicoba di HP.
+
 ## 24 Des 2026 (37): peringatan absen PKL ke TypeScript
 - Penentuan "Koreksi guru", "Data uji coba", "Periksa tanggal", "Jam HP maju", dan "Terkirim terlambat" ada di `react/src/features/pkl/tandaAbsen.ts`. Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-tanda.mjs` dan `tandaAbsen.test.ts`. Belum dicoba di HP.
