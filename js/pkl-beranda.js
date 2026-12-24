@@ -62,22 +62,13 @@ function pkTabBeranda(){
 
 /* ---------- Pesan: penerima, kirim, hapus ---------- */
 function pkbOptUntuk(){
- var G=pkbBimbingan(),tm={},opt=[pkO('semua','Semua siswa bimbingan ('+G.length+')')];
- G.forEach(function(g){tm[g.tempatId]=(tm[g.tempatId]||0)+1});
- var T=Object.keys(tm).map(function(id){return pkO('t:'+id,pkTempatNama(id),tm[id]+' siswa')}).sort(function(a,b){return a.l.localeCompare(b.l,'id')});
- if(T.length>1)opt.push(pkG('Per tempat PKL',T));
- opt.push(pkG('Per siswa',G.map(function(g){return pkO(g.sid,pkNm(g),pkTempatNama(g.tempatId))})));
- return opt;
+ return PklInti.daftar.opsiPenerima(pkbBimbingan(),{opsi:pkO,grup:pkG,nama:pkNm,namaTempat:pkTempatNama});
 }
 function pkbPenerima(untuk){
- var G=pkbBimbingan(),u=String(untuk||'');
- return u==='semua'?G:u.indexOf('t:')===0?G.filter(function(g){return g.tempatId===u.slice(2)}):G.filter(function(g){return g.sid===u});
+ return PklInti.daftar.penerima(pkbBimbingan(),untuk);
 }
 function pkbUntukTeks(untuk,R){
- var u=String(untuk||'');
- if(u==='semua')return 'Semua siswa bimbingan';
- if(u.indexOf('t:')===0)return 'Siswa di '+pkTempatNama(u.slice(2));
- return R.length?pkNm(R[0]):'Siswa';
+ return PklInti.daftar.untukTeks(untuk,R,pkNm,pkTempatNama);
 }
 /* dipanggil dari pkSimpan (k==='info') setelah isian wajib terperiksa */
 function pkbKirim(o){

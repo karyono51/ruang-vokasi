@@ -1,3 +1,7 @@
+## 24 Des 2026 (v77): tahap 4, daftar, rekap, dan penerima pesan PKL ke TypeScript
+- `react/src/features/pkl/daftarData.ts`: urutan daftar tiap tab, lingkup guru pembimbing, baris rekap, penerima pesan Beranda. Saringan dan isi Beranda sudah di TypeScript sebelumnya.
+- Uji pembanding `tools/uji-pkl-daftar.mjs`. Belum dicoba di HP.
+
 ## 24 Des 2026 (v76): tampilan tombol lokasi formulir Tempat PKL
 - Tombol "Pakai lokasi saya" dan "Pilih di peta" tidak lagi menimpa kotak Bujur (`css/app.css`).
 
