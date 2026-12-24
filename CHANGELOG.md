@@ -1,3 +1,7 @@
+## 24 Des 2026 (41): kunci tombol absen PKL ke TypeScript
+- Alasan tombol Masuk, Pulang, Izin, dan Sakit terkunci ditentukan di `react/src/features/pkl/kunciAbsen.ts`. Aturan dan kalimatnya tidak berubah.
+- Uji pembanding `tools/uji-pkl-kunci.mjs` (30.000 keadaan) dan `kunciAbsen.test.ts`. Belum dicoba di HP.
+
 ## 24 Des 2026 (40): Beranda PKL siswa ke TypeScript
 - Pesan pembimbing dan catatan jurnal di Beranda siswa disusun di `react/src/features/pkl/berandaData.ts`. Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-beranda-siswa.mjs` (2.000 keadaan). Belum dicoba di HP.

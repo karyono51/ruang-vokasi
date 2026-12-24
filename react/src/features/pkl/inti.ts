@@ -62,3 +62,4 @@ export * as absenTab from './absenTab';
 export * as tanda from './tandaAbsen';
 export * as siswaData from './siswaData';
 export * as beranda from './berandaData';
+export * as kunci from './kunciAbsen';
