@@ -1,3 +1,7 @@
+## 25 Des 2026 (v84): tahap 6 bagian 6, muat data PKL ke TypeScript
+- `react/src/features/pkl/muatData.ts`: muat dari server, gabung, tanda muat bertahap, dan salinan perangkat. Perilaku, data, ID, dan izin tidak berubah. Anggaran JS tetap 900 KB.
+- Uji pembanding `tools/uji-pkl-muatdata.mjs` (4000 kasus). `uji-absen-selfie` dan `uji-pkl-gantiakun` disesuaikan dengan lokasi baru aturan muat. Menu React-TS diperbarui. Belum dicoba di HP. PKL belum 100%.
+
 ## 25 Des 2026 (v83): tahap 6 bagian 5, isian formulir PKL ke TypeScript
 - `react/src/features/pkl/isiForm.ts`: pilihan yang mengisi isian lain, ketikan (koordinat Maps, nilai akhir), foto jurnal, dan draf. Perilaku, data, ID, dan izin tidak berubah.
 - Komentar yang sudah ada padanannya di TypeScript dan satu baris mati di `js/pkl.js` dibuang agar anggaran JS 900 KB tetap cukup.

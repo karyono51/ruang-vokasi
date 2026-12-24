@@ -435,7 +435,12 @@ console.log('Hemat kuota baca (siswa)');
  T('muat paksa (force) tetap membaca',calls.some(x=>x.col==='pkl_catat'),calls.length);
  const sp=(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl-repo.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'));
  T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',(()=>{const c={Appwrite:{Query:{equal:(a,v)=>a+'='+v}}};vm.createContext(c);vm.runInContext(sp.split(fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'))[0],c);return JSON.stringify(c.pkRepoKueri(false,'a').filter(q=>q[0]==='pkl_catat'))===JSON.stringify([['pkl_catat',['sid=a','jenis=absen,jurnal']]])})(),null);
- T('pkLoad siswa tidak mengosongkan absen kelas dan setelan kelas yang dimuat absen-selfie.js',/if\(!staf&&\(k==='absenkelas'\|\|k==='selfiekelas'\)\)return;/.test(sp),null);
+ const tahan=await (async()=>{const c={};vm.createContext(c);vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),c);
+  const PK={D:{absenkelas:[{id:'k',r:1}],selfiekelas:[{id:'s',r:1}],absen:[{id:'a',r:1}]}};
+  await c.PklInti.muatData.muat({PK,saya:()=>'a',cloud:()=>true,siap:()=>true,lokal(){},kuras:async()=>{},staf:()=>false,inc:()=>null,tulisInc(){},hapusInc(){},db:'d',penuh:1,
+   koleksi:{absenkelas:'pkl_catat',selfiekelas:'pkl_catat',absen:'pkl_catat'},semua:[],kueri:()=>[['pkl_catat',[]]],daftar:async()=>[],urai:x=>x,periksa(){},simpan(){},selesai(){}});
+  return PK.D.absenkelas.length===1&&PK.D.selfiekelas.length===1&&PK.D.absen.length===0})();
+ T('pkLoad siswa tidak mengosongkan absen kelas dan setelan kelas yang dimuat absen-selfie.js',tahan,null);
  ctx.Cloud={on:false};
 }
 

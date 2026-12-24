@@ -32,20 +32,15 @@ function pkOk(o){return typeof schAkunOk==='function'?schAkunOk({sekolah:o.sekol
 function pkList(k){return PK.D[k].filter(pkOk)}
 function pkById(k,id){return PK.D[k].filter(function(x){return x.id===id})[0]||null}
 function pkSaveLocal(){
- var out={};
- Object.keys(PK.D).forEach(function(k){out[k]=PK.D[k].map(function(o){
-  if(Cloud.on&&o.r&&!o.d&&typeof o.foto==='string'&&o.foto.indexOf('data:')===0){var c=Object.assign({},o);delete c.foto;c.fotoAda=1;return c}return o})});
- try{localStorage.setItem(PKKEY,JSON.stringify(out))}catch(e){toast('Penyimpanan perangkat penuh: data PKL tidak tersalin di perangkat.')}
+ var out=PklInti.muatData.salinan(PK.D,Cloud.on);
+ try{localStorage.setItem(PKKEY,out)}catch(e){toast('Penyimpanan perangkat penuh: data PKL tidak tersalin di perangkat.')}
 }
 function pkLoadLocal(){
- try{var j=JSON.parse(localStorage.getItem(PKKEY)||'null');if(j)Object.keys(PK.D).forEach(function(k){if(Array.isArray(j[k]))PK.D[k]=j[k]})}catch(e){}
+ try{PklInti.muatData.pulihkan(PK.D,localStorage.getItem(PKKEY))}catch(e){}
 }
 function pkPack(k,o){return PklInti.antrean.kemas(k,o,S.user&&S.user.id)}
 function pkParse(d){return PklInti.antrean.urai(d)}
 function pkSlug(x,n){return PklInti.bagian3.slug(x,n)}
-/* Unggah selfie ke Drive lewat fungsi foto-drive (ldCall di lkpd-drive.js). Fungsi belum dipasang: selfie tetap di payload. Galat lain: dilempar, absen diulang nanti. */
-/* Sumber gambar selfie: data URL langsung, atau dari Drive (diambil bertahap, maks 3 sekaligus) */
-/* Hanya data URL gambar base64 yang dipakai sebagai src. Kolom foto dapat ditulis siswa langsung ke database, jadi nilai lain (mis. berisi tanda kutip) dibuang agar tidak menyisipkan HTML ke tampilan guru. */
 function pkFotoOk(s){return PklInti.foto.fotoOk(s)}
 function pkAlatFoto(){return {antre:PKD,bisaUnduh:function(){return typeof ldCall==='function'},
  ambil:function(docId,id,tgl){return pkRepoDrive({action:'getpkl',docId:docId,fileId:id,tanggal:tgl})},segarkan:function(){if(S.tab==='pkl'&&PK.mode!=='form')render()}}}
@@ -73,39 +68,11 @@ function pkPeriksa(rows){
  console.warn('PKL: dokumen tidak sesuai skema',m);
  if(actRole()==='admin')toast(m.length+' data PKL tidak sesuai format. Data tetap ditampilkan.');
 }
-async function pkLoad(){
- if(PK.loading||!S.user)return;
- PK.loading=true;PK.err=[];
- try{
-  if(!PK.loaded)pkLoadLocal();
-  if(Cloud.on&&Cloud.db&&navigator.onLine!==false){
-   await pkFlush();
-   var Q=Appwrite.Query,me=S.user.id,jobs=[],staf=isStaff();
-   /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
-   var inc=staf?pkIncBaca():null,incOn=PklInti.muat.bolehInkremental(inc,me,CFG.DB,Date.now(),PK_PENUH,PK.D);
-   /* muat akun bukan staf mengganti salinan bersama dengan data miliknya saja: staf berikutnya di HP ini harus muat penuh */
-   if(!staf)try{localStorage.removeItem(PK_INC)}catch(e){}
-   jobs=pkRepoKueri(staf,me,incOn?inc.s:null);
-   var rows={},okCol={},mx={};
-   await Promise.all(jobs.map(async function(j){
-    try{(await pkRepoDaftar(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis]&&PKC[o.jenis]===j[0])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
-    catch(e){okCol[j[0]]=false;PK.err.push(j[0]+': '+((e&&e.message)||e))}
-   }));
-   Object.keys(PK.D).forEach(function(k){
-    if(okCol[PKC[k]]!==true)return;
-    /* siswa: absen kelas dimuat oleh absen-selfie.js (hanya hari ini); jangan dikosongkan di sini */
-    if(!staf&&(k==='absenkelas'||k==='selfiekelas'))return;
-    /* aturan gabung ada di react/src/features/pkl/muat.ts */
-    PK.D[k]=PklInti.muat.gabung(PK.D[k],rows[k]||[],incOn&&staf);
-   });
-   pkPeriksa(rows);
-   if(staf&&okCol.pkl===true&&okCol.pkl_tugas===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
-    var ns=PklInti.muat.tandaBaru(incOn?inc.s:{},mx,PK_KOLEKSI,new Date().toISOString());
-    pkIncTulis({u:me,db:CFG.DB,s:ns,full:incOn?inc.full:Date.now(),pt:PK.D.tugas.length+PK.D.tempat.length});
-   }
-   pkSaveLocal();
-  }else if(Cloud.on)PK.err.push('Offline: memakai salinan terakhir di perangkat.');
- }finally{PK.loading=false;PK.loaded=true;if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}
+function pkLoad(){
+ return PklInti.muatData.muat({PK:PK,saya:function(){return S.user&&S.user.id},cloud:function(){return Cloud.on},siap:function(){return Cloud.on&&Cloud.db&&navigator.onLine!==false},
+  lokal:pkLoadLocal,kuras:pkFlush,staf:function(){return isStaff()},inc:pkIncBaca,tulisInc:pkIncTulis,hapusInc:function(){try{localStorage.removeItem(PK_INC)}catch(e){}},db:CFG.DB,penuh:PK_PENUH,koleksi:PKC,semua:PK_KOLEKSI,
+  kueri:function(a,b,c){return pkRepoKueri(a,b,c)},daftar:function(c,q){return pkRepoDaftar(c,q)},urai:pkParse,periksa:pkPeriksa,simpan:pkSaveLocal,
+  selesai:function(){if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}});
 }
 function pkPut(k,o){return PklInti.alur.taruh(pkAlur(),k,o)}
 async function pkDel(k,id){
