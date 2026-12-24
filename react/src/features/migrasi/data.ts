@@ -3,10 +3,10 @@
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '23 Desember 2026';
-export const BARIS = { ts: 5446, js: 31165 };
+export const BARIS = { ts: 5486, js: 31162 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 2260, 2301, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
+  m('PKL', 2300, 2298, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 49: data absen harian, cetak bulanan, dan ringkasan koordinat PKL ke TypeScript.',
   'Versi 48: tombol ekspor dan data kotak saringan PKL ke TypeScript.',
   'Versi 47: judul, jumlah, dan pesan kosong tiap tab PKL ke TypeScript.',
   'Versi 46: susunan baris tiap tab PKL (Tempat, Penempatan, Absensi, Jurnal, Monitoring, Nilai, Kelengkapan, Rekap) ke TypeScript.',

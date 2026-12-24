@@ -810,9 +810,10 @@ function pkListSaya(k){
  if(k==='info')return L.filter(function(x){return x.dari===id});
  return L;
 }
+/* Hitungan koordinat, absen harian per tanggal, dan cetak bulanan ada di react/src/features/pkl/absenTab.ts. */
 function pkKoordData(L){
- var n=L.filter(function(t){return !pkTempatBerkoordinat(t)}).length;if(!n||isLihat())return null;
- return {jumlah:n,total:L.length,saringAktif:(PK.flt.tempat||{}).koord==='belum'};
+ var n=L.filter(function(t){return !pkTempatBerkoordinat(t)}).length;
+ return PklInti.absenTab.koord(n,L.length,!!n&&isLihat(),(PK.flt.tempat||{}).koord);
 }
 /* Susunan baris tiap tab ada di react/src/features/pkl/susunTab.ts; di sini hanya sambungan datanya. */
 function pkAlatTab(){return {nama:pkNm,kelas:pkKl,namaTempat:pkTempatNama,guru:pkUser,tglRingkas:pkTglRingkas,hari:PK_HARI,cek:PK_CEK,tipe:PK_TIPE,
@@ -851,8 +852,8 @@ function pkAbsenData(){
 /* seluruh tab digambar React (TabAbsen.tsx); di sini hanya datanya */
 function pkTabAbsen(){return pkReact('tababsen','pk-tababsen',pkTabAbsenData())}
 function pkTabAbsenData(){
- var d=PK.ft||pkToday(),A0=pkListSaya('absen').filter(function(x){return x.tanggal===d&&akunTampilNama(x.nama)}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
-  sdh={};A.forEach(function(x){if(!x.uji&&(x.tipe==='masuk'||x.tipe==='izin'||x.tipe==='sakit'))sdh[x.sid]=1});var blm=G.filter(function(g){return !sdh[g.sid]&&!(g.mulai&&d<g.mulai)&&!(g.selesai&&d>g.selesai)&&pkMasukKerja(d,pkHariTempat(g.tempatId))});
+ var d=PK.ft||pkToday(),A0=PklInti.absenTab.padaTanggal(pkListSaya('absen'),d,function(x){return akunTampilNama(x.nama)}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
+  blm=PklInti.absenTab.belum(G,A,d,function(g){return pkMasukKerja(d,pkHariTempat(g.tempatId))});
  PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
  return {uji:pkUjiData(),tanggal:d,koreksi:pkKoreksiData(d),
    tombol:pkTombolEkspor('absen'),
@@ -1338,13 +1339,9 @@ function pkReact(metode,id,data){
  return pkReactMod('js/pkl-peta-react.js','PklPeta',metode,id,data?data:function(){return metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='absen'?pkAbsenData():metode==='rekapsiswa'?pkRekapData():pkCepatData()});
 }
 function pkBulananData(){
- var sy=pkTempatSaya(),A={};
- pkList('absen').forEach(function(a){
-  if(a.uji)return;var c={masuk:a.lokasi==='tidak'?'L':'H',izin:'I',sakit:'S'}[a.tipe];if(!c)return;
-  var x=A[a.sid]=A[a.sid]||{};if(c==='I'||c==='S'||!x[a.tanggal])x[a.tanggal]=c;
- });
- var T=pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&akunTampilNama(pkNm(g))&&(!sy||g.guruId===S.user.id)});
- return {hariIni:pkToday(),siswa:T.map(function(g){return {id:g.id,nama:pkNm(g),kelas:pkKl(g),tempat:pkTempatNama(g.tempatId),mulai:g.mulai||'',selesai:g.selesai||'',hari:pkHariTempat(g.tempatId).split('|')[0],libur:(pkHariTempat(g.tempatId).split('|')[1]||'').split(','),catat:A[g.sid]||{}}}).sort(function(a,b){return a.nama.localeCompare(b.nama,'id')})};
+ var sy=pkTempatSaya(),abs=pkList('absen'),
+  T=pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&akunTampilNama(pkNm(g))&&(!sy||g.guruId===S.user.id)});
+ return {hariIni:pkToday(),siswa:PklInti.absenTab.bulanan(abs,T,{nama:pkNm,kelas:pkKl,namaTempat:pkTempatNama,hariTempat:pkHariTempat})};
 }
 function pkCepatData(){
  return {hariIni:pkToday(),

@@ -1,3 +1,7 @@
+## 24 Des 2026 (36): data absen dan koordinat PKL ke TypeScript
+- Daftar absen per tanggal, siswa belum absen, data cetak bulanan, dan ringkasan koordinat ada di `react/src/features/pkl/absenTab.ts`. Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-bulanan.mjs` (3.000 keadaan) dan `absenTab.test.ts`. Belum dicoba di HP.
+
 ## 24 Des 2026 (35): tombol dan kotak saringan PKL ke TypeScript
 - Susunan tombol Impor/Template/Ekspor/PDF dan data kotak saringan ada di `react/src/features/pkl/tombolTab.ts`. Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-tombol.mjs` (salinan JS lama) dan `tombolTab.test.ts`. Belum dicoba di HP.
