@@ -1,3 +1,6 @@
+## 24 Des 2026 (v75): tahap 3 bagian 3, koordinat cepat dan tempatkan massal ke TypeScript
+- `react/src/features/pkl/tombolForm.ts`. Belum dicoba di HP.
+
 ## 24 Des 2026 (v74): tahap 3 bagian 2, tombol khusus formulir PKL ke TypeScript
 - `react/src/features/pkl/tombolForm.ts`: koordinat, GPS, unggah surat PKS, susunan isian. Belum dicoba di HP.
 

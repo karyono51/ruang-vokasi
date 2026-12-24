@@ -339,13 +339,9 @@ function pkLokBuka(v){
 }
 /* isian cepat koordinat di daftar Tempat PKL: simpan langsung tanpa membuka formulir */
 function pkKoordSimpan(id){
- if(isLihat()){toast('Peran ini hanya dapat melihat data.');return}
- var o=pkById('tempat',id),v=(PK.kq&&PK.kq[id])||'';if(!o)return;
- var h=PklInti.lain2.koordinat(o,v,pkLokTempel,pkLokPendek);
- if(h.tautan){toast('Membaca tautan…');return pkLokBuka(v).then(function(p){PK.kq[id]=p.join(', ');return pkKoordSimpan(id)},function(e){toast(e.message)})}
- if(h.galat){toast(h.galat);return}
- delete PK.kq[id];
- return pkPut('tempat',o).then(function(ok){toast('Koordinat '+(o.nama||'tempat')+(ok?' tersimpan.':' baru tersimpan di HP ini, belum terkirim: '+(o.err||'gagal')));render()});
+ return PklInti.tombolForm.koordSimpan({lihat:function(){return isLihat()},toast:function(m){toast(m)},render:function(){render()},isian:function(){return PK.kq||(PK.kq={})},
+  tempat:function(){return pkById('tempat',id)},hitung:function(o,v){return PklInti.lain2.koordinat(o,v,pkLokTempel,pkLokPendek)},
+  bukaTautan:function(v){return pkLokBuka(v)},ulang:function(){return pkKoordSimpan(id)},taruh:function(o){return pkPut('tempat',o)}},id);
 }
 function pkLeaflet(cb){
  if(typeof window!=='undefined'&&window.L&&window.L.map)return cb(true);
@@ -1108,15 +1104,10 @@ function pkCepatData(){
 }
 async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
  var boleh=pkBolehTempatkan(),tp=boleh?pkById('tempat',tempatId):null;
- var h=PklInti.lain2.cepat({boleh:boleh,tempat:tp,mulai:mulai,selesai:selesai,ids:ids,aktif:function(sid){return pkAktifTugas(sid,'')},terisi:function(t){return pkTerisi(t,'')}});
- if(h.galat)return h.galat;
- var gu=guruId&&pkUser(guruId),tunda=0;
- for(var i=0;i<h.baru.length;i++){
-  var ok=await pkPut('tugas',{id:uid(),sid:h.baru[i],tempatId:tp.id,guruId:guruId,guruNama:gu?gu.nama:'',instruktur:tp.instruktur||'',mulai:mulai,selesai:selesai,status:'aktif'});
-  if(!ok)tunda++;
- }
- render();
- return PklInti.lain2.pesanCepat(h.baru.length,tp.nama,tunda);
+ return PklInti.tombolForm.cepatSimpan({
+  hitung:function(){return PklInti.lain2.cepat({boleh:boleh,tempat:tp,mulai:mulai,selesai:selesai,ids:ids,aktif:function(sid){return pkAktifTugas(sid,'')},terisi:function(t){return pkTerisi(t,'')}})},
+  guru:function(){return pkUser(guruId)},id:function(){return uid()},taruh:function(o){return pkPut('tugas',o)},render:function(){render()},
+  pesan:function(n,nama,tunda){return PklInti.lain2.pesanCepat(n,nama,tunda)}},tp,guruId,mulai,selesai);
 }
 
 /* ---------- Pengingat jurnal harian ----------

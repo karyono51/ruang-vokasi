@@ -52,3 +52,48 @@ export function susunIsian<F extends { k: string }>(k: string, skema: F[], isian
   });
   return hasil;
 }
+
+type Tempat = Record<string, unknown> & { nama?: string; err?: string; instruktur?: string };
+export type EnvKoord = {
+  lihat: () => boolean; toast: (s: string) => void; render: () => void; isian: () => Record<string, string>;
+  tempat: () => Tempat | null; hitung: (o: Tempat, v: string) => { tautan?: unknown; galat?: string };
+  bukaTautan: (v: string) => Promise<number[]>; ulang: () => unknown; taruh: (o: Tempat) => Promise<unknown>;
+};
+
+/** Koordinat cepat dari daftar Tempat PKL: simpan tanpa membuka formulir. */
+export function koordSimpan(E: EnvKoord, id: string): unknown {
+  if (E.lihat()) { E.toast('Peran ini hanya dapat melihat data.'); return; }
+  const o = E.tempat(), v = E.isian()[id] || '';
+  if (!o) return;
+  const h = E.hitung(o, v);
+  if (h.tautan) {
+    E.toast('Membaca tautan…');
+    return E.bukaTautan(v).then(p => { E.isian()[id] = p.join(', '); return E.ulang(); }, (e: Error) => E.toast(e.message));
+  }
+  if (h.galat) { E.toast(h.galat); return; }
+  delete E.isian()[id];
+  return E.taruh(o).then(ok => {
+    E.toast('Koordinat ' + (o.nama || 'tempat') + (ok ? ' tersimpan.' : ' baru tersimpan di HP ini, belum terkirim: ' + (o.err || 'gagal')));
+    E.render();
+  });
+}
+
+export type EnvCepat = {
+  hitung: () => { galat?: string; baru?: string[] }; guru: () => { nama?: string } | null | undefined | '';
+  id: () => string; taruh: (o: Record<string, unknown>) => Promise<unknown>; render: () => void;
+  pesan: (n: number, nama: string | undefined, tunda: number) => string;
+};
+
+/** Tempatkan banyak siswa sekaligus ke satu tempat. */
+export async function cepatSimpan(E: EnvCepat, tp: Tempat | null, guruId: string, mulai: string, selesai: string): Promise<string> {
+  const h = E.hitung();
+  if (h.galat) return h.galat;
+  const baru = h.baru || [], gu = guruId ? E.guru() : null;
+  let tunda = 0;
+  for (const sid of baru) {
+    const ok = await E.taruh({ id: E.id(), sid, tempatId: tp?.id, guruId, guruNama: gu ? gu.nama : '', instruktur: tp?.instruktur || '', mulai, selesai, status: 'aktif' });
+    if (!ok) tunda++;
+  }
+  E.render();
+  return E.pesan(baru.length, tp?.nama, tunda);
+}
