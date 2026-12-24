@@ -1,0 +1,1041 @@
+/* Salinan beku sebelum tahap 6 bagian 2; hanya untuk tools/uji-pkl-tahap6b.mjs. */
+/* pkl.js: menu Praktik Kerja Lapangan (PKL). Mengacu pada Panduan PKL sebagai Mata Pelajaran (Direktorat SMK, 2023).
+   Siswa: tempat dan pembimbing saya, absen masuk/pulang dengan selfie (jam, tanggal, dan lokasi GPS ikut tercatat), izin/sakit, jurnal kegiatan
+   (Lampiran 2), daftar tempat PKL. Guru/Admin: Tempat PKL (perjanjian kerja sama, instruktur, kuota, koordinat), Penempatan, Absensi, Jurnal (catatan
+   pembimbing), Kunjungan monitoring (minimal sebulan sekali), Nilai (4 TP, Lampiran 4-5), Kelengkapan per siswa, Rekap, dan unduh Excel.
+   Penyimpanan: mode lokal di localStorage 'tbsm-pkl'; mode Appwrite di koleksi pkl (tempat, penempatan), pkl_catat (absen, jurnal; dibuat siswa),
+   pkl_nilai (kunjungan, nilai, kelengkapan; hanya guru/admin). Selfie dikecilkan (maks 480 px, sekitar 40 KB). Bila fungsi foto-drive terpasang, selfie diunggah ke Google Drive dan payload hanya menyimpan
+   'drive:<fileId>' (ditampilkan lewat aksi getpkl); bila belum terpasang, selfie tetap disimpan di payload absen.
+   PDF (jsPDF): Daftar Nilai PKL per siswa (Lampiran 5) dan Jurnal PKL (Lampiran 2); jurnal per minggu (terisi dan kosong) ada di js/pkl-mingguan.js.
+   Beranda PKL (pesan pembimbing ke siswa, kendala siswa, kontak, perlu perhatian): js/pkl-beranda.js + react/src/features/pkl/Beranda.tsx.
+   Excel dan PDF daftar per tab: js/pkl-xls.js (Tempat PKL), js/pkl-io.js (tab lain), js/pkl-pdf.js. */
+var PKKEY='tbsm-pkl',PKFOTO=40000;
+var PKD={cache:{},loading:{},failed:{},q:[],run:0,off:false,tm:0};
+/* tab PKL diingat selama sesi peramban, agar muat ulang tidak kembali ke Tempat PKL */
+function pkTabTersimpan(){try{return sessionStorage.getItem('pkTab')||'beranda'}catch(e){return 'beranda'}}
+var PK={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[],info:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
+ICO.pkl='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>';
+var PK_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
+var PK_CEK=[['pembekalan','Pembekalan PKL selesai'],['pks','Naskah perjanjian kerja sama ditandatangani'],['jaminan','Jaminan kesehatan dan keselamatan kerja tercantum di naskah'],
+ ['ortu','Persetujuan orang tua/wali'],['program','Program PKL (TP-ATP) disahkan sekolah dan dunia kerja'],['serah','Penyerahan siswa ke dunia kerja'],['orientasi','Orientasi kerja oleh instruktur'],
+ ['laporan','Laporan PKL dikumpulkan'],['presentasi','Presentasi laporan PKL'],['asesInstr','Asesmen instruktur diterima'],['sertifikat','Sertifikat/surat keterangan PKL dari dunia kerja']];
+function pkTP(){return (typeof AKD_PKL_TP!=='undefined'&&AKD_PKL_TP.length===4)?AKD_PKL_TP:['Soft skills','Norma, POS, dan K3LH','Kompetensi teknis','Alur bisnis dan wawasan wirausaha']}
+
+/* ---------- Data ---------- */
+function pkToday(){return ymd(Date.now())}
+function pkJam(ts){var d=new Date(ts||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+/* ID tetap absen PKL per siswa, tanggal, dan jenis (p_YYYYMMDD<m|p|i|s><sid>), pola yang sama dengan absen selfie kelas (aksId):
+   Appwrite menolak ID yang sama (409), jadi kirim ulang, dua perangkat, atau dua tab tidak menghasilkan catatan ganda. Panjang maks 36. */
+function pkAbsId(sid,tgl,tipe){
+ var c={masuk:'m',pulang:'p',izin:'i',sakit:'s'}[tipe],x=String(sid||'');
+ return c&&/^[A-Za-z0-9_-]{1,25}$/.test(x)&&/^\d{4}-\d{2}-\d{2}$/.test(String(tgl))?'p_'+String(tgl).replace(/-/g,'')+c+x:uid();
+}
+/* Selisih (menit) antara jam server ($createdAt, tersimpan di a.dibuat) dan jam perangkat siswa saat menekan Kirim (ts, epoch ms, tidak bergantung zona waktu).
+   Positif: server menerima lebih lambat (offline atau jam HP mundur). Negatif: jam HP lebih maju dari server (tidak bisa disebabkan offline). */
+function pkSelisihMnt(a){return PklInti.tanda.selisihMenit(a)}
+function pkFmtMnt(m){return PklInti.tanda.fmtMenit(m)}
+function pkOk(o){return typeof schAkunOk==='function'?schAkunOk({sekolah:o.sekolah||''}):true}
+function pkList(k){return PK.D[k].filter(pkOk)}
+function pkById(k,id){return PK.D[k].filter(function(x){return x.id===id})[0]||null}
+function pkSaveLocal(){
+ var out={};
+ Object.keys(PK.D).forEach(function(k){out[k]=PK.D[k].map(function(o){
+  if(Cloud.on&&o.r&&!o.d&&typeof o.foto==='string'&&o.foto.indexOf('data:')===0){var c=Object.assign({},o);delete c.foto;c.fotoAda=1;return c}return o})});
+ try{localStorage.setItem(PKKEY,JSON.stringify(out))}catch(e){toast('Penyimpanan perangkat penuh: data PKL tidak tersalin di perangkat.')}
+}
+function pkLoadLocal(){
+ try{var j=JSON.parse(localStorage.getItem(PKKEY)||'null');if(j)Object.keys(PK.D).forEach(function(k){if(Array.isArray(j[k]))PK.D[k]=j[k]})}catch(e){}
+}
+/* Aturan antrean kirim ada di react/src/features/pkl/antrean.ts. */
+function pkPack(k,o){return PklInti.antrean.kemas(k,o,S.user&&S.user.id)}
+function pkParse(d){return PklInti.antrean.urai(d)}
+function pkSlug(x,n){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,n)}
+/* Unggah selfie ke Drive lewat fungsi foto-drive (ldCall di lkpd-drive.js). Fungsi belum dipasang: selfie tetap di payload. Galat lain: dilempar, absen diulang nanti. */
+/* Sumber gambar selfie: data URL langsung, atau dari Drive (diambil bertahap, maks 3 sekaligus) */
+/* Hanya data URL gambar base64 yang dipakai sebagai src. Kolom foto dapat ditulis siswa langsung ke database, jadi nilai lain (mis. berisi tanda kutip) dibuang agar tidak menyisipkan HTML ke tampilan guru. */
+function pkFotoOk(s){return PklInti.foto.fotoOk(s)}
+function pkAlatFoto(){return {antre:PKD,bisaUnduh:function(){return typeof ldCall==='function'},
+ ambil:function(docId,id,tgl){return pkRepoDrive({action:'getpkl',docId:docId,fileId:id,tanggal:tgl})},segarkan:function(){if(S.tab==='pkl'&&PK.mode!=='form')render()}}}
+function pkFotoSrc(a){return PklInti.foto.sumber(pkAlatFoto(),a)}
+function pkPump(){PklInti.foto.pompa(pkAlatFoto())}
+/* Tulisan siswa ke pkl_catat lewat Function (aksi 'catat'). false = Function lama, pakai jalur langsung. */
+/* staf: catatan dan nilai PKL baru membawa izin label sekolahnya, dan pembuatnya tetap bisa membaca dokumennya sendiri
+   (penting setelah izin koleksi guru dikunci, tools/kunci-pkl.mjs). Izin per pembimbing disetel server: izin-sekolah.mjs --pkl-bimbing. */
+function pkRemote(k,o){return PklInti.alur.remote(pkAlur(),k,o)}
+function pkAlur(){
+ return {aktif:function(){return Cloud.on},siap:function(){return !!(Cloud.on&&Cloud.db)},data:function(){return PK.D},koleksi:PKC,staf:function(){return isStaff()},
+  foto:pkUploadFoto,ambil:pkRepoAmbil,timpa:pkRepoTimpa,baru:pkRepoBaru,ubah:pkRepoUbah,urai:pkParse,kemas:pkPack,simpan:pkSaveLocal,bukanMilik:pkBukanMilik,remote:pkRemote,
+  saya:function(){return S.user&&S.user.id},sekolah:function(){return typeof schKode==='function'?schKode():''}};
+}
+/* Antrean hanya dikirim oleh pemilik catatan. Catatan lama tanpa pm: guru tidak mengirim catatan siswa (kecuali koreksi kr_ buatan staf). */
+function pkBukanMilik(o){return PklInti.antrean.bukanMilik(o,S.user&&S.user.id,actRole())}
+function pkFlush(){return PklInti.alur.kuras(pkAlur())}
+var PK_PENUH=24*3600000,PK_INC='tbsm-pkl-inc3';
+function pkIncBaca(){try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch(e){return null}}
+function pkIncTulis(o){try{localStorage.setItem(PK_INC,JSON.stringify(o))}catch(e){}}
+/* Validasi dokumen dari server (skema di react/src/features/pkl/skema.ts). Hanya melaporkan, data tetap dipakai. */
+function pkPeriksa(rows){
+ if(typeof PklInti==='undefined'||!PklInti.periksa)return;
+ var m=PklInti.periksa(rows);if(!m.length)return;
+ console.warn('PKL: dokumen tidak sesuai skema',m);
+ if(actRole()==='admin')toast(m.length+' data PKL tidak sesuai format. Data tetap ditampilkan.');
+}
+async function pkLoad(){
+ if(PK.loading||!S.user)return;
+ PK.loading=true;PK.err=[];
+ try{
+  if(!PK.loaded)pkLoadLocal();
+  if(Cloud.on&&Cloud.db&&navigator.onLine!==false){
+   await pkFlush();
+   var Q=Appwrite.Query,me=S.user.id,jobs=[],staf=isStaff();
+   /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
+   var inc=staf?pkIncBaca():null,incOn=PklInti.muat.bolehInkremental(inc,me,CFG.DB,Date.now(),PK_PENUH,PK.D);
+   /* muat akun bukan staf mengganti salinan bersama dengan data miliknya saja: staf berikutnya di HP ini harus muat penuh */
+   if(!staf)try{localStorage.removeItem(PK_INC)}catch(e){}
+   jobs=pkRepoKueri(staf,me,incOn?inc.s:null);
+   var rows={},okCol={},mx={};
+   await Promise.all(jobs.map(async function(j){
+    try{(await pkRepoDaftar(j[0],j[1])).forEach(function(d){var o=pkParse(d);if(d.$updatedAt&&(!mx[j[0]]||d.$updatedAt>mx[j[0]]))mx[j[0]]=d.$updatedAt;if(PK.D[o.jenis]&&PKC[o.jenis]===j[0])(rows[o.jenis]=rows[o.jenis]||[]).push(o)});okCol[j[0]]=(okCol[j[0]]===false)?false:true}
+    catch(e){okCol[j[0]]=false;PK.err.push(j[0]+': '+((e&&e.message)||e))}
+   }));
+   Object.keys(PK.D).forEach(function(k){
+    if(okCol[PKC[k]]!==true)return;
+    /* siswa: absen kelas dimuat oleh absen-selfie.js (hanya hari ini); jangan dikosongkan di sini */
+    if(!staf&&(k==='absenkelas'||k==='selfiekelas'))return;
+    /* aturan gabung ada di react/src/features/pkl/muat.ts */
+    PK.D[k]=PklInti.muat.gabung(PK.D[k],rows[k]||[],incOn&&staf);
+   });
+   pkPeriksa(rows);
+   if(staf&&okCol.pkl===true&&okCol.pkl_tugas===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
+    var ns=PklInti.muat.tandaBaru(incOn?inc.s:{},mx,PK_KOLEKSI,new Date().toISOString());
+    pkIncTulis({u:me,db:CFG.DB,s:ns,full:incOn?inc.full:Date.now(),pt:PK.D.tugas.length+PK.D.tempat.length});
+   }
+   pkSaveLocal();
+  }else if(Cloud.on)PK.err.push('Offline: memakai salinan terakhir di perangkat.');
+ }finally{PK.loading=false;PK.loaded=true;if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}
+}
+function pkPut(k,o){return PklInti.alur.taruh(pkAlur(),k,o)}
+async function pkDel(k,id){
+ if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
+ await PklInti.muat.hapus(function(){return PK.D[k]},id,{server:!!Cloud.on,hapusServer:function(){return pkRepoHapus(PKC[k],id)},simpan:pkSaveLocal,pesan:toast});
+}
+
+/* ---------- Orang dan tempat ---------- */
+function pkSiswaAll(){return S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))&&akunTampil(u)}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
+/* Rekap kelas utuh: akun contoh (Siswa, Siswa X/XI/XII, Siswa 1) tidak ikut; urut kelas lalu NIS */
+/* Akun contoh (Siswa, Siswa XII, ...) tidak ikut rekap. Di peta, daftar belum absen, dan hitungan harian hanya admin yang melihatnya (aturan sama dengan absen selfie kelas), supaya guru tidak mengira ada siswa yang belum absen. */
+function pkContohTersembunyi(g){return !akunTampilNama(pkNm(g))}
+function pkAkunUmum(nama){return akunContohByNama(nama)}
+function pkNisSiswa(u){if(!u)return '';var n='';try{n=typeof pkoNis==='function'?pkoNis(u):(typeof akNis==='function'?akNis(u):'')}catch(e){}return n||''}
+function pkBandingNis(a,b){
+ var k=String(a.kelas||'').localeCompare(String(b.kelas||''));if(k)return k;
+ var x=String(a.nis||'').replace(/\D/g,''),y=String(b.nis||'').replace(/\D/g,'');
+ if(x&&!y)return -1;if(!x&&y)return 1;
+ if(x!==y)return x.length-y.length||(x<y?-1:1);
+ return String(a.nama).localeCompare(String(b.nama),'id')}
+function pkRosterSiswa(){return pkSiswaAll().filter(pkPeserta)}
+function pkGuruAll(){return S.users.filter(function(u){return hasRole(u,'guru')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')})}
+function pkUser(id){return S.users.filter(function(u){return u.id===id})[0]||null}
+function pkTugasSiswa(sid){return PklInti.tugasSiswa(pkList('tugas'),sid)}
+/* Penempatan tersimpan di koleksi pkl yang dapat dibaca semua pengguna login, jadi tanpa nama siswa: nama dan kelas diambil dari akun lewat sid. */
+function pkNm(o){var u=pkUser(o.sid);return (u&&u.nama)||o.nama||'(siswa tidak ditemukan)'}
+function pkKl(o){var u=pkUser(o.sid);return (u&&u.kelas)||o.kelas||''}
+function pkTempatNama(id){var t=pkById('tempat',id);return t?t.nama:'(tempat dihapus)'}
+function pkJarak(a,b,c,d){return PklInti.jarak(a,b,c,d)}
+function pkPksStatus(t){return PklInti.statusPks(t,pkToday())}
+function pkKunjunganAkhir(tid){return PklInti.kunjunganAkhir(pkList('kunjungan'),tid)}
+function pkHariSejak(tgl){if(!tgl)return null;return Math.floor((Date.parse(pkToday())-Date.parse(tgl))/86400000)}
+
+/* ---------- Rekap kehadiran ---------- */
+/* Hari kerja mengikuti kebijakan tiap bengkel: deretan angka hari (0=Minggu ... 6=Sabtu). Kosong = Senin-Jumat. */
+var PK_HARI=[['12345','Senin - Jumat'],['123456','Senin - Sabtu'],['234560','Selasa - Minggu (libur Senin)'],['012346','Libur hari Jumat saja'],['0123456','Setiap hari']];
+/* Jadwal = 'angkahari|tanggal libur,...': libur sekolah (Pengaturan) dan libur mendadak bengkel (formulir tempat). */
+function pkIso(d){return PklInti.iso(d)}
+function pkTglLibur(teks){return PklInti.tglLibur(teks)}
+function pkHariTempat(tid){
+ var t=pkById('tempat',tid),l=pkTglLibur((typeof pkSet==='function'?pkSet().libur||'':'')+'\n'+((t&&t.libur)||''));
+ return ((t&&t.hari)||'12345')+(l.length?'|'+l.join(','):'');
+}
+/* Aturan hitung ada di react/src/features/pkl/aturan.ts (js/pkl-inti.js); di sini hanya mengambil datanya. */
+function pkMasukKerja(tgl,jadwal){return PklInti.masukKerja(tgl,jadwal)}
+function pkHariKerja(a,b,hari){return PklInti.hariKerja(a,b,hari)}
+function pkRekap(sid){
+ var t=pkTugasSiswa(sid),A=pkList('absen').filter(function(x){return x.sid===sid&&!x.uji});
+ return PklInti.rekap(t,A,pkToday(),pkHariTempat(t&&t.tempatId));
+}
+function pkNilaiAkhir(n){return PklInti.nilaiAkhir(n)}
+function pkPredikat(v){return PklInti.predikat(v)}
+
+/* ---------- Pilihan (select) ----------
+   Semua <select> PKL (isian formulir, saringan tab, dan pengaturan) dibuat lewat SATU pembangun bersama, bpSelect di js/komponen.js,
+   supaya lembar pilihan buatan aplikasi (js/bank-pilihan.js) terpakai penuh: judul lembar (data-judul), keterangan kecil tiap pilihan
+   (data-ket), kelompok (optgroup), pilihan kosong terpisah (value=""), pilihan nonaktif, dan kotak Cari (otomatis bila 8 pilihan atau lebih).
+   Di sini hanya nama pendek PKL yang meneruskan ke pembangun itu, jadi sisa kode PKL tidak berubah. Bentuk data dan opsi: lihat komponen.js. */
+function pkO(v,l,ket,off){return bpO(v,l,ket,off)}
+function pkG(g,o){return bpG(g,o)}
+function pkNorm(L){return bpNorm(L)}
+function pkFlat(L){return bpFlat(L)}
+function pkSelectHtml(attr,L,cur,opt){return bpSelect(attr,L,cur,opt)}
+function pkUrutNama(a,b){return String(a.nama).localeCompare(String(b.nama),'id')}
+function pkAktifTugas(sid,exc){return pkList('tugas').filter(function(t){return t.sid===sid&&t.status==='aktif'&&t.id!==exc})[0]||null}
+function pkTerisi(tid,exc){return PklInti.terisi(pkList('tugas'),tid,exc)}
+/* hanya penempatan aktif yang sedang berjalan hari ini (dasar aturan monitoring; yang belum mulai tidak perlu dipantau) */
+function pkTerisiJalan(tid,exc){var t=pkToday();return pkList('tugas').filter(function(g){return g.tempatId===tid&&g.status==='aktif'&&g.id!==exc&&pkSedangJalan(g,t)}).length}
+function pkBimbing(gid,exc){return PklInti.bimbingan(pkList('tugas'),gid,exc)}
+/* Siswa. ctx 'tugas': yang belum punya penempatan aktif lebih dulu, yang sudah punya dinonaktifkan (aturan satu penempatan aktif). ctx 'nilai': belum dinilai, sudah dinilai, belum ditempatkan. */
+function pkOptSiswa(ctx,f){
+ var exc=f&&f.id||'',cur=f&&f.sid||'',A=[],B=[],C=[];
+ var sy=pkSidSaya();
+ pkSiswaAll().filter(pkPeserta).forEach(function(u){
+  if(sy&&ctx==='nilai'&&!sy[u.id])return;
+  var lab=u.nama+(u.kelas?' ('+u.kelas+')':'');
+  if(ctx==='nilai'){
+   var n=pkList('nilai').filter(function(x){return x.sid===u.id})[0],tt=pkTugasSiswa(u.id),tn=tt?pkTempatNama(tt.tempatId):'';
+   if(n)B.push(pkO(u.id,lab,'Nilai akhir '+(pkNilaiAkhir(n)==null?'-':pkNilaiAkhir(n))+(tn?' · '+tn:'')));
+   else if(tt)A.push(pkO(u.id,lab,tn));
+   else C.push(pkO(u.id,lab,'Belum ditempatkan'));
+  }else{
+   var tg=pkAktifTugas(u.id,exc);
+   if(tg&&sy&&!sy[u.id])return;
+   if(tg)B.push(pkO(u.id,lab,'Sudah aktif di '+pkTempatNama(tg.tempatId),true));else A.push(pkO(u.id,lab,''));
+  }
+ });
+ var ada=pkSiswaAll().some(function(u){return u.id===cur});
+ if(cur&&!ada){var uu=pkUser(cur);A.unshift(pkO(cur,uu?uu.nama+(uu.kelas?' ('+uu.kelas+')':''):'(siswa tidak ditemukan)','Akun tidak aktif'))}
+ return [pkO('','(pilih siswa)')].concat(ctx==='nilai'?[pkG('Belum dinilai',A),pkG('Sudah dinilai',B),pkG('Belum ditempatkan',C)]:[pkG('Belum ditempatkan',A),pkG('Sudah punya penempatan aktif',B)]);
+}
+/* Tempat. ctx 'tugas': yang masih ada kuota lebih dulu, yang penuh dinonaktifkan. ctx 'kunjungan': yang perlu monitoring (lebih dari 30 hari tanpa monitoring) lebih dulu. */
+function pkOptTempat(ctx,f){
+ var exc=ctx==='tugas'&&f&&f.id||'';
+ var R=PklInti.pilihanTempat(ctx,(ctx==='kunjungan'&&pkTempatSaya()||pkList('tempat')),function(t){
+  var k=pkKunjunganAkhir(t.id);
+  return {n:pkTerisi(t.id,exc),jalan:pkTerisiJalan(t.id,exc),pks:pkPksStatus(t),kunjungan:!!k,hari:k?pkHariSejak(k.tanggal):null};
+ });
+ return [pkO('','(pilih tempat PKL)')].concat(R.map(function(g){return pkG(g.judul,g.isi.map(function(x){return pkO(x.v,x.l,x.ket,x.off)}))}));
+}
+/* Guru biasa hanya bisa memilih dirinya (dan nilai yang sudah tersimpan saat mengubah catatan). */
+function pkGuruPilihan(cur){return pkHanyaBimbingan()?pkGuruAll().filter(function(u){return u.id===S.user.id||u.id===cur}):pkGuruAll()}
+function pkOptGuru(f){
+ return [pkO('','(pilih guru pembimbing)')].concat(pkGuruPilihan(f&&f.guruId).map(function(u){var n=pkBimbing(u.id,'');return pkO(u.id,u.nama,n?n+' siswa bimbingan aktif':'Belum membimbing siswa')}));
+}
+var PK_NEGERI=[['dalam','Dalam negeri'],['luar','Luar negeri']];
+var PK_STATUS=[['aktif','Aktif','Dihitung dalam kuota tempat'],['selesai','Selesai','Tidak dihitung dalam kuota'],['dibatalkan','Dibatalkan','Tidak dihitung dalam kuota dan rekap']];
+var PK_VERIF=[['','Belum diketahui'],['instruktur','Instruktur'],['guru','Guru pembimbing'],['keduanya','Instruktur dan guru']];
+var PK_MODE=[['luring','Kunjungan langsung','Datang ke tempat PKL'],['daring','Daring (telepon/video)','Tanpa datang ke tempat PKL']];
+/* Pilihan yang memicu perubahan isian lain. Mengembalikan true bila formulir perlu digambar ulang. */
+var PK_HOOK={
+ tugas:{tempatId:function(f,v){var tp=pkById('tempat',v);if(tp&&!f.instruktur)f.instruktur=tp.instruktur||'';return true}},
+ kunjungan:{tempatId:function(f,v){if(f.guruId)return false;var g=pkList('tugas').filter(function(x){return x.tempatId===v&&x.status==='aktif'&&x.guruId})[0];if(!g)return false;f.guruId=g.guruId;return true}}
+};
+function pkKetPerbarui(t){
+ try{var op=t.options&&t.options[t.selectedIndex],el=t.parentNode&&t.parentNode.querySelector&&t.parentNode.querySelector('[data-pkket]');if(!el)return;var k=op&&op.getAttribute&&op.getAttribute('data-ket')||'';el.textContent=k;el.hidden=!k}catch(x){}
+}
+
+/* ---------- Form generik ---------- */
+function pkSchema(k){
+ return PklInti.skemaFormulir(k,{tp:pkTP(),optSiswa:pkOptSiswa,optTempat:pkOptTempat,optGuru:pkOptGuru,optKoreksi:pkOptKoreksi,optUntuk:function(){return pkbOptUntuk()},
+  koreksi:PK_KOREKSI,negeri:PK_NEGERI,hari:PK_HARI,status:PK_STATUS,mode:PK_MODE,verif:PK_VERIF});
+}
+function pkField(fl,val,f){
+ var n=' data-pkl="'+fl.k+'"',v=val==null?'':val,h;
+ if(fl.t==='foto'){
+  var w=pkFotoWajib('jurnal'),src=v?pkFotoSrc({id:(f&&f.id)||'',foto:v}):'';
+  return '<div class="f">'+esc(fl.l)+(w?' *':' (opsional)')+'<div class="pk-row">'+(src?'<img class="pk-pv" src="'+src+'" alt="Foto kegiatan">':'<div class="pk-pv pk-kosong">'+(v?'Foto tersimpan':(w?'Foto wajib':'Belum ada foto'))+'</div>')+
+   '<div style="display:grid;gap:8px"><button type="button" class="btn primary" data-act="pkl-fotoj">'+svg(ICO.camera||'',18)+' '+(v?'Ganti foto':'Ambil / pilih foto')+'</button>'+(v?'<button type="button" class="btn small danger" data-act="pkl-fotoj-hapus">Hapus foto</button>':'')+
+   '<input type="file" accept="image/*" data-pklfotoj hidden></div></div></div>';
+ }
+}
+/* data satu kolom formulir untuk react/src/features/pkl/Formulir.tsx */
+function pkKolom(fl,val,f){
+ if(fl.t==='foto')return {t:'html',k:fl.k,html:pkField(fl,val,f)};
+ return PklInti.susunKolom({norm:pkNorm,datar:pkFlat,opsi:pkO},fl,val,f||{});
+}
+
+/* ---------- Saringan (select) per tab ----------
+   Tiap tab daftar punya baris saringan dari satu tabel (PK_SARING). Pilihannya diambil dari data tab itu sendiri, dengan jumlah data di keterangannya,
+   dan saringan yang nilainya sudah tidak ada otomatis dikosongkan. Keadaan disimpan di PK.flt[tab][atribut]. */
+var PK_SARING={tempat:['kota','bidang','pks','monitor','koord'],tugas:['tempat','kelas','guru','status'],absen:['tempat','kelas','siswa','tipe'],jurnal:['tempat','kelas','siswa','verif'],
+ kunjungan:['tempat','guru','mode'],nilai:['kelas','tempat','siswa'],cek:['tempat','kelas','siswa'],rekap:['tempat','kelas','guru'],daftar:['kota','bidang']};
+var PK_SL={tempat:['Tempat PKL','Semua tempat'],kelas:['Kelas','Semua kelas'],siswa:['Siswa','Semua siswa'],guru:['Guru pembimbing','Semua guru'],status:['Status','Semua status'],tipe:['Jenis absen','Semua jenis'],
+ verif:['Catatan','Semua jurnal'],mode:['Cara','Semua cara'],kota:['Kota','Semua kota'],bidang:['Bidang usaha','Semua bidang'],pks:['Perjanjian','Semua status'],monitor:['Monitoring','Semua tempat'],koord:['Koordinat','Semua tempat']};
+var PK_SATUAN={tempat:'tempat',tugas:'penempatan',absen:'catatan',jurnal:'jurnal',kunjungan:'monitoring',nilai:'nilai',cek:'siswa',rekap:'siswa',daftar:'tempat'};
+var PK_TETAP={status:{aktif:'Aktif',selesai:'Selesai',dibatalkan:'Dibatalkan'},tipe:PK_TIPE,verif:{belum:'Belum diberi catatan',sudah:'Sudah diberi catatan'},mode:{luring:'Kunjungan langsung',daring:'Daring'},monitor:{perlu:'Perlu monitoring',aman:'Tidak perlu'},koord:{belum:'Belum berkoordinat',ada:'Sudah berkoordinat'}};
+/* Hitungan saringan (nilai, pilihan, jumlah, daftar tersaring) ada di react/src/features/pkl/saring.ts; di sini hanya sambungan data dan tampilannya. */
+function pkAlatSaring(){return {kelas:pkKl,namaSiswa:pkNm,namaTempat:pkTempatNama,guru:pkUser,berkoordinat:pkTempatBerkoordinat,statusPks:pkPksStatus,kunjunganAkhir:pkKunjunganAkhir,hariSejak:pkHariSejak,terisiJalan:function(id){return pkTerisiJalan(id,'')}}}
+function pkSaring(tab,recs,get){
+ var sat=PK_SATUAN[tab]||'data',H=PklInti.saring(pkAlatSaring(),{atribut:PK_SARING[tab]||[],label:PK_SL,tetap:PK_TETAP,satuan:sat},PK.flt[tab]=PK.flt[tab]||{},recs,get),item=H.item,aktif=H.aktif,out=H.list;
+ (PK.sar=PK.sar||{})[tab]=item;
+ return {list:out,aktif:aktif,bar:item.length?'<details class="pk-sar" data-pksar="'+tab+'"'+((PK.sarBuka||{})[tab]?' open':'')+'><summary>Saring'+(aktif?'<span class="pk-sar-n">'+aktif+' aktif</span>':'')+'</summary>'+pkReact('saring','pk-saring-'+tab,{tab:tab,item:item})+'</details>'+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
+}
+function pkDefault(k){
+ var u=PK.pesanUntuk;if(k==='info')PK.pesanUntuk='';
+ return PklInti.nilaiAwal(k,{hariIni:pkToday(),guruSendiri:pkHanyaBimbingan()?S.user.id:'',tanggalDipilih:PK.ft,pesanUntuk:u});
+}
+var PK_JUDUL={koreksi:'Koreksi absen',tempat:'Tempat PKL',tugas:'Penempatan siswa',jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',kunjungan:'Monitoring PKL',nilai:'Nilai PKL',info:'Pesan ke siswa'};
+/* Tombol Simpan/Batal ada di atas formulir (tidak perlu menggulir), disusul pesan galat tepat di bawahnya. */
+function pkTombolData(aksi,label){return {aksi:aksi,label:label,sibuk:!!PK.simpan,pesan:PK.msg||''}}
+function pkAksiAtas(aksi,label){return pkReact('tombol','pk-tombol',function(){return pkTombolData(aksi,label)})}
+function pkFormView(){
+ var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
+ var h=PklInti.kepalaFormulir(k,f,PK_JUDUL,function(){return pkHanyaBimbingan()&&!(k==='nilai'?Object.keys(pkSidSaya()).length:pkTempatSaya().length)},esc);
+ var kolom=PklInti.tombolForm.susunIsian(k,F,function(fl){return pkKolom(fl,f[fl.k],f)},function(){return pkLokData()},function(){return pkSuratData(f)});
+ PK.formulir=kolom;
+ h+=pkReact('formulir','pk-formulir',{id:k+':'+(f.id||'')+':'+(PK.fno||0),kolom:kolom});
+ if(k==='nilai')h+='<div class="note" id="pk-na">'+pkNilaiTeks(f)+'</div>';
+ return h+pkAksiAtas('pkl-save','Simpan')+'</div>';
+}
+function pkNilaiTeks(f){var v=pkNilaiAkhir(f);return v==null?'Nilai akhir: isi minimal satu TP (rata-rata keempat TP).':'Nilai akhir (rata-rata TP yang terisi): <b>'+v+'</b> · '+pkPredikat(v)}
+
+/* ---------- Pengaturan PKL (admin) ----------
+   Satu dokumen jenis 'setelan' per sekolah di koleksi pkl (dibaca semua pengguna login, ditulis guru/admin): zona absen, foto wajib per item, daftar tempat untuk siswa. */
+var PK_SET0={tolak:'tolak',daftar:'belum',foto:{masuk:1,pulang:1,izin:0,sakit:0,jurnal:1}};
+function pkSet(){return PklInti.petaSetelan.setelan(pkList('setelan')[0]||{},PK_SET0.foto)}
+function pkFotoWajib(k){return !!pkSet().foto[k]}
+function pkSetSimpan(p){
+ if(actRole()!=='admin')return;
+ var o=PklInti.lain2.setelan(pkList('setelan')[0],function(){return typeof schKode==='function'&&schKode()},p,function(){return pkSet().foto});
+ pkPut('setelan',o).then(function(ok){toast(ok?'Pengaturan tersimpan.':'Pengaturan tersimpan di perangkat, akan dikirim saat online.');render()});
+ render();
+}
+function pkTabSetelan(){return pkReact('setelan','pk-r-setelan',pkSetelanData)}
+function pkSetelanData(){return PklInti.petaSetelan.dataSetelan(pkSet())}
+
+/* ---------- Koordinat tempat PKL: lokasi saya, peta, atau tempel dari Google Maps ----------
+   Peta memakai Leaflet + OpenStreetMap, dimuat dari CDN hanya saat tombol "Pilih di peta" diketuk (tidak menambah beban halaman lain). */
+var PK_LEAF={css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+ cssSri:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',jsSri:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='};
+function pkLokData(){return {t:'lok',k:'_lok',ket:PK.lokMsg||'Atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.'}}
+function pkEnvLok(){return {pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},galat:function(e){return pkLokGalat(e)}}}
+function pkLokIsi(lat,lng,msg){PklInti.tombolForm.lokIsi(pkEnvLok(),lat,lng,msg)}
+function pkLokGalat(e){return PklInti.petaSetelan.galatLokasi(e)}
+function pkLokGps(){PklInti.tombolForm.lokGps(pkEnvLok())}
+/* "-6.9175, 107.6191" atau tautan Google Maps lengkap (…@-6.9,107.6,17z, …!3d-6.9!4d107.6, ?q=-6.9,107.6) di kolom Lintang dipecah otomatis ke Lintang dan Bujur.
+   Tautan pendek (maps.app.goo.gl) tidak bisa dibaca dari peramban: pkLokPendek memberi tahu agar koordinatnya disalin dari Maps. */
+function pkLokTempel(v){return PklInti.lokTempel(v)}
+function pkLokPendek(v){return /https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(v||''))}
+/* tautan pendek dibaca lewat fungsi foto-drive */
+function pkLokBuka(v){
+ if(typeof Cloud==='undefined'||!Cloud.on||typeof ldCall!=='function')return Promise.reject(new Error('Tautan pendek butuh koneksi ke server. Salin angka koordinatnya.'));
+ return pkRepoDrive({action:'peta',url:String(v).trim()}).then(function(r){return [r.lat,r.lng]},function(e){throw /Aksi tidak dikenal/.test(e.message)?new Error('Fungsi foto-drive belum diperbarui. Deploy ulang dulu.'):e});
+}
+/* isian cepat koordinat di daftar Tempat PKL: simpan langsung tanpa membuka formulir */
+function pkKoordSimpan(id){
+ return PklInti.tombolForm.koordSimpan({lihat:function(){return isLihat()},toast:function(m){toast(m)},render:function(){render()},isian:function(){return PK.kq||(PK.kq={})},
+  tempat:function(){return pkById('tempat',id)},hitung:function(o,v){return PklInti.lain2.koordinat(o,v,pkLokTempel,pkLokPendek)},
+  bukaTautan:function(v){return pkLokBuka(v)},ulang:function(){return pkKoordSimpan(id)},taruh:function(o){return pkPut('tempat',o)}},id);
+}
+function pkLeaflet(cb){PklInti.petaPilih.muatLeaflet(PK,PK_LEAF,cb)}
+function pkPeta(){PklInti.petaPilih.pilih({f:PK.f,muat:pkLeaflet,pakai:pkLokIsi})}
+
+/* ---------- Surat perjanjian (PDF) ----------
+   Pemindai kamera sudah dihapus dari aplikasi. Surat yang sudah terlanjur terlampir (pksFile: 'drive:<fileId>' atau data lokal) tetap
+   bisa dibuka dan dilepas; surat baru diunggah sebagai berkas PDF dari HP (guru/admin). */
+function pkSuratData(f){return {t:'surat',k:'_surat',ada:!!f.pksFile,hal:Number(f.pksHal)||0,boleh:!isLihat()}}
+function pkSuratUnggah(file){
+ PklInti.tombolForm.suratUnggah({pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},lihat:function(){return isLihat()},
+  kirim:typeof ldCall==='function'?function(p){return pkRepoDrive(p)}:null},file);
+}
+function pkBukaPdf(dataUrl,nama){
+ var a=String(dataUrl).split(','),b=atob(a[1]||''),u=new Uint8Array(b.length),i;
+ for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),w=window.open(url,'_blank');
+ if(!w){var l=document.createElement('a');l.href=url;l.download=nama||'surat-perjanjian.pdf';document.body.appendChild(l);l.click();l.remove()}
+ setTimeout(function(){URL.revokeObjectURL(url)},60000);
+}
+function pkSuratBuka(t){
+ if(!t)return;
+ if(t.data&&!t.pksFile)return pkBukaPdf(t.data);
+ var ref=String(t.pksFile||'');
+ if(ref.indexOf('data:')===0)return pkBukaPdf(ref,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf');
+ if(ref.indexOf('drive:')===0&&typeof ldCall==='function'){
+  toast('Mengambil surat perjanjian…');
+  pkRepoDrive({action:'getpks',docId:t.id,fileId:ref.slice(6)}).then(function(r){pkBukaPdf(r.data,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf')}).catch(function(e){toast((e&&e.message)||'Surat tidak bisa dibuka.')});
+  return;
+ }
+ toast('Belum ada surat perjanjian terlampir.');
+}
+
+/* ---------- Absen dengan selfie ---------- */
+function pkAlatGps(){
+ return {geo:navigator.geolocation,isi:function(g,pesan){PK.gps=g;PK.gpsMsg=pesan},gambar:function(){render()},diAbsen:function(){return S.tab==='pkl'&&PK.mode==='absen'}};
+}
+function pkGps(){PklInti.perangkat.gps(pkAlatGps())}
+function pkCompress(file,cb,cap){PklInti.perangkat.kecilkan(file,cb,cap||(pkToday()+' '+pkJam()),PKFOTO)}
+/* Shift malam: pulang setelah tengah malam dicatat pada tanggal masuknya (masuk belum pulang, kurang dari 18 jam). */
+function pkMasukMalam(sid){return PklInti.masukMalam(pkList('absen'),sid,pkToday(),Date.now())}
+/* Masa PKL: absen harian kelas (js/absen-selfie.js) berlaku di luar masa ini, dan selama masa ini absen lewat Selfie PKL.
+   pkSedangPkl = PKL berjalan SEKARANG (penempatan aktif, tanggal di antara Mulai dan Selesai) -> penempatan, atau null.
+   pkMasaPkl = tanggal itu tercakup masa PKL siswa (untuk rekap harian lampau; penempatan yang sudah selesai tetap dihitung menurut tanggalnya). */
+function pkSedangPkl(sid,tgl){
+ if(pkSiswaBukanXII(sid))return null;   /* tetap absen kelas biasa */
+ var g=pkTugasSiswa(sid);tgl=tgl||pkToday();
+ if(!g||g.status!=='aktif'||(g.mulai&&tgl<g.mulai)||(g.selesai&&tgl>g.selesai))return null;
+ return g;
+}
+function pkMasaPkl(sid,tgl){
+ return pkList('tugas').some(function(t){return t.sid===sid&&t.status!=='dibatalkan'&&(t.mulai?tgl>=t.mulai:t.status==='aktif')&&(t.selesai?tgl<=t.selesai:t.status==='aktif')});
+}
+/* Kunci absen: sebelum Mulai PKL semua jenis terkunci; sesudahnya jenis yang sudah tercatat terkunci (aturan sama dengan pemeriksaan di pkAbsenKirim) */
+/* Alasan terkunci tiap tombol absen ada di react/src/features/pkl/kunciAbsen.ts. */
+function pkAbsenKunci(sid){
+ var t=pkToday();
+ return PklInti.kunci.absen({hariIni:t,tugas:pkTugasSiswa(sid),malam:pkMasukMalam(sid),absen:pkList('absen').filter(function(x){return x.sid===sid}),
+  sedangPkl:function(){return pkSedangPkl(sid,t)},label:PK_TIPE});
+}
+/* Jurnal baru siswa dibuka setelah absen masuk pada tanggal itu (atau, lewat tengah malam, masuk kemarin yang belum pulang). Alasan kosong = boleh. Server memeriksa aturan yang sama (functions/foto-drive/src/catat.js). */
+function pkBolehJurnal(sid,tgl){
+ return PklInti.bolehJurnal({tugas:pkTugasSiswa(sid),hariIni:pkToday(),tanggal:tgl,sedangPkl:function(t){return pkSedangPkl(sid,t)},malam:function(){return pkMasukMalam(sid)},
+  sudahMasuk:function(t){return pkList('absen').some(function(x){return x.sid===sid&&x.tanggal===t&&x.tipe==='masuk'&&!x.uji})}});
+}
+function pkAbsenTerbuka(K){return ['masuk','pulang','izin','sakit'].filter(function(k){return !K[k]})}
+/* Draf isian formulir: tersimpan otomatis di perangkat agar tidak hilang saat aplikasi ditutup atau dimuat ulang (tab dibuang peramban) */
+var PK_DRAF='tbsm-pkl-draf',PK_DRAFNAMA={jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',tempat:'Tempat PKL',tugas:'Penempatan',kunjungan:'Kunjungan',nilai:'Nilai'};
+function pkDrafBaca(){try{return PklInti.lain2.drafSah(localStorage.getItem(PK_DRAF),S.user?S.user.id:undefined)}catch(e){return null}}
+function pkDrafHapus(){clearTimeout(PK.drafT);PK.drafKotor=0;try{localStorage.removeItem(PK_DRAF)}catch(e){}}
+function pkDrafSimpan(){PklInti.sesiForm.drafSimpan(pkSesi())}
+function pkDrafTunda(){PK.drafKotor=1;clearTimeout(PK.drafT);PK.drafT=setTimeout(pkDrafSimpan,500)}
+function pkDrafData(){
+ var d=pkDrafBaca();if(!d)return null;
+ var w=new Date(d.ts),jam=isNaN(w)?'':w.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ return {nama:PK_DRAFNAMA[d.k]||d.k,jam:jam};
+}
+function pkDrafKartu(){
+ var d=pkDrafData();if(!d)return '';
+ return isStaff()?pkReact('draf','pk-draf',function(){return d}):pkReactMod('js/pkl-siswa-react.js','PklSiswa','draf','pk-draf',d);
+}
+function pkDrafLanjut(){
+ var d=pkDrafBaca();if(!d)return;
+ pkFormBuka(d.k,d.id||undefined);Object.assign(PK.f,d.f);PK.fno=(PK.fno||0)+1;PK.drafKotor=1;render();
+}
+function pkAbsenBuka(){
+ var me=S.user.id,A=PklInti.perangkat.pilihBuka(me,pkToday(),pkAbsenKunci(me),pkList('absen'),function(){return !!pkMasukMalam(me)});
+ if(A.pesan!==undefined){toast(A.pesan);return}
+ PK.mode='absen';PK.msg='';PK.absenSesi=(PK.absenSesi||0)+1;PK.f={tipe:A.tipe,cat:'',foto:''};pkGps();render();
+}
+function pkAbsenFormData(){
+ var f=PK.f||{},tg=pkTugasSiswa(S.user.id),tp=tg&&pkById('tempat',tg.tempatId);
+ return PklInti.dataFormAbsen({sesi:PK.absenSesi,tanggal:pkToday(),jam:pkJam(),f:f,tempat:tp,wajib:pkFotoWajib(f.tipe),tolak:pkSet().tolak,berkoordinat:pkTempatBerkoordinat(tp),
+  gps:PK.gps,gpsPesan:PK.gpsMsg,jenis:PK_TIPE,ikonKamera:svg(ICO.camera||'',18),pesan:PK.msg,kirim:PK.kirim,kunci:pkAbsenKunci(S.user.id),jarak:pkJarak});
+}
+/* Layar absen siswa digambar React-TS (js/pkl-siswa-react.js); kamera, GPS, validasi, dan antrean offline tetap di sini. */
+function pkAbsenView(){return pkReactMod('js/pkl-siswa-react.js','PklSiswa','absenform','pk-absenform',pkAbsenFormData)}
+function pkTempatBerkoordinat(tp){return !!(tp&&tp.lat&&tp.lng&&!isNaN(+tp.lat)&&!isNaN(+tp.lng))}
+/* Lokasi dianggap segar bila dibaca kurang dari 90 detik lalu; bila tidak, dibaca ulang sebelum zona absen masuk/pulang diperiksa. */
+function pkGpsSegar(cb){PklInti.perangkat.gpsSegar(pkAlatGps(),cb)}
+/* PK.kirim: penjaga ketukan ganda (lihat aksKirim) */
+function pkAbsenKirim(){
+ if(PK.kirim)return;
+ var f=PK.f||{},me=S.user,tg=pkTugasSiswa(me.id),t=pkToday(),tipe=f.tipe,hadir=tipe==='masuk'||tipe==='pulang',needFoto=pkFotoWajib(tipe);
+ var H=PklInti.periksaKirim({f:f,sid:me.id,hariIni:t,peran:actRole(),ditempatkan:!!tg,wajib:needFoto,nama:PK_TIPE[tipe]||'',
+  belumDibuka:function(){return pkAbsenKunci(me.id).mulai},masukMalam:function(){return pkMasukMalam(me.id)},absen:function(){return pkList('absen')}});
+ if(H.pesan!==undefined){if(H.hapusFoto)f.foto='';PK.msg=H.pesan;return render()}
+ var hariIni=t;t=H.tanggal;
+ var tp=pkById('tempat',tg.tempatId),ada=pkTempatBerkoordinat(tp),cek=hadir&&ada&&pkSet().tolak==='tolak';
+ /* PK.kirim = penjaga ketukan ganda (lihat aksKirim): terkunci sejak ketukan pertama, sebelum cek lokasi yang bisa sampai 12 detik. gagal() membukanya lagi. */
+ var tok=Date.now(),gagal=function(m){PK.kirim=0;PK.msg=m;render()};
+ PK.kirim=tok;PK.msg='';render();
+ setTimeout(function(){if(PK.kirim===tok&&PK.mode==='absen'){PK.kirim=0;PK.msg='Pengiriman terlalu lama. Periksa koneksi, lalu coba lagi.';render()}},30000);
+ var lanjut=function(){
+  if(PK.kirim!==tok)return;
+  var g=PK.gps,L=PklInti.periksaLokasi(g,tp,ada,cek,PK_TIPE[tipe],pkJarak),lok=L.lok,jarak=L.jarak;
+  if(L.galat)return gagal(L.galat);
+  var o={id:pkAbsId(me.id,t,tipe),sid:me.id,nama:me.nama,kelas:me.kelas||'',tanggal:t,jam:pkJam(),tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),tempatId:tg.tempatId,lokasi:lok,
+   lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak};
+  if(t!==hariIni)o.malam=1;
+  pkPut('absen',o).then(function(ok){if(PK.kirim!==tok)return;PK.kirim=0;PK.mode='list';PK.f=null;PK.msg='';if(o.dup){PK.loaded=true;setTimeout(pkLoad,0)}toast(o.dup?'Absen '+PK_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat sebelumnya.':ok?'Absen '+PK_TIPE[tipe].toLowerCase()+' tercatat.':'Absen tersimpan di perangkat, akan dikirim saat online.');render()},function(e){if(PK.kirim!==tok)return;PK.kirim=0;toast('Absen gagal dikirim. Coba lagi.');render()});
+ };
+ if(cek&&(!PK.gps||(PK.gps.t&&Date.now()-PK.gps.t>90000)))return pkGpsSegar(lanjut);
+ lanjut();
+}
+
+/* ---------- Tampilan siswa ---------- */
+function pkPill(c,t){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
+function pkTempatCard(t,kecil){
+ var ps=pkPksStatus(t),n=pkList('tugas').filter(function(x){return x.tempatId===t.id&&x.status==='aktif'}).length;
+ return '<div class="note"><b>'+esc(t.nama)+'</b>'+(t.bidang?' · '+esc(t.bidang):'')+'<br>'+esc([t.alamat,t.kota].filter(Boolean).join(', '))+
+  (t.instruktur?'<br>Instruktur: '+esc(t.instruktur)+(t.instrTelp?' ('+esc(t.instrTelp)+')':''):'')+(t.jam?'<br>Jam kerja: '+esc(t.jam):'')+'<br>Hari kerja: '+esc((PK_HARI.filter(function(x){return x[0]===(t.hari||'12345')})[0]||PK_HARI[0])[1])+
+  (kecil?'':'<br>'+pkPill(ps[0],ps[1])+' '+pkPill('plain',n+(t.kuota?'/'+t.kuota:'')+' siswa'))+'</div>';
+}
+function pkSiswaData(){
+ var me=S.user,tg=pkTugasSiswa(me.id),tp=tg&&pkById('tempat',tg.tempatId),t=pkToday(),
+  mine=pkList('absen').filter(function(x){return x.sid===me.id}).sort(function(a,b){return b.ts-a.ts}),
+  hr=mine.filter(function(x){return x.tanggal===t}),
+  jr=pkList('jurnal').filter(function(x){return x.sid===me.id}).sort(function(a,b){return String(b.tanggal).localeCompare(String(a.tanggal))||b.ts-a.ts}),
+  mulai=tg&&tg.mulai||'',selesai=tg&&tg.selesai||'',
+  luar=function(a){return PklInti.siswaData.luarPeriode(a,mulai,selesai)},
+  d={idSiswa:me.id,ikonKamera:svg(ICO.camera||'',18),tempat:null,guru:'',instruktur:'',periode:'',
+   belum:'Anda belum ditempatkan. Guru pembimbing akan menetapkan tempat PKL Anda'+(pkSet().daftar==='tidak'?'.':'; daftar tempat ada di bawah.'),hariIni:null,rekap:null};
+ if(tg&&tp){
+  var gu=tg.guruId&&pkUser(tg.guruId);
+  d.tempat={nama:tp.nama||'',bidang:tp.bidang||'',alamat:[tp.alamat,tp.kota].filter(Boolean).join(', '),instruktur:tp.instruktur||'',instrTelp:tp.instrTelp||'',jam:tp.jam||'',
+   hari:(PK_HARI.filter(function(x){return x[0]===(tp.hari||'12345')})[0]||PK_HARI[0])[1]};
+  d.guru=gu?gu.nama:(tg.guruNama||'-');d.instruktur=tg.instruktur||'';d.periode=pkPeriodeTeks(tg);
+ }
+ if(tg){
+  d.hariIni={tanggal:t,chips:Object.keys(PK_TIPE).map(function(k){var a=hr.filter(function(x){return x.tipe===k})[0];return a?{label:PK_TIPE[k],jam:a.jam||''}:null}).filter(Boolean)};
+  var r=pkRekap(me.id);
+  d.rekap={hadir:r.hadir,izin:r.izin,sakit:r.sakit,alpa:r.alpa,mulai:mulai,selesai:selesai,luarPeriode:mine.filter(luar).length};
+ }
+ var Kk=pkAbsenKunci(me.id),buka=pkAbsenTerbuka(Kk);d.absen={boleh:!Kk.mulai&&buka.length>0,alasan:Kk.mulai||(buka.length?'':'Absen hari ini sudah lengkap.')};
+ var bj0=tg?pkBolehJurnal(me.id):'Anda belum ditempatkan di tempat PKL.';d.jurnalBuka={boleh:!bj0,alasan:Kk.mulai?'':bj0};
+ d.riwayat=PklInti.siswaData.riwayat(mine,PK_TIPE,pkFotoSrc,luar);
+ d.jurnal=PklInti.siswaData.jurnalSaya(jr,pkFotoSrc,Date.now());
+ return d;
+}
+/* Layar siswa digambar React-TS (js/pkl-siswa-react.js). Daftar tempat PKL tetap HTML karena memuat saringan bersama. */
+function pkSiswaView(){
+ var tg=pkTugasSiswa(S.user.id),h=(typeof pkbSiswaView==='function'?pkbSiswaView():'')+pkIngatHtml()+pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',pkSiswaData())+(typeof pkMingguKartu==='function'?pkMingguKartu():'');
+ var T0=pkList('tempat').sort(pkUrutNama),Z=pkSaring('daftar',T0),T=Z.list,sd=pkSet().daftar;
+ if(sd==='selalu'||(sd==='belum'&&!tg))h+='<div class="card"><details data-pkd="daftar"'+(PK.tOpen?' open':'')+'><summary><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b></summary>'+Z.bar+(T.length?T.map(function(x){return pkTempatCard(x,false)}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</details></div>';
+ return h;
+}
+function pkThumb(a){var src=pkFotoSrc(a);return src?'<img class="pk-th" data-act="pkl-zoom" data-v="'+esc(a.id)+'" src="'+src+'" alt="Foto">':((a.foto||a.fotoAda)?'<div class="pk-th pk-kosong">foto</div>':'')}
+
+/* ---------- Tampilan guru dan admin ---------- */
+var PK_TABS=[['beranda','Beranda'],['tempat','Tempat PKL'],['tugas','Penempatan'],['absen','Absensi'],['peta','Peta'],['jurnal','Jurnal'],['kunjungan','Monitoring'],['nilai','Nilai'],['cek','Kelengkapan'],['rekap','Rekap']];
+/* Judul dan menu mengikuti tampilan Administrasi Akademik (kelas akd-*). Urutan tab = urutan tahap PKL. */
+var PK_IKON={tempat:'<path d="M12 21s-6.5-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.4-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
+ tugas:'<circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-6 6-6s6 2.700 6 6M16 11l2 2 3.500-4"/>',
+ absen:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>',
+ jurnal:'<path d="M5 4.500h13v15H8a3 3 0 0 1-3-3zM9 9h6M9 12.500h6"/>',
+ kunjungan:'<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>',
+ nilai:'<path d="m12 4 2.400 5 5.400.700-4 3.800 1 5.400-4.800-2.700L7.200 19l1-5.400-4-3.800 5.400-.700z"/>',
+ cek:'<path d="M4 7l1.700 1.700L9 5.500M4 16l1.700 1.700L9 14.500M12 7h8M12 16h8"/>',
+ rekap:'<path d="M5 20V10M12 20V4M19 20v-7"/>',saya:'<circle cx="12" cy="8" r="3.500"/><path d="M5 20c0-3.900 3.100-7 7-7s7 3.100 7 7"/>'};
+PK_IKON.beranda='<path d="M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5"/>';
+PK_IKON.peta='<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>';
+PK_IKON.setelan='<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>';
+function pkTabs(){return PK_TABS.concat(actRole()==='admin'?[['setelan','Pengaturan']]:[])}
+function pkIkon(k,n){return typeof svg==='function'?svg(PK_IKON[k],n):''}
+function pkMenuData(){return {tab:PK.tab,daftar:pkTabs().map(function(x){return {k:x[0],l:x[1],ikon:pkIkon(x[0],16)}})}}
+/* tab aktif digeser ke tengah setelah layar digambar ulang */
+function pkAksi(k,id){return '<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="pkl-edit" data-k="'+k+'" data-v="'+esc(id)+'">Ubah</button><button type="button" class="btn small danger" data-act="pkl-del" data-k="'+k+'" data-v="'+esc(id)+'">Hapus</button></div>'}
+/* Hitungan ringkasan dan baris layar siswa ada di react/src/features/pkl/siswaData.ts. */
+function pkRingkasData(){
+ var t=pkToday(),T=pkListSaya('tempat'),G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
+  bel=pkHanyaBimbingan()?null:pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)}).length;
+ return PklInti.siswaData.ringkas({tempat:T,tugas:G,absen:pkListSaya('absen'),jurnal:pkListSaya('jurnal'),nilai:pkListSaya('nilai').length,belum:bel},t,
+  {jalan:function(g){return pkSedangJalan(g,t)},masuk:function(g){return pkMasukKerja(t,pkHariTempat(g.tempatId))},kunjunganAkhir:pkKunjunganAkhir,hariSejak:pkHariSejak});
+}
+function pkRingkas(){return pkReact('ringkas','pk-r-ringkas',pkRingkasData)}
+function pkStaffView(){
+ if(PK.tab==='setelan'&&actRole()!=='admin')PK.tab='tempat';
+ try{sessionStorage.setItem('pkTab',PK.tab)}catch(e){}
+ var f={beranda:function(){return typeof pkTabBeranda==='function'?pkTabBeranda():''},tempat:pkTabTempat,tugas:pkTabTugas,absen:pkTabAbsen,peta:pkTabPeta,jurnal:pkTabJurnal,kunjungan:pkTabKunjungan,nilai:pkTabNilai,cek:pkTabCek,rekap:pkTabRekap,setelan:pkTabSetelan}[PK.tab]||pkTabTempat;
+ return pkReact('menu','pk-menu',pkMenuData)+(PK.tab==='beranda'?pkRingkas():'')+f();
+}
+/* Guru hanya melihat bengkel yang dibimbingnya (ada penempatan siswa atas namanya) dan bengkel yang ia tambahkan sendiri. Admin melihat semua. */
+function pkTempatSaya(){
+ if(actRole()!=='guru'||!S.user)return null;
+ return PklInti.daftar.tempatGuru(S.user.id,pkList('tugas'),pkList('kunjungan'),pkList('tempat'));
+}
+/* Daftar untuk layar dan ekspor: guru biasa hanya memuat bimbingannya (penempatan atas namanya, siswa, absen, jurnal, nilai) dan tempat yang ia bimbing. Peran lain memuat semuanya.
+   pkList tetap memuat semua untuk hitungan (kuota, penempatan) yang butuh data utuh. */
+function pkSidSaya(){
+ return pkHanyaBimbingan()?PklInti.daftar.sidGuru(S.user.id,pkList('tugas')):null;
+}
+function pkListSaya(k){
+ var L=pkList(k);
+ /* jurnal akun contoh: sama seperti absen, tidak tampil ke guru; admin melihatnya bila saklar contoh menyala */
+ if(k==='jurnal'&&isStaff())L=L.filter(function(x){return akunTampilNama(x.nama)});
+ if(!pkHanyaBimbingan())return L;
+ return PklInti.daftar.lingkupGuru(k,L,S.user.id,{tempat:pkTempatSaya,sid:pkSidSaya});
+}
+/* Hitungan koordinat, absen harian per tanggal, dan cetak bulanan ada di react/src/features/pkl/absenTab.ts. */
+function pkKoordData(L){
+ var n=L.filter(function(t){return !pkTempatBerkoordinat(t)}).length;
+ return PklInti.absenTab.koord(n,L.length,!!n&&isLihat(),(PK.flt.tempat||{}).koord);
+}
+/* Susunan baris tiap tab ada di react/src/features/pkl/susunTab.ts; di sini hanya sambungan datanya. */
+function pkAlatTab(){return {nama:pkNm,kelas:pkKl,namaTempat:pkTempatNama,guru:pkUser,tglRingkas:pkTglRingkas,hari:PK_HARI,cek:PK_CEK,tipe:PK_TIPE,
+ statusPks:pkPksStatus,aktifDi:function(id){return pkList('tugas').filter(function(x){return x.tempatId===id&&x.status==='aktif'}).length},terisiJalan:function(id){return pkTerisiJalan(id,'')},kunjunganAkhir:pkKunjunganAkhir,hariSejak:pkHariSejak,
+ esc:esc,aksi:pkAksi,thumb:pkThumb,tanda:pkTandaAbsen,periode:pkPeriodeTeks,nilaiAkhir:pkNilaiAkhir,predikat:pkPredikat,rekap:pkRekap,cekSiswa:pkCekOf}}
+function pkTempatData(){
+ var L=PK._tempat||{T:[],kosong:''};
+ return {kosong:L.kosong,tempat:PklInti.tab.tempat(pkAlatTab(),L.T,!isLihat(),PK.kq||{})};
+}
+function pkTabTempat(){return pkReact('tabtempat','pk-tabtempat',pkTabTempatData())}
+function pkTabTempatData(){
+ var sy=pkTempatSaya(),T0=PklInti.daftar.urut.tempat(sy||pkList('tempat')),Z=pkSaring('tempat',T0),T=Z.list;
+ var K=PklInti.judul.tempat(T.length,T0.length,Z.aktif,!!sy);
+ PK._tempat={T:T,kosong:K.kosong};
+ return {judul:K.judul,bimbingan:!!sy,
+  tombol:typeof pkxTombol==='function'?pkxTombol():[],koord:pkKoordData(T0),saring:pkKotakSaring('tempat',Z,T0.length),daftar:pkTempatData()};
+}
+function pkTugasData(){
+ var L=PK._tugas||{G:[],kosong:''};
+ return {kosong:L.kosong,tugas:PklInti.tab.tugas(pkAlatTab(),L.G,pkToday(),pkBolehTempatkan())};
+}
+function pkTabTugas(){return pkReact('tabtugas','pk-tabtugas',pkTabTugasData())}
+function pkTabTugasData(){
+ var G0=PklInti.daftar.urut.tugas(pkListSaya('tugas'),pkTempatNama,pkNm),Z=pkSaring('tugas',G0),G=Z.list,bel=pkHanyaBimbingan()?[]:pkSiswaAll().filter(pkPeserta).filter(function(u){return !pkTugasSiswa(u.id)});
+ var K=PklInti.judul.tugas(G.length,G0.length,Z.aktif);
+ PK._tugas={G:G,kosong:K.kosong};
+ return {judul:K.judul,cepat:pkBolehTempatkan()?pkCepatData():null,
+  tombol:pkTombolEkspor('tugas'),saring:pkKotakSaring('tugas',Z,G0.length),
+  belum:bel.length?{jumlah:bel.length,nama:bel.map(function(u){return u.nama+(u.kelas?' ('+u.kelas+')':'')}).join(', ')}:null,daftar:pkTugasData()};
+}
+/* Daftar hadir satu kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
+function pkAbsenData(){
+ var L=PK._absen||{A:[],blm:[],total:0},H=typeof pkoAbsenHari==='function'?pkoAbsenHari():[];
+ return PklInti.tab.absen(pkAlatTab(),L,H,isStaff(),actRole()==='admin');
+}
+/* seluruh tab digambar React (TabAbsen.tsx); di sini hanya datanya */
+function pkTabAbsen(){return pkReact('tababsen','pk-tababsen',pkTabAbsenData())}
+function pkTabAbsenData(){
+ var d=PK.ft||pkToday(),A0=PklInti.absenTab.padaTanggal(pkListSaya('absen'),d,function(x){return akunTampilNama(x.nama)}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
+  blm=PklInti.absenTab.belum(G,A,d,function(g){return pkMasukKerja(d,pkHariTempat(g.tempatId))});
+ PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
+ return {uji:pkUjiData(),tanggal:d,koreksi:pkKoreksiData(d),
+   tombol:pkTombolEkspor('absen'),
+   saring:pkKotakSaring('absen',Z,A0.length),
+   absen:pkAbsenData()};
+}
+/* tanda untuk guru: data uji, atau tanggal absen berbeda dengan tanggal diterima server (WIB) */
+/* Jenis peringatan dan kalimatnya ditentukan di react/src/features/pkl/tandaAbsen.ts. */
+function pkTandaAbsen(a){
+ var t=PklInti.tanda.peringatan(a);
+ return t?'<div class="note"><span class="pill warn">'+t[0]+'</span> '+esc(t[1])+'</div>':'';
+}
+/* fasilitas uji coba: hanya admin, tanpa selfie, selalu bertanda uji */
+function pkUjiData(){
+ if(actRole()!=='admin')return null;
+ var G=pkList('tugas').filter(function(g){return g.status==='aktif'&&!pkContohTersembunyi(g)});
+ return {hari:pkToday(),siswa:G.map(function(g){return {sid:g.sid,nama:pkNm(g)}})};
+}
+function pkUjiBuat(){
+ if(actRole()!=='admin')return toast('Hanya admin.');
+ var sid=(document.getElementById('pkuji-sid')||{}).value,tgl=(document.getElementById('pkuji-tgl')||{}).value,tg=sid&&pkTugasSiswa(sid);
+ if(!tg||!/^\d{4}-\d{2}-\d{2}$/.test(tgl)||tgl>pkToday())return toast('Pilih siswa dan tanggal yang tidak melewati hari ini.');
+ pkPut('absen',{id:uid(),sid:sid,nama:pkNm(tg),kelas:pkKl(tg),sekolah:tg.sekolah||'',tanggal:tgl,jam:pkJam(),tipe:'masuk',foto:'',cat:'Uji coba admin',tempatId:tg.tempatId,lokasi:'?',uji:true})
+  .then(function(ok){toast(ok?'Data uji dibuat.':'Data uji tersimpan di perangkat, belum terkirim.');render()});
+}
+function pkJurnalData(){
+ var L=PK._jurnal||{J:[],kosong:''};
+ return {kosong:L.kosong,jurnal:PklInti.tab.jurnal(pkAlatTab(),L.J)};
+}
+function pkTombolEkspor(tab){return typeof pkoTombol==='function'?pkoTombol(tab):[]}
+function pkKotakSaring(tab,Z,total){
+ return PklInti.tombol.kotak(tab,(PK.sar||{})[tab],(PK.sarBuka||{})[tab],Z.aktif,Z.list.length,total,PK_SATUAN);
+}
+function pkTabJurnal(){
+ var d=pkTabJurnalData();
+ return (typeof pkMingguKartu==='function'?pkMingguKartu():'')+pkReact('tabjurnal','pk-tabjurnal',d);
+}
+function pkTabJurnalData(){
+ var J0=PklInti.daftar.urut.jurnal(pkListSaya('jurnal')),Z=pkSaring('jurnal',J0),J=Z.list.slice(0,60);
+ var K=PklInti.judul.jurnal(Z.list.length,J0.length,Z.aktif);
+ PK._jurnal={J:J,kosong:K.kosong};
+ return {jumlah:K.jumlah,tombol:pkTombolEkspor('jurnal'),saring:pkKotakSaring('jurnal',Z,J0.length),daftar:pkJurnalData()};
+}
+function pkKunjunganData(){
+ var L=PK._kunjungan||{K:[],kosong:''};
+ return {kosong:L.kosong,kunjungan:PklInti.tab.kunjungan(pkAlatTab(),L.K)};
+}
+function pkNilaiData(){
+ var L=PK._nilai||{N:[],kosong:''};
+ return {kosong:L.kosong,nilai:PklInti.tab.nilai(pkAlatTab(),L.N)};
+}
+function pkCekOf(sid){return pkById('cek','cek_'+sid)}
+function pkCekData(){
+ var L=PK._cek||{G:[],kosong:''};
+ return {kosong:L.kosong,daftar:PK_CEK.map(function(x){return [x[0],x[1]]}),siswa:PklInti.tab.cek(pkAlatTab(),L.G)};
+}
+function pkTabKunjungan(){return pkReact('tabkunjungan','pk-tabkunjungan',pkTabKunjunganData())}
+function pkTabKunjunganData(){
+ var K0=PklInti.daftar.urut.kunjungan(pkListSaya('kunjungan')),Z=pkSaring('kunjungan',K0),K=Z.list;
+ var H=PklInti.judul.kunjungan(K.length,K0.length,Z.aktif);
+ PK._kunjungan={K:K,kosong:H.kosong};
+ return {jumlah:H.jumlah,tombol:pkTombolEkspor('kunjungan'),saring:pkKotakSaring('kunjungan',Z,K0.length),daftar:pkKunjunganData()};
+}
+function pkTabNilai(){return pkReact('tabnilai','pk-tabnilai',pkTabNilaiData())}
+function pkTabNilaiData(){
+ var N0=PklInti.daftar.urut.nilai(pkListSaya('nilai')),Z=pkSaring('nilai',N0),N=Z.list;
+ PK.vis.nilai=N.map(function(x){return x.sid});
+ var K=PklInti.judul.nilai(N.length,N0.length,Z.aktif);
+ PK._nilai={N:N,kosong:K.kosong};
+ return {jumlah:K.jumlah,semua:K.semua,tombol:pkTombolEkspor('nilai'),saring:pkKotakSaring('nilai',Z,N0.length),daftar:pkNilaiData()};
+}
+function pkTabCek(){return pkReact('tabcek','pk-tabcek',pkTabCekData())}
+function pkTabCekData(){
+ var G0=PklInti.daftar.urut.nama(pkListSaya('tugas').filter(function(x){return x.status!=='dibatalkan'}),pkNm),Z=pkSaring('cek',G0),G=Z.list;
+ PK._cek={G:G,kosong:PklInti.judul.cek(G0.length).kosong};
+ return {tombol:pkTombolEkspor('cek'),saring:pkKotakSaring('cek',Z,G0.length),daftar:pkCekData()};
+}
+/* Guru biasa (peran aktif guru) hanya memuat siswa bimbingannya; siswa yang belum ditempatkan hanya tampil bagi peran lain (admin). */
+/* Penempatan siswa (tambah, ubah, hapus, impor) hanya Admin dan Wakasek Hubin; peran lain hanya melihat. */
+function pkBolehTempatkan(){var r=actRole();return r==='admin'||r==='hubin'}
+function pkHanyaBimbingan(){return actRole()==='guru'&&!!S.user}
+function pkRekapBaris(){
+ var kt=pkHanyaBimbingan();
+ return PklInti.daftar.rekapBaris({tugas:pkList('tugas'),nilai:pkList('nilai'),jurnal:pkList('jurnal'),cek:PK_CEK,hanyaBimbingan:kt,guruId:kt?S.user.id:'',
+  tampil:akunTampilNama,nama:pkNm,kelas:pkKl,roster:pkRosterSiswa,rekap:pkRekap,cekSiswa:pkCekOf,nilaiAkhir:pkNilaiAkhir,guru:pkUser,nis:function(sid){return pkNisSiswa(pkUser(sid))},banding:pkBandingNis});
+}
+function pkRekapData(){
+ return {baris:PklInti.tab.rekap(pkAlatTab(),PK._rekap||[])};
+}
+function pkTabRekap(){return pkReact('tabrekap','pk-tabrekap',pkTabRekapData())}
+function pkTabRekapData(){
+ var R0=pkRekapBaris(),Z=pkSaring('rekap',R0,function(x){return x.g}),R=Z.list;
+ PK._rekap=R;
+ var K=PklInti.judul.rekap(R.length,R0.length,Z.aktif,pkHanyaBimbingan());
+ return {judul:K.judul,
+  catatan:K.catatan,
+  tombol:pkTombolEkspor('rekap'),saring:pkKotakSaring('rekap',Z,R0.length),bulanan:pkBulananData(),daftar:pkRekapData()};
+}
+function pkXls(){
+ if(typeof XLSX==='undefined'){toast('Pustaka Excel belum termuat.');return}
+ var wb=XLSX.utils.book_new();
+ PklInti.lembarBuku({saya:pkListSaya,rekap:pkRekapBaris,guru:pkUser,nama:pkNm,kelas:pkKl,tempatNama:pkTempatNama,kunjunganAkhir:pkKunjunganAkhir,statusPks:pkPksStatus,
+  nis:function(sid){return pkNisSiswa(pkUser(sid))},tipe:PK_TIPE,selisih:pkSelisihMnt,cek:PK_CEK,cekOf:pkCekOf,tp:pkTP(),nilaiAkhir:pkNilaiAkhir,predikat:pkPredikat})
+  .forEach(function(l){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l[1].length?l[1]:[{Keterangan:'Belum ada data'}]),l[0])});
+ XLSX.writeFile(wb,'pkl-'+(typeof schKode==='function'&&schKode()||'semua').toLowerCase()+'-'+pkToday()+'.xlsx');
+}
+
+
+/* ---------- PDF: Daftar Nilai PKL (Lampiran 5) dan Jurnal PKL (Lampiran 2) ---------- */
+function pkTgl(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
+/* tanggal ringkas untuk daftar: 11 Jan 2027 (bukan 2027-01-11) */
+function pkTglRingkas(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
+function pkPeriodeTeks(g){return pkTglRingkas(g.mulai)+' s.d. '+pkTglRingkas(g.selesai)}
+/* penempatan sedang berjalan: hari ini di antara mulai dan selesai (tanggal kosong = tidak membatasi) */
+function pkSedangJalan(g,t){return !((g.mulai&&g.mulai>t)||(g.selesai&&g.selesai<t))}
+function pkTglHari(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
+function pkPdfSiap(){
+ if(typeof needP==='function')return needP();
+ if(window.jspdf&&window.jspdf.jsPDF)return true;toast('Pustaka PDF belum termuat.');return false;
+}
+var PK_TH={fillColor:[11,107,58],textColor:255,fontStyle:'bold'};
+function pkAscii(x){return PklInti.pdfNilai.ascii(x)}
+function pkKop(doc,judul){PklInti.pdfNilai.kop(doc,judul,typeof schEf==='function'?schEf():{nama:'',alamat:'',program:''})}
+function pkTtd(doc,y,kiri,kanan){PklInti.pdfNilai.ttd(doc,y,kiri,kanan,typeof schEf==='function'?schEf().kota:'Bandung')}
+function pkPdfFoot(doc){PklInti.pdfNilai.kaki(doc,typeof schNama==='function'?schNama():'Praktik TBSM')}
+function pkPdfIdent(doc,rows,y){return PklInti.pdfNilai.identitas(doc,rows,y)}
+function pkIdentSiswa(sid){
+ var u=pkUser(sid)||{},tg=pkTugasSiswa(sid),tp=tg&&pkById('tempat',tg.tempatId),gu=tg&&tg.guruId&&pkUser(tg.guruId),sc=typeof schEf==='function'?schEf():{};
+ var nis='';try{nis=typeof akNis==='function'?akNis(u):''}catch(e){}
+ return {u:u,tg:tg,tp:tp,guru:gu?gu.nama:(tg&&tg.guruNama)||'',instr:(tg&&tg.instruktur)||(tp&&tp.instruktur)||'',
+  rows:[['Nama peserta didik',u.nama||'-'],['NISN/NIS',nis||'-'],['Kelas',u.kelas||'-'],['Semester',pkSemesterTeks(u.sekolah||(typeof schKode==='function'?schKode():''))],['Program keahlian',sc.program||'-'],['Tempat PKL',tp?tp.nama:'-'],
+   ['Tanggal PKL','Mulai: '+pkTgl(tg&&tg.mulai)+'   Selesai: '+pkTgl(tg&&tg.selesai)],['Nama instruktur',(tg&&tg.instruktur)||(tp&&tp.instruktur)||'-'],['Nama pembimbing',gu?gu.nama:((tg&&tg.guruNama)||'-')]]};
+}
+function pkPdfNilaiHal(doc,sid){
+ var n=pkList('nilai').filter(function(x){return x.sid===sid})[0],I=pkIdentSiswa(sid);
+ PklInti.pdfNilai.halamanNilai(doc,{nilai:n,rows:I.rows,guru:I.guru,instr:I.instr,tp:pkTP(),akhir:pkNilaiAkhir(n),hadir:pkRekap(sid)},{kop:pkKop,ttd:pkTtd,kepala:PK_TH,predikat:pkPredikat});
+}
+function pkPdfNilai(sids){
+ if(!pkPdfSiap())return;
+ var L=sids.filter(function(sid){return pkList('nilai').some(function(x){return x.sid===sid})});
+ if(!L.length){toast('Belum ada nilai PKL untuk dicetak.');return}
+ var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+ L.forEach(function(sid,i){if(i)doc.addPage();pkPdfNilaiHal(doc,sid)});
+ pkPdfFoot(doc);
+ var u=pkUser(L[0]);doc.save('Nilai-PKL-'+(L.length>1?'semua':pkSlug((u&&u.nama)||'siswa',30))+'.pdf');
+}
+function pkJurnalSiswa(sid){return pkList('jurnal').filter(function(x){return x.sid===sid}).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))})}
+function pkJurnalEnv(){
+ return {jurnal:pkJurnalSiswa,identitas:pkIdentSiswa,kop:pkKop,identPdf:pkPdfIdent,gayaKepala:PK_TH,ascii:pkAscii,hariTgl:pkTglHari,ttd:pkTtd,
+  siap:pkPdfSiap,toast:toast,doc:function(){return new window.jspdf.jsPDF({unit:'mm',format:'a4'})},kaki:pkPdfFoot,slug:pkSlug};
+}
+function pkPdfJurnalHal(doc,sid){PklInti.cetak.halJurnal(pkJurnalEnv(),doc,sid)}
+function pkPdfJurnal(sid){PklInti.cetak.pdfJurnal(pkJurnalEnv(),sid)}
+
+/* ---------- Tampilan utama ---------- */
+var PK_CSS=document.createElement('style');
+PK_CSS.textContent='.pk-judul{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}.pk-judul .akd-ctx{flex-wrap:wrap}'+
+ '.stats.pk-stats{gap:8px}.stats.pk-stats .card{padding:8px 10px;gap:0;align-content:start}.pk-stats .label,.pk-stats .note{font-size:12px;line-height:1.3;margin:0}.pk-stats b{font-size:18px;line-height:1.35}'+
+ '.pk-row{display:flex;gap:10px;align-items:flex-start}.pk-pv{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid var(--line);flex:none}'+
+ '.pk-th{width:44px;height:58px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex:none;border:1px solid var(--line)}.pk-kosong{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);background:var(--surface)}'+
+ '.pk-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.pk-bar .f{margin:0}.pk-ket{display:block;margin:4px 0 14px;font-size:12px;line-height:1.45;color:var(--muted)}#pk-tugas .dv>.note{line-height:1.65}#pk-tugas .dv>.note+div{margin-top:10px}.pk-ket[hidden]{display:none}.pk-sar{margin:8px 0}.pk-sar>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600}.pk-sar>summary::-webkit-details-marker{display:none}.pk-sar>summary::after{content:"\\25BE";margin-left:auto;color:var(--muted);transition:transform .15s}.pk-sar[open]>summary::after{transform:rotate(180deg)}.pk-sar-n{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warn-bg,rgba(230,126,34,.15));color:var(--warn,#b8610f)}.pk-sar .pk-bar{margin:10px 0 4px}'+
+ '.pk-bd-msg{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:8px;background:var(--surface)}.pk-bd-msg.penting{border-left-color:var(--warn)}.pk-bd-msg.baru{border-left-color:var(--ok)}.pk-bd-msg b{display:block}'+
+ '.pk-zoom{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:14px}.pk-zoom img{max-width:100%;max-height:100%;border-radius:12px}';
+document.head.appendChild(PK_CSS);
+/* Jadwal penyelenggaraan: peserta tingkat XII; Darul Fatwa semester 6, Medina semester 5. */
+var PK_SEMESTER={DF:6,MEDINA:5};
+function pkSemesterTeks(k){var n=PK_SEMESTER[String(k||'').toUpperCase()];return n?n+(n%2?' (ganjil)':' (genap)'):'-'}
+function pkTingkatXII(kl){return /^\s*(XII|12)(?![IVX0-9])/i.test(String(kl||''))}
+/* Siswa XI ke bawah tidak ditawarkan; yang sudah punya penempatan tetap tampil. */
+function pkPeserta(u){return pkTingkatXII(u.kelas)||!!pkTugasSiswa(u.id)}
+function pkJudulData(){
+ var sk=typeof schNama==='function'?schNama():'',kd=typeof schKode==='function'?schKode():'',staf=isStaff();
+ var d=new Date(),y=d.getMonth()>=6?d.getFullYear():d.getFullYear()-1;
+ var tab=pkTabs().filter(function(x){return x[0]===PK.tab})[0]||PK_TABS[0];
+ var pil=[{t:'Tahun ajaran '+y+'/'+(y+1)+(PK_SEMESTER[kd]?' · Semester '+pkSemesterTeks(kd):''),polos:false}];
+ if(sk)pil.push({t:sk,polos:true});pil.push({t:'Kelas XII',polos:true});if(isLihat())pil.push({t:'Hanya lihat',polos:true});
+ return {ikon:pkIkon(staf?tab[0]:'saya',18),judul:staf?tab[1]:'PKL saya',pil:pil};
+}
+function viewPkl(){
+ if(!PK.loaded&&!PK.loading)setTimeout(pkLoad,0);
+ var h=isStaff()?pkReact('judul','pk-kepala',pkJudulData):pkReactMod('js/pkl-siswa-react.js','PklSiswa','judul','pk-kepala',pkJudulData);
+ if(PK.err.length)h+='<div class="err">'+PK.err.map(esc).join('<br>')+(PK.err.some(function(e){return /collection|not found|could not be found/i.test(e)})?'<br>Koleksi PKL belum dibuat di Appwrite. Jalankan: node tools/setup-appwrite.mjs --only=pkl,pkl_catat,pkl_nilai':'')+'</div>';
+ if(PK.mode==='form')return h+pkFormView();
+ if(PK.mode==='absen'&&!isStaff())return h+pkAbsenView();
+ return h+pkDrafKartu()+(isStaff()?pkStaffView():pkSiswaView());
+}
+function pkFormBuka(k,id){PklInti.sesiForm.buka(pkSesi(),k,id)}
+/* Pemeriksaan dan penyiapan data: react/src/features/pkl/siapSimpan.ts. */
+function pkEnvSimpan(){
+ var me=S.user;
+ return {me:me,uid:uid,hariIni:pkToday,peran:actRole,staf:isStaff,hanyaBimbingan:pkHanyaBimbingan,
+  skema:pkSchema,fotoWajib:function(){return pkFotoWajib('jurnal')},bolehJurnal:function(t){return pkBolehJurnal(me.id,t)},
+  bolehTempatkan:pkBolehTempatkan,sidSaya:pkSidSaya,daftar:pkList,cari:pkById,user:pkUser,tugasSiswa:pkTugasSiswa,
+  bolehKoreksi:function(sid){return pkOptKoreksi().some(function(x){return x&&x.v===sid})||!!pkTugasSiswa(sid)},
+  nama:pkNm,kelas:pkKl,lokTempel:pkLokTempel,lokPendek:pkLokPendek}
+}
+function pkSesi(){
+ return {pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},saya:function(){return S.user&&S.user.id},cari:function(k,i){return pkById(k,i)},awal:function(k){return pkDefault(k)},
+  siapkan:function(){return PklInti.siapkanSimpan(PK.fk,PK.f||{},pkEnvSimpan())},info:function(x){return pkbKirim(x)},bukaTautan:function(t){return pkLokBuka(t)},
+  taruh:function(k,o){return pkPut(k,o)},drafHapus:function(){pkDrafHapus()},kunciDraf:typeof PK_DRAF==='string'?PK_DRAF:''};
+}
+function pkSimpan(){
+ return PklInti.sesiForm.simpan(pkSesi());
+}
+function pkCekToggle(sid,key,val){
+ var c=pkCekOf(sid)||{id:'cek_'+sid,sid:sid,items:{}};c.items=c.items||{};c.items[key]=!!val;
+ var u=pkUser(sid);c.nama=u?u.nama:c.nama||'';pkPut('cek',c);
+}
+function pkZoom(id){
+ var a=pkById('absen',id)||pkById('jurnal',id);
+ PklInti.foto.perbesar(a,a&&pkFotoSrc(a),{toast:toast,esc:esc});
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;
+ var a=b.dataset.act,k=b.dataset.k,v=b.dataset.v;
+ var tl=PklInti.sesiForm.tolak(a,k,{lihat:isLihat(),admin:actRole()==='admin',bolehTempatkan:function(){return pkBolehTempatkan()}});
+ if(tl){toast(tl);return}
+ if(a==='pkl-tab'){PK.tab=v;render()}
+ else if(a==='pkl-new'){var Kj=k==='jurnal'&&!isStaff()?pkBolehJurnal(S.user.id):'';if(Kj){toast(Kj);return}pkFormBuka(k)}
+ else if(a==='pkl-edit')pkFormBuka(k,v);
+ else if(a==='pkl-cancel'){if(PK.mode==='form')pkDrafHapus();PK.mode='list';PK.f=null;PK.msg='';render()}
+ else if(a==='pkl-save')pkSimpan();
+ else if(a==='pkl-del'){
+  var dk=k;if(typeof uiConfirm==='function')uiConfirm('Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.').then(function(ok){if(ok)pkDel(dk,v).then(render)});else pkDel(dk,v).then(render);
+ }
+ else if(a==='pkl-uji')pkUjiBuat();
+ else if(a==='pkl-absen')pkAbsenBuka();
+ else if(a==='pkl-tipe'){var Kt=pkAbsenKunci(S.user.id);if(Kt[v]){toast(Kt[v]);return}PK.f.tipe=v;PK.msg='';render()}
+ else if(a==='pkl-draf-lanjut')pkDrafLanjut();
+ else if(a==='pkl-draf-buang'){pkDrafHapus();render()}
+ else if(a==='pkl-gps'){pkGps();render()}
+ else if(a==='pkl-lok-gps')pkLokGps();
+ else if(a==='pkl-fotoj'){var fj=document.querySelector('[data-pklfotoj]');if(fj)fj.click()}
+ else if(a==='pkl-fotoj-hapus'){PK.f.foto='';render()}
+ else if(a==='pkl-surat-buka')pkSuratBuka(PK.f);
+ else if(a==='pkl-surat-lihat')pkSuratBuka(pkById('tempat',v));
+ else if(a==='pkl-surat-hapus'){PK.f.pksFile='';PK.f.pksHal='';render()}
+ else if(a==='pkl-lok-peta')pkPeta();
+ else if(a==='pkl-selfie'){
+  var hd3=PK.f&&(PK.f.tipe==='masuk'||PK.f.tipe==='pulang');
+  /* kamera langsung di dalam aplikasi (tanpa menyimpan ke galeri): selfie = kamera depan, foto bukti = kamera belakang */
+  if(typeof ldOpenCam==='function')ldOpenCam(function(file){pklFotoTerima(file,null)},hd3?'user':'environment');
+  else{var inp=document.querySelector('[data-pklfoto]');if(inp)inp.click()}}
+ else if(a==='pkl-absen-kirim')pkAbsenKirim();
+ else if(a==='pkl-zoom')pkZoom(v);
+ else if(a==='pkl-xls')pkXls();
+ else if(a==='pkl-pdf-nilai'){if(!isStaff())return;pkPdfNilai(v==='semua'?(PK.vis.nilai||pkList('nilai').map(function(x){return x.sid})):[v])}
+ else if(a==='pkl-flt-reset'){PK.flt[v]={};render()}
+ else if(a==='pkl-koord-belum'){(PK.flt.tempat=PK.flt.tempat||{}).koord='belum';render()}
+ else if(a==='pkl-koord-simpan')pkKoordSimpan(v)
+ else if(a==='pkl-pdf-jurnal'){if(!isStaff()&&v!==S.user.id)return;pkPdfJurnal(v)}
+});
+document.addEventListener('input',function(e){
+ var t=e.target;if(t&&t.dataset&&t.dataset.pkkoord){(PK.kq=PK.kq||{})[t.dataset.pkkoord]=t.value;return}
+ if(!t||!t.dataset||PK.mode==='list')return;
+ if(t.dataset.pkl==='lat'&&PK.fk==='tempat'&&PK.f){var tp=pkLokTempel(t.value);if(tp){pkLokIsi(tp[0],tp[1],'Koordinat dari Google Maps terbaca.');return}}
+  if(t.dataset.pkl&&PK.f){PK.f[t.dataset.pkl]=t.value;if(PK.mode==='form')pkDrafTunda();if(PK.fk==='nilai'&&/^tp[1-4]$/.test(t.dataset.pkl)){var el=document.getElementById('pk-na');if(el)el.innerHTML=pkNilaiTeks(PK.f)}}
+});
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute){if(d.getAttribute('data-pkd')==='daftar')PK.tOpen=!!d.open;var ts=d.getAttribute('data-pksar');if(ts)(PK.sarBuka=PK.sarBuka||{})[ts]=!!d.open}},true);
+document.addEventListener('change',function(e){
+ if(e.target&&e.target.dataset&&e.target.dataset.pksurat!==undefined){pkSuratUnggah(e.target.files&&e.target.files[0]);return}
+ var t=e.target;if(!t||!t.dataset||!S.user)return;
+ if(t.dataset.pkset!==undefined){var sp={};sp[t.dataset.pkset]=t.value;pkSetSimpan(sp);return}
+ if(t.dataset.pksetf!==undefined){var sf={};sf[t.dataset.pksetf]=t.checked?1:0;pkSetSimpan({foto:sf});return}
+ if(t.dataset.pkfilter!==undefined&&t.tagName==='SELECT'){
+  var pf=String(t.dataset.pkfilter).split(':');(PK.flt[pf[0]]=PK.flt[pf[0]]||{})[pf[1]]=t.value;render();
+ }else if(t.dataset.pkl&&PK.f&&t.tagName==='SELECT'){
+  PK.f[t.dataset.pkl]=t.value;if(PK.mode==='form')pkDrafTunda();
+  var hk=(PK_HOOK[PK.fk]||{})[t.dataset.pkl];
+  if(hk&&hk(PK.f,t.value))render();else pkKetPerbarui(t);
+ }else if(t.dataset.pklfoto!==undefined&&t.files&&t.files[0]){
+  pklFotoTerima(t.files[0],t);
+ }else if(t.dataset.pklfotoj!==undefined&&t.files&&t.files[0]){
+  pkCompress(t.files[0],function(u){if(!u){PK.msg='Foto gagal diproses. Coba lagi.';render();return}PK.f.foto=u;PK.msg='';if(PK.mode==='form')pkDrafTunda();render()});
+ }else if(t.dataset.pkft!==undefined){PK.ft=t.value;render()}
+ else if(t.dataset.pkcek!==undefined){if(isLihat()){toast('Peran ini hanya dapat melihat data.');t.checked=!t.checked;return}pkCekToggle(t.dataset.pkcek,t.dataset.i,t.checked)}
+ else if(false)pkCekToggle(t.dataset.pkcek,t.dataset.i,t.checked);
+});
+
+/* ---- Menu, tab, dan tombol kembali ---- */
+var _viewKatP=viewKatalog;
+viewKatalog=function(){
+ if(S.tab==='pkl'&&S.user)return viewPkl();
+ return _viewKatP.apply(this,arguments);
+};
+if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('pkl')<0)NAVTABS.push('pkl');
+/* Menu PKL disembunyikan dari siswa bukan kelas XII, dan dari guru yang bukan pembimbing (tidak ada penempatan atas namanya, selain yang dibatalkan).
+   Hasil terakhir diingat per akun agar menu tidak berkedip. Belum pernah diketahui (mis. offline) = tetap tampil. */
+var PKB={id:''};
+function pkBimbingKunci(){return 'tbsm-pkl-bimb.'+((S.user&&S.user.id)||'')}
+function pkAdaBimbingan(){var id=S.user.id;return pkList('tugas').some(function(g){return g.guruId===id&&g.status!=='dibatalkan'})}
+/* PKL hanya untuk kelas XII: true bila yang login siswa bukan XII (dan sid, bila diisi, adalah dirinya). Data penempatan lama tidak dihapus. */
+function pkSiswaBukanXII(sid){return !!S.user&&actRole()==='siswa'&&(sid==null||sid===S.user.id)&&!pkTingkatXII(S.user.kelas)}
+function pkSembunyi(){
+ if(pkSiswaBukanXII())return true;
+ if(!S.user||actRole()!=='guru')return false;
+ if(pkAdaBimbingan())return false;
+ try{return localStorage.getItem(pkBimbingKunci())==='0'}catch(e){return false}
+}
+/* Dipanggil pkLoad sesudah memuat. Gagal atau offline tidak mengubah catatan. */
+function pkCatatBimbingan(){
+ if(!S.user||actRole()!=='guru')return;
+ PKB.id=S.user.id;
+ if(PK.err.length||(Cloud.on&&navigator.onLine===false))return;
+ try{localStorage.setItem(pkBimbingKunci(),pkAdaBimbingan()?'1':'0')}catch(e){}
+}
+/* Sekali per akun tiap aplikasi dibuka: ambil data PKL agar status pembimbing diketahui sebelum tab PKL dibuka. */
+function pkCekBimbingan(){
+ if(!S.user||actRole()!=='guru'||PKB.id===S.user.id||PK.loading)return;
+ var dulu=pkSembunyi();PKB.id=S.user.id;
+ Promise.resolve(pkLoad()).then(function(){if(pkSembunyi()!==dulu&&(S.tab==='beranda'||S.tab==='pkl'))render()},function(){});
+}
+var _renderP=render;
+render=function(){
+ if(S.user&&S.tab==='pkl'&&pkSembunyi())S.tab='beranda';
+ pkCekBimbingan();
+ _renderP.apply(this,arguments);
+ try{
+  if(!S.user)return;
+  var sb=document.querySelector('.sbody');if(!sb||pkSembunyi()||sb.querySelector('[data-v="pkl"]'))return;
+  var cur=S.tab==='pkl'?'pkl':'';
+  var html='<button type="button" class="srow" data-act="menu" data-v="pkl"'+(cur?' aria-current="page"':'')+'><span class="ico">'+svg(ICO.pkl,22)+'</span><span class="st"><b>PKL</b><small>'+(isStaff()?'Tempat, penempatan, absensi selfie, nilai':'Absen selfie, jurnal, tempat PKL')+'</small></span>'+svg(ICO.chev,18)+'</button>';
+  var ks=sb.querySelectorAll('[data-v^="kelas:"]'),ref=ks.length?ks[ks.length-1]:null;
+  if(ref)ref.insertAdjacentHTML('afterend',html);else sb.insertAdjacentHTML('beforeend',html);
+ }catch(err){}
+};
+window.addEventListener('load',function(){
+ if(typeof bkBack!=='function')return;
+ var b0=bkBack;
+ bkBack=function(){
+  if(S.user&&S.tab==='pkl'&&PK.mode!=='list'&&!document.querySelector('.ui-ov,.pk-zoom')){PK.mode='list';PK.f=null;PK.msg='';render();return}
+  return b0.apply(this,arguments);
+ };
+});
+
+/* Foto absen PKL dari kamera langsung (ldOpenCam) atau dari input cadangan. Selfie masuk/pulang harus baru dipotret: berkas lama dari galeri ditolak (batas 10 menit); izin/sakit boleh melampirkan surat lama. */
+function pklFotoTerima(file,inp){
+ PklInti.foto.terima({pk:function(){return PK},render:function(){render()},kecilkan:pkCompress,hariIni:pkToday},file,inp);
+}
+
+/* ---------- Peta Pantau PKL (React-TS, sumber di react/src; dimuat hanya saat tab dibuka) ---------- */
+/* Disusun dari data yang sudah dimuat: tidak menambah read Appwrite. Guru hanya bengkel bimbingannya. */
+function pkPetaData(){
+ var d=PK.ft||pkToday();
+ return PklInti.petaSetelan.dataPeta({tanggal:d,bengkelSaya:pkTempatSaya(),absen:pkList('absen'),tempat:pkList('tempat'),tugas:pkList('tugas'),guruId:function(){return S.user.id},tersembunyi:pkContohTersembunyi,
+  guru:pkUser,nama:pkNm,kelas:pkKl,masukKerja:function(tid){return pkMasukKerja(d,pkHariTempat(tid))}});
+}
+function pkTabPeta(){
+ return pkReact('tabpeta','pk-tabpeta',{tanggal:PK.ft||pkToday(),peta:pkPetaData()});
+}
+
+/* ---------- Tempat PKL, Kehadiran bulanan, dan Penempatan cepat (React-TS, berkas yang sama dengan Peta) ---------- */
+var PK_REACT={};
+/* Penyisip: isi lama (React sudah tergambar) dipasang kembali segera setelah render() selesai, sebelum layar digambar,
+   jadi daftar tidak kosong sekejap dan posisi gulir tidak melompat; data baru menyusul begitu modul siap. */
+function pkReactMod(modul,glob,metode,id,data){
+ var pasang=function(){var slot=document.getElementById(id);if(!slot)return null;var el=PK_REACT[id]||(PK_REACT[id]=document.createElement('div'));if(el.parentNode!==slot)slot.appendChild(el);slot.style&&(slot.style.minHeight='');return el};
+ Promise.resolve().then(pasang);
+ setTimeout(function(){
+  var el=pasang();if(!el)return;
+  muatMalas(modul).then(function(){window[glob][metode](el,typeof data==='function'?data():data)},function(e){el.textContent=e.message});
+ },0);
+ var lama=PK_REACT[id],t=lama&&lama.isConnected?lama.offsetHeight:0;
+ return '<div id="'+id+'"'+(t?' style="min-height:'+t+'px"':'')+'></div>';
+}
+function pkReact(metode,id,data){
+ return pkReactMod('js/pkl-peta-react.js','PklPeta',metode,id,data?data:function(){return metode==='rekap'?pkBulananData():metode==='tempat'?pkTempatData():metode==='tugas'?pkTugasData():metode==='kunjungan'?pkKunjunganData():metode==='nilai'?pkNilaiData():metode==='jurnal'?pkJurnalData():metode==='cek'?pkCekData():metode==='absen'?pkAbsenData():metode==='rekapsiswa'?pkRekapData():pkCepatData()});
+}
+function pkBulananData(){
+ var sy=pkTempatSaya(),abs=pkList('absen'),
+  T=pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&akunTampilNama(pkNm(g))&&(!sy||g.guruId===S.user.id)});
+ return {hariIni:pkToday(),siswa:PklInti.absenTab.bulanan(abs,T,{nama:pkNm,kelas:pkKl,namaTempat:pkTempatNama,hariTempat:pkHariTempat})};
+}
+function pkCepatData(){
+ return {hariIni:pkToday(),
+  siswa:pkRosterSiswa().filter(function(u){return !pkTugasSiswa(u.id)}).sort(pkBandingNis).map(function(u){return {id:u.id,nama:u.nama,kelas:u.kelas||''}}),
+  bengkel:pkList('tempat').sort(pkUrutNama).map(function(t){return {id:t.id,nama:t.nama,sisa:+t.kuota?Math.max(0,+t.kuota-pkTerisi(t.id,'')):null}}),
+  guru:pkGuruAll().map(function(u){return {id:u.id,nama:u.nama}}),simpan:pkCepatSimpan};
+}
+async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
+ var boleh=pkBolehTempatkan(),tp=boleh?pkById('tempat',tempatId):null;
+ return PklInti.tombolForm.cepatSimpan({
+  hitung:function(){return PklInti.lain2.cepat({boleh:boleh,tempat:tp,mulai:mulai,selesai:selesai,ids:ids,aktif:function(sid){return pkAktifTugas(sid,'')},terisi:function(t){return pkTerisi(t,'')}})},
+  guru:function(){return pkUser(guruId)},id:function(){return uid()},taruh:function(o){return pkPut('tugas',o)},render:function(){render()},
+  pesan:function(n,nama,tunda){return PklInti.lain2.pesanCepat(n,nama,tunda)}},tp,guruId,mulai,selesai);
+}
+
+/* ---------- Pengingat jurnal harian ----------
+   Tanpa server push: spanduk di halaman PKL, notifikasi selagi aplikasi masih terbuka, dan pengingat kalender HP (jalan walau aplikasi ditutup). */
+function pkJamPulang(tp){return PklInti.lain.jamPulang(tp)}
+function pkPerluJurnal(sid){
+ if(typeof pkSiswaBukanXII==='function'&&pkSiswaBukanXII(sid))return null;
+ var g=pkTugasSiswa(sid),d=pkToday(),sama=function(x){return x.sid===sid&&x.tanggal===d};
+ var tipe=pkList('absen').filter(function(x){return sama(x)&&!x.uji}).map(function(x){return x.tipe});
+ return PklInti.perluJurnal(g,d,tipe,pkList('jurnal').some(sama))?{tugas:g,tempat:pkById('tempat',g.tempatId)}:null;
+}
+function pkIngatData(){return {perlu:!!pkPerluJurnal(S.user.id),izin:typeof Notification!=='undefined'&&Notification.permission==='default'}}
+function pkIngatHtml(){
+ if(!S.user||!pkTugasSiswa(S.user.id))return '';
+ return pkReactMod('js/pkl-siswa-react.js','PklSiswa','ingat','pk-ingat',pkIngatData);
+}
+/* berkas kalender berulang pada hari kerja bengkel, di jam pulang, sampai PKL selesai */
+function pkIcs(g,tp,jadwal){return PklInti.lain.ics(g,tp,jadwal,pkToday(),new Date())}
+function pkKalender(){
+ var g=pkTugasSiswa(S.user.id);if(!g)return;
+ var a=document.createElement('a'),url=URL.createObjectURL(new Blob([pkIcs(g,pkById('tempat',g.tempatId),pkHariTempat(g.tempatId))],{type:'text/calendar'}));
+ a.href=url;a.download='pengingat-jurnal-pkl.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);
+ toast('Buka berkas yang terunduh, lalu simpan ke kalender.');
+}
+/* notifikasi sekali sehari, setelah jam pulang, selama aplikasi masih terbuka atau saat dibuka lagi */
+function pkIngatCek(){
+ try{
+  if(!S.user||isStaff()||typeof Notification==='undefined'||Notification.permission!=='granted'||!navigator.serviceWorker)return;
+  if(!PK.loaded&&!PK.loading)pkLoadLocal();
+  var p=pkPerluJurnal(S.user.id),kunci='tbsm-ingat-jurnal-'+S.user.id;
+  if(!p||pkJam()<pkJamPulang(p.tempat)||localStorage.getItem(kunci)===pkToday())return;
+  localStorage.setItem(kunci,pkToday());
+  /* jurnal mungkin sudah diisi dari HP lain: satu pembacaan per hari */
+  var cek=Cloud.on&&Cloud.db&&navigator.onLine!==false?pkRepoDaftar('pkl_catat',[Appwrite.Query.equal('sid',[S.user.id]),Appwrite.Query.equal('jenis',['jurnal']),Appwrite.Query.equal('tanggal',[pkToday()])]):Promise.resolve([]);
+  cek.catch(function(){return []}).then(function(L){if(!L.length)pkIngatKirim()});
+ }catch(e){}
+}
+function pkIngatKirim(){
+ try{
+  navigator.serviceWorker.ready.then(function(r){r.showNotification('Jurnal PKL belum diisi',{body:'Tulis kegiatan hari ini sebelum lupa.',icon:'assets/icon-192.png',tag:'jurnal-pkl'})});
+ }catch(e){}
+}
+if(typeof setInterval==='function')setInterval(pkIngatCek,5*60000);
+if(typeof setTimeout==='function')setTimeout(pkIngatCek,8000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)pkDrafSimpan();else pkIngatCek()});
+window.addEventListener('pagehide',function(){pkDrafSimpan()});
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-act^="pkl-ingat-"]');if(!b||!S.user)return;
+ if(b.dataset.act==='pkl-ingat-kal')pkKalender();
+ else if(b.dataset.act==='pkl-ingat-izin'&&typeof Notification!=='undefined')Notification.requestPermission().then(function(){pkIngatCek();render()});
+});
+
+/* ---------- Koreksi absen oleh guru ----------
+   Disimpan di pkl_nilai (hanya guru/admin yang bisa membaca, jadi alasan sakit/izin tidak terbuka bagi siswa lain).
+   Satu koreksi per siswa per tanggal menggantikan absen hari itu di rekap; menghapusnya mengembalikan absen asli. */
+var PK_KOREKSI=[['masuk','Hadir'],['izin','Izin'],['sakit','Sakit'],['alpa','Tanpa keterangan (batalkan absen)']];
+function pkOptKoreksi(){
+ var sy=pkTempatSaya();
+ return [pkO('','(pilih siswa)')].concat(pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&(!sy||g.guruId===S.user.id)}).map(function(g){return pkO(g.sid,pkNm(g),pkTempatNama(g.tempatId))}));
+}
+function pkTerapkanKoreksi(A,K){return PklInti.lain.terapkanKoreksi(A,K)}
+function pkKoreksiData(d){
+ return {boleh:!isLihat(),baris:pkList('koreksi').filter(function(k){return k.tanggal===d}).map(function(k){
+  return {id:k.id,nama:k.nama||pkNm(k),jenis:(PK_KOREKSI.filter(function(x){return x[0]===k.tipe})[0]||['',k.tipe])[1],cat:k.cat||''}})};
+}
+/* dipasang paling luar setelah semua skrip (arsip absen juga membungkus pkList), agar absen arsip ikut terkoreksi */
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){
+ var asal=pkList;pkList=function(k){var L=asal(k);if(k!=='absen')return L;var K=asal('koreksi');return K.length?pkTerapkanKoreksi(L,K):L};
+});

@@ -6,7 +6,7 @@ let peran = 'guru', server = [], gagal = false, gambar = 0, muat = 0; const simp
 const c = { S: { user: { id: 'g1' }, tab: 'beranda' }, PK: { D: { tugas: [] }, err: [], loading: false }, Cloud: { on: true }, navigator: { onLine: true }, actRole: () => peran,
   localStorage: { getItem: (k) => simpan[k] ?? null, setItem: (k, v) => { simpan[k] = v; } }, render: () => { gambar++; },
   pkList: (k) => c.PK.D[k], pkLoad: async () => { muat++; c.PK.err = gagal ? ['pkl: down'] : []; if (!gagal) c.PK.D.tugas = server; c.pkCatatBimbingan(); } };
-vm.createContext(c); vm.runInContext(kode, c);
+vm.createContext(c); vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8') + kode, c);
 const ulang = async () => { vm.runInContext("PKB.id=''", c); c.pkCekBimbingan(); await new Promise((r) => setImmediate(r)); };
 assert.strictEqual(c.pkSembunyi(), false, 'belum diketahui: tampil');
 gagal = true; await ulang(); assert.strictEqual(c.pkSembunyi(), false, 'gagal muat: tidak disembunyikan');

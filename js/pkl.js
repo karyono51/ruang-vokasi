@@ -45,7 +45,6 @@ function pkSaveLocal(){
 function pkLoadLocal(){
  try{var j=JSON.parse(localStorage.getItem(PKKEY)||'null');if(j)Object.keys(PK.D).forEach(function(k){if(Array.isArray(j[k]))PK.D[k]=j[k]})}catch(e){}
 }
-/* Aturan antrean kirim ada di react/src/features/pkl/antrean.ts. */
 function pkPack(k,o){return PklInti.antrean.kemas(k,o,S.user&&S.user.id)}
 function pkParse(d){return PklInti.antrean.urai(d)}
 function pkSlug(x,n){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,n)}
@@ -343,12 +342,11 @@ function pkBukaPdf(dataUrl,nama){
 }
 function pkSuratBuka(t){
  if(!t)return;
- if(t.data&&!t.pksFile)return pkBukaPdf(t.data);
- var ref=String(t.pksFile||'');
- if(ref.indexOf('data:')===0)return pkBukaPdf(ref,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf');
- if(ref.indexOf('drive:')===0&&typeof ldCall==='function'){
+ var H=PklInti.lanjut.sumberSurat(t,function(n){return pkSlug(n,30)},typeof ldCall==='function');
+ if(H.cara==='data')return pkBukaPdf(H.data,H.nama);
+ if(H.cara==='drive'){
   toast('Mengambil surat perjanjian…');
-  pkRepoDrive({action:'getpks',docId:t.id,fileId:ref.slice(6)}).then(function(r){pkBukaPdf(r.data,'surat-perjanjian-'+pkSlug(t.nama,30)+'.pdf')}).catch(function(e){toast((e&&e.message)||'Surat tidak bisa dibuka.')});
+  pkRepoDrive({action:'getpks',docId:t.id,fileId:H.fileId}).then(function(r){pkBukaPdf(r.data,H.nama)}).catch(function(e){toast((e&&e.message)||'Surat tidak bisa dibuka.')});
   return;
  }
  toast('Belum ada surat perjanjian terlampir.');
@@ -367,15 +365,10 @@ function pkMasukMalam(sid){return PklInti.masukMalam(pkList('absen'),sid,pkToday
    pkMasaPkl = tanggal itu tercakup masa PKL siswa (untuk rekap harian lampau; penempatan yang sudah selesai tetap dihitung menurut tanggalnya). */
 function pkSedangPkl(sid,tgl){
  if(pkSiswaBukanXII(sid))return null;   /* tetap absen kelas biasa */
- var g=pkTugasSiswa(sid);tgl=tgl||pkToday();
- if(!g||g.status!=='aktif'||(g.mulai&&tgl<g.mulai)||(g.selesai&&tgl>g.selesai))return null;
- return g;
+ return PklInti.lanjut.sedangPkl(pkTugasSiswa(sid),tgl||pkToday());
 }
-function pkMasaPkl(sid,tgl){
- return pkList('tugas').some(function(t){return t.sid===sid&&t.status!=='dibatalkan'&&(t.mulai?tgl>=t.mulai:t.status==='aktif')&&(t.selesai?tgl<=t.selesai:t.status==='aktif')});
-}
+function pkMasaPkl(sid,tgl){return PklInti.lanjut.masaPkl(pkList('tugas'),sid,tgl)}
 /* Kunci absen: sebelum Mulai PKL semua jenis terkunci; sesudahnya jenis yang sudah tercatat terkunci (aturan sama dengan pemeriksaan di pkAbsenKirim) */
-/* Alasan terkunci tiap tombol absen ada di react/src/features/pkl/kunciAbsen.ts. */
 function pkAbsenKunci(sid){
  var t=pkToday();
  return PklInti.kunci.absen({hariIni:t,tugas:pkTugasSiswa(sid),malam:pkMasukMalam(sid),absen:pkList('absen').filter(function(x){return x.sid===sid}),
@@ -874,7 +867,7 @@ if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('pkl')<0)NAVTABS.push('pkl');
    Hasil terakhir diingat per akun agar menu tidak berkedip. Belum pernah diketahui (mis. offline) = tetap tampil. */
 var PKB={id:''};
 function pkBimbingKunci(){return 'tbsm-pkl-bimb.'+((S.user&&S.user.id)||'')}
-function pkAdaBimbingan(){var id=S.user.id;return pkList('tugas').some(function(g){return g.guruId===id&&g.status!=='dibatalkan'})}
+function pkAdaBimbingan(){return PklInti.lanjut.adaBimbingan(pkList('tugas'),S.user.id)}
 /* PKL hanya untuk kelas XII: true bila yang login siswa bukan XII (dan sid, bila diisi, adalah dirinya). Data penempatan lama tidak dihapus. */
 function pkSiswaBukanXII(sid){return !!S.user&&actRole()==='siswa'&&(sid==null||sid===S.user.id)&&!pkTingkatXII(S.user.kelas)}
 function pkSembunyi(){
@@ -883,7 +876,6 @@ function pkSembunyi(){
  if(pkAdaBimbingan())return false;
  try{return localStorage.getItem(pkBimbingKunci())==='0'}catch(e){return false}
 }
-/* Dipanggil pkLoad sesudah memuat. Gagal atau offline tidak mengubah catatan. */
 function pkCatatBimbingan(){
  if(!S.user||actRole()!=='guru')return;
  PKB.id=S.user.id;
@@ -999,7 +991,7 @@ function pkIngatCek(){
   if(!S.user||isStaff()||typeof Notification==='undefined'||Notification.permission!=='granted'||!navigator.serviceWorker)return;
   if(!PK.loaded&&!PK.loading)pkLoadLocal();
   var p=pkPerluJurnal(S.user.id),kunci='tbsm-ingat-jurnal-'+S.user.id;
-  if(!p||pkJam()<pkJamPulang(p.tempat)||localStorage.getItem(kunci)===pkToday())return;
+  if(!PklInti.lanjut.waktunyaIngat(!!p,pkJam(),function(){return pkJamPulang(p.tempat)},localStorage.getItem(kunci),pkToday()))return;
   localStorage.setItem(kunci,pkToday());
   /* jurnal mungkin sudah diisi dari HP lain: satu pembacaan per hari */
   var cek=Cloud.on&&Cloud.db&&navigator.onLine!==false?pkRepoDaftar('pkl_catat',[Appwrite.Query.equal('sid',[S.user.id]),Appwrite.Query.equal('jenis',['jurnal']),Appwrite.Query.equal('tanggal',[pkToday()])]):Promise.resolve([]);
@@ -1026,13 +1018,11 @@ document.addEventListener('click',function(e){
    Satu koreksi per siswa per tanggal menggantikan absen hari itu di rekap; menghapusnya mengembalikan absen asli. */
 var PK_KOREKSI=[['masuk','Hadir'],['izin','Izin'],['sakit','Sakit'],['alpa','Tanpa keterangan (batalkan absen)']];
 function pkOptKoreksi(){
- var sy=pkTempatSaya();
- return [pkO('','(pilih siswa)')].concat(pkList('tugas').filter(function(g){return g.status!=='dibatalkan'&&(!sy||g.guruId===S.user.id)}).map(function(g){return pkO(g.sid,pkNm(g),pkTempatNama(g.tempatId))}));
+ return PklInti.lanjut.pilihanKoreksi(pkList('tugas'),pkTempatSaya()?S.user.id:null,function(v,l,ket){return pkO(v,l,ket)},pkNm,pkTempatNama);
 }
 function pkTerapkanKoreksi(A,K){return PklInti.lain.terapkanKoreksi(A,K)}
 function pkKoreksiData(d){
- return {boleh:!isLihat(),baris:pkList('koreksi').filter(function(k){return k.tanggal===d}).map(function(k){
-  return {id:k.id,nama:k.nama||pkNm(k),jenis:(PK_KOREKSI.filter(function(x){return x[0]===k.tipe})[0]||['',k.tipe])[1],cat:k.cat||''}})};
+ return {boleh:!isLihat(),baris:PklInti.lanjut.barisKoreksi(pkList('koreksi'),d,PK_KOREKSI,pkNm)};
 }
 /* dipasang paling luar setelah semua skrip (arsip absen juga membungkus pkList), agar absen arsip ikut terkoreksi */
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){

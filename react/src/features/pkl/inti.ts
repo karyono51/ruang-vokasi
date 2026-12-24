@@ -88,3 +88,4 @@ export * as imporBerkas from './imporBerkas';
 export * as foto from './fotoPkl';
 export * as petaPilih from './petaPilih';
 export * as petaSetelan from './petaSetelan';
+export * as lanjut from './lanjut';

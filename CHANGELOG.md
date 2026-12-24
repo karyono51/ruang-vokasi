@@ -1,3 +1,7 @@
+## 24 Des 2026 (v80): tahap 6 bagian 2, masa PKL, koreksi, pengingat, dan surat perjanjian ke TypeScript
+- `react/src/features/pkl/lanjut.ts`. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-tahap6b.mjs`. Belum dicoba di HP.
+
 ## 24 Des 2026 (v79): tahap 6 bagian 1, peta, foto, dan pengaturan PKL ke TypeScript
 - `fotoPkl.ts`, `petaPilih.ts`, `petaSetelan.ts`. Berkas `js/pkl*.js` belum dihapus. Belum dicoba di HP.
 - Uji pembanding `tools/uji-pkl-tahap6.mjs`.
