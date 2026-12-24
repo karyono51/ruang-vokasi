@@ -1,3 +1,7 @@
+## 24 Des 2026 (35): tombol dan kotak saringan PKL ke TypeScript
+- Susunan tombol Impor/Template/Ekspor/PDF dan data kotak saringan ada di `react/src/features/pkl/tombolTab.ts`. Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-tombol.mjs` (salinan JS lama) dan `tombolTab.test.ts`. Belum dicoba di HP.
+
 ## 23 Des 2026 (34): judul tab PKL ke TypeScript
 - Judul, jumlah, pesan kosong, dan catatan Rekap dipindah ke `react/src/features/pkl/judulTab.ts` (ikut `js/pkl-inti.js`). Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-judul.mjs` (salinan JS lama) dan `judulTab.test.ts`. Belum dicoba di HP.

@@ -893,7 +893,7 @@ function pkJurnalData(){
 }
 function pkTombolEkspor(tab){return typeof pkoTombol==='function'?pkoTombol(tab):[]}
 function pkKotakSaring(tab,Z,total){
- return {item:(PK.sar||{})[tab]||[],buka:!!(PK.sarBuka||{})[tab],aktif:Z.aktif,tampil:Z.list.length,total:total,satuan:PK_SATUAN[tab]||'data'};
+ return PklInti.tombol.kotak(tab,(PK.sar||{})[tab],(PK.sarBuka||{})[tab],Z.aktif,Z.list.length,total,PK_SATUAN);
 }
 function pkTabJurnal(){
  var d=pkTabJurnalData();

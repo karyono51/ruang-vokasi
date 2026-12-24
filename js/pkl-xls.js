@@ -93,12 +93,7 @@ function pkxTemplate(){
 }
 
 /* ---------- Tombol dan peristiwa ---------- */
-function pkxTombol(){
- var lihat=typeof isLihat==='function'&&isLihat(),t=[];
- if(!lihat)t.push({impor:true,xls:true,act:'',v:'',label:'Impor Excel'},{act:'pkl-tpl-tempat',v:'',label:'Template'});
- t.push({act:'pkl-xls-tempat',v:'',label:'Ekspor Excel'},{act:'pkl-pdf-tab',v:'tempat',label:'Cetak PDF'});
- return t;
-}
+function pkxTombol(){return PklInti.tombol.tempat(typeof isLihat==='function'&&isLihat())}
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;
  var a=b.dataset.act;

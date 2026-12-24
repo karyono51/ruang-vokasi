@@ -239,14 +239,9 @@ async function pkoImpor(tab,file){
 
 /* ---------- Tombol dan peristiwa ---------- */
 /* daftar tombol ekspor/impor per tab (digambar React: Bingkai.tsx) */
+/* Daftar tombolnya disusun di react/src/features/pkl/tombolTab.ts. */
 function pkoTombol(tab){
- var A=PKO_AKSI[tab]||[],lihat=pkoKepsek(),t=[];
- if(tab==='tugas'&&!pkBolehTempatkan())lihat=true;
- if(A.indexOf('imp')>-1&&!lihat)t.push({impor:true,act:'',v:tab,label:'Impor Excel'});
- if(A.indexOf('tpl')>-1&&!lihat)t.push({act:'pkl-tpl-tab',v:tab,label:'Template'});
- if(A.indexOf('xls')>-1)t.push({act:'pkl-xls-tab',v:tab,label:tab==='rekap'?'Excel tabel ini':'Ekspor Excel'});
- if(A.indexOf('pdf')>-1)t.push({act:'pkl-pdf-tab',v:tab,label:PKO_PDFLABEL[tab]});
- return t;
+ return PklInti.tombol.tab(tab,PKO_AKSI[tab]||[],pkoKepsek()||(tab==='tugas'&&!pkBolehTempatkan()),PKO_PDFLABEL[tab]);
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;
