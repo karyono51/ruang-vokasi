@@ -65,3 +65,17 @@ export function staf(D: Isian, hariIni: string, A: AlatBeranda) {
     terkirim: Object.keys(grup).map((k) => grup[k]).sort((a, b) => b.ts - a.ts).slice(0, 8),
   };
 }
+
+/** Beranda siswa: 10 pesan terbaru dan 3 catatan jurnal terbaru. `pesan` sudah urut terbaru; `dibaca` = waktu pesan terakhir yang dibaca. */
+export function siswa(ditempatkan: boolean, ringkas: string[], pesan: Data[], jurnal: Data[], dibaca: number, tgl: (t: string) => string) {
+  const baru = (x: Data) => (x.ts || 0) > dibaca;
+  const catatan = jurnal.filter((x) => x.cat).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || (b.ts || 0) - (a.ts || 0)).slice(0, 3);
+  return {
+    peran: 'siswa', ditempatkan, ringkas: ditempatkan ? ringkas.filter(Boolean).join(' · ') : '',
+    pesan: pesan.slice(0, 10).map((x) => ({
+      id: x.id, judul: x.judul || '', isi: x.isi || '', dari: x.dariNama || 'Pembimbing', tanggal: tgl(x.tanggal), penting: !!x.penting, baru: baru(x),
+    })),
+    baru: pesan.filter(baru).length,
+    catatan: catatan.map((j) => ({ tanggal: tgl(j.tanggal), cat: j.cat || '', dari: j.diberi || '' })),
+  };
+}
