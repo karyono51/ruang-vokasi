@@ -1,3 +1,7 @@
+## 24 Des 2026 (47): template impor PKL ke TypeScript (versi 60)
+- `react/src/features/pkl/template.ts`: baris contoh, data terisi, rujukan, dan petunjuk. Isi berkas, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-template.mjs` (2.000 template). Belum dicoba di HP.
+
 ## 24 Des 2026 (46): penyimpanan hasil impor PKL ke TypeScript (versi 59)
 - `react/src/features/pkl/terapkan.ts`: pesan, konfirmasi, penyimpanan per lima baris, dan laporan hasil. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-terapkan.mjs` (2.000 keadaan). Belum dicoba di HP.
