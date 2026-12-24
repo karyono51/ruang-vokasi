@@ -85,3 +85,6 @@ export * as daftar from './daftarData';
 export { lembar as lembarBuku } from './bukuKerja';
 export * as pdfNilai from './pdfNilai';
 export * as imporBerkas from './imporBerkas';
+export * as foto from './fotoPkl';
+export * as petaPilih from './petaPilih';
+export * as petaSetelan from './petaSetelan';

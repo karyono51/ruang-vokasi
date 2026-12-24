@@ -1,3 +1,7 @@
+## 24 Des 2026 (v79): tahap 6 bagian 1, peta, foto, dan pengaturan PKL ke TypeScript
+- `fotoPkl.ts`, `petaPilih.ts`, `petaSetelan.ts`. Berkas `js/pkl*.js` belum dihapus. Belum dicoba di HP.
+- Uji pembanding `tools/uji-pkl-tahap6.mjs`.
+
 ## 24 Des 2026 (v78): tahap 5, ekspor dan impor Excel/PDF PKL ke TypeScript
 - `bukuKerja.ts` (Excel lengkap), `pdfNilai.ts` (kop, tanda tangan, Daftar Nilai, keterangan saringan), `imporBerkas.ts` (baca berkas impor). Tabel ekspor, template, aturan impor, dan PDF daftar sudah di TypeScript sebelumnya.
 - Uji pembanding `tools/uji-pkl-tahap5.mjs`. Belum dicoba di HP.
