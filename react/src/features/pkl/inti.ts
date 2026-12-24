@@ -64,3 +64,4 @@ export * as siswaData from './siswaData';
 export * as beranda from './berandaData';
 export * as kunci from './kunciAbsen';
 export * as lain from './lain';
+export * as antrean from './antrean';

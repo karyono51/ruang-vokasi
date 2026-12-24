@@ -45,15 +45,9 @@ function pkSaveLocal(){
 function pkLoadLocal(){
  try{var j=JSON.parse(localStorage.getItem(PKKEY)||'null');if(j)Object.keys(PK.D).forEach(function(k){if(Array.isArray(j[k]))PK.D[k]=j[k]})}catch(e){}
 }
-function pkPack(k,o){
- var rest={};Object.keys(o).forEach(function(x){if(['r','d','err','fotoAda','dibuat','pm'].indexOf(x)<0)rest[x]=o[x]});
- return {jenis:k,sekolah:String(o.sekolah||'').slice(0,8),nama:k==='tugas'?'':String(o.nama||o.judul||'').slice(0,200),ts:o.ts||Date.now(),oleh:String((S.user&&S.user.id)||'').slice(0,64),
-  sid:String(o.sid||'').slice(0,64),tanggal:String(o.tanggal||'').slice(0,10),payload:JSON.stringify(rest)};
-}
-function pkParse(d){
- var o={};try{o=JSON.parse(d.payload||'{}')}catch(e){}
- o.id=d.$id;o.jenis=d.jenis;o.ts=d.ts;o.sid=d.sid||o.sid||'';o.tanggal=d.tanggal||o.tanggal||'';o.sekolah=d.sekolah||o.sekolah||'';if(d.$createdAt)o.dibuat=d.$createdAt;o.r=1;o.d=0;return o;
-}
+/* Aturan antrean kirim ada di react/src/features/pkl/antrean.ts. */
+function pkPack(k,o){return PklInti.antrean.kemas(k,o,S.user&&S.user.id)}
+function pkParse(d){return PklInti.antrean.urai(d)}
 function pkSlug(x,n){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,n)}
 /* Unggah selfie ke Drive lewat fungsi foto-drive (ldCall di lkpd-drive.js). Fungsi belum dipasang: selfie tetap di payload. Galat lain: dilempar, absen diulang nanti. */
 /* Sumber gambar selfie: data URL langsung, atau dari Drive (diambil bertahap, maks 3 sekaligus) */
@@ -77,8 +71,11 @@ function pkPump(){
 /* Tulisan siswa ke pkl_catat lewat Function (aksi 'catat'). false = Function lama, pakai jalur langsung. */
 /* staf: catatan dan nilai PKL baru membawa izin label sekolahnya, dan pembuatnya tetap bisa membaca dokumennya sendiri
    (penting setelah izin koleksi guru dikunci, tools/kunci-pkl.mjs). Izin per pembimbing disetel server: izin-sekolah.mjs --pkl-bimbing. */
-async function pkRemote(k,o){
- if(!Cloud.on||!Cloud.db)return true;
+function pkRemote(k,o){
+ if(!Cloud.on||!Cloud.db)return Promise.resolve(true);
+ return PklInti.antrean.sekali(k,o,function(){return pkKirim(k,o)});
+}
+async function pkKirim(k,o){
  var col=PKC[k];
  try{
   if(k==='absen'||k==='jurnal'||k==='absenkelas')await pkUploadFoto(o);
@@ -92,7 +89,7 @@ async function pkRemote(k,o){
     if(e&&e.code===409){
      /* absen selfie kelas (k_...) dan absen PKL (p_...) memakai ID tetap per siswa+tanggal+jenis (<k|p>_YYYYMMDD<m|p|i|s><sid>): 409 berarti sudah ada catatan jenis itu.
         Yang di server dipertahankan, salinan lokal dibuang (tidak menimpa jam dan foto yang sudah tercatat). o.dup memberi tahu pemanggil. */
-     if((k==='absenkelas'&&/^k_\d{8}[mpis]/.test(String(o.id)))||(k==='absen'&&/^p_\d{8}[mpis]/.test(String(o.id)))){o.dup=1;var aa=PK.D[k],ii=aa.indexOf(o);if(ii>-1)aa.splice(ii,1);pkSaveLocal();return true}
+     if(PklInti.antrean.idAbsenTetap(k,o.id)){o.dup=1;var aa=PK.D[k],ii=aa.indexOf(o);if(ii>-1)aa.splice(ii,1);pkSaveLocal();return true}
      await pkRepoTimpa(col,o.id,data);
     }else throw e}
    o.r=1;
@@ -101,11 +98,7 @@ async function pkRemote(k,o){
  }catch(e){o.err=(e&&e.message)||'gagal';pkSaveLocal();return false}
 }
 /* Antrean hanya dikirim oleh pemilik catatan. Catatan lama tanpa pm: guru tidak mengirim catatan siswa (kecuali koreksi kr_ buatan staf). */
-function pkBukanMilik(o){
- var me=S.user&&S.user.id;if(!me||o.r)return false;
- if(o.pm)return o.pm!==String(me);
- return actRole()==='guru'&&!!o.sid&&o.sid!==String(me)&&!/^kr_/.test(String(o.id));
-}
+function pkBukanMilik(o){return PklInti.antrean.bukanMilik(o,S.user&&S.user.id,actRole())}
 async function pkFlush(){
  for(var k in PK.D){var L=PK.D[k].slice();for(var i=0;i<L.length;i++){var o=L[i];if(pkBukanMilik(o))continue;if(!o.r||o.d)await pkRemote(k,o)}}
 }

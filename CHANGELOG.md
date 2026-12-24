@@ -1,3 +1,8 @@
+## 24 Des 2026 (43): antrean kirim PKL ke TypeScript dan perbaikan kirim ganda
+- `react/src/features/pkl/antrean.ts`: kemas/urai dokumen, pemilik antrean, ID absen tetap.
+- Perbaikan: `pkPut` dan `pkFlush` dapat mengirim catatan yang sama bersamaan (absen baru bisa hilang sementara dari HP karena dianggap bentrok). Kini satu pengiriman per catatan; perubahan susulan dikirim sesudahnya.
+- Uji `tools/uji-pkl-kirim-ganda.mjs` dan `tools/uji-pkl-antrean-ts.mjs`. Belum dicoba di HP. PKL belum 100%.
+
 ## 24 Des 2026 (42): koreksi absen dan kalender jurnal PKL ke TypeScript
 - Penerapan koreksi absen, jam pulang, dan berkas kalender pengingat ada di `react/src/features/pkl/lain.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-lain.mjs` (3.000 keadaan). Belum dicoba di HP.

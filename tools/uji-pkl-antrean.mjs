@@ -11,6 +11,7 @@ const c = {
   pkSaveLocal() {}, Cloud: { on: false }, isStaff: () => peran !== 'siswa', schKode: () => 'DF', pkList: k => PK.D[k]
 };
 vm.createContext(c);
+vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
 vm.runInContext(potong('function pkPut(', 'async function pkDel(') + potong('/* Antrean hanya dikirim', 'var PK_PENUH'), c);
 
 // 1. pm dicatat saat siswa membuat catatan baru
@@ -51,7 +52,7 @@ await c.pkFlush();
 assert.ok(dikirim.includes('lama'), 'admin tetap bisa mengirim data uji lama');
 
 // 6. pm tidak ikut ke server
-assert.match(src, /\['r','d','err','fotoAda','dibuat','pm'\]/, 'pm dikeluarkan dari payload');
+assert.ok(!c.PklInti.antrean.kemas('jurnal', { pm: 's1' }, 's1').payload.includes('pm'), 'pm dikeluarkan dari payload');
 
 // 7. label Menunggu catatan
 const jurnalTsx = fs.readFileSync(new URL('../react/src/features/pkl/Jurnal.tsx', import.meta.url), 'utf8');
