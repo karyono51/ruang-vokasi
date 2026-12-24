@@ -1,12 +1,12 @@
-// Potret 24 Des 2026, sesudah tahap 6 bagian 3. Perbarui saat tahap migrasi selesai.
+// Potret 24 Des 2026, sesudah tahap 6 bagian 4. Perbarui saat tahap migrasi selesai.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '24 Desember 2026';
-export const BARIS = { ts: 6189, js: 30975 };
+export const BARIS = { ts: 6243, js: 30955 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 3493, 1931, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan, juga baca, simpan, dan template impor, serta pemeriksaan data tombol Simpan formulir.'),
+  m('PKL', 3547, 1911, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan, juga baca, simpan, dan template impor, serta pemeriksaan data tombol Simpan formulir.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,6 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 82: buka layar absen, pilih jenis, dan urutan kirim absen ke TypeScript. PKL belum 100%. Belum dicoba di HP.',
   'Versi 81: urutan NIS, pilihan siswa dan guru, serta ID absen ke TypeScript. PKL belum 100%. Belum dicoba di HP.',
   'Versi 80: masa PKL, koreksi absen, pengingat jurnal, dan surat perjanjian ke TypeScript. Belum dicoba di HP.',
   'Versi 79: peta, foto, dan pengaturan PKL ke TypeScript. Belum dicoba di HP.',
@@ -75,7 +76,7 @@ export const CATATAN = [
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
 export const PKL_SISA = ['Layar dan logika formulir', 'Absen selfie dan GPS', 'Muat dan simpan data', 'Gambar PDF dan berkas Excel'];
-export const BERIKUT = ['Uji versi 81 di HP.', 'Lanjutkan sisa JavaScript PKL: layar absen, lalu PDF.'];
+export const BERIKUT = ['Uji versi 82 di HP.', 'Lanjutkan sisa JavaScript PKL: formulir, muat dan simpan data, lalu PDF dan Excel.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],

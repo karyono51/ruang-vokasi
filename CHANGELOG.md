@@ -1,3 +1,7 @@
+## 24 Des 2026 (v82): tahap 6 bagian 4, layar absen ke TypeScript
+- `react/src/features/pkl/layarAbsen.ts`: buka layar, pilih jenis, dan urutan kirim absen (penjaga ketukan ganda, cek zona, susun catatan, pesan hasil). Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-layarabsen.mjs` (6000 kasus). Menu React-TS diperbarui. Belum dicoba di HP. PKL belum 100%.
+
 ## 24 Des 2026 (v81): tahap 6 bagian 3, urutan NIS, pilihan siswa/guru, dan ID absen ke TypeScript
 - `react/src/features/pkl/bagian3.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-bagian3.mjs` (2000 kasus). Menu React-TS diperbarui. Belum dicoba di HP. PKL belum 100%.

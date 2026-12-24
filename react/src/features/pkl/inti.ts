@@ -90,3 +90,4 @@ export * as petaPilih from './petaPilih';
 export * as petaSetelan from './petaSetelan';
 export * as lanjut from './lanjut';
 export * as bagian3 from './bagian3';
+export * as layarAbsen from './layarAbsen';
