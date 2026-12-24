@@ -77,5 +77,6 @@ export { periksaKirim, periksaLokasi } from './kirimAbsen';
 export { skemaFormulir } from './skemaForm';
 export { kepalaFormulir } from './layarForm';
 export * as alur from './alur';
+export * as sesiForm from './sesiForm';
 export * as perangkat from './perangkat';
 export * as cetak from './cetakMingguan';

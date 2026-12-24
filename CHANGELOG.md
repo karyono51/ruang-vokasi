@@ -1,3 +1,6 @@
+## 24 Des 2026 (v73): tahap 3 bagian 1, sesi formulir PKL ke TypeScript
+- `react/src/features/pkl/sesiForm.ts`: buka, simpan, simpan draf, izin tombol. Belum dicoba di HP.
+
 ## 24 Des 2026 (57): tahap 2, cetak jurnal PKL ke TypeScript (versi 70)
 - `react/src/features/pkl/cetakMingguan.ts`. Perilaku, data, ID, dan izin tidak berubah.
 - Uji `tools/uji-pkl-cetak.mjs`. Belum dicoba di HP. Versi 69 sudah diuji di HP dan aman.

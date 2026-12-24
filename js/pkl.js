@@ -486,11 +486,7 @@ function pkAbsenTerbuka(K){return ['masuk','pulang','izin','sakit'].filter(funct
 var PK_DRAF='tbsm-pkl-draf',PK_DRAFNAMA={jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',tempat:'Tempat PKL',tugas:'Penempatan',kunjungan:'Kunjungan',nilai:'Nilai'};
 function pkDrafBaca(){try{return PklInti.lain2.drafSah(localStorage.getItem(PK_DRAF),S.user?S.user.id:undefined)}catch(e){return null}}
 function pkDrafHapus(){clearTimeout(PK.drafT);PK.drafKotor=0;try{localStorage.removeItem(PK_DRAF)}catch(e){}}
-function pkDrafSimpan(){
- clearTimeout(PK.drafT);if(!S.user||PK.mode!=='form'||!PK.f||!PK.fk||!PK.drafKotor)return;
- var o={uid:S.user.id,k:PK.fk,id:PK.f.id||'',f:PK.f,ts:Date.now()};
- try{localStorage.setItem(PK_DRAF,JSON.stringify(o))}catch(e){try{var g=Object.assign({},PK.f);delete g.foto;o.f=g;localStorage.setItem(PK_DRAF,JSON.stringify(o))}catch(e2){}}
-}
+function pkDrafSimpan(){PklInti.sesiForm.drafSimpan(pkSesi())}
 function pkDrafTunda(){PK.drafKotor=1;clearTimeout(PK.drafT);PK.drafT=setTimeout(pkDrafSimpan,500)}
 function pkDrafData(){
  var d=pkDrafBaca();if(!d)return null;
@@ -926,14 +922,7 @@ function viewPkl(){
  if(PK.mode==='absen'&&!isStaff())return h+pkAbsenView();
  return h+pkDrafKartu()+(isStaff()?pkStaffView():pkSiswaView());
 }
-function pkFormBuka(k,id){
- var sk=k;PK.fk=k;PK.msg='';PK.lokMsg='';PK.drafKotor=0;PK.simpan=0;PK.fno=(PK.fno||0)+1;
- var rec=id?pkById(k==='jurnalcat'?'jurnal':k,id):null;
- PK.f=rec?Object.assign({},rec):Object.assign({},pkDefault(k));
- /* 0,0 = belum diisi: kosongkan agar tempelan tidak menyambung ke angka 0 */
- if(k==='tempat'&&+PK.f.lat===0&&+PK.f.lng===0){PK.f.lat='';PK.f.lng=''}
- PK.mode='form';render();
-}
+function pkFormBuka(k,id){PklInti.sesiForm.buka(pkSesi(),k,id)}
 /* Pemeriksaan dan penyiapan data: react/src/features/pkl/siapSimpan.ts. */
 function pkEnvSimpan(){
  var me=S.user;
@@ -943,15 +932,13 @@ function pkEnvSimpan(){
   bolehKoreksi:function(sid){return pkOptKoreksi().some(function(x){return x&&x.v===sid})||!!pkTugasSiswa(sid)},
   nama:pkNm,kelas:pkKl,lokTempel:pkLokTempel,lokPendek:pkLokPendek}
 }
+function pkSesi(){
+ return {pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},saya:function(){return S.user&&S.user.id},cari:function(k,i){return pkById(k,i)},awal:function(k){return pkDefault(k)},
+  siapkan:function(){return PklInti.siapkanSimpan(PK.fk,PK.f||{},pkEnvSimpan())},info:function(x){return pkbKirim(x)},bukaTautan:function(t){return pkLokBuka(t)},
+  taruh:function(k,o){return pkPut(k,o)},drafHapus:function(){pkDrafHapus()},kunciDraf:typeof PK_DRAF==='string'?PK_DRAF:''};
+}
 function pkSimpan(){
- if(PK.simpan)return;/* penjaga ketukan ganda (lihat aksKirim): jurnal baru berID acak, tanpa ini dua ketukan membuat dua catatan */
- var h=PklInti.siapkanSimpan(PK.fk,PK.f||{},pkEnvSimpan());
- if(h.galat){PK.msg=h.galat;return render()}
- if(h.info)return pkbKirim(h.info);
- if(h.tautan){var fm=PK.f;PK.msg='Membaca tautan…';render();
-  return pkLokBuka(h.tautan).then(function(p){if(PK.f!==fm||PK.mode!=='form')return;fm.lat=p[0];fm.lng=p[1];pkSimpan()},function(e){if(PK.f===fm){PK.msg=e.message;render()}})}
- PK.simpan=1;render();
- pkPut(h.dk,h.o).then(function(ok){PK.simpan=0;pkDrafHapus();PK.mode='list';PK.f=null;PK.msg='';if(!ok)toast('Tersimpan di perangkat, akan dikirim saat online.');render()},function(e){PK.simpan=0;PK.msg='Gagal menyimpan. Coba lagi.';render()});
+ return PklInti.sesiForm.simpan(pkSesi());
 }
 function pkCekToggle(sid,key,val){
  var c=pkCekOf(sid)||{id:'cek_'+sid,sid:sid,items:{}};c.items=c.items||{};c.items[key]=!!val;
@@ -965,15 +952,14 @@ function pkZoom(id){
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act^="pkl-"]');if(!b||!S.user)return;
  var a=b.dataset.act,k=b.dataset.k,v=b.dataset.v;
- if(isLihat()&&['pkl-new','pkl-edit','pkl-del','pkl-save','pkl-absen'].indexOf(a)>-1){toast('Peran ini hanya dapat melihat data.');return}
- if(k==='tugas'&&['pkl-new','pkl-edit','pkl-del'].indexOf(a)>-1&&!pkBolehTempatkan()){toast('Penempatan hanya diatur Admin atau Wakasek Hubin.');return}
+ var tl=PklInti.sesiForm.tolak(a,k,{lihat:isLihat(),admin:actRole()==='admin',bolehTempatkan:function(){return pkBolehTempatkan()}});
+ if(tl){toast(tl);return}
  if(a==='pkl-tab'){PK.tab=v;render()}
  else if(a==='pkl-new'){var Kj=k==='jurnal'&&!isStaff()?pkBolehJurnal(S.user.id):'';if(Kj){toast(Kj);return}pkFormBuka(k)}
  else if(a==='pkl-edit')pkFormBuka(k,v);
  else if(a==='pkl-cancel'){if(PK.mode==='form')pkDrafHapus();PK.mode='list';PK.f=null;PK.msg='';render()}
  else if(a==='pkl-save')pkSimpan();
  else if(a==='pkl-del'){
-  if(k==='absen'&&actRole()!=='admin'){toast('Hanya admin yang boleh menghapus absen.');return}
   var dk=k;if(typeof uiConfirm==='function')uiConfirm('Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.').then(function(ok){if(ok)pkDel(dk,v).then(render)});else pkDel(dk,v).then(render);
  }
  else if(a==='pkl-uji')pkUjiBuat();
