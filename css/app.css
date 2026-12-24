@@ -624,7 +624,7 @@ header.top,header.top .logo{transition:none}
 .jm-head{display:flex;flex-direction:column;gap:10px}.jm-head .akd-ctx{flex-wrap:wrap}
 
 /* Pemilih lokasi di peta (formulir Tempat PKL) */
-.pk-lok{margin:-4px 0 12px}
+.pk-lok{margin:10px 0 14px}.pk-lok .note{margin-top:8px}
 .pk-peta{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;background:var(--card,#fff);color:inherit}
 .pk-peta-bar{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
 .pk-peta-cari{display:flex;gap:8px;margin:0}

@@ -1,3 +1,6 @@
+## 24 Des 2026 (v76): tampilan tombol lokasi formulir Tempat PKL
+- Tombol "Pakai lokasi saya" dan "Pilih di peta" tidak lagi menimpa kotak Bujur (`css/app.css`).
+
 ## 24 Des 2026 (v75): tahap 3 bagian 3, koordinat cepat dan tempatkan massal ke TypeScript
 - `react/src/features/pkl/tombolForm.ts`. Belum dicoba di HP.
 
