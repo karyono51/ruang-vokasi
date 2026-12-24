@@ -31,12 +31,8 @@ function pkAbsId(sid,tgl,tipe){
 }
 /* Selisih (menit) antara jam server ($createdAt, tersimpan di a.dibuat) dan jam perangkat siswa saat menekan Kirim (ts, epoch ms, tidak bergantung zona waktu).
    Positif: server menerima lebih lambat (offline atau jam HP mundur). Negatif: jam HP lebih maju dari server (tidak bisa disebabkan offline). */
-function pkSelisihMnt(a){
- if(!a||!a.dibuat||!a.ts)return null;
- var sv=Date.parse(a.dibuat);if(isNaN(sv))return null;
- return Math.round((sv-a.ts)/60000);
-}
-function pkFmtMnt(m){m=Math.abs(m);return m>=60?Math.floor(m/60)+' j '+(m%60)+' mnt':m+' mnt'}
+function pkSelisihMnt(a){return PklInti.tanda.selisihMenit(a)}
+function pkFmtMnt(m){return PklInti.tanda.fmtMenit(m)}
 function pkOk(o){return typeof schAkunOk==='function'?schAkunOk({sekolah:o.sekolah||''}):true}
 function pkList(k){return PK.D[k].filter(pkOk)}
 function pkById(k,id){return PK.D[k].filter(function(x){return x.id===id})[0]||null}
@@ -861,19 +857,10 @@ function pkTabAbsenData(){
    absen:pkAbsenData()};
 }
 /* tanda untuk guru: data uji, atau tanggal absen berbeda dengan tanggal diterima server (WIB) */
+/* Jenis peringatan dan kalimatnya ditentukan di react/src/features/pkl/tandaAbsen.ts. */
 function pkTandaAbsen(a){
- if(a.koreksi)return '<div class="note"><span class="pill warn">Koreksi guru</span> '+esc(a.olehNama||'')+'</div>';
- if(a.malam)return '';
- if(a.uji)return '<div class="note"><span class="pill warn">Data uji coba admin</span> tidak dihitung di rekap</div>';
- if(!a.dibuat)return '';
- var s=new Date(Date.parse(a.dibuat)+7*3600000).toISOString().slice(0,10);
- if(s!==a.tanggal)return '<div class="note"><span class="pill warn">Periksa tanggal</span> diterima server '+esc(s)+' (offline atau jam HP tidak sesuai)</div>';
- /* tanggal cocok: periksa selisih menit. Toleransi: maju 5 menit (selisih jam kecil), terlambat 15 menit (unggah selfie di sinyal lemah). */
- var m=pkSelisihMnt(a);
- if(m===null)return '';
- if(m<-5)return '<div class="note"><span class="pill warn">Jam HP maju</span> ±'+pkFmtMnt(m)+' lebih awal dari jam server (jam HP tidak sesuai)</div>';
- if(m>15)return '<div class="note"><span class="pill warn">Terkirim terlambat</span> ±'+pkFmtMnt(m)+' setelah absen ditekan (offline, atau jam HP dimundurkan)</div>';
- return '';
+ var t=PklInti.tanda.peringatan(a);
+ return t?'<div class="note"><span class="pill warn">'+t[0]+'</span> '+esc(t[1])+'</div>':'';
 }
 /* fasilitas uji coba: hanya admin, tanpa selfie, selalu bertanda uji */
 function pkUjiData(){

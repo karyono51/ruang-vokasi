@@ -1,3 +1,7 @@
+## 24 Des 2026 (37): peringatan absen PKL ke TypeScript
+- Penentuan "Koreksi guru", "Data uji coba", "Periksa tanggal", "Jam HP maju", dan "Terkirim terlambat" ada di `react/src/features/pkl/tandaAbsen.ts`. Tampilan, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-tanda.mjs` dan `tandaAbsen.test.ts`. Belum dicoba di HP.
+
 ## 24 Des 2026 (36): data absen dan koordinat PKL ke TypeScript
 - Daftar absen per tanggal, siswa belum absen, data cetak bulanan, dan ringkasan koordinat ada di `react/src/features/pkl/absenTab.ts`. Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-bulanan.mjs` (3.000 keadaan) dan `absenTab.test.ts`. Belum dicoba di HP.
