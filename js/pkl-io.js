@@ -63,13 +63,7 @@ function pkoListSemua(tab){
 }
 /* Teks saringan aktif untuk keterangan di PDF dan Excel */
 function pkoSaringTeks(tab){
- var F=PK.flt[tab]||{},out=[];
- (PK_SARING[tab]||[]).forEach(function(a){
-  var v=F[a];if(!v)return;
-  var l=PK_TETAP[a]?PK_TETAP[a][v]:a==='tempat'?pkTempatNama(v):(a==='guru'||a==='siswa')?((pkUser(v)||{}).nama||v):v;
-  out.push((PK_SL[a]?PK_SL[a][0]:a)+': '+l);
- });
- return out.join('; ');
+ return PklInti.pdfNilai.saringTeks(PK.flt[tab]||{},{atribut:PK_SARING[tab]||[],tetap:PK_TETAP,label:PK_SL,tempatNama:pkTempatNama,user:pkUser});
 }
 
 /* ---------- Tabel per tab: satu sumber untuk Excel (x) dan PDF (p) ----------
@@ -174,10 +168,8 @@ async function pkoImpor(tab,file){
  if(PK.loading||!PK.loaded){toast('Data PKL masih dimuat. Coba lagi sebentar.');return}
  PKO.busy=true;
  try{
-  var wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  if(!wb.SheetNames||!wb.SheetNames.length){toast('Berkas tidak berisi lembar data.');return}
-  var nm=wb.SheetNames.filter(function(n){return pkxHdr(n)===pkxHdr(sp.sheet)})[0]||wb.SheetNames[0];
-  var raw=XLSX.utils.sheet_to_json(wb.Sheets[nm],{defval:'',raw:true});
+  var raw=await PklInti.imporBerkas.bacaLembar(XLSX,file,function(n){return pkxHdr(n)===pkxHdr(sp.sheet)});
+  if(!raw){toast('Berkas tidak berisi lembar data.');return}
   var salah=PklInti.berkas.periksa(raw,sp,PKX_MAKS);
   if(salah){toast(salah);return}
   var rows=pkoBaris(raw,sp),h=sp.parse(rows);

@@ -82,3 +82,6 @@ export * as tombolForm from './tombolForm';
 export * as perangkat from './perangkat';
 export * as cetak from './cetakMingguan';
 export * as daftar from './daftarData';
+export { lembar as lembarBuku } from './bukuKerja';
+export * as pdfNilai from './pdfNilai';
+export * as imporBerkas from './imporBerkas';

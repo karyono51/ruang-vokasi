@@ -42,25 +42,10 @@ async function pkxImpor(file){
  if(PK.loading||!PK.loaded){toast('Data PKL masih dimuat. Coba lagi sebentar.');return}
  PKX.busy=true;
  try{
-  var wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-  if(!wb.SheetNames||!wb.SheetNames.length){toast('Berkas tidak berisi lembar data.');return}
-  var nm=wb.SheetNames.filter(function(n){return /^tempat\s*pkl$/i.test(n)})[0]||wb.SheetNames[0];
-  var raw=XLSX.utils.sheet_to_json(wb.Sheets[nm],{defval:'',raw:true});
-  if(!raw.length){toast('Berkas kosong atau judul kolom tidak terbaca. Pakai tombol Template.');return}
-  if(!Object.keys(raw[0]).some(function(h){var c=PklInti.xls.kolom(h);return c&&c.k==='nama'})){toast('Kolom "Nama dunia kerja" tidak ditemukan. Pakai tombol Template.');return}
-  if(raw.length>PKX_MAKS){toast('Maksimal '+PKX_MAKS+' baris per impor.');return}
-  var h=pkxParse(raw,pkList('tempat'));
-  if(!h.ok.length){
-   var m0='Tidak ada baris yang dapat diimpor.'+(h.same?' '+h.same+' baris sama dengan data yang sudah ada.':'')+(h.contoh&&!h.err.length&&!h.same?' Hanya baris contoh yang ditemukan.':'')+(h.err.length?'\n\n'+pkxGalat(h):'');
-   if(typeof uiInfo==='function')await uiInfo(m0);else toast(m0.split('\n')[0]);
-   return;
-  }
-  var msg='Impor Tempat PKL: '+pkxRingkas(h)+'.'+(h.err.length?'\n\nBaris yang ditolak tidak diimpor:\n'+pkxGalat(h):'')+'\n\nSel kosong tidak menghapus data yang sudah ada.';
-  var go=typeof uiConfirm==='function'?await uiConfirm(msg,{ok:'Terapkan '+h.ok.length}):true;
-  if(!go)return;
-  var r=await pkxTerapkan(h.ok);
-  toast('Impor selesai: '+r.baru+' baru, '+r.ubah+' diperbarui'+(h.same?', '+h.same+' tidak berubah':'')+(h.err.length?', '+h.err.length+' ditolak':'')+(r.tunda?'. '+r.tunda+' tersimpan di perangkat dan dikirim saat online.':''));
-  render();
+  var raw=await PklInti.imporBerkas.bacaLembar(XLSX,file,function(n){return /^tempat\s*pkl$/i.test(n)});
+  if(!raw){toast('Berkas tidak berisi lembar data.');return}
+  await PklInti.imporBerkas.imporTempat(raw,{maks:PKX_MAKS,kolom:PklInti.xls.kolom,urai:function(r){return pkxParse(r,pkList('tempat'))},ringkas:pkxRingkas,galat:pkxGalat,
+   info:typeof uiInfo==='function'?uiInfo:null,tanya:typeof uiConfirm==='function'?uiConfirm:null,toast:toast,terapkan:pkxTerapkan,gambar:function(){render()}});
  }catch(e){
   toast('Gagal membaca berkas: '+String((e&&e.message)||e).slice(0,100));
  }finally{PKX.busy=false}

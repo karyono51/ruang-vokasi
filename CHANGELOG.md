@@ -1,3 +1,7 @@
+## 24 Des 2026 (v78): tahap 5, ekspor dan impor Excel/PDF PKL ke TypeScript
+- `bukuKerja.ts` (Excel lengkap), `pdfNilai.ts` (kop, tanda tangan, Daftar Nilai, keterangan saringan), `imporBerkas.ts` (baca berkas impor). Tabel ekspor, template, aturan impor, dan PDF daftar sudah di TypeScript sebelumnya.
+- Uji pembanding `tools/uji-pkl-tahap5.mjs`. Belum dicoba di HP.
+
 ## 24 Des 2026 (v77): tahap 4, daftar, rekap, dan penerima pesan PKL ke TypeScript
 - `react/src/features/pkl/daftarData.ts`: urutan daftar tiap tab, lingkup guru pembimbing, baris rekap, penerima pesan Beranda. Saringan dan isi Beranda sudah di TypeScript sebelumnya.
 - Uji pembanding `tools/uji-pkl-daftar.mjs`. Belum dicoba di HP.
