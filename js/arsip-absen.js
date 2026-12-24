@@ -156,7 +156,7 @@ function arpMuat(){
 if(typeof viewPkl==='function'){var _arVp=viewPkl;viewPkl=function(){
  var h=_arVp.apply(this,arguments);if(!Cloud.on)return h;
  arpAkun();if(!ARP.st)setTimeout(arpMuat,0);
- var n=ARP.st===3?'<div class="note" role="status">Arsip absen gagal dimuat, riwayat dan rekap bisa belum lengkap ('+esc(ARP.pesan)+') <button type="button" class="btn small" data-arpsegar="1">Coba lagi</button></div>':
+ var n=ARP.st===3?'<div class="note" role="status">'+(navigator.onLine===false||/failed to fetch|networkerror|load failed/i.test(ARP.pesan)?'Sedang tidak tersambung internet. Riwayat dan rekap lama mungkin belum lengkap.':'Arsip absen gagal dimuat, riwayat dan rekap bisa belum lengkap ('+esc(ARP.pesan)+')')+' <button type="button" class="btn small" data-arpsegar="1">Coba lagi</button></div>':
   ARP.st<2?'<div class="note" role="status">Memuat arsip absen dari Drive…</div>':'';
  return n+h;
 }}

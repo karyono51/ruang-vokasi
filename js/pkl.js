@@ -121,7 +121,7 @@ async function pkLoad(){
    await pkFlush();
    var Q=Appwrite.Query,me=S.user.id,jobs=[],staf=isStaff();
    /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap PK_PENUH (dokumen yang dihapus di perangkat lain ikut hilang) */
-   var inc=staf?pkIncBaca():null,incOn=!!(inc&&inc.u===me&&inc.db===CFG.DB&&Date.now()-inc.full<PK_PENUH&&PK.D.tugas&&(PK.D.tugas.length+PK.D.tempat.length>0||(inc.pt===0&&Object.keys(PK.D).some(function(k){return PK.D[k].length>0}))));
+   var inc=staf?pkIncBaca():null,incOn=PklInti.muat.bolehInkremental(inc,me,CFG.DB,Date.now(),PK_PENUH,PK.D);
    /* muat akun bukan staf mengganti salinan bersama dengan data miliknya saja: staf berikutnya di HP ini harus muat penuh */
    if(!staf)try{localStorage.removeItem(PK_INC)}catch(e){}
    jobs=pkRepoKueri(staf,me,incOn?inc.s:null);
@@ -134,21 +134,12 @@ async function pkLoad(){
     if(okCol[PKC[k]]!==true)return;
     /* siswa: absen kelas dimuat oleh absen-selfie.js (hanya hari ini); jangan dikosongkan di sini */
     if(!staf&&(k==='absenkelas'||k==='selfiekelas'))return;
-    var neu;
-    if(incOn&&staf){
-     /* gabung ke salinan di perangkat; dokumen lokal yang belum terkirim tidak ditimpa */
-     neu=PK.D[k].slice();
-     (rows[k]||[]).forEach(function(o){var i=neu.findIndex(function(y){return y.id===o.id});if(i<0)neu.push(o);else if(neu[i].r&&!neu[i].d)neu[i]=o});
-    }else{
-     var keep=PK.D[k].filter(function(x){return !x.r||x.d});neu=(rows[k]||[]).slice();
-     keep.forEach(function(x){var i=neu.findIndex(function(y){return y.id===x.id});if(i<0)neu.push(x);else neu[i]=x});
-    }
-    PK.D[k]=neu;
+    /* aturan gabung ada di react/src/features/pkl/muat.ts */
+    PK.D[k]=PklInti.muat.gabung(PK.D[k],rows[k]||[],incOn&&staf);
    });
    pkPeriksa(rows);
    if(staf&&okCol.pkl===true&&okCol.pkl_tugas===true&&okCol.pkl_catat===true&&okCol.pkl_nilai===true){
-    var ns=incOn?Object.assign({},inc.s):{},nowIso=new Date().toISOString();
-    PK_KOLEKSI.forEach(function(c){ns[c]=mx[c]&&(!ns[c]||mx[c]>ns[c])?mx[c]:(ns[c]||nowIso)});
+    var ns=PklInti.muat.tandaBaru(incOn?inc.s:{},mx,PK_KOLEKSI,new Date().toISOString());
     pkIncTulis({u:me,db:CFG.DB,s:ns,full:incOn?inc.full:Date.now(),pt:PK.D.tugas.length+PK.D.tempat.length});
    }
    pkSaveLocal();
@@ -166,9 +157,7 @@ function pkPut(k,o){
 }
 async function pkDel(k,id){
  if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
- var a=PK.D[k],i=a.findIndex(function(x){return x.id===id});if(i<0)return;
- var o=a[i];a.splice(i,1);pkSaveLocal();
- if(Cloud.on&&o.r){var ok=false;try{ok=await pkRepoHapus(PKC[k],id)}catch(e){toast(e.message)}if(!ok){a.push(o);pkSaveLocal()}}
+ await PklInti.muat.hapus(function(){return PK.D[k]},id,{server:!!Cloud.on,hapusServer:function(){return pkRepoHapus(PKC[k],id)},simpan:pkSaveLocal,pesan:toast});
 }
 
 /* ---------- Orang dan tempat ---------- */

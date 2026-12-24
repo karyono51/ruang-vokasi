@@ -1,3 +1,8 @@
+## 24 Des 2026 (44): muat dan hapus data PKL ke TypeScript
+- `react/src/features/pkl/muat.ts`: syarat muat inkremental, gabung data, tanda waktu, hapus.
+- Perbaikan: hapus yang gagal kini kembali ke daftar terbaru walau data dimuat ulang di tengah jalan.
+- Pesan arsip absen saat offline diperjelas. Versi 56 sudah diuji di HP. Versi 57 belum.
+
 ## 24 Des 2026 (43): antrean kirim PKL ke TypeScript dan perbaikan kirim ganda
 - `react/src/features/pkl/antrean.ts`: kemas/urai dokumen, pemilik antrean, ID absen tetap.
 - Perbaikan: `pkPut` dan `pkFlush` dapat mengirim catatan yang sama bersamaan (absen baru bisa hilang sementara dari HP karena dianggap bentrok). Kini satu pengiriman per catatan; perubahan susulan dikirim sesudahnya.

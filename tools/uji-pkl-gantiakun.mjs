@@ -11,6 +11,7 @@ const c = { Date, JSON, Object, Promise, navigator: {}, S: { user: { id: 'admin'
   pkSaveLocal: () => {}, pkRepoKueri: (s, me, sejak) => ['pkl', 'pkl_tugas', 'pkl_catat', 'pkl_nilai'].map((k) => [k, sejak]),
   pkRepoDaftar: async (col, sejak) => sejak ? [] : col === 'pkl' ? [{ id: 't', jenis: 'tempat', r: 1 }] : staf ? [{ id: 'p', jenis: 'tugas', r: 1 }] : [] };
 vm.createContext(c);
+vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
 vm.runInContext([baris('var PK_PENUH'), baris('function pkIncBaca'), baris('function pkIncTulis'), ambil('async function pkLoad(')].join('\n'), c);
 const muat = async (id, s) => { staf = s; c.S.user = { id }; await c.pkLoad(); return c.PK.D.tugas.length; };
 assert.strictEqual(await muat('admin', true), 1);
