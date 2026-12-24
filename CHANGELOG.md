@@ -1,3 +1,7 @@
+## 24 Des 2026 (46): penyimpanan hasil impor PKL ke TypeScript (versi 59)
+- `react/src/features/pkl/terapkan.ts`: pesan, konfirmasi, penyimpanan per lima baris, dan laporan hasil. Perilaku, data, ID, dan izin tidak berubah.
+- Uji pembanding `tools/uji-pkl-terapkan.mjs` (2.000 keadaan). Belum dicoba di HP.
+
 ## 24 Des 2026 (45): baca berkas impor PKL ke TypeScript (versi 58)
 - `react/src/features/pkl/berkas.ts`: pengenalan judul kolom, pembacaan baris, dan pesan penolakan berkas. Tampilan, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-berkas.mjs` (3.000 keadaan). Belum dicoba di HP.

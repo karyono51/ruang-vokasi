@@ -177,16 +177,14 @@ function pkoTemplate(tab){
 }
 
 /* ---------- Impor ---------- */
-function pkoRingkas(h,sp){return PklInti.ringkasImpor(h,sp.satuan)}
-async function pkoTerapkan(sp,items){
- var baru=0,ubah=0,tunda=0;
- for(var i=0;i<items.length;i+=5){
-  await Promise.all(items.slice(i,i+5).map(function(it){
-   return pkPut(sp.dk,it.o).then(function(ok){return ok},function(){return false}).then(function(ok){if(it.baru)baru++;else ubah++;if(!ok)tunda++});
-  }));
- }
- return {baru:baru,ubah:ubah,tunda:tunda};
-}
+/* Pesan, konfirmasi, dan penyimpanan hasil impor: react/src/features/pkl/terapkan.ts. */
+function pkoIo(){return {
+ simpan:function(dk,o){return pkPut(dk,o)},
+ info:function(m){if(typeof uiInfo==='function')return uiInfo(m);toast(m.split('\n')[0])},
+ tanya:function(m,t){return typeof uiConfirm==='function'?uiConfirm(m,{ok:t}):true},
+ lapor:function(m){toast(m)},
+ gambar:function(){render()}
+}}
 async function pkoImpor(tab,file){
  var sp=pkoSpec(tab);if(!sp||!file)return;
  if(pkoKepsek()||!isStaff()){toast('Hanya Guru atau Admin yang dapat mengimpor data PKL.');return}
@@ -203,17 +201,7 @@ async function pkoImpor(tab,file){
   var salah=PklInti.berkas.periksa(raw,sp,PKX_MAKS);
   if(salah){toast(salah);return}
   var rows=pkoBaris(raw,sp),h=sp.parse(rows);
-  if(!h.ok.length){
-   var m0='Tidak ada baris yang dapat diimpor.'+(h.same?' '+h.same+' baris sama dengan data yang sudah ada.':'')+(h.kosong?' '+h.kosong+' baris tanpa isian dilewati.':'')+(h.contoh&&!h.err.length&&!h.same?' Hanya baris contoh yang ditemukan.':'')+(h.err.length?'\n\n'+pkxGalat(h):'');
-   if(typeof uiInfo==='function')await uiInfo(m0);else toast(m0.split('\n')[0]);
-   return;
-  }
-  var msg='Impor '+sp.judul+' PKL: '+pkoRingkas(h,sp)+'.'+(h.kosong?'\n'+h.kosong+' baris tanpa isian dilewati.':'')+(h.err.length?'\n\nBaris yang ditolak tidak diimpor:\n'+pkxGalat(h):'')+'\n\nSel kosong tidak menghapus data yang sudah ada.';
-  var go=typeof uiConfirm==='function'?await uiConfirm(msg,{ok:'Terapkan '+h.ok.length}):true;
-  if(!go)return;
-  var r=await pkoTerapkan(sp,h.ok);
-  toast('Impor selesai: '+r.baru+' baru, '+r.ubah+' diperbarui'+(h.same?', '+h.same+' tidak berubah':'')+(h.err.length?', '+h.err.length+' ditolak':'')+(r.tunda?'. '+r.tunda+' tersimpan di perangkat dan dikirim saat online.':''));
-  render();
+  await PklInti.lanjutkan(h,sp,pkoIo());
  }catch(e){
   toast('Gagal membaca berkas: '+String((e&&e.message)||e).slice(0,100));
  }finally{PKO.busy=false}

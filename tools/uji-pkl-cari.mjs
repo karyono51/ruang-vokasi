@@ -7,11 +7,11 @@ const teks = (s) => String(s ?? '').trim(), norm = (s) => teks(s).toLowerCase();
 const c = { pkxTeks: teks, pkxNorm: norm, pkoNo: (s) => teks(s).replace(/^0+/, ''), pkoNis: (u) => u.username || '', pkList: () => U, pkGuruAll: () => U };
 vm.createContext(c);
 const io = baca('../js/pkl-io.js');
-const baru = io.split('\n').filter((l) => /^function pko(SiswaCari|TempatCari|GuruCari|Ringkas)\(/.test(l)).join('\n');
+const baru = io.split('\n').filter((l) => /^function pko(SiswaCari|TempatCari|GuruCari)\(/.test(l)).join('\n');
 vm.runInContext([baca('../js/pkl-inti.js'), baru, LAMA].join('\n'), c);
 const sama = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));
 let n = 0;
 for (const nis of ['', '1', '01', '2', '3', '9']) for (const nama of ['', 'ani', 'Budi', 'Cici']) for (const kelas of ['', 'XII', 'IX']) { const r = { nis, nama, kelas }; sama(c.pkoSiswaCari(r, U), c.lamaSiswaCari(r, U)); n++; }
 for (const nama of ['ani', 'budi', 'z']) { sama(c.pkoGuruCari(nama), c.lamaGuruCari(nama)); for (const kota of ['', 'cimahi', 'x']) { sama(c.pkoTempatCari(nama, kota), c.lamaTempatCari(nama, kota)); n++; } }
-for (const b of [0, 2]) for (const u of [0, 1]) for (const s of [0, 3]) for (const e of [0, 2]) { const h = { ok: [...Array(b).fill({ baru: 1 }), ...Array(u).fill({})], same: s, err: Array(e).fill({}) }; sama(c.pkoRingkas(h, { satuan: 'nilai' }), c.lamaRingkas(h, { satuan: 'nilai' })); n++; }
+for (const b of [0, 2]) for (const u of [0, 1]) for (const s of [0, 3]) for (const e of [0, 2]) { const h = { ok: [...Array(b).fill({ baru: 1 }), ...Array(u).fill({})], same: s, err: Array(e).fill({}) }; sama(c.PklInti.ringkasImpor(h, 'nilai'), c.lamaRingkas(h, { satuan: 'nilai' })); n++; }
 console.log('OK', n, 'keadaan pencocokan impor sama');
