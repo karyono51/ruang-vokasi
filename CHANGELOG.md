@@ -1,3 +1,8 @@
+## 25 Des 2026 (v83): tahap 6 bagian 5, isian formulir PKL ke TypeScript
+- `react/src/features/pkl/isiForm.ts`: pilihan yang mengisi isian lain, ketikan (koordinat Maps, nilai akhir), foto jurnal, dan draf. Perilaku, data, ID, dan izin tidak berubah.
+- Komentar yang sudah ada padanannya di TypeScript dan satu baris mati di `js/pkl.js` dibuang agar anggaran JS 900 KB tetap cukup.
+- Uji pembanding `tools/uji-pkl-isiform.mjs` (20000 kasus). Menu React-TS diperbarui. Belum dicoba di HP. PKL belum 100%.
+
 ## 24 Des 2026 (v82): tahap 6 bagian 4, layar absen ke TypeScript
 - `react/src/features/pkl/layarAbsen.ts`: buka layar, pilih jenis, dan urutan kirim absen (penjaga ketukan ganda, cek zona, susun catatan, pesan hasil). Perilaku, data, ID, dan izin tidak berubah.
 - Uji pembanding `tools/uji-pkl-layarabsen.mjs` (6000 kasus). Menu React-TS diperbarui. Belum dicoba di HP. PKL belum 100%.
