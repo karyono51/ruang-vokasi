@@ -1,3 +1,6 @@
+## 25 Des 2026 (v90): tahap 1, formulir PKL ke TypeScript
+- `react/src/features/pkl/app/formulir.ts` (dibangun ke `js/pkl-layar-react.js`). Perilaku, data, ID, dan izin tidak berubah. Menu React-TS diperbarui. Belum dicoba di HP.
+
 ## 25 Des 2026 (v89): menu React-TS dirombak
 - Tab Progres, Riwayat, Acuan. Angka diukur dari sumber (`tools/ukur-migrasi.mjs`), sisa `pkl.js` dibagi 6 tahap, `tools/uji-ukur-migrasi.mjs` menolak progres PKL yang basi. Kode PKL tidak berubah. Belum dicoba di HP.
 

@@ -31,7 +31,7 @@ function Progres() {
     {lanjut && <Kartu judul={'Berikutnya: ' + lanjut.nama} nada="warn">
       <div className="note">Isinya {kb(TAHAP_PKL[lanjut.kunci])} JavaScript. Cek di HP sesudahnya: {lanjut.uji}</div>
     </Kartu>}
-    <Kartu judul="Peta jalan sisa PKL">
+    <Kartu judul="Acuan target: sisa PKL">
       {RENCANA.map((r, i) => <div key={r.kunci} style={baris}>
         <span>{i + 1}. {r.nama}</span>
         <span style={{ whiteSpace: 'nowrap' }}><Pill nada={TAHAP_PKL[r.kunci] ? 'plain' : 'ok'}>{TAHAP_PKL[r.kunci] ? kb(TAHAP_PKL[r.kunci]) : '✓ Selesai'}</Pill></span>

@@ -159,15 +159,6 @@ var PK_NEGERI=[['dalam','Dalam negeri'],['luar','Luar negeri']];
 var PK_STATUS=[['aktif','Aktif','Dihitung dalam kuota tempat'],['selesai','Selesai','Tidak dihitung dalam kuota'],['dibatalkan','Dibatalkan','Tidak dihitung dalam kuota dan rekap']];
 var PK_VERIF=[['','Belum diketahui'],['instruktur','Instruktur'],['guru','Guru pembimbing'],['keduanya','Instruktur dan guru']];
 var PK_MODE=[['luring','Kunjungan langsung','Datang ke tempat PKL'],['daring','Daring (telepon/video)','Tanpa datang ke tempat PKL']];
-/* ---------- Form generik ---------- */
-function pkSchema(k){
- return PklInti.skemaFormulir(k,{tp:pkTP(),optSiswa:pkOptSiswa,optTempat:pkOptTempat,optGuru:pkOptGuru,optKoreksi:pkOptKoreksi,optUntuk:function(){return pkbOptUntuk()},
-  koreksi:PK_KOREKSI,negeri:PK_NEGERI,hari:PK_HARI,status:PK_STATUS,mode:PK_MODE,verif:PK_VERIF});
-}
-function pkKolom(fl,val,f){
- if(fl.t==='foto'){var v=val==null?'':val;return {t:'html',k:fl.k,html:PklInti.isiForm.foto(fl.l,v,pkFotoWajib('jurnal'),v?pkFotoSrc({id:(f&&f.id)||'',foto:v}):'',svg(ICO.camera||'',18),esc)}}
- return PklInti.susunKolom({norm:pkNorm,datar:pkFlat,opsi:pkO},fl,val,f||{});
-}
 
 /* ---------- Saringan (select) per tab ----------
    Tiap tab daftar punya baris saringan dari satu tabel (PK_SARING). Pilihannya diambil dari data tab itu sendiri, dengan jumlah data di keterangannya,
@@ -184,24 +175,7 @@ function pkSaring(tab,recs,get){
  (PK.sar=PK.sar||{})[tab]=item;
  return {list:out,aktif:aktif,bar:item.length?'<details class="pk-sar" data-pksar="'+tab+'"'+((PK.sarBuka||{})[tab]?' open':'')+'><summary>Saring'+(aktif?'<span class="pk-sar-n">'+aktif+' aktif</span>':'')+'</summary>'+pkReact('saring','pk-saring-'+tab,{tab:tab,item:item})+'</details>'+(aktif?'<div class="note">Menampilkan '+out.length+' dari '+recs.length+' '+sat+'. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="'+tab+'">Setel ulang saringan</button></div>':''):''};
 }
-function pkDefault(k){
- var u=PK.pesanUntuk;if(k==='info')PK.pesanUntuk='';
- return PklInti.nilaiAwal(k,{hariIni:pkToday(),guruSendiri:pkHanyaBimbingan()?S.user.id:'',tanggalDipilih:PK.ft,pesanUntuk:u});
-}
-var PK_JUDUL={koreksi:'Koreksi absen',tempat:'Tempat PKL',tugas:'Penempatan siswa',jurnal:'Jurnal kegiatan',jurnalcat:'Catatan jurnal',kunjungan:'Monitoring PKL',nilai:'Nilai PKL',info:'Pesan ke siswa'};
-/* Tombol Simpan/Batal ada di atas formulir (tidak perlu menggulir), disusul pesan galat tepat di bawahnya. */
-function pkTombolData(aksi,label){return {aksi:aksi,label:label,sibuk:!!PK.simpan,pesan:PK.msg||''}}
-function pkAksiAtas(aksi,label){return pkReact('tombol','pk-tombol',function(){return pkTombolData(aksi,label)})}
-function pkFormView(){
- var k=PK.fk,sk=k==='jurnalcat'?'jurnalcat':k,F=pkSchema(sk),f=PK.f||{};
- var h=PklInti.kepalaFormulir(k,f,PK_JUDUL,function(){return pkHanyaBimbingan()&&!(k==='nilai'?Object.keys(pkSidSaya()).length:pkTempatSaya().length)},esc);
- var kolom=PklInti.tombolForm.susunIsian(k,F,function(fl){return pkKolom(fl,f[fl.k],f)},function(){return pkLokData()},function(){return pkSuratData(f)});
- PK.formulir=kolom;
- h+=pkReact('formulir','pk-formulir',{id:k+':'+(f.id||'')+':'+(PK.fno||0),kolom:kolom});
- if(k==='nilai')h+='<div class="note" id="pk-na">'+pkNilaiTeks(f)+'</div>';
- return h+pkAksiAtas('pkl-save',k==='info'?'Kirim':'Simpan')+'</div>';
-}
-function pkNilaiTeks(f){return PklInti.isiForm.nilaiTeks(pkNilaiAkhir(f),pkPredikat)}
+/* Formulir PKL: react/src/features/pkl/app/formulir.ts. */
 
 /* ---------- Tampilan siswa ---------- */
 function pkPill(c,t){return '<span class="pill '+c+'">'+esc(t)+'</span>'}
@@ -526,24 +500,7 @@ function viewPkl(){
  if(PK.mode==='absen'&&!isStaff())return h+pkAbsenView();
  return h+pkDrafKartu()+(isStaff()?pkStaffView():pkSiswaView());
 }
-function pkFormBuka(k,id){PklInti.sesiForm.buka(pkSesi(),k,id)}
 /* Pemeriksaan dan penyiapan data: react/src/features/pkl/siapSimpan.ts. */
-function pkEnvSimpan(){
- var me=S.user;
- return {me:me,uid:uid,hariIni:pkToday,peran:actRole,staf:isStaff,hanyaBimbingan:pkHanyaBimbingan,
-  skema:pkSchema,fotoWajib:function(){return pkFotoWajib('jurnal')},bolehJurnal:function(t){return pkBolehJurnal(me.id,t)},
-  bolehTempatkan:pkBolehTempatkan,sidSaya:pkSidSaya,daftar:pkList,cari:pkById,user:pkUser,tugasSiswa:pkTugasSiswa,
-  bolehKoreksi:function(sid){return pkOptKoreksi().some(function(x){return x&&x.v===sid})||!!pkTugasSiswa(sid)},
-  nama:pkNm,kelas:pkKl,lokTempel:pkLokTempel,lokPendek:pkLokPendek}
-}
-function pkSesi(){
- return {pk:function(){return PK},render:function(){render()},toast:function(m){toast(m)},saya:function(){return S.user&&S.user.id},cari:function(k,i){return pkById(k,i)},awal:function(k){return pkDefault(k)},
-  siapkan:function(){return PklInti.siapkanSimpan(PK.fk,PK.f||{},pkEnvSimpan())},info:function(x){return pkbKirim(x)},bukaTautan:function(t){return pkLokBuka(t)},
-  taruh:function(k,o){return pkPut(k,o)},drafHapus:function(){pkDrafHapus()},kunciDraf:typeof PK_DRAF==='string'?PK_DRAF:''};
-}
-function pkSimpan(){
- return PklInti.sesiForm.simpan(pkSesi());
-}
 function pkCekToggle(sid,key,val){
  var c=pkCekOf(sid)||{id:'cek_'+sid,sid:sid,items:{}};c.items=c.items||{};c.items[key]=!!val;
  var u=pkUser(sid);c.nama=u?u.nama:c.nama||'';pkPut('cek',c);

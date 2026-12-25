@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '25 Desember 2026';
-export const VERSI = 89;
+export const VERSI = 90;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -10,12 +10,13 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
   { kunci: 'data', nama: 'Data, orang, dan rekap', uji: 'Muat ulang, mode offline, lalu cocokkan angka rekap.' },
   { kunci: 'cetak', nama: 'PDF dan Excel', uji: 'PDF Daftar Nilai, PDF Jurnal, dan ekspor Excel.' },
   { kunci: 'layar', nama: 'Data layar siswa dan staf', uji: 'Buka semua tab sebagai guru dan siswa.' },
-  { kunci: 'menu', nama: 'Menu, akses, dan penutup', uji: 'Menu per peran, tombol Kembali, peta, lalu pkl.js dihapus.' },
+  { kunci: 'menu', nama: 'Tombol, menu, dan penutup', uji: 'Menu per peran, tombol Kembali, peta, lalu pkl.js dihapus.' },
 ];
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 89: menu React-TS dirombak; angka kini diukur otomatis dari sumber dan sisa PKL dibagi per tahap. Kode PKL tidak berubah. Belum dicoba di HP.',
+  'Versi 90: tahap 1, tampilan serta buka dan simpan formulir PKL ke TypeScript. Penangan ketukan dipindah di tahap penutup. Belum dicoba di HP.',
+  'Versi 89: menu React-TS dirombak; angka kini diukur otomatis dari sumber dan sisa PKL dibagi per tahap. Kode PKL tidak berubah. Sudah diuji di HP.',
   'Versi 88b: surat perjanjian yang baru diunggah bisa dibuka sebelum disimpan. Sudah diuji di HP dan aman.',
   'Versi 88: pengaturan, koordinat, surat perjanjian, aturan absen, dan draf PKL dipindah dari pkl.js ke TypeScript. PKL belum 100%. Sudah diuji di HP; satu kendala surat perjanjian diperbaiki di 88b.',
   'Versi 87: ekspor dan impor Excel PKL ke TypeScript, tombol formulir pesan menjadi Kirim; 6 dari 7 berkas lama sudah dihapus. Tersisa pkl.js. Sudah diuji di HP dan aman.',

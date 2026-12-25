@@ -1,11 +1,13 @@
 /* Pembanding tahap 6 bagian 5 (isian formulir, ketikan, pilihan, foto jurnal, draf) lawan salinan beku JS lama. */
 import { pklSemua } from './_ts-pkl.mjs';
+import { layar } from './_layar.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-isiform-lama.js'), src = pklSemua();
 const potong = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert(i >= 0 && j > i, a); return src.slice(i, j); };
-const baru = potong('function pkKolom(', '/* ---------- Saringan')
-  + potong('function pkNilaiTeks(', '/* ---------- Pengaturan PKL') + potong('function pkDrafData(){', 'function pkDrafKartu(){')
+const fungsi = (n) => layar().match(new RegExp('^function ' + n + '\\([\\s\\S]*?^}', 'm'))[0] + '\n';
+const baru = fungsi('pkKolom') + fungsi('pkNilaiTeks')
+  + potong('function pkDrafData(){', 'function pkDrafKartu(){')
   + potong('function pkDrafLanjut(){', 'function pkAbsenBuka(){') + potong("document.addEventListener('input'", "document.addEventListener('toggle'")
   + potong("document.addEventListener('change'", '/* ---- Menu, tab');
 let biji = 5;

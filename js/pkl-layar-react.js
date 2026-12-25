@@ -548,7 +548,7 @@
   function pkTabBeranda() {
     return pkReact("beranda", "pk-r-beranda", pkbStafData) + (typeof pkMingguKartu === "function" ? pkMingguKartu() : "");
   }
-  function pkbOptUntuk() {
+  function pkbOptUntuk$1() {
     return PklInti.daftar.opsiPenerima(pkbBimbingan(), { opsi: pkO, grup: pkG, nama: pkNm, namaTempat: pkTempatNama });
   }
   function pkbPenerima(untuk) {
@@ -557,7 +557,7 @@
   function pkbUntukTeks(untuk, R) {
     return PklInti.daftar.untukTeks(untuk, R, pkNm, pkTempatNama);
   }
-  function pkbKirim(o) {
+  function pkbKirim$1(o) {
     if (!isStaff() || isLihat()) {
       PK.msg = "Hanya guru, Wakasek Hubin, atau admin yang dapat mengirim pesan.";
       return render();
@@ -639,8 +639,8 @@
     pkbBaca,
     pkbBimbingan,
     pkbHapusGrup,
-    pkbKirim,
-    pkbOptUntuk,
+    pkbKirim: pkbKirim$1,
+    pkbOptUntuk: pkbOptUntuk$1,
     pkbPenerima,
     pkbPesanSaya,
     pkbSiswaData,
@@ -1150,7 +1150,7 @@
   function pkSet() {
     return PklInti.petaSetelan.setelan(pkList("setelan")[0] || {}, PK_SET0.foto);
   }
-  function pkFotoWajib(k) {
+  function pkFotoWajib$1(k) {
     return !!pkSet().foto[k];
   }
   function pkSetSimpan(p) {
@@ -1178,7 +1178,7 @@
     cssSri: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
     jsSri: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
   };
-  function pkLokData() {
+  function pkLokData$1() {
     return { t: "lok", k: "_lok", ket: PK.lokMsg || "Atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang." };
   }
   function pkEnvLok() {
@@ -1201,13 +1201,13 @@
   function pkLokGps() {
     PklInti.tombolForm.lokGps(pkEnvLok());
   }
-  function pkLokTempel(v) {
+  function pkLokTempel$1(v) {
     return PklInti.lokTempel(v);
   }
-  function pkLokPendek(v) {
+  function pkLokPendek$1(v) {
     return /https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(v || ""));
   }
-  function pkLokBuka(v) {
+  function pkLokBuka$1(v) {
     if (typeof Cloud === "undefined" || !Cloud.on || typeof ldCall !== "function") return Promise.reject(new Error("Tautan pendek butuh koneksi ke server. Salin angka koordinatnya."));
     return pkRepoDrive({ action: "peta", url: String(v).trim() }).then(function(r) {
       return [r.lat, r.lng];
@@ -1233,10 +1233,10 @@
         return pkById("tempat", id);
       },
       hitung: function(o, v) {
-        return PklInti.lain2.koordinat(o, v, pkLokTempel, pkLokPendek);
+        return PklInti.lain2.koordinat(o, v, pkLokTempel$1, pkLokPendek$1);
       },
       bukaTautan: function(v) {
-        return pkLokBuka(v);
+        return pkLokBuka$1(v);
       },
       ulang: function() {
         return pkKoordSimpan(id);
@@ -1252,7 +1252,7 @@
   function pkPeta() {
     PklInti.petaPilih.pilih({ f: PK.f, muat: pkLeaflet, pakai: pkLokIsi });
   }
-  function pkSuratData(f) {
+  function pkSuratData$1(f) {
     return { t: "surat", k: "_surat", ada: !!f.pksFile, hal: Number(f.pksHal) || 0, boleh: !isLihat() };
   }
   let suratBaru = null;
@@ -1353,7 +1353,7 @@
       label: PK_TIPE
     });
   }
-  function pkBolehJurnal(sid, tgl) {
+  function pkBolehJurnal$1(sid, tgl) {
     return PklInti.bolehJurnal({
       tugas: pkTugasSiswa(sid),
       hariIni: pkToday(),
@@ -1376,19 +1376,19 @@
       return !K[k];
     });
   }
-  const PK_DRAF = "tbsm-pkl-draf", PK_DRAFNAMA = { jurnal: "Jurnal kegiatan", jurnalcat: "Catatan jurnal", tempat: "Tempat PKL", tugas: "Penempatan", kunjungan: "Kunjungan", nilai: "Nilai" };
+  const PK_DRAF$1 = "tbsm-pkl-draf", PK_DRAFNAMA = { jurnal: "Jurnal kegiatan", jurnalcat: "Catatan jurnal", tempat: "Tempat PKL", tugas: "Penempatan", kunjungan: "Kunjungan", nilai: "Nilai" };
   function pkDrafBaca() {
     try {
-      return PklInti.lain2.drafSah(localStorage.getItem(PK_DRAF), S.user ? S.user.id : void 0);
+      return PklInti.lain2.drafSah(localStorage.getItem(PK_DRAF$1), S.user ? S.user.id : void 0);
     } catch {
       return null;
     }
   }
-  function pkDrafHapus() {
+  function pkDrafHapus$1() {
     clearTimeout(PK.drafT);
     PK.drafKotor = 0;
     try {
-      localStorage.removeItem(PK_DRAF);
+      localStorage.removeItem(PK_DRAF$1);
     } catch {
     }
   }
@@ -1431,7 +1431,7 @@
       jam: pkJam(),
       f,
       tempat: tp,
-      wajib: pkFotoWajib(f.tipe),
+      wajib: pkFotoWajib$1(f.tipe),
       tolak: pkSet().tolak,
       berkoordinat: pkTempatBerkoordinat(tp),
       gps: PK.gps,
@@ -1468,7 +1468,7 @@
       tempat: function(id) {
         return pkById("tempat", id);
       },
-      wajib: pkFotoWajib,
+      wajib: pkFotoWajib$1,
       tolak: function() {
         return pkSet().tolak;
       },
@@ -1503,7 +1503,7 @@
   }
   const modAlat = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
     __proto__: null,
-    PK_DRAF,
+    PK_DRAF: PK_DRAF$1,
     PK_DRAFNAMA,
     PK_LEAF,
     PK_SET0,
@@ -1514,29 +1514,29 @@
     pkAbsenTerbuka,
     pkAbsenView,
     pkAlatGps,
-    pkBolehJurnal,
+    pkBolehJurnal: pkBolehJurnal$1,
     pkBukaPdf,
     pkCompress,
     pkDrafBaca,
     pkDrafData,
-    pkDrafHapus,
+    pkDrafHapus: pkDrafHapus$1,
     pkDrafKartu,
     pkDrafLanjut,
     pkDrafSimpan,
     pkDrafTunda,
     pkEnvLok,
-    pkFotoWajib,
+    pkFotoWajib: pkFotoWajib$1,
     pkGps,
     pkGpsSegar,
     pkKoordSimpan,
     pkLeaflet,
-    pkLokBuka,
-    pkLokData,
+    pkLokBuka: pkLokBuka$1,
+    pkLokData: pkLokData$1,
     pkLokGalat,
     pkLokGps,
     pkLokIsi,
-    pkLokPendek,
-    pkLokTempel,
+    pkLokPendek: pkLokPendek$1,
+    pkLokTempel: pkLokTempel$1,
     pkMasaPkl,
     pkMasukMalam,
     pkPeta,
@@ -1545,12 +1545,164 @@
     pkSetSimpan,
     pkSetelanData,
     pkSuratBuka,
-    pkSuratData,
+    pkSuratData: pkSuratData$1,
     pkSuratUnggah,
     pkTabSetelan,
     pkTempatBerkoordinat
   }, Symbol.toStringTag, { value: "Module" }));
-  Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda, modIo, modAlat);
+  function pkSchema(k) {
+    return PklInti.skemaFormulir(k, {
+      tp: pkTP(),
+      optSiswa: pkOptSiswa,
+      optTempat: pkOptTempat,
+      optGuru: pkOptGuru,
+      optKoreksi: pkOptKoreksi,
+      optUntuk: function() {
+        return pkbOptUntuk();
+      },
+      koreksi: PK_KOREKSI,
+      negeri: PK_NEGERI,
+      hari: PK_HARI,
+      status: PK_STATUS,
+      mode: PK_MODE,
+      verif: PK_VERIF
+    });
+  }
+  function pkKolom(fl, val, f) {
+    if (fl.t === "foto") {
+      const v = val == null ? "" : val;
+      return { t: "html", k: fl.k, html: PklInti.isiForm.foto(fl.l, v, pkFotoWajib("jurnal"), v ? pkFotoSrc({ id: f && f.id || "", foto: v }) : "", svg(ICO.camera || "", 18), esc) };
+    }
+    return PklInti.susunKolom({ norm: pkNorm, datar: pkFlat, opsi: pkO }, fl, val, f || {});
+  }
+  function pkDefault(k) {
+    const u = PK.pesanUntuk;
+    if (k === "info") PK.pesanUntuk = "";
+    return PklInti.nilaiAwal(k, { hariIni: pkToday(), guruSendiri: pkHanyaBimbingan() ? S.user.id : "", tanggalDipilih: PK.ft, pesanUntuk: u });
+  }
+  const PK_JUDUL = { koreksi: "Koreksi absen", tempat: "Tempat PKL", tugas: "Penempatan siswa", jurnal: "Jurnal kegiatan", jurnalcat: "Catatan jurnal", kunjungan: "Monitoring PKL", nilai: "Nilai PKL", info: "Pesan ke siswa" };
+  function pkTombolData(aksi, label) {
+    return { aksi, label, sibuk: !!PK.simpan, pesan: PK.msg || "" };
+  }
+  function pkAksiAtas(aksi, label) {
+    return pkReact("tombol", "pk-tombol", function() {
+      return pkTombolData(aksi, label);
+    });
+  }
+  function pkNilaiTeks(f) {
+    return PklInti.isiForm.nilaiTeks(pkNilaiAkhir(f), pkPredikat);
+  }
+  function pkFormView() {
+    const k = PK.fk, F = pkSchema(k), f = PK.f || {};
+    let h = PklInti.kepalaFormulir(k, f, PK_JUDUL, function() {
+      return pkHanyaBimbingan() && !(k === "nilai" ? Object.keys(pkSidSaya()).length : pkTempatSaya().length);
+    }, esc);
+    const kolom = PklInti.tombolForm.susunIsian(k, F, function(fl) {
+      const x = fl;
+      return pkKolom(x, f[x.k], f);
+    }, function() {
+      return pkLokData();
+    }, function() {
+      return pkSuratData(f);
+    });
+    PK.formulir = kolom;
+    h += pkReact("formulir", "pk-formulir", { id: k + ":" + (f.id || "") + ":" + (PK.fno || 0), kolom });
+    if (k === "nilai") h += '<div class="note" id="pk-na">' + pkNilaiTeks(f) + "</div>";
+    return h + pkAksiAtas("pkl-save", k === "info" ? "Kirim" : "Simpan") + "</div>";
+  }
+  function pkEnvSimpan() {
+    const me = S.user;
+    return {
+      me,
+      uid,
+      hariIni: pkToday,
+      peran: actRole,
+      staf: isStaff,
+      hanyaBimbingan: pkHanyaBimbingan,
+      skema: pkSchema,
+      fotoWajib: function() {
+        return pkFotoWajib("jurnal");
+      },
+      bolehJurnal: function(t) {
+        return pkBolehJurnal(me.id, t);
+      },
+      bolehTempatkan: pkBolehTempatkan,
+      sidSaya: pkSidSaya,
+      daftar: pkList,
+      cari: pkById,
+      user: pkUser,
+      tugasSiswa: pkTugasSiswa,
+      bolehKoreksi: function(sid) {
+        return pkOptKoreksi().some(function(x) {
+          return x && x.v === sid;
+        }) || !!pkTugasSiswa(sid);
+      },
+      nama: pkNm,
+      kelas: pkKl,
+      lokTempel: pkLokTempel,
+      lokPendek: pkLokPendek
+    };
+  }
+  function pkSesi$1() {
+    return {
+      pk: function() {
+        return PK;
+      },
+      render: function() {
+        render();
+      },
+      toast: function(m) {
+        toast(m);
+      },
+      saya: function() {
+        return S.user && S.user.id;
+      },
+      cari: function(k, i) {
+        return pkById(k, i);
+      },
+      awal: function(k) {
+        return pkDefault(k);
+      },
+      siapkan: function() {
+        return PklInti.siapkanSimpan(PK.fk, PK.f || {}, pkEnvSimpan());
+      },
+      info: function(x) {
+        return pkbKirim(x);
+      },
+      bukaTautan: function(t) {
+        return pkLokBuka(t);
+      },
+      taruh: function(k, o) {
+        return pkPut(k, o);
+      },
+      drafHapus: function() {
+        pkDrafHapus();
+      },
+      kunciDraf: typeof PK_DRAF === "string" ? PK_DRAF : ""
+    };
+  }
+  function pkFormBuka$1(k, id) {
+    PklInti.sesiForm.buka(pkSesi$1(), k, id);
+  }
+  function pkSimpan() {
+    return PklInti.sesiForm.simpan(pkSesi$1());
+  }
+  const formulir = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    __proto__: null,
+    PK_JUDUL,
+    pkAksiAtas,
+    pkDefault,
+    pkEnvSimpan,
+    pkFormBuka: pkFormBuka$1,
+    pkFormView,
+    pkKolom,
+    pkNilaiTeks,
+    pkSchema,
+    pkSesi: pkSesi$1,
+    pkSimpan,
+    pkTombolData
+  }, Symbol.toStringTag, { value: "Module" }));
+  Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda, modIo, modAlat, formulir);
   if (typeof document !== "undefined") {
     pasangExcelTempat();
     pasangMingguan();
