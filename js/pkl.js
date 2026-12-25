@@ -272,62 +272,6 @@ function pkTabRekapData(){
   catatan:K.catatan,
   tombol:pkTombolEkspor('rekap'),saring:pkKotakSaring('rekap',Z,R0.length),bulanan:pkBulananData(),daftar:pkRekapData()};
 }
-function pkXls(){
- if(typeof XLSX==='undefined'){toast('Pustaka Excel belum termuat.');return}
- var wb=XLSX.utils.book_new();
- PklInti.lembarBuku({saya:pkListSaya,rekap:pkRekapBaris,guru:pkUser,nama:pkNm,kelas:pkKl,tempatNama:pkTempatNama,kunjunganAkhir:pkKunjunganAkhir,statusPks:pkPksStatus,
-  nis:function(sid){return pkNisSiswa(pkUser(sid))},tipe:PK_TIPE,selisih:pkSelisihMnt,cek:PK_CEK,cekOf:pkCekOf,tp:pkTP(),nilaiAkhir:pkNilaiAkhir,predikat:pkPredikat})
-  .forEach(function(l){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l[1].length?l[1]:[{Keterangan:'Belum ada data'}]),l[0])});
- XLSX.writeFile(wb,'pkl-'+(typeof schKode==='function'&&schKode()||'semua').toLowerCase()+'-'+pkToday()+'.xlsx');
-}
-
-
-/* ---------- PDF: Daftar Nilai PKL (Lampiran 5) dan Jurnal PKL (Lampiran 2) ---------- */
-function pkTgl(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
-/* tanggal ringkas untuk daftar: 11 Jan 2027 (bukan 2027-01-11) */
-function pkTglRingkas(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}
-function pkPeriodeTeks(g){return pkTglRingkas(g.mulai)+' s.d. '+pkTglRingkas(g.selesai)}
-/* penempatan sedang berjalan: hari ini di antara mulai dan selesai (tanggal kosong = tidak membatasi) */
-function pkSedangJalan(g,t){return !((g.mulai&&g.mulai>t)||(g.selesai&&g.selesai<t))}
-function pkTglHari(s){if(!s)return '-';var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
-function pkPdfSiap(){
- if(typeof needP==='function')return needP();
- if(window.jspdf&&window.jspdf.jsPDF)return true;toast('Pustaka PDF belum termuat.');return false;
-}
-var PK_TH={fillColor:[11,107,58],textColor:255,fontStyle:'bold'};
-function pkAscii(x){return PklInti.pdfNilai.ascii(x)}
-function pkKop(doc,judul){PklInti.pdfNilai.kop(doc,judul,typeof schEf==='function'?schEf():{nama:'',alamat:'',program:''})}
-function pkTtd(doc,y,kiri,kanan){PklInti.pdfNilai.ttd(doc,y,kiri,kanan,typeof schEf==='function'?schEf().kota:'Bandung')}
-function pkPdfFoot(doc){PklInti.pdfNilai.kaki(doc,typeof schNama==='function'?schNama():'Praktik TBSM')}
-function pkPdfIdent(doc,rows,y){return PklInti.pdfNilai.identitas(doc,rows,y)}
-function pkIdentSiswa(sid){
- var u=pkUser(sid)||{},tg=pkTugasSiswa(sid),tp=tg&&pkById('tempat',tg.tempatId),gu=tg&&tg.guruId&&pkUser(tg.guruId),sc=typeof schEf==='function'?schEf():{};
- var nis='';try{nis=typeof akNis==='function'?akNis(u):''}catch(e){}
- return {u:u,tg:tg,tp:tp,guru:gu?gu.nama:(tg&&tg.guruNama)||'',instr:(tg&&tg.instruktur)||(tp&&tp.instruktur)||'',
-  rows:[['Nama peserta didik',u.nama||'-'],['NISN/NIS',nis||'-'],['Kelas',u.kelas||'-'],['Semester',pkSemesterTeks(u.sekolah||(typeof schKode==='function'?schKode():''))],['Program keahlian',sc.program||'-'],['Tempat PKL',tp?tp.nama:'-'],
-   ['Tanggal PKL','Mulai: '+pkTgl(tg&&tg.mulai)+'   Selesai: '+pkTgl(tg&&tg.selesai)],['Nama instruktur',(tg&&tg.instruktur)||(tp&&tp.instruktur)||'-'],['Nama pembimbing',gu?gu.nama:((tg&&tg.guruNama)||'-')]]};
-}
-function pkPdfNilaiHal(doc,sid){
- var n=pkList('nilai').filter(function(x){return x.sid===sid})[0],I=pkIdentSiswa(sid);
- PklInti.pdfNilai.halamanNilai(doc,{nilai:n,rows:I.rows,guru:I.guru,instr:I.instr,tp:pkTP(),akhir:pkNilaiAkhir(n),hadir:pkRekap(sid)},{kop:pkKop,ttd:pkTtd,kepala:PK_TH,predikat:pkPredikat});
-}
-function pkPdfNilai(sids){
- if(!pkPdfSiap())return;
- var L=sids.filter(function(sid){return pkList('nilai').some(function(x){return x.sid===sid})});
- if(!L.length){toast('Belum ada nilai PKL untuk dicetak.');return}
- var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
- L.forEach(function(sid,i){if(i)doc.addPage();pkPdfNilaiHal(doc,sid)});
- pkPdfFoot(doc);
- var u=pkUser(L[0]);doc.save('Nilai-PKL-'+(L.length>1?'semua':pkSlug((u&&u.nama)||'siswa',30))+'.pdf');
-}
-function pkJurnalSiswa(sid){return pkList('jurnal').filter(function(x){return x.sid===sid}).sort(function(a,b){return String(a.tanggal).localeCompare(String(b.tanggal))})}
-function pkJurnalEnv(){
- return {jurnal:pkJurnalSiswa,identitas:pkIdentSiswa,kop:pkKop,identPdf:pkPdfIdent,gayaKepala:PK_TH,ascii:pkAscii,hariTgl:pkTglHari,ttd:pkTtd,
-  siap:pkPdfSiap,toast:toast,doc:function(){return new window.jspdf.jsPDF({unit:'mm',format:'a4'})},kaki:pkPdfFoot,slug:pkSlug};
-}
-function pkPdfJurnalHal(doc,sid){PklInti.cetak.halJurnal(pkJurnalEnv(),doc,sid)}
-function pkPdfJurnal(sid){PklInti.cetak.pdfJurnal(pkJurnalEnv(),sid)}
-
 /* ---------- Tampilan utama ---------- */
 var PK_CSS=document.createElement('style');
 PK_CSS.textContent='.pk-judul{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}.pk-judul .akd-ctx{flex-wrap:wrap}'+

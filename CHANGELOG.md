@@ -1,3 +1,6 @@
+## 25 Des 2026 (v93): tahap 4, PDF dan Excel ke TypeScript
+- `react/src/features/pkl/app/cetakPkl.ts`. Perilaku, data, ID, dan izin tidak berubah. Belum dicoba di HP.
+
 ## 25 Des 2026 (v92): tahap 3, data, orang, dan rekap ke TypeScript
 - `react/src/features/pkl/app/dataOrang.ts`. Perilaku, data, ID, dan izin tidak berubah. Belum dicoba di HP.
 - Perbaikan deploy v91 merah: `js/migrasi-react.js` di zip tertinggal dari sumbernya.

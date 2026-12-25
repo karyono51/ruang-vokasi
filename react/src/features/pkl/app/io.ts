@@ -1,3 +1,4 @@
+import { pkTgl, pkTglHari } from './cetakPkl';
 import { pkToday, pkSelisihMnt, pkList, pkById, pkPut, pkSiswaAll, pkNisSiswa, pkBandingNis, pkRosterSiswa, pkGuruAll, pkUser, pkTugasSiswa, pkNm, pkKl, pkTempatNama, pkPksStatus, pkKunjunganAkhir, pkHariTempat, pkMasukKerja, pkRekap, pkNilaiAkhir, pkPredikat, pkUrutNama, pkAktifTugas, pkTerisi } from './dataOrang';
 import { pkpCetak } from './cetakDaftar';
 import { PKX, PKX_MAKS, PKX_TEKS, pkxHdr, pkxNorm, pkxTeks, pkxTgl } from './excelTempat';

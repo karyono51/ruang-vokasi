@@ -1,3 +1,4 @@
+import { pkSedangJalan } from './cetakPkl';
 /* Data, orang dan tempat, rekap kehadiran, dan pilihan PKL. Dipindah apa adanya dari js/pkl.js (tahap 3). */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PKC, PK_KOLEKSI, pkRepoAmbil, pkRepoBaru, pkRepoDaftar, pkRepoDrive, pkRepoHapus, pkRepoKueri, pkRepoTimpa, pkRepoUbah, pkUploadFoto } from './repo';
@@ -15,7 +16,6 @@ declare const bpNorm: Dok;
 declare const bpFlat: Dok;
 declare const pkCatatBimbingan: Dok;
 declare const pkTempatSaya: Dok;
-declare const pkSedangJalan: Dok;
 
 export function pkToday(): Dok{return ymd(Date.now())}
 export function pkJam(ts?: Dok): Dok{return PklInti.bagian3.jam(ts)}

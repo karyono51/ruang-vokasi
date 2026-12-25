@@ -1,3 +1,4 @@
+import { pkTglRingkas } from './cetakPkl';
 import { pkToday, pkList, pkById, pkPut, pkDel, pkContohTersembunyi, pkTugasSiswa, pkNm, pkKl, pkTempatNama, pkKunjunganAkhir, pkHariSejak, pkHariTempat, pkMasukKerja, pkO, pkG } from './dataOrang';
 /* pkl-beranda.js: Beranda PKL, pusat komunikasi guru pembimbing dan siswa. Tampilan digambar React-TS (react/src/features/pkl/Beranda.tsx);
    berkas ini hanya menyiapkan DATA dan mengurus pesan. Tanpa koleksi baru dan tanpa perubahan fungsi server.

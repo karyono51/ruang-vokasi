@@ -1,3 +1,4 @@
+import { pkPdfSiap, PK_TH, pkAscii, pkKop, pkTtd, pkPdfFoot, pkPdfJurnalHal } from './cetakPkl';
 import { pkToday, pkUser } from './dataOrang';
 /* Cetak PDF daftar PKL per tab. Isi tabel dari pkoTabel, jadi yang tercetak = yang tampil sesuai saringan. Logika di ../pdf.ts. */
 export function pkpCetak(tab: string) {
