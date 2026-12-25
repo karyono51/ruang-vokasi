@@ -1325,7 +1325,7 @@
   function pkGps() {
     PklInti.perangkat.gps(pkAlatGps());
   }
-  function pkCompress(file, cb, cap) {
+  function pkCompress$1(file, cb, cap) {
     PklInti.perangkat.kecilkan(file, cb, cap || pkToday() + " " + pkJam(), PKFOTO);
   }
   function pkMasukMalam(sid) {
@@ -1516,7 +1516,7 @@
     pkAlatGps,
     pkBolehJurnal: pkBolehJurnal$1,
     pkBukaPdf,
-    pkCompress,
+    pkCompress: pkCompress$1,
     pkDrafBaca,
     pkDrafData,
     pkDrafHapus: pkDrafHapus$1,
@@ -1702,7 +1702,107 @@
     pkSimpan,
     pkTombolData
   }, Symbol.toStringTag, { value: "Module" }));
-  Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda, modIo, modAlat, formulir);
+  function pkJamPulang(tp) {
+    return PklInti.lain.jamPulang(tp);
+  }
+  function pkPerluJurnal(sid) {
+    if (typeof pkSiswaBukanXII === "function" && pkSiswaBukanXII(sid)) return null;
+    const g = pkTugasSiswa(sid), d = pkToday(), sama = function(x) {
+      return x.sid === sid && x.tanggal === d;
+    };
+    const tipe = pkList("absen").filter(function(x) {
+      return sama(x) && !x.uji;
+    }).map(function(x) {
+      return x.tipe;
+    });
+    return PklInti.perluJurnal(g, d, tipe, pkList("jurnal").some(sama)) ? { tugas: g, tempat: pkById("tempat", g.tempatId) } : null;
+  }
+  function pkIngatData() {
+    return { perlu: !!pkPerluJurnal(S.user.id), izin: typeof Notification !== "undefined" && Notification.permission === "default" };
+  }
+  function pkIngatHtml() {
+    if (!S.user || !pkTugasSiswa(S.user.id)) return "";
+    return pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "ingat", "pk-ingat", pkIngatData);
+  }
+  function pkIcs(g, tp, jadwal) {
+    return PklInti.lain.ics(g, tp, jadwal, pkToday(), /* @__PURE__ */ new Date());
+  }
+  function pkKalender() {
+    const g = pkTugasSiswa(S.user.id);
+    if (!g) return;
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([pkIcs(g, pkById("tempat", g.tempatId), pkHariTempat(g.tempatId))], { type: "text/calendar" }));
+    a.href = url;
+    a.download = "pengingat-jurnal-pkl.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+    }, 6e4);
+    toast("Buka berkas yang terunduh, lalu simpan ke kalender.");
+  }
+  function pkIngatCek() {
+    try {
+      if (!S.user || isStaff() || typeof Notification === "undefined" || Notification.permission !== "granted" || !navigator.serviceWorker) return;
+      if (!PK.loaded && !PK.loading) pkLoadLocal();
+      const p = pkPerluJurnal(S.user.id), kunci = "tbsm-ingat-jurnal-" + S.user.id;
+      if (!PklInti.lanjut.waktunyaIngat(!!p, pkJam(), function() {
+        return pkJamPulang(p.tempat);
+      }, localStorage.getItem(kunci), pkToday())) return;
+      localStorage.setItem(kunci, pkToday());
+      const cek = Cloud.on && Cloud.db && navigator.onLine !== false ? pkRepoDaftar("pkl_catat", [Appwrite.Query.equal("sid", [S.user.id]), Appwrite.Query.equal("jenis", ["jurnal"]), Appwrite.Query.equal("tanggal", [pkToday()])]) : Promise.resolve([]);
+      cek.catch(function() {
+        return [];
+      }).then(function(L) {
+        if (!L.length) pkIngatKirim();
+      });
+    } catch {
+    }
+  }
+  function pkIngatKirim() {
+    try {
+      navigator.serviceWorker.ready.then(function(r) {
+        r.showNotification("Jurnal PKL belum diisi", { body: "Tulis kegiatan hari ini sebelum lupa.", icon: "assets/icon-192.png", tag: "jurnal-pkl" });
+      });
+    } catch {
+    }
+  }
+  const PK_KOREKSI$1 = [["masuk", "Hadir"], ["izin", "Izin"], ["sakit", "Sakit"], ["alpa", "Tanpa keterangan (batalkan absen)"]];
+  function pkOptKoreksi$1() {
+    return PklInti.lanjut.pilihanKoreksi(pkList("tugas"), pkTempatSaya() ? S.user.id : null, function(v, l, ket) {
+      return pkO(v, l, ket);
+    }, pkNm, pkTempatNama);
+  }
+  function pkTerapkanKoreksi(A, K) {
+    return PklInti.lain.terapkanKoreksi(A, K);
+  }
+  function pkKoreksiData(d) {
+    return { boleh: !isLihat(), baris: PklInti.lanjut.barisKoreksi(pkList("koreksi"), d, PK_KOREKSI$1, pkNm) };
+  }
+  function pklFotoTerima(file, inp) {
+    PklInti.foto.terima({ pk: function() {
+      return PK;
+    }, render: function() {
+      render();
+    }, kecilkan: pkCompress, hariIni: pkToday }, file, inp);
+  }
+  const pengingat = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    __proto__: null,
+    PK_KOREKSI: PK_KOREKSI$1,
+    pkIcs,
+    pkIngatCek,
+    pkIngatData,
+    pkIngatHtml,
+    pkIngatKirim,
+    pkJamPulang,
+    pkKalender,
+    pkKoreksiData,
+    pkOptKoreksi: pkOptKoreksi$1,
+    pkPerluJurnal,
+    pkTerapkanKoreksi,
+    pklFotoTerima
+  }, Symbol.toStringTag, { value: "Module" }));
+  Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda, modIo, modAlat, formulir, pengingat);
   if (typeof document !== "undefined") {
     pasangExcelTempat();
     pasangMingguan();

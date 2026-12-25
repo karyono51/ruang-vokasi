@@ -13,5 +13,6 @@ export function pklSemua() {
   const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
   const s = baca('../react/src/features/pkl/app/siswaAlat.ts').replace(/^import .*$/gm, '').replace(/: Dok\b/g, '');
   const pindah = stripTypeScriptTypes(s).replace(/^export /gm, '').replace(/^const /gm, 'var ').replace(/^\/\* Pengaturan.*$/m, '');
-  return baca('../js/pkl.js').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
+  const ingat = stripTypeScriptTypes(baca('../react/src/features/pkl/app/pengingat.ts').replace(/^import .*$/gm, '')).replace(/^export /gm, '').replace(/^const /gm, 'var ');
+  return baca('../js/pkl.js').replace('/* Pengingat, koreksi, dan foto absen:', () => ingat + '\n/* Pengingat, koreksi, dan foto absen:').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
 }

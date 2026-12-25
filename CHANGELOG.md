@@ -1,3 +1,6 @@
+## 25 Des 2026 (v91): tahap 2, pengingat, koreksi, dan foto absen ke TypeScript
+- `react/src/features/pkl/app/pengingat.ts`. Perilaku, data, ID, dan izin tidak berubah. Pewaktu dan penangan ketukan tetap di `js/pkl.js`. Belum dicoba di HP.
+
 ## 25 Des 2026 (v90): tahap 1, formulir PKL ke TypeScript
 - `react/src/features/pkl/app/formulir.ts` (dibangun ke `js/pkl-layar-react.js`). Perilaku, data, ID, dan izin tidak berubah. Menu React-TS diperbarui. Belum dicoba di HP.
 

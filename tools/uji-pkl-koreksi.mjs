@@ -8,7 +8,7 @@ const c = { pkById: () => ({ hari: '12345', libur: '2027-02-10' }), pkSet: () =>
   ymd: t => new Date(t).toLocaleDateString('sv'), pkList: k => D[k], pkToday: () => '2027-01-06' };
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
-vm.runInContext(potong('var PK_HARI', 'function pkRekap(') + potong('function pkMasukMalam', 'function pkAbsenBuka') + potong('function pkTerapkanKoreksi', 'function pkKoreksiKartu'), c);
+vm.runInContext(potong('var PK_HARI', 'function pkRekap(') + potong('function pkMasukMalam', 'function pkAbsenBuka') + potong('function pkTerapkanKoreksi', '/* Pengingat, koreksi, dan foto absen:'), c);
 const j = c.pkHariTempat('t');
 assert.strictEqual(c.pkMasukKerja('2027-01-01', j), false);
 assert.strictEqual(c.pkHariKerja('2027-03-08', '2027-03-12', j), 3);

@@ -627,10 +627,6 @@ window.addEventListener('load',function(){
  };
 });
 
-/* Foto absen PKL dari kamera langsung (ldOpenCam) atau dari input cadangan. Selfie masuk/pulang harus baru dipotret: berkas lama dari galeri ditolak (batas 10 menit); izin/sakit boleh melampirkan surat lama. */
-function pklFotoTerima(file,inp){
- PklInti.foto.terima({pk:function(){return PK},render:function(){render()},kecilkan:pkCompress,hariIni:pkToday},file,inp);
-}
 
 /* ---------- Peta Pantau PKL (React-TS, sumber di react/src; dimuat hanya saat tab dibuka) ---------- */
 /* Disusun dari data yang sudah dimuat: tidak menambah read Appwrite. Guru hanya bengkel bimbingannya. */
@@ -679,48 +675,10 @@ async function pkCepatSimpan(ids,tempatId,guruId,mulai,selesai){
   pesan:function(n,nama,tunda){return PklInti.lain2.pesanCepat(n,nama,tunda)}},tp,guruId,mulai,selesai);
 }
 
-/* ---------- Pengingat jurnal harian ----------
-   Tanpa server push: spanduk di halaman PKL, notifikasi selagi aplikasi masih terbuka, dan pengingat kalender HP (jalan walau aplikasi ditutup). */
-function pkJamPulang(tp){return PklInti.lain.jamPulang(tp)}
-function pkPerluJurnal(sid){
- if(typeof pkSiswaBukanXII==='function'&&pkSiswaBukanXII(sid))return null;
- var g=pkTugasSiswa(sid),d=pkToday(),sama=function(x){return x.sid===sid&&x.tanggal===d};
- var tipe=pkList('absen').filter(function(x){return sama(x)&&!x.uji}).map(function(x){return x.tipe});
- return PklInti.perluJurnal(g,d,tipe,pkList('jurnal').some(sama))?{tugas:g,tempat:pkById('tempat',g.tempatId)}:null;
-}
-function pkIngatData(){return {perlu:!!pkPerluJurnal(S.user.id),izin:typeof Notification!=='undefined'&&Notification.permission==='default'}}
-function pkIngatHtml(){
- if(!S.user||!pkTugasSiswa(S.user.id))return '';
- return pkReactMod('js/pkl-siswa-react.js','PklSiswa','ingat','pk-ingat',pkIngatData);
-}
-/* berkas kalender berulang pada hari kerja bengkel, di jam pulang, sampai PKL selesai */
-function pkIcs(g,tp,jadwal){return PklInti.lain.ics(g,tp,jadwal,pkToday(),new Date())}
-function pkKalender(){
- var g=pkTugasSiswa(S.user.id);if(!g)return;
- var a=document.createElement('a'),url=URL.createObjectURL(new Blob([pkIcs(g,pkById('tempat',g.tempatId),pkHariTempat(g.tempatId))],{type:'text/calendar'}));
- a.href=url;a.download='pengingat-jurnal-pkl.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);
- toast('Buka berkas yang terunduh, lalu simpan ke kalender.');
-}
-/* notifikasi sekali sehari, setelah jam pulang, selama aplikasi masih terbuka atau saat dibuka lagi */
-function pkIngatCek(){
- try{
-  if(!S.user||isStaff()||typeof Notification==='undefined'||Notification.permission!=='granted'||!navigator.serviceWorker)return;
-  if(!PK.loaded&&!PK.loading)pkLoadLocal();
-  var p=pkPerluJurnal(S.user.id),kunci='tbsm-ingat-jurnal-'+S.user.id;
-  if(!PklInti.lanjut.waktunyaIngat(!!p,pkJam(),function(){return pkJamPulang(p.tempat)},localStorage.getItem(kunci),pkToday()))return;
-  localStorage.setItem(kunci,pkToday());
-  /* jurnal mungkin sudah diisi dari HP lain: satu pembacaan per hari */
-  var cek=Cloud.on&&Cloud.db&&navigator.onLine!==false?pkRepoDaftar('pkl_catat',[Appwrite.Query.equal('sid',[S.user.id]),Appwrite.Query.equal('jenis',['jurnal']),Appwrite.Query.equal('tanggal',[pkToday()])]):Promise.resolve([]);
-  cek.catch(function(){return []}).then(function(L){if(!L.length)pkIngatKirim()});
- }catch(e){}
-}
-function pkIngatKirim(){
- try{
-  navigator.serviceWorker.ready.then(function(r){r.showNotification('Jurnal PKL belum diisi',{body:'Tulis kegiatan hari ini sebelum lupa.',icon:'assets/icon-192.png',tag:'jurnal-pkl'})});
- }catch(e){}
-}
-if(typeof setInterval==='function')setInterval(pkIngatCek,5*60000);
-if(typeof setTimeout==='function')setTimeout(pkIngatCek,8000);
+/* Pengingat, koreksi, dan foto absen: react/src/features/pkl/app/pengingat.ts. */
+/* ---------- Penyambung ---------- */
+if(typeof setInterval==='function')setInterval(function(){pkIngatCek()},5*60000);
+if(typeof setTimeout==='function')setTimeout(function(){pkIngatCek()},8000);
 document.addEventListener('visibilitychange',function(){if(document.hidden)pkDrafSimpan();else pkIngatCek()});
 window.addEventListener('pagehide',function(){pkDrafSimpan()});
 document.addEventListener('click',function(e){
@@ -729,17 +687,6 @@ document.addEventListener('click',function(e){
  else if(b.dataset.act==='pkl-ingat-izin'&&typeof Notification!=='undefined')Notification.requestPermission().then(function(){pkIngatCek();render()});
 });
 
-/* ---------- Koreksi absen oleh guru ----------
-   Disimpan di pkl_nilai (hanya guru/admin yang bisa membaca, jadi alasan sakit/izin tidak terbuka bagi siswa lain).
-   Satu koreksi per siswa per tanggal menggantikan absen hari itu di rekap; menghapusnya mengembalikan absen asli. */
-var PK_KOREKSI=[['masuk','Hadir'],['izin','Izin'],['sakit','Sakit'],['alpa','Tanpa keterangan (batalkan absen)']];
-function pkOptKoreksi(){
- return PklInti.lanjut.pilihanKoreksi(pkList('tugas'),pkTempatSaya()?S.user.id:null,function(v,l,ket){return pkO(v,l,ket)},pkNm,pkTempatNama);
-}
-function pkTerapkanKoreksi(A,K){return PklInti.lain.terapkanKoreksi(A,K)}
-function pkKoreksiData(d){
- return {boleh:!isLihat(),baris:PklInti.lanjut.barisKoreksi(pkList('koreksi'),d,PK_KOREKSI,pkNm)};
-}
 /* dipasang paling luar setelah semua skrip (arsip absen juga membungkus pkList), agar absen arsip ikut terkoreksi */
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){
  var asal=pkList;pkList=function(k){var L=asal(k);if(k!=='absen')return L;var K=asal('koreksi');return K.length?pkTerapkanKoreksi(L,K):L};
