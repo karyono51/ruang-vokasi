@@ -1,3 +1,6 @@
+## 25 Des 2026 (v89): menu React-TS dirombak
+- Tab Progres, Riwayat, Acuan. Angka diukur dari sumber (`tools/ukur-migrasi.mjs`), sisa `pkl.js` dibagi 6 tahap, `tools/uji-ukur-migrasi.mjs` menolak progres PKL yang basi. Kode PKL tidak berubah. Belum dicoba di HP.
+
 ## 25 Des 2026 (v85): tahap 6 penutup, 4 dari 7 berkas JavaScript PKL dihapus
 - Dihapus: `js/pkl-repo.js`, `js/pkl-pdf.js`, `js/pkl-mingguan.js`, `js/pkl-xls.js`. Gantinya `react/src/features/pkl/app/*.ts`, dibangun ke `js/pkl-layar-react.js` (`vite.pklapp.config.ts`).
 - Perilaku, data, ID, dan izin tidak berubah. Uji yang membaca berkas lama disesuaikan (`tools/_layar.mjs`). Belum dicoba di HP.

@@ -1,44 +1,64 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ATURAN, BARIS, BERIKUT, CATATAN, MODUL, PKL_SELESAI, PKL_SISA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, type Status } from './data';
+import { ATURAN, CATATAN, PKL_SELESAI, RENCANA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import { SEMUA, TAHAP_PKL, UKURAN } from './ukuran';
 
-const angka = (n: number) => n.toLocaleString('id-ID');
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
+const kb = (n: number) => (n / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' KB';
+const baris = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 12 } as const;
 
 function Pilihan<T extends string>({ label, isi, aktif, pilih }: { label: string; isi: readonly T[]; aktif: T; pilih: (v: T) => void }) {
-  return <div className="row" role="group" aria-label={label} style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
+  return <div role="group" aria-label={label} style={{ display: 'grid', gridTemplateColumns: `repeat(${isi.length},1fr)`, gap: 6 }}>
     {isi.map(v => <button key={v} type="button" className={'btn small' + (v === aktif ? ' primary' : '')} aria-pressed={v === aktif} onClick={() => pilih(v)}>{v}</button>)}
   </div>;
 }
 
 const Bilah = ({ nilai, label }: { nilai: number; label: string }) =>
-  <progress max={100} value={nilai} aria-label={label} style={{ width: '100%', accentColor: 'var(--accent)' }} />;
+  <progress max={100} value={nilai} aria-label={label} style={{ display: 'block', width: '100%', height: 10, marginTop: 6, accentColor: 'var(--accent)' }} />;
 
 function Progres() {
-  const [saring, setSaring] = useState<'Semua' | Status>('Semua');
-  const total = persen(BARIS.ts, BARIS.js);
+  const pkl = UKURAN.find(x => x.nama === 'PKL')!;
+  const nilai = persen(pkl.ts, pkl.js);
+  const sisa = RENCANA.filter(r => TAHAP_PKL[r.kunci] > 0);
+  const lanjut = sisa[0];
   return <div className="stack">
-    <Kartu judul={`Porsi TypeScript: ${total}%`}>
-      <Bilah nilai={total} label="Porsi TypeScript" />
-      <div className="note">{angka(BARIS.ts)} baris TS/TSX dan {angka(BARIS.js)} baris JavaScript, per {TANGGAL}. Ini jumlah baris, bukan persentase fitur selesai.</div>
+    <Kartu judul="Target: PKL 100% React-TS" aksi={<Pill nada={pkl.js ? 'warn' : 'ok'}>{`v${VERSI}`}</Pill>}>
+      <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{nilai}%</div>
+      <Bilah nilai={nilai} label="Porsi TypeScript PKL" />
+      <div className="note">{pkl.js ? `Sisa ${kb(pkl.js)} JavaScript dalam ${sisa.length} tahap.` : 'Tidak ada JavaScript tersisa.'} Diukur dari ukuran kode per {TANGGAL}, bukan jumlah baris.</div>
     </Kartu>
-    <Kartu judul="Rincian PKL">
-      <div className="note">Tab staf yang tampilannya sudah React-TS ({PKL_SELESAI.length}):</div>
-      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>{PKL_SELESAI.map(x => <Pill key={x} nada="ok">{'✓ ' + x}</Pill>)}</div>
-      <div className="note">Masih JavaScript:</div>
-      <ul className="note">{PKL_SISA.map(x => <li key={x}>{x}</li>)}</ul>
+    {lanjut && <Kartu judul={'Berikutnya: ' + lanjut.nama} nada="warn">
+      <div className="note">Isinya {kb(TAHAP_PKL[lanjut.kunci])} JavaScript. Cek di HP sesudahnya: {lanjut.uji}</div>
+    </Kartu>}
+    <Kartu judul="Peta jalan sisa PKL">
+      {RENCANA.map((r, i) => <div key={r.kunci} style={baris}>
+        <span>{i + 1}. {r.nama}</span>
+        <span style={{ whiteSpace: 'nowrap' }}><Pill nada={TAHAP_PKL[r.kunci] ? 'plain' : 'ok'}>{TAHAP_PKL[r.kunci] ? kb(TAHAP_PKL[r.kunci]) : '✓ Selesai'}</Pill></span>
+      </div>)}
+      <details><summary className="note">Tampilan yang sudah React-TS ({PKL_SELESAI.length})</summary><div className="note">{PKL_SELESAI.join(', ')}.</div></details>
     </Kartu>
-    <Pilihan label="Saring status" isi={['Semua', 'Sebagian', 'Belum'] as const} aktif={saring} pilih={setSaring} />
-    {MODUL.filter(x => saring === 'Semua' || x.status === saring).map(x => (
-      <Kartu key={x.nama} judul={x.nama} aksi={<Pill nada={x.status === 'Sebagian' ? 'warn' : 'plain'}>{x.status}</Pill>}>
+    <Kartu judul={`Seluruh aplikasi: ${persen(SEMUA.ts, SEMUA.js)}%`}>
+      {UKURAN.map(x => <div key={x.nama} style={{ marginTop: 12 }}>
+        <div style={{ ...baris, marginTop: 0 }}><span>{x.nama}</span><b>{persen(x.ts, x.js)}%</b></div>
         <Bilah nilai={persen(x.ts, x.js)} label={'Porsi TS ' + x.nama} />
-        <div className="note">TS {angka(x.ts)} · JS {angka(x.js)} baris</div>
-        {x.sudah && <details><summary className="note">Yang sudah React-TS</summary><div className="note">{x.sudah}</div></details>}
-      </Kartu>
-    ))}
-    <Kartu judul="Catatan progres"><ul className="note">{CATATAN.map(x => <li key={x}>{x}</li>)}</ul></Kartu>
-    <Kartu judul="Langkah berikutnya"><ol className="note">{BERIKUT.map(x => <li key={x}>{x}</li>)}</ol></Kartu>
+        <div className="note" style={{ marginTop: 2 }}>Sisa JS {kb(x.js)}</div>
+      </div>)}
+    </Kartu>
+  </div>;
+}
+
+function Riwayat() {
+  const [semua, setSemua] = useState(false);
+  return <div className="stack">
+    {(semua ? CATATAN : CATATAN.slice(0, 6)).map(c => {
+      const m = /^(Versi [^:]+):\s*(.*)$/.exec(c);
+      const aman = /Sudah diuji di HP|sudah diuji di HP/.test(c), belum = /Belum dicoba di HP/.test(c);
+      return <Kartu key={c} judul={m ? m[1] : 'Catatan'} aksi={(aman || belum) && <Pill nada={belum ? 'warn' : 'ok'}>{belum ? 'Belum diuji HP' : 'Diuji HP'}</Pill>}>
+        <div className="note">{(m ? m[2]! : c).replace(/\s*(Sudah diuji di HP( dan aman)?|Belum dicoba di HP)\./g, '')}</div>
+      </Kartu>;
+    })}
+    <button type="button" className="btn" aria-expanded={semua} onClick={() => setSemua(!semua)}>{semua ? 'Ringkas' : `Tampilkan semua (${CATATAN.length})`}</button>
   </div>;
 }
 
@@ -56,11 +76,11 @@ function Acuan() {
   </div>;
 }
 
-const TAB = ['Progres Migrasi', 'Acuan Ruang Vokasi'] as const;
+const TAB = ['Progres', 'Riwayat', 'Acuan'] as const;
 export default function Migrasi() {
   const [tab, setTab] = useState<(typeof TAB)[number]>(TAB[0]);
   return <div className="stack">
     <Pilihan label="Bagian" isi={TAB} aktif={tab} pilih={setTab} />
-    {tab === TAB[0] ? <Progres /> : <Acuan />}
+    {tab === 'Progres' ? <Progres /> : tab === 'Riwayat' ? <Riwayat /> : <Acuan />}
   </div>;
 }

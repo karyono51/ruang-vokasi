@@ -1,20 +1,22 @@
-// Potret 24 Des 2026, sesudah 4 berkas PKL lama dihapus (versi 88). Perbarui saat tahap migrasi selesai.
+// Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
-export type Status = 'Sebagian' | 'Belum';
-export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '25 Desember 2026';
-export const BARIS = { ts: 7097, js: 29833 };
-const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
-export const MODUL: Modul[] = [
-  m('PKL', 4401, 789, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan, juga baca, simpan, dan template impor, serta pemeriksaan data tombol Simpan formulir.'),
-  m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
-  m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
-  m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
-  m('Alumni', 334, 437, 'Daftar, dasbor, formulir tracer.'),
-  m('Bank soal', 0, 2389), m('CBT', 0, 1092), m('Absen selfie', 0, 1458), m('Halaman publik', 0, 460),
+export const VERSI = 89;
+export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
+/** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
+export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
+  { kunci: 'formulir', nama: 'Formulir PKL', uji: 'Tambah, ubah, simpan, batal, dan lanjutkan draf.' },
+  { kunci: 'absen', nama: 'Foto, koreksi, dan pengingat', uji: 'Selfie absen, koreksi oleh guru, pengingat jurnal.' },
+  { kunci: 'data', nama: 'Data, orang, dan rekap', uji: 'Muat ulang, mode offline, lalu cocokkan angka rekap.' },
+  { kunci: 'cetak', nama: 'PDF dan Excel', uji: 'PDF Daftar Nilai, PDF Jurnal, dan ekspor Excel.' },
+  { kunci: 'layar', nama: 'Data layar siswa dan staf', uji: 'Buka semua tab sebagai guru dan siswa.' },
+  { kunci: 'menu', nama: 'Menu, akses, dan penutup', uji: 'Menu per peran, tombol Kembali, peta, lalu pkl.js dihapus.' },
 ];
+
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 89: menu React-TS dirombak; angka kini diukur otomatis dari sumber dan sisa PKL dibagi per tahap. Kode PKL tidak berubah. Belum dicoba di HP.',
+  'Versi 88b: surat perjanjian yang baru diunggah bisa dibuka sebelum disimpan. Sudah diuji di HP dan aman.',
   'Versi 88: pengaturan, koordinat, surat perjanjian, aturan absen, dan draf PKL dipindah dari pkl.js ke TypeScript. PKL belum 100%. Sudah diuji di HP; satu kendala surat perjanjian diperbaiki di 88b.',
   'Versi 87: ekspor dan impor Excel PKL ke TypeScript, tombol formulir pesan menjadi Kirim; 6 dari 7 berkas lama sudah dihapus. Tersisa pkl.js. Sudah diuji di HP dan aman.',
   'Versi 86: Beranda PKL dan pesan ke TypeScript; 5 dari 7 berkas lama sudah dihapus. Tersisa pkl.js dan pkl-io.js. Sudah diuji di HP dan aman.',
@@ -81,8 +83,6 @@ export const CATATAN = [
   'Versi 19 dan 20: xlsx 0.20.3, action Node 24, perbaikan impor CSV.',
 ];
 export const PKL_SELESAI = ['Beranda', 'Tempat PKL', 'Penempatan', 'Absensi', 'Peta', 'Jurnal', 'Monitoring', 'Nilai', 'Kelengkapan', 'Rekap', 'Pengaturan'];
-export const PKL_SISA = ['Layar dan logika formulir', 'Absen selfie dan GPS', 'Muat dan simpan data', 'Gambar PDF dan berkas Excel'];
-export const BERIKUT = ['Uji versi 85 di HP.', 'Hapus sisa berkas PKL: Excel tab lain (pkl-io), Beranda, lalu pkl.js.'];
 
 export const TUJUAN = 'Aplikasi React + TypeScript (strict) yang modular, aman, dan siap produksi lewat migrasi bertahap, bukan tulis ulang. Fitur, data, dan ID database lama dipertahankan.';
 export const TEKNOLOGI: [string, boolean][] = [['React 19', true], ['TypeScript strict', true], ['Vite', true], ['Vitest', true], ['ESLint', true], ['Zod', true], ['Error Boundary', true],
