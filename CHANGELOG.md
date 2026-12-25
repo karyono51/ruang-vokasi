@@ -1,3 +1,6 @@
+## 25 Des 2026 (v96, perbaikan): tab menu React-TS tidak meluber
+- `css/app.css`: tombol tab Rencana/Progres/Riwayat/Acuan boleh menyusut, sehingga uji peramban CI (gulir samping 1 px pada admin reactts) lolos. Belum dicoba di HP.
+
 ## 25 Des 2026 (v96): rencana menjadi acuan utama migrasi (gelombang 0)
 - `docs/docs-RENCANA-MIGRASI.md`, `tools/uji-rencana.mjs` (dipanggil periksa.mjs dan uji-semua). Tab Rencana tampil pertama. Kode fitur tidak berubah. Belum dicoba di HP.
 
