@@ -2,6 +2,7 @@
    SheetJS dan jsPDF diganti tiruan kecil (XLSX.read/utils/writeFile, jsPDF.text/autoTable/save) karena tidak dimuat di node.
    Diuji: tombol per tab dan peran, isi ekspor mengikuti saringan, template, impor Penempatan/Monitoring/Nilai/Kelengkapan
    (pencocokan siswa/tempat/guru, kuota, satu penempatan aktif, pindah tempat, sel kosong, pratinjau, Appwrite), PDF per tab, pemasangan skrip. */
+import { pklJs } from './_ts-pkl.mjs';
 import { pklSemua } from './_ts-pkl.mjs';
 import sumber from './_ts-pkl.mjs';
 import { pasangBingkai } from './bingkai-pkl.mjs';
@@ -54,7 +55,7 @@ function boot(opt = {}) {
       db: { createDocument: async (db, col, id, doc) => { log.create.push({ col, id, doc }); dbDocs.push({ $id: id, _col: col, ...doc }); }, updateDocument: async (db, col, id, doc) => { log.update.push({ col, id, doc }); } } },
   };
   vm.createContext(ctx);
-  vm.runInContext(['akun-contoh', 'komponen', 'pkl-inti', 'pkl-layar-react', 'pkl'].map((n) => baca('js/' + n + '.js')).join('\n') + '\n;this.PK=PK;this.PKO=PKO;this.PKX=PKX;', ctx);
+  vm.runInContext(['akun-contoh', 'komponen', 'pkl-inti', 'pkl-layar-react', 'pkl'].map((n) => n === 'pkl' ? pklJs() : baca('js/' + n + '.js')).join('\n') + '\n;this.PK=PK;this.PKO=PKO;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (tab, f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkoimp: tab }, files: [f], value: 'x' } }));
   pasangBingkai(ctx);
@@ -291,7 +292,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
 
   console.log('Pemasangan');
   const idx = baca('index.html'), sw = baca('service-worker.js'), pos = (n) => idx.indexOf('js/' + n + '.js');
-  T('index.html: pkl.js, pkl-layar-react.js berurutan', pos('pkl') > 0 && pos('pkl-layar-react') > pos('pkl') && pos('pkl-layar-react') < pos('absensi'));
+  T('index.html: pkl.js, pkl-layar-react.js berurutan', pos('pkl-menu-react') > 0 && pos('pkl-layar-react') > pos('pkl-menu-react') && pos('pkl-layar-react') < pos('absensi'));
   T('versi (?v=hash) dan service worker mencakup berkas ekspor/impor', ['pkl-layar-react'].every((n) => new RegExp('js/' + n + '\\.js\\?v=[0-9a-f]+').test(idx) && new RegExp('js/' + n + '\\.js\\?v=[0-9a-f]+').test(sw)));
   const src = sumber('io'), nama = [...src.matchAll(/^(?:async )?function (\w+)|^var (\w+)/gm)].map((q) => q[1] || q[2]), bentrok = [];
   for (const fl of fs.readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((n) => n.endsWith('.js') && !/^pkl-(io|pdf)\.js$/.test(n))) {

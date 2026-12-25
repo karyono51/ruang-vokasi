@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
-export const TANGGAL = '25 Desember 2026';
-export const VERSI = 96;
+export const TANGGAL = '26 Desember 2026';
+export const VERSI = 97;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 97: tahap penutup, js/pkl.js dipindah ke TypeScript lalu dihapus, sehingga tidak ada JavaScript PKL tulisan tangan. Tipe di lapisan penyambung masih longgar dan gelombang PKL belum ditandai lulus. Belum dicoba di HP.',
   'Versi 96: rencana gelombang ditetapkan sebagai acuan utama migrasi, ditulis di dokumen proyek dan dijaga uji otomatis. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 95: rencana migrasi bertahap (gelombang 0 sampai 6) masuk tab Rencana, dan pemeriksaan keamanan migrasi ditambahkan sebagai alat. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 94: tahap 5, data layar siswa dan staf ke TypeScript. Sekaligus memperbaiki rekap yang sejak versi 92 bisa tidak menghitung arsip dan koreksi absen. Belum dicoba di HP.',

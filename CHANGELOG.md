@@ -1,3 +1,8 @@
+## 26 Des 2026 (v97, gelombang 4): tahap penutup PKL
+- `js/pkl.js` dipindah ke `react/src/features/pkl/app/penutup.ts`, dibangun ke `js/pkl-menu-react.js` (dimuat di posisi lama). Isi dipindah apa adanya; data, ID, dan izin tidak berubah.
+- Uji lama kini membaca sumber TypeScript lewat `tools/_ts-pkl.mjs`. CI juga memeriksa `pkl-layar-react.js` dan `pkl-menu-react.js` sama dengan sumbernya.
+- Belum: tipe penyambung masih `Dok` (any), uji per peran, dan uji di HP. Gelombang 4 belum ditandai Selesai.
+
 ## 25 Des 2026 (v96, perbaikan): tab menu React-TS tidak meluber
 - `css/app.css`: tombol tab Rencana/Progres/Riwayat/Acuan boleh menyusut, sehingga uji peramban CI (gulir samping 1 px pada admin reactts) lolos. Belum dicoba di HP.
 

@@ -217,7 +217,7 @@ async function siap(opt = {}, data = []) {
 
   console.log('Pemasangan');
   const src = layar(), idx = baca('index.html'), sw = baca('service-worker.js');
-  T('index.html memuat pkl-layar-react.js tepat setelah pkl.js', idx.indexOf('js/pkl.js') > 0 && idx.indexOf('js/pkl-layar-react.js') > idx.indexOf('js/pkl.js') && idx.indexOf('js/pkl-layar-react.js') < idx.indexOf('js/lkpd-drive.js'));
+  T('index.html memuat pkl-layar-react.js tepat setelah pkl.js', idx.indexOf('js/pkl-menu-react.js') > 0 && idx.indexOf('js/pkl-layar-react.js') > idx.indexOf('js/pkl-menu-react.js') && idx.indexOf('js/pkl-layar-react.js') < idx.indexOf('js/lkpd-drive.js'));
   T('index.html memberi versi (?v=hash) pada pkl-xls.js', /js\/pkl-layar-react\.js\?v=[0-9a-f]+/.test(idx));
   T('service worker menyimpan pkl-xls.js agar jalan offline', /js\/pkl-layar-react\.js\?v=[0-9a-f]+/.test(sw));
   const nama = [...src.matchAll(/^(?:async )?function (\w+)|^var (\w+)/gm)].map((m) => m[1] || m[2]);

@@ -31,7 +31,7 @@ declare function pkReactMod(src: string, mod: string, nama: string, id: string, 
 declare function pkReact(nama: string, id: string, data: Dok): string;
 declare function actRole(): string;
 declare function pkHanyaBimbingan(): boolean;
-declare function pkFormBuka(k: string): void;
+declare function pkFormBuka(k: string, v?: string): void;
 declare const PK_CEK: Dok;
 declare const PK_SARING: Dok;
 declare const PK_SL: Dok;

@@ -14,7 +14,7 @@ for (const p of daftar) {
   T(p + ': tidak ada tag <script> berurutan untuk modul malas', !new RegExp('<script src="' + p.replace('.', '\\.')).test(idx));
   T(p + ': masuk cache offline service worker dengan alamat berversi', sw.includes("'" + p + '?v=' + h + "'"));
 }
-T('muat-malas.js dimuat sebelum pkl.js', idx.indexOf('js/muat-malas.js') > 0 && idx.indexOf('js/muat-malas.js') < idx.indexOf('js/pkl.js'));
+T('muat-malas.js dimuat sebelum pkl.js', idx.indexOf('js/muat-malas.js') > 0 && idx.indexOf('js/muat-malas.js') < idx.indexOf('js/pkl-menu-react.js'));
 
 /* perilaku: muatMalas memuat skrip berversi tepat satu kali; gagal muat menolak janji dan boleh diulang */
 const dipasang = [];

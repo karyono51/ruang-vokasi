@@ -41,7 +41,7 @@ unzip -oq "$Z" -d "$(dirname "$PWD")"
 # Repo ada di ~/tbsm. Folder ~/tbsm/tbsm adalah hasil ekstrak yang salah tempat: hentikan agar diperiksa dulu.
 if [ -e tbsm/index.html ]; then echo "Ada folder tbsm/tbsm (salah ekstrak). Periksa, hapus dengan: rm -rf tbsm , lalu jalankan lagi."; exit 1; fi
 # Berkas mati yang sudah dibuang dari proyek (zip tidak bisa menghapus): tidak dimuat index.html dan tidak dirujuk berkas lain.
-rm -f js/lkpd-v2-banner.js js/lkpd-v2-x07.js tools/uji-lkpd-banner.mjs assets/logo.jpg assets/og-pakar1501.jpg js/pindai.js tools/uji-pindai.mjs docs-PINDAI.md js/pkl-repo.js js/pkl-pdf.js js/pkl-mingguan.js js/pkl-xls.js js/ukk-tunjuk.js tools/uji-ukk-tunjuk.mjs docs-UKK-DITUNJUK.md js/form-draft.js
+rm -f js/lkpd-v2-banner.js js/lkpd-v2-x07.js tools/uji-lkpd-banner.mjs assets/logo.jpg assets/og-pakar1501.jpg js/pindai.js tools/uji-pindai.mjs docs-PINDAI.md js/pkl.js js/pkl-repo.js js/pkl-pdf.js js/pkl-mingguan.js js/pkl-xls.js js/ukk-tunjuk.js tools/uji-ukk-tunjuk.mjs docs-UKK-DITUNJUK.md js/form-draft.js
 rm -f docs-*.md
 if [ -n "$DB_LAMA" ] && [ -z "$CBT_DB_PAKSA" ]; then
   DB_BARU=$(sed -n "s/.*CBT_DB:'\([a-z]*\)'.*/\1/p" js/config.js | head -n 1)
