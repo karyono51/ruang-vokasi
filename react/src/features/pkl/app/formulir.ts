@@ -1,3 +1,4 @@
+import { pkToday, pkList, pkById, pkFotoSrc, pkPut, pkUser, pkTugasSiswa, pkNm, pkKl, PK_HARI, pkNilaiAkhir, pkPredikat, pkO, pkNorm, pkFlat, pkOptSiswa, pkOptTempat, pkOptGuru, PK_NEGERI, PK_STATUS, PK_VERIF, PK_MODE } from './dataOrang';
 /* Formulir PKL: susun tampilan, buka, dan simpan. Dipindah dari js/pkl.js (tahap 1); penangan ketukan tetap di pkl.js.
    Nama di `declare` adalah global dari pkl.js dan berkas lama lain, dipanggil saat berjalan. */
 type Obj = Record<string, unknown>;
@@ -7,15 +8,15 @@ type Isian = { t: string; k: string; l: string };
 declare const PklInti: Inti & Record<'skemaFormulir' | 'susunKolom' | 'nilaiAwal' | 'kepalaFormulir' | 'siapkanSimpan', Fungsi>;
 declare const PK: { fk: string; f: (Obj & { id?: string }) | null; fno?: number; ft?: string; pesanUntuk?: string; simpan?: unknown; msg?: string; formulir?: unknown };
 declare const S: { user: { id: string } | null };
-declare const PK_KOREKSI: unknown, PK_NEGERI: unknown, PK_HARI: unknown, PK_STATUS: unknown, PK_MODE: unknown, PK_VERIF: unknown, PK_DRAF: unknown;
-declare const pkTP: Fungsi, pkOptSiswa: Fungsi, pkOptTempat: Fungsi, pkOptGuru: Fungsi, pkOptKoreksi: () => ({ v: unknown } | null)[], pkbOptUntuk: Fungsi;
-declare const pkFotoWajib: (k: string) => boolean, pkFotoSrc: Fungsi, svg: Fungsi, esc: Fungsi, ICO: Record<string, string | undefined>;
-declare const pkNorm: Fungsi, pkFlat: Fungsi, pkO: Fungsi, pkToday: Fungsi, pkHanyaBimbingan: () => boolean;
+declare const PK_KOREKSI: unknown, PK_DRAF: unknown;
+declare const pkTP: Fungsi, pkOptKoreksi: () => ({ v: unknown } | null)[], pkbOptUntuk: Fungsi;
+declare const pkFotoWajib: (k: string) => boolean, svg: Fungsi, esc: Fungsi, ICO: Record<string, string | undefined>;
+declare const pkHanyaBimbingan: () => boolean;
 declare const pkReact: (metode: string, id: string, data: unknown) => string;
-declare const pkSidSaya: () => Obj, pkTempatSaya: () => unknown[], pkLokData: Fungsi, pkSuratData: Fungsi, pkNilaiAkhir: Fungsi, pkPredikat: Fungsi;
-declare const uid: Fungsi, actRole: Fungsi, isStaff: Fungsi, pkBolehJurnal: Fungsi, pkBolehTempatkan: Fungsi, pkList: Fungsi, pkById: Fungsi, pkUser: Fungsi;
-declare const pkTugasSiswa: Fungsi, pkNm: Fungsi, pkKl: Fungsi, pkLokTempel: Fungsi, pkLokPendek: Fungsi;
-declare const render: Fungsi, toast: Fungsi, pkbKirim: Fungsi, pkLokBuka: Fungsi, pkPut: Fungsi, pkDrafHapus: Fungsi;
+declare const pkSidSaya: () => Obj, pkTempatSaya: () => unknown[], pkLokData: Fungsi, pkSuratData: Fungsi;
+declare const uid: Fungsi, actRole: Fungsi, isStaff: Fungsi, pkBolehJurnal: Fungsi, pkBolehTempatkan: Fungsi;
+declare const pkLokTempel: Fungsi, pkLokPendek: Fungsi;
+declare const render: Fungsi, toast: Fungsi, pkbKirim: Fungsi, pkLokBuka: Fungsi, pkDrafHapus: Fungsi;
 
 export function pkSchema(k: string) {
   return PklInti.skemaFormulir(k, { tp: pkTP(), optSiswa: pkOptSiswa, optTempat: pkOptTempat, optGuru: pkOptGuru, optKoreksi: pkOptKoreksi, optUntuk: function () { return pkbOptUntuk(); },

@@ -1,7 +1,8 @@
 // Penggerak antrean lama vs baru pada keadaan acak: bandingkan urutan panggilan dan isi akhir.
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs';import assert from 'node:assert';
 const inti=fs.readFileSync('js/pkl-inti.js','utf8'),lama=fs.readFileSync('tools/_pkl-alur-lama.js','utf8');
-const J=fs.readFileSync('js/pkl.js','utf8'),f=n=>J.match(new RegExp('^function '+n+'\\([\\s\\S]*?(\\}\\n|\\}$)','m'))[0];
+const J=pklSemua(),f=n=>J.match(new RegExp('^function '+n+'\\([\\s\\S]*?(\\}\\n|\\}$)','m'))[0];
 const satu=n=>J.match(new RegExp('^function '+n+'\\(.*$','m'))[0];
 const baru=J.match(/^function pkAlur\(\)[\s\S]*?^}/m)[0]+'\n'+['pkRemote','pkFlush','pkPut'].map(satu).join('\n');
 const N=['PK','PKC','Cloud','S','isStaff','schKode','pkUploadFoto','pkRepoAmbil','pkRepoTimpa','pkRepoBaru','pkRepoUbah','pkParse','pkPack','pkSaveLocal','pkBukanMilik'];

@@ -1,3 +1,7 @@
+## 25 Des 2026 (v92): tahap 3, data, orang, dan rekap ke TypeScript
+- `react/src/features/pkl/app/dataOrang.ts`. Perilaku, data, ID, dan izin tidak berubah. Belum dicoba di HP.
+- Perbaikan deploy v91 merah: `js/migrasi-react.js` di zip tertinggal dari sumbernya.
+
 ## 25 Des 2026 (v91): tahap 2, pengingat, koreksi, dan foto absen ke TypeScript
 - `react/src/features/pkl/app/pengingat.ts`. Perilaku, data, ID, dan izin tidak berubah. Pewaktu dan penangan ketukan tetap di `js/pkl.js`. Belum dicoba di HP.
 

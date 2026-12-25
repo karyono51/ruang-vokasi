@@ -1,3 +1,4 @@
+import { pkToday, pkList, pkPut, pkPksStatus, pkKunjunganAkhir, PK_HARI, pkTerisi } from './dataOrang';
 /* Ekspor, template, dan impor Excel Tempat PKL. Guru/Admin: impor, template, ekspor. Kepala Sekolah: hanya ekspor.
    Impor: kunci Nama dunia kerja + Kota; sel kosong tidak menghapus; pratinjau dulu; simpan lewat pkPut (antrean offline ikut berlaku).
    Aturan kolom, penguraian, dan isi ekspor ada di ../tempatXls.ts. */

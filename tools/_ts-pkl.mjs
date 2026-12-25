@@ -14,5 +14,8 @@ export function pklSemua() {
   const s = baca('../react/src/features/pkl/app/siswaAlat.ts').replace(/^import .*$/gm, '').replace(/: Dok\b/g, '');
   const pindah = stripTypeScriptTypes(s).replace(/^export /gm, '').replace(/^const /gm, 'var ').replace(/^\/\* Pengaturan.*$/m, '');
   const ingat = stripTypeScriptTypes(baca('../react/src/features/pkl/app/pengingat.ts').replace(/^import .*$/gm, '')).replace(/^export /gm, '').replace(/^const /gm, 'var ');
-  return baca('../js/pkl.js').replace('/* Pengingat, koreksi, dan foto absen:', () => ingat + '\n/* Pengingat, koreksi, dan foto absen:').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
+  // dataOrang.ts (tahap 3): tipe hanya berbentuk '?: Dok' dan tipe balikan, dibuang agar teksnya kembali seperti JavaScript asal
+  const data = baca('../react/src/features/pkl/app/dataOrang.ts').replace(/^(import|declare) .*\n|\/\* eslint.*\*\/\n/gm, '').replace(/\?: Dok\b|\): (Dok(\[\])?|Promise<\w+>)(?=\{)| as Promise<boolean>/g, (m) => (m[0] === ')' ? ')' : ''))
+    .replace(/^export /gm, '').replace(/^const /gm, 'var ');
+  return baca('../js/pkl.js').replace('/* ---------- Saringan', () => data + '\n/* ---------- Saringan').replace('/* Pengingat, koreksi, dan foto absen:', () => ingat + '\n/* Pengingat, koreksi, dan foto absen:').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
 }

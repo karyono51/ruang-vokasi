@@ -2,11 +2,12 @@
 /* Uji pembacaan bertahap modul PKL untuk staf (js/pkl.js: pkLoad). node tools/uji-pkl-bertahap.mjs
    Yang dihitung: jumlah dokumen yang dikembalikan server (cara Appwrite menghitung "database reads"). */
 import { layar } from './_layar.mjs';
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let lulus = 0, gagal = 0;
 const ok = (n, c, x) => { if (c) { lulus++; console.log('  ok   ' + n); } else { gagal++; console.log('  GAGAL ' + n + (x !== undefined ? ' -> ' + JSON.stringify(x) : '')); } };
-const src = fs.readFileSync(path.join(root, 'js/pkl.js'), 'utf8');
+const src = pklSemua();
 const b = src.indexOf('function pkParse'), b2 = src.indexOf('function pkSlug');
 const c = src.indexOf('var PK_PENUH='), c2 = src.indexOf('function pkPut(');
 if (b < 0 || b2 < 0 || c < 0 || c2 < 0) throw new Error('potongan tidak ditemukan');
@@ -29,7 +30,9 @@ const ctx = {
     baca += rows.length; return JSON.parse(JSON.stringify(rows)); } },
 };
 ctx.window = ctx; vm.createContext(ctx);
-vm.runInContext(kode + '\nthis.pkLoad=pkLoad;', ctx);
+const contoh = { ...ctx };
+vm.runInContext(kode, ctx); Object.assign(ctx, contoh);
+vm.runInContext('this.pkLoad=pkLoad;', ctx);
 const dok = (id, jenis, t, extra = {}) => Object.assign({ $id: id, $updatedAt: iso(t), jenis, ts: t, payload: '{}' }, extra);
 const T0 = NOW - 3 * 86400000;
 server.pkl = [dok('t1', 'tempat', T0), dok('t2', 'tempat', T0)];

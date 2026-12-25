@@ -1,16 +1,16 @@
+import { pkToday, pkJam, pkList, pkById, pkLoadLocal, pkTugasSiswa, pkNm, pkTempatNama, pkHariTempat, pkO } from './dataOrang';
 /* Pengingat jurnal (tanpa server push), koreksi absen, dan terima foto absen. Dipindah dari js/pkl.js (tahap 2);
    pewaktu dan penangan ketukan tetap di pkl.js. Nama di `declare` adalah global yang dipanggil saat berjalan. */
 type Fungsi = (...a: unknown[]) => unknown;
 type Baris = { sid?: string; tanggal?: string; tipe?: string; uji?: unknown };
-type Tugas = { sid: string; tempatId: string };
 declare const PklInti: { perluJurnal: Fungsi; lain: Record<'jamPulang' | 'ics' | 'terapkanKoreksi', Fungsi>; lanjut: Record<'waktunyaIngat' | 'pilihanKoreksi' | 'barisKoreksi', Fungsi>; foto: { terima: Fungsi } };
 declare const PK: { loaded?: boolean; loading?: unknown };
 declare const S: { user: { id: string } | null };
 declare const Cloud: { on?: unknown; db?: unknown };
 declare const Appwrite: { Query: { equal: (k: string, v: unknown[]) => unknown } };
-declare const pkSiswaBukanXII: ((sid: string) => boolean) | undefined, pkTugasSiswa: (sid: string) => Tugas | null | undefined, pkToday: () => string, pkList: (k: string) => Baris[], pkById: Fungsi;
-declare const pkReactMod: (modul: string, glob: string, metode: string, id: string, data: unknown) => string, pkHariTempat: Fungsi, pkTempatSaya: () => unknown, pkTempatNama: Fungsi, pkNm: Fungsi, pkO: Fungsi;
-declare const isStaff: () => boolean, isLihat: () => boolean, pkLoadLocal: Fungsi, pkJam: Fungsi, toast: (m: string) => void, render: Fungsi, pkCompress: Fungsi;
+declare const pkSiswaBukanXII: ((sid: string) => boolean) | undefined;
+declare const pkReactMod: (modul: string, glob: string, metode: string, id: string, data: unknown) => string, pkTempatSaya: () => unknown;
+declare const isStaff: () => boolean, isLihat: () => boolean, toast: (m: string) => void, render: Fungsi, pkCompress: Fungsi;
 /* diimpor, bukan declare: nama global yang sama membuat bundler mengganti nama fungsi di repo.ts */
 import { pkRepoDaftar } from './repo';
 

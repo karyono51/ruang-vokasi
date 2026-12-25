@@ -6,8 +6,10 @@ const LAMA = "function lamaTglPendek(s){var d=new Date(s+'T00:00:00');return isN
 let k;
 const c = { PKMG_HARI: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], pkTugasSiswa: () => k.tg, pkJurnalSiswa: () => k.J, pkToday: () => '2026-12-23' };
 vm.createContext(c);
+const contoh = { ...c };
 const baru = layar();
 vm.runInContext([baca('../js/pkl-inti.js'), baru, LAMA].join('\n'), c);
+Object.assign(c, contoh);
 let n = 0;
 for (const s of ['2026-12-23', '2027-01-01', '2026-02-28', '', 'x']) for (const f of ['TglPendek', 'TglPanjang', 'HariTgl']) { assert.strictEqual(c['pkmg' + f](s), c['lama' + f](s)); n++; }
 for (const tg of [null, {}, { mulai: '2026-12-01' }]) for (const J of [[], [{ tanggal: '2026-12-10' }]]) { k = { tg, J }; assert.strictEqual(c.pkmgAwal('s'), c.lamaAwal('s')); n++; }

@@ -1,3 +1,4 @@
+import { pkToday, pkUser } from './dataOrang';
 /* Cetak PDF daftar PKL per tab. Isi tabel dari pkoTabel, jadi yang tercetak = yang tampil sesuai saringan. Logika di ../pdf.ts. */
 export function pkpCetak(tab: string) {
   PklInti.cetakPdf({ staf: () => typeof isStaff !== 'function' || isStaff(), siap: () => pkPdfSiap(), toast: (s: string) => toast(s),

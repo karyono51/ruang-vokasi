@@ -1,3 +1,4 @@
+import { pkToday, pkJam, pkAbsId, pkList, pkById, pkSlug, pkLoad, pkPut, pkTugasSiswa, pkJarak } from './dataOrang';
 import { pkRepoDrive } from './repo';
 /* Pengaturan, koordinat, surat perjanjian, aturan absen, dan draf PKL. Dipindah dari js/pkl.js; dibangun ke js/pkl-layar-react.js. */
 /* ---------- Pengaturan PKL (admin) ----------

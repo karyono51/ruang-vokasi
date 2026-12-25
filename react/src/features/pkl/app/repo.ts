@@ -1,3 +1,4 @@
+import { pkJam, pkSlug, pkUser } from './dataOrang';
 /* Akses koleksi PKL (pola Repository). Aturan izin, server, dan kueri ada di ../repo.ts (bundel pkl-inti). */
 export const PKC: Record<string, string> = { tempat: 'pkl', tugas: 'pkl_tugas', absen: 'pkl_catat', jurnal: 'pkl_catat', kunjungan: 'pkl_nilai', nilai: 'pkl_nilai', cek: 'pkl_nilai', koreksi: 'pkl_nilai', setelan: 'pkl', info: 'pkl' };
 export const PK_KOLEKSI = ['pkl', 'pkl_tugas', 'pkl_catat', 'pkl_nilai'];
