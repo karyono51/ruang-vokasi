@@ -13,7 +13,7 @@ function jalan(kode, tab, k) {
   vm.createContext(c); vm.runInContext(kode, c); c.pkpCetak(tab);
   return JSON.stringify(log);
 }
-const baru = baca('../js/pkl-inti.js') + '\n' + baca('../js/pkl-pdf.js');
+const baru = baca('../js/pkl-inti.js') + '\n' + baca('../js/pkl-layar-react.js');
 const p = { judul: 'J', file: 'f', head: ['a'], body: [[1]], ttd: ['A', 'B'] };
 let n = 0;
 for (const tab of ['tempat', 'jurnal']) for (const staf of [true, false]) for (const siap of [true, false])

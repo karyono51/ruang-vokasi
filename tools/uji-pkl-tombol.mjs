@@ -1,8 +1,9 @@
 /* Pembanding tombol ekspor dan kotak saringan PKL: JS baru (+ PklInti.tombol) lawan salinan beku JS lama, semua kombinasi. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
+import { layar } from './_layar.mjs';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const fungsi = (file, n) => { const js = baca('../js/' + file), a = js.indexOf('function ' + n + '('), s = js.slice(a); assert(a >= 0, n); return n === 'pkxTombol' ? s.slice(0, s.indexOf('\n') + 1) : s.slice(0, s.indexOf('\n}\n') + 3); };
-const baru = fungsi('pkl-io.js', 'pkoTombol') + fungsi('pkl-xls.js', 'pkxTombol') + fungsi('pkl.js', 'pkKotakSaring');
+const fungsi = (file, n) => { const js = file === 'pkl-layar-react.js' ? layar() : baca('../js/' + file), a = js.indexOf('function ' + n + '('), s = js.slice(a); assert(a >= 0, n); return s.slice(0, s.indexOf('\n}\n') + 3); };
+const baru = fungsi('pkl-io.js', 'pkoTombol') + fungsi('pkl-layar-react.js', 'pkxLihat') + fungsi('pkl-layar-react.js', 'pkxTombol') + fungsi('pkl.js', 'pkKotakSaring');
 const lama = baca('./_pkl-tombol-lama.js');
 const AKSI = [[], ['imp'], ['tpl', 'xls'], ['xls', 'pdf'], ['imp', 'tpl', 'xls', 'pdf']];
 let n = 0;

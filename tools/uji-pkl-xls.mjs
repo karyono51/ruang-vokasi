@@ -3,6 +3,7 @@
    Yang diuji: penguraian baris dan pesan galat, pencocokan tempat yang ada, sel kosong tidak menghapus, pratinjau lalu terapkan,
    mode lokal dan Appwrite, peran (Guru/Admin impor, Kepsek hanya ekspor), ekspor lalu impor ulang tanpa perubahan, template, batas, pemuatan skrip. */
 import { pasangBingkai } from './bingkai-pkl.mjs';
+import { layar } from './_layar.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
@@ -49,7 +50,7 @@ function boot(opt = {}) {
   };
   ctx.XLSX = XLSX;
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js')) + '\n' + baca('js/pkl-xls.js') + '\n;this.PK=PK;this.PKX=PKX;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkximp: '' }, files: [f], value: 'x' } }));
   pasangBingkai(ctx);
@@ -214,16 +215,16 @@ async function siap(opt = {}, data = []) {
   T('pustaka Excel belum siap: tidak melakukan apa-apa', sb.ctx.PK.D.tempat.length === 0 && sb.log.conf.length === 0);
 
   console.log('Pemasangan');
-  const src = baca('js/pkl-xls.js'), idx = baca('index.html'), sw = baca('service-worker.js');
-  T('index.html memuat pkl-xls.js tepat setelah pkl.js', idx.indexOf('js/pkl.js') > 0 && idx.indexOf('js/pkl-xls.js') > idx.indexOf('js/pkl.js') && idx.indexOf('js/pkl-xls.js') < idx.indexOf('js/lkpd-drive.js'));
-  T('index.html memberi versi (?v=hash) pada pkl-xls.js', /js\/pkl-xls\.js\?v=[0-9a-f]+/.test(idx));
-  T('service worker menyimpan pkl-xls.js agar jalan offline', /js\/pkl-xls\.js\?v=[0-9a-f]+/.test(sw));
+  const src = layar(), idx = baca('index.html'), sw = baca('service-worker.js');
+  T('index.html memuat pkl-layar-react.js tepat setelah pkl.js', idx.indexOf('js/pkl.js') > 0 && idx.indexOf('js/pkl-layar-react.js') > idx.indexOf('js/pkl.js') && idx.indexOf('js/pkl-layar-react.js') < idx.indexOf('js/lkpd-drive.js'));
+  T('index.html memberi versi (?v=hash) pada pkl-xls.js', /js\/pkl-layar-react\.js\?v=[0-9a-f]+/.test(idx));
+  T('service worker menyimpan pkl-xls.js agar jalan offline', /js\/pkl-layar-react\.js\?v=[0-9a-f]+/.test(sw));
   const nama = [...src.matchAll(/^(?:async )?function (\w+)|^var (\w+)/gm)].map((m) => m[1] || m[2]);
   const bentrok = [];
-  for (const fl of fs.readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((n) => n.endsWith('.js') && n !== 'pkl-xls.js')) {
+  for (const fl of fs.readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((n) => n.endsWith('.js') && n !== 'pkl-layar-react.js')) {
     const t = baca('js/' + fl); nama.forEach((n) => { if (new RegExp('(?:^|[;\\n])\\s*(?:async\\s+)?(?:function|var|let|const)\\s+' + n + '\\b').test(t)) bentrok.push(fl + ':' + n); });
   }
   T('nama global pkl-xls.js (pkx*, PKX*) tidak bentrok dengan berkas lain', nama.length > 20 && bentrok.length === 0, bentrok);
-  T('pkl.js hanya memanggil pkxTombol bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxTombol==='function'\?pkxTombol\(\):\[\]/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'))));
+  T('pkl.js hanya memanggil pkxTombol bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxTombol==='function'\?pkxTombol\(\):\[\]/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js'))));
   console.log(`\nUji PKL Excel: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);
 })();

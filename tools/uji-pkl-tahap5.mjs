@@ -1,13 +1,14 @@
 /* Pembanding tahap 5: Excel lengkap, PDF nilai, keterangan saringan, dan alur impor lawan salinan beku JS lama. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
+import { layar } from './_layar.mjs';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const fungsi = (js, n) => {
   let a = js.indexOf('function ' + n + '('); assert(a >= 0, n); if (js.slice(a - 6, a) === 'async ') a -= 6;
   const baris = js.slice(a, js.indexOf('\n', a));
   return (baris.endsWith('}') && baris.split('{').length === baris.split('}').length ? baris : js.slice(a, js.indexOf('\n}\n', a) + 2)) + '\n';
 };
-const js = baca('../js/pkl.js'), io = baca('../js/pkl-io.js'), xl = baca('../js/pkl-xls.js'), inti = baca('../js/pkl-inti.js');
-const baru = ['pkXls', 'pkAscii', 'pkKop', 'pkTtd', 'pkPdfFoot', 'pkPdfIdent', 'pkPdfNilaiHal'].map((n) => fungsi(js, n)).join('') + fungsi(io, 'pkoSaringTeks') + fungsi(io, 'pkoImpor') + fungsi(xl, 'pkxImpor');
+const js = baca('../js/pkl.js'), io = baca('../js/pkl-io.js'), xl = layar(), inti = baca('../js/pkl-inti.js');
+const baru = ['pkXls', 'pkAscii', 'pkKop', 'pkTtd', 'pkPdfFoot', 'pkPdfIdent', 'pkPdfNilaiHal'].map((n) => fungsi(js, n)).join('') + fungsi(io, 'pkoSaringTeks') + fungsi(io, 'pkoImpor') + fungsi(xl, 'pkxLihat') + fungsi(xl, 'pkxImpor');
 const lama = baca('./_pkl-berkas5-lama.js');
 let biji = 5;
 const angka = () => (biji = (biji * 48271) % 2147483647);

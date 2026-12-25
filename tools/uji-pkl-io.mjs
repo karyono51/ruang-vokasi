@@ -52,7 +52,7 @@ function boot(opt = {}) {
       db: { createDocument: async (db, col, id, doc) => { log.create.push({ col, id, doc }); dbDocs.push({ $id: id, _col: col, ...doc }); }, updateDocument: async (db, col, id, doc) => { log.update.push({ col, id, doc }); } } },
   };
   vm.createContext(ctx);
-  vm.runInContext(['akun-contoh', 'komponen', 'pkl-inti', 'pkl-repo', 'pkl', 'pkl-xls', 'pkl-io', 'pkl-pdf'].map((n) => baca('js/' + n + '.js')).join('\n') + '\n;this.PK=PK;this.PKO=PKO;this.PKX=PKX;', ctx);
+  vm.runInContext(['akun-contoh', 'komponen', 'pkl-inti', 'pkl-layar-react', 'pkl', 'pkl-io'].map((n) => baca('js/' + n + '.js')).join('\n') + '\n;this.PK=PK;this.PKO=PKO;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (tab, f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkoimp: tab }, files: [f], value: 'x' } }));
   pasangBingkai(ctx);
@@ -289,14 +289,14 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
 
   console.log('Pemasangan');
   const idx = baca('index.html'), sw = baca('service-worker.js'), pos = (n) => idx.indexOf('js/' + n + '.js');
-  T('index.html: pkl-xls, pkl-io, pkl-pdf berurutan tepat setelah pkl.js', pos('pkl') > 0 && pos('pkl-xls') > pos('pkl') && pos('pkl-io') > pos('pkl-xls') && pos('pkl-pdf') > pos('pkl-io') && pos('pkl-pdf') < pos('absensi'));
-  T('versi (?v=hash) dan service worker mencakup ketiga berkas baru', ['pkl-xls', 'pkl-io', 'pkl-pdf'].every((n) => new RegExp('js/' + n + '\\.js\\?v=[0-9a-f]+').test(idx) && new RegExp('js/' + n + '\\.js\\?v=[0-9a-f]+').test(sw)));
-  const src = ['pkl-io', 'pkl-pdf'].map((n) => baca('js/' + n + '.js')).join('\n'), nama = [...src.matchAll(/^(?:async )?function (\w+)|^var (\w+)/gm)].map((q) => q[1] || q[2]), bentrok = [];
+  T('index.html: pkl.js, pkl-layar-react.js, pkl-io.js berurutan', pos('pkl') > 0 && pos('pkl-layar-react') > pos('pkl') && pos('pkl-io') > pos('pkl-layar-react') && pos('pkl-io') < pos('absensi'));
+  T('versi (?v=hash) dan service worker mencakup berkas ekspor/impor', ['pkl-layar-react', 'pkl-io'].every((n) => new RegExp('js/' + n + '\\.js\\?v=[0-9a-f]+').test(idx) && new RegExp('js/' + n + '\\.js\\?v=[0-9a-f]+').test(sw)));
+  const src = ['pkl-io'].map((n) => baca('js/' + n + '.js')).join('\n'), nama = [...src.matchAll(/^(?:async )?function (\w+)|^var (\w+)/gm)].map((q) => q[1] || q[2]), bentrok = [];
   for (const fl of fs.readdirSync(new URL('../js/', import.meta.url), { recursive: true }).filter((n) => n.endsWith('.js') && !/^pkl-(io|pdf)\.js$/.test(n))) {
     const t = baca('js/' + fl); nama.forEach((n) => { if (new RegExp('(?:^|[;\\n])\\s*(?:async\\s+)?(?:function|var|let|const)\\s+' + n + '\\b').test(t)) bentrok.push(fl + ':' + n); });
   }
-  T('nama global pkl-io.js dan pkl-pdf.js (pko*, pkp*, PKO*) tidak bentrok', nama.length > 40 && bentrok.length === 0, bentrok);
-  const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-repo.js')+'\n'+baca('js/pkl.js'));
+  T('nama global pkl-io.js (pko*, PKO*) tidak bentrok', nama.length > 35 && bentrok.length === 0, bentrok);
+  const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js'));
   T('pkl.js memanggil pkoTombol/pkxTombol hanya bila ada (tetap jalan tanpa modul tambahan)', srcPkl.includes("typeof pkoTombol==='function'") && srcPkl.includes("typeof pkxTombol==='function'?pkxTombol():[]"));
   console.log('Rekap per siswa: guru biasa hanya siswa bimbingan, admin semua');
   const namaRekap = (b2) => b2.ctx.pkRekapBaris().map((r) => r.nama);

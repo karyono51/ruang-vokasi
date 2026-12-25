@@ -1,0 +1,10 @@
+/* Bundel layar PKL (js/pkl-layar-react.js): pengganti berkas js/pkl-*.js tulisan tangan. Fungsinya dipasang sebagai global
+   karena js/pkl.js dan berkas lama lain masih memanggilnya langsung. */
+import * as repo from './repo';
+import * as cetakDaftar from './cetakDaftar';
+import * as mingguan from './mingguan';
+import * as excel from './excelTempat';
+
+Object.assign(globalThis, repo, cetakDaftar, mingguan, excel);
+// uji di node memuat bundel tanpa DOM
+if (typeof document !== 'undefined') { excel.pasangExcelTempat(); mingguan.pasangMingguan(); }

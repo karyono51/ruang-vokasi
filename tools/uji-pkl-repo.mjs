@@ -1,7 +1,7 @@
 /* Uji pembanding akses database PKL: repo.ts (lewat js/pkl-inti.js) lawan salinan beku JS lama. node tools/uji-pkl-repo.mjs */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const LAMA = baca('./_pkl-repo-lama.js'), BARU = baca('../js/pkl-inti.js') + '\n' + baca('../js/pkl-repo.js');
+const LAMA = baca('./_pkl-repo-lama.js'), BARU = baca('../js/pkl-inti.js') + '\n' + baca('../js/pkl-layar-react.js');
 async function jalan(kode, s, op, col) {
   const log = [], catat = (...a) => { log.push(JSON.parse(JSON.stringify(a))); };
   const galat = (g) => Object.assign(new Error(g.message || 'x'), g);

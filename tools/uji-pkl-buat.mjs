@@ -1,6 +1,6 @@
 /* Uji pkBuat (js/pkl.js): izin dokumen yang dibuat staf dari aplikasi. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = ['pkl-inti', 'pkl-repo'].map((n) => fs.readFileSync(new URL('../js/' + n + '.js', import.meta.url), 'utf8')).join('\n');
+const src = ['pkl-inti', 'pkl-layar-react'].map((n) => fs.readFileSync(new URL('../js/' + n + '.js', import.meta.url), 'utf8')).join('\n');
 const ar = (x) => JSON.parse(JSON.stringify(x));
 let panggil = [], tolakDenganLabel = false, tolakSemua = false;
 const R = { label: (l) => 'label:' + l, user: (u) => 'user:' + u };

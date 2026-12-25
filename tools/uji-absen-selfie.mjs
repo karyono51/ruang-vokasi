@@ -433,7 +433,7 @@ console.log('Hemat kuota baca (siswa)');
  T('tanggal berganti: segera membaca lagi walau jeda belum habis',calls.some(x=>x.col==='pkl_catat'),calls.length);
  calls.length=0;await X.muat(true);
  T('muat paksa (force) tetap membaca',calls.some(x=>x.col==='pkl_catat'),calls.length);
- const sp=(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl-repo.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'));
+ const sp=(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl-layar-react.js',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'));
  T('menu PKL siswa: pkl_catat hanya jenis absen dan jurnal (absen kelas tidak ikut terbaca)',(()=>{const c={Appwrite:{Query:{equal:(a,v)=>a+'='+v}}};vm.createContext(c);vm.runInContext(sp.split(fs.readFileSync(new URL('../js/pkl.js',import.meta.url),'utf8'))[0],c);return JSON.stringify(c.pkRepoKueri(false,'a').filter(q=>q[0]==='pkl_catat'))===JSON.stringify([['pkl_catat',['sid=a','jenis=absen,jurnal']]])})(),null);
  const tahan=await (async()=>{const c={};vm.createContext(c);vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),c);
   const PK={D:{absenkelas:[{id:'k',r:1}],selfiekelas:[{id:'s',r:1}],absen:[{id:'a',r:1}]}};

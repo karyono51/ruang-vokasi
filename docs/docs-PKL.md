@@ -22,7 +22,7 @@ Menu **PKL** untuk Siswa, Guru, Admin (Kepala Sekolah hanya melihat). Mengacu pa
 - "Tanpa keterangan" = hari kerja Senin-Jumat sejak mulai PKL dikurangi hadir, izin, sakit (hari kerja mengikuti tiap bengkel; tanggal libur di Pengaturan dan formulir tempat tidak dihitung).
 
 ## Excel dan PDF per tab (Guru/Admin; Kepala Sekolah hanya ekspor dan cetak)
-Tombol ada di bawah judul tiap tab (`js/pkl-xls.js` untuk Tempat PKL, `js/pkl-io.js` untuk tab lain, `js/pkl-pdf.js` untuk PDF). Ekspor dan PDF mengikuti **saringan yang aktif** di tab (yang tampil = yang diekspor/dicetak); keterangan saringan tercantum di PDF. Siswa tidak melihat tombol ini.
+Tombol ada di bawah judul tiap tab (`react/src/features/pkl/app/excelTempat.ts` untuk Tempat PKL, `js/pkl-io.js` untuk tab lain, `app/cetakDaftar.ts` untuk PDF). Ekspor dan PDF mengikuti **saringan yang aktif** di tab (yang tampil = yang diekspor/dicetak); keterangan saringan tercantum di PDF. Siswa tidak melihat tombol ini.
 
 | Tab | Ekspor Excel | Template + Impor Excel | Cetak PDF |
 |---|---|---|---|

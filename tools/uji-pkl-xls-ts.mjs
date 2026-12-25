@@ -1,14 +1,13 @@
 /* Uji pembanding Excel Tempat PKL: tempatXls.ts (lewat js/pkl-inti.js) lawan salinan beku JS lama. node tools/uji-pkl-xls-ts.mjs */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
+import { layar } from './_layar.mjs';
 const baca = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const pkl = baca('../js/pkl.js');
 const HARI = /var PK_HARI=(\[.*?\]\]);/.exec(pkl)[1];
 const XLSX = 'var window={XLSX:1};var XLSX={SSF:{parse_date_code:function(n){var d=new Date(Date.UTC(1899,11,30)+n*86400000);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}}};window.XLSX=XLSX;var PK_HARI=' + HARI + ';';
-const baru = baca('../js/pkl-xls.js');
-const potong = (a, b) => baru.slice(baru.indexOf(a), baru.indexOf(b));
 const muat = (kode) => { const c = {}; vm.createContext(c); vm.runInContext(XLSX + kode, c); return c; };
 const L = muat(baca('./_pkl-xls-lama.js'));
-const B = muat(baca('../js/pkl-inti.js') + '\n' + potong('var PKX_MAKS=', 'function pkxRakit(') + potong('/* ---------- Ekspor dan template', 'function pkxTulis('));
+const B = muat(baca('../js/pkl-inti.js') + '\n' + layar());
 let benih = 11; const acak = (n) => (benih = (benih * 48271) % 2147483647) % n;
 const pilih = (a) => a[acak(a.length)];
 const NILAI = ['', '  ', null, undefined, 'PT Abc', 'pt  abc', '(CONTOH) x', 'Bandung', 'Cimahi', 'a\r\n b', 0, 3, 2.5, -1, 91, 181, 5000, 46204, 12, 80001, NaN, '-6,9175', '107.6', '31/02/2027', '30/06/2027', '2026-07-01', '5-8-27', 'Luar negeri', 'dalam', 'Mars', 'Senin - Sabtu', '123456', '12345', '200', 'x'.repeat(201), 'y'.repeat(1001)];

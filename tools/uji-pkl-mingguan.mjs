@@ -34,7 +34,7 @@ c.window.jspdf.jsPDF = fakeDoc;
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
 vm.runInContext(potong('function pkIso(', 'function pkRekap(') .replace(/var PK_HARI[^\n]*\n/, ''), c);
-vm.runInContext(src('pkl-mingguan.js'), c);
+vm.runInContext(src('pkl-layar-react.js'), c);
 
 console.log('Minggu dan nomor');
 T('Senin dari Jumat 2027-01-15 = 2027-01-11', c.pkmgSenin('2027-01-15') === '2027-01-11');

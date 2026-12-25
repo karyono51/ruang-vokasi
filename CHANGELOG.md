@@ -1,3 +1,8 @@
+## 25 Des 2026 (v85): tahap 6 penutup, 4 dari 7 berkas JavaScript PKL dihapus
+- Dihapus: `js/pkl-repo.js`, `js/pkl-pdf.js`, `js/pkl-mingguan.js`, `js/pkl-xls.js`. Gantinya `react/src/features/pkl/app/*.ts`, dibangun ke `js/pkl-layar-react.js` (`vite.pklapp.config.ts`).
+- Perilaku, data, ID, dan izin tidak berubah. Uji yang membaca berkas lama disesuaikan (`tools/_layar.mjs`). Belum dicoba di HP.
+- Tersisa: `js/pkl.js`, `js/pkl-io.js`, `js/pkl-beranda.js`.
+
 ## 25 Des 2026 (v84): tahap 6 bagian 6, muat data PKL ke TypeScript
 - `react/src/features/pkl/muatData.ts`: muat dari server, gabung, tanda muat bertahap, dan salinan perangkat. Perilaku, data, ID, dan izin tidak berubah. Anggaran JS tetap 900 KB.
 - Uji pembanding `tools/uji-pkl-muatdata.mjs` (4000 kasus). `uji-absen-selfie` dan `uji-pkl-gantiakun` disesuaikan dengan lokasi baru aturan muat. Menu React-TS diperbarui. Belum dicoba di HP. PKL belum 100%.
