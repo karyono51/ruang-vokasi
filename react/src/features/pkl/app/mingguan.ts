@@ -1,5 +1,5 @@
 import { pkPdfSiap, PK_TH, pkAscii, pkKop, pkPdfFoot, pkPdfIdent, pkIdentSiswa, pkJurnalSiswa } from './cetakPkl';
-import { pkToday, pkList, pkSlug, pkContohTersembunyi, pkNisSiswa, pkUser, pkTugasSiswa, pkNm, pkTempatNama, pkHariTempat, pkMasukKerja, pkO } from './dataOrang';
+import { pkToday, pkSlug, pkContohTersembunyi, pkNisSiswa, pkUser, pkTugasSiswa, pkNm, pkTempatNama, pkHariTempat, pkMasukKerja, pkO } from './dataOrang';
 /* Cetak Jurnal Kegiatan PKL per minggu (Lampiran 2 Panduan PKL dikelompokkan Senin-Minggu), terisi dan format kosong.
    Siswa hanya mencetak jurnalnya sendiri; guru hanya siswa bimbingannya; admin, hubin, dan kepsek semua siswa sekolahnya.
    Aturan baris di ../mingguan.ts, gambar halaman di ../halaman.ts, perintah dan kartu di ../cetakMingguan.ts. */

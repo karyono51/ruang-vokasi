@@ -14,13 +14,14 @@ const MODUL = [['PKL', 'pkl', /^js\/pkl/], ['LKPD', 'lkpd', /^js\/lkpd/], ['Obse
   ['Alumni', 'alumni', /^js\/alumni/], ['Bank soal', '', /^js\/banksoal/], ['CBT', '', /^js\/cbt/], ['Absen selfie', '', /^js\/absen/]]
   .map(([nama, dir, pola]) => ({ nama, ts: dir ? ts(dir) : 0, js: besar(JS.filter(f => pola.test(f))) }));
 /* Tahap PKL = kelompok bagian pkl.js menurut komentar "---------- Judul ----------". */
-const TAHAP = [['formulir', /^Form generik/], ['absen', /^(Foto absen|Koreksi|Pengingat)/], ['data', /^(Data|Orang|Rekap|Pilihan)/], ['cetak', /^PDF/], ['layar', /^(Saringan|Tampilan|Jadwal)/]];
-const tahap = Object.fromEntries([...TAHAP.map(t => t[0]), 'menu'].map(k => [k, 0]));
+const TAHAP = [['formulir', /^Form generik/], ['absen', /^(Foto absen|Koreksi|Pengingat)/], ['data', /^(Data|Orang|Rekap|Pilihan)/], ['cetak', /^PDF/]];
+const tahap = Object.fromEntries([...TAHAP.map(t => t[0]), 'layar', 'menu'].map(k => [k, 0]));
 if (fs.existsSync(path.join(root, 'js/pkl.js'))) {
   const FORM = /^(async )?function pk(Schema|Kolom|Default|TombolData|AksiAtas|FormView|NilaiTeks|FormBuka|EnvSimpan|Sesi|Simpan)\(/;
   let k = 'menu', bagian = 'menu';
   for (const b of baca('js/pkl.js').split(/(?<=\n)/)) {
     const j = /^\/\* -{4,} (.+?)(?: -{4,}|\s*$)/.exec(b);
+    /* tahap layar selesai di v94: sisa bagian layar (tabel, CSS, sambungan) masuk tahap penutup */
     if (j) k = bagian = (TAHAP.find(t => t[1].test(j[1])) || ['menu'])[0];
     else if (/^(document|window)\.addEventListener/.test(b)) k = 'menu';
     else if (FORM.test(b)) k = 'formulir';

@@ -25,8 +25,8 @@ export function pkAbsId(sid?: Dok,tgl?: Dok,tipe?: Dok): Dok{return PklInti.bagi
 export function pkSelisihMnt(a?: Dok): Dok{return PklInti.tanda.selisihMenit(a)}
 export function pkFmtMnt(m?: Dok): Dok{return PklInti.tanda.fmtMenit(m)}
 export function pkOk(o?: Dok): Dok{return typeof schAkunOk==='function'?schAkunOk({sekolah:o.sekolah||''}):true}
-export function pkList(k?: Dok): Dok[]{return PK.D[k].filter(pkOk)}
-export function pkById(k?: Dok,id?: Dok): Dok{return PK.D[k].filter(function(x?: Dok){return x.id===id})[0]||null}
+export function pkListAsli(k?: Dok): Dok[]{return PK.D[k].filter(pkOk)}
+export function pkByIdAsli(k?: Dok,id?: Dok): Dok{return PK.D[k].filter(function(x?: Dok){return x.id===id})[0]||null}
 export function pkSaveLocal(): Dok{
  const out=PklInti.muatData.salinan(PK.D,Cloud.on);
  try{localStorage.setItem(PKKEY,out)}catch{toast('Penyimpanan perangkat penuh: data PKL tidak tersalin di perangkat.')}
@@ -72,7 +72,7 @@ export function pkLoad(): Dok{
   selesai:function(){if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}});
 }
 export function pkPut(k?: Dok,o?: Dok): Promise<any>{return PklInti.alur.taruh(pkAlur(),k,o)}
-export async function pkDel(k?: Dok,id?: Dok): Promise<void>{
+export async function pkDelAsli(k?: Dok,id?: Dok): Promise<void>{
  if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
  await PklInti.muat.hapus(function(){return PK.D[k]},id,{server:!!Cloud.on,hapusServer:function(){return pkRepoHapus(PKC[k],id) as Promise<boolean>},simpan:pkSaveLocal,pesan:toast});
 }

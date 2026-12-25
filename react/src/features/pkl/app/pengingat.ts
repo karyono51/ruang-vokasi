@@ -1,4 +1,4 @@
-import { pkToday, pkJam, pkList, pkById, pkLoadLocal, pkTugasSiswa, pkNm, pkTempatNama, pkHariTempat, pkO } from './dataOrang';
+import { pkToday, pkJam, pkLoadLocal, pkTugasSiswa, pkNm, pkTempatNama, pkHariTempat, pkO } from './dataOrang';
 /* Pengingat jurnal (tanpa server push), koreksi absen, dan terima foto absen. Dipindah dari js/pkl.js (tahap 2);
    pewaktu dan penangan ketukan tetap di pkl.js. Nama di `declare` adalah global yang dipanggil saat berjalan. */
 type Fungsi = (...a: unknown[]) => unknown;

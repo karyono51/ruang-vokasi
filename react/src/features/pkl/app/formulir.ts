@@ -1,4 +1,4 @@
-import { pkToday, pkList, pkById, pkFotoSrc, pkPut, pkUser, pkTugasSiswa, pkNm, pkKl, PK_HARI, pkNilaiAkhir, pkPredikat, pkO, pkNorm, pkFlat, pkOptSiswa, pkOptTempat, pkOptGuru, PK_NEGERI, PK_STATUS, PK_VERIF, PK_MODE } from './dataOrang';
+import { pkToday, pkFotoSrc, pkPut, pkUser, pkTugasSiswa, pkNm, pkKl, PK_HARI, pkNilaiAkhir, pkPredikat, pkO, pkNorm, pkFlat, pkOptSiswa, pkOptTempat, pkOptGuru, PK_NEGERI, PK_STATUS, PK_VERIF, PK_MODE } from './dataOrang';
 /* Formulir PKL: susun tampilan, buka, dan simpan. Dipindah dari js/pkl.js (tahap 1); penangan ketukan tetap di pkl.js.
    Nama di `declare` adalah global dari pkl.js dan berkas lama lain, dipanggil saat berjalan. */
 type Obj = Record<string, unknown>;

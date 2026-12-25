@@ -1,3 +1,7 @@
+## 25 Des 2026 (v94): tahap 5, data layar siswa dan staf ke TypeScript
+- `react/src/features/pkl/app/layarData.ts`. Data, ID, dan izin tidak berubah. Belum dicoba di HP.
+- Perbaikan sejak v92: kode TypeScript melewati bungkus `pkList`, `pkById`, `pkDel` (arsip dan koreksi absen), sehingga rekap bisa tidak menghitungnya. Uji: `tools/uji-pkl-bungkus.mjs`.
+
 ## 25 Des 2026 (v93): tahap 4, PDF dan Excel ke TypeScript
 - `react/src/features/pkl/app/cetakPkl.ts`. Perilaku, data, ID, dan izin tidak berubah. Belum dicoba di HP.
 

@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '25 Desember 2026';
-export const VERSI = 93;
+export const VERSI = 94;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,7 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 93: tahap 4, cetak PDF Daftar Nilai dan Jurnal serta ekspor Excel semua tab PKL ke TypeScript. Belum dicoba di HP.',
+  'Versi 94: tahap 5, data layar siswa dan staf ke TypeScript. Sekaligus memperbaiki rekap yang sejak versi 92 bisa tidak menghitung arsip dan koreksi absen. Belum dicoba di HP.',
+  'Versi 93: tahap 4, cetak PDF Daftar Nilai dan Jurnal serta ekspor Excel semua tab PKL ke TypeScript. Sudah diuji di HP.',
   'Versi 92: tahap 3, muat dan simpan data, daftar siswa dan guru, serta rekap kehadiran ke TypeScript. Sudah diuji di HP.',
   'Versi 91: tahap 2, pengingat jurnal, koreksi absen, dan terima foto absen ke TypeScript. Sudah diuji di HP.',
   'Versi 90: tahap 1, tampilan serta buka dan simpan formulir PKL ke TypeScript. Penangan ketukan dipindah di tahap penutup. Sudah diuji di HP.',

@@ -16,7 +16,15 @@ export function pklSemua() {
   const ingat = stripTypeScriptTypes(baca('../react/src/features/pkl/app/pengingat.ts').replace(/^import .*$/gm, '')).replace(/^export /gm, '').replace(/^const /gm, 'var ');
   // dataOrang.ts (tahap 3): tipe hanya berbentuk '?: Dok' dan tipe balikan, dibuang agar teksnya kembali seperti JavaScript asal
   const jadiJs = (n) => baca('../react/src/features/pkl/app/' + n + '.ts').replace(/^(import|declare) .*\n|\/\* eslint.*\*\/\n/gm, '').replace(/\?: Dok\b|\): (Dok(\[\])?|Promise<\w+>)(?=\{)| as Promise<boolean>/g, (m) => (m[0] === ')' ? ')' : ''))
-    .replace(/^export /gm, '').replace(/^const /gm, 'var ');
-  const data = jadiJs('dataOrang'), cetak = jadiJs('cetakPkl');
-  return baca('../js/pkl.js').replace('/* ---------- Tampilan utama', () => cetak + '\n/* ---------- Tampilan utama').replace('/* ---------- Saringan', () => data + '\n/* ---------- Saringan').replace('/* Pengingat, koreksi, dan foto absen:', () => ingat + '\n/* Pengingat, koreksi, dan foto absen:').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
+    .replace(/: Dok(?==)|(?<=isLihat|guruId|\bk)!(?!=)/g, '')
+    .replace(/(?<=function pkListSaya\(k): Dok/, '')
+    .replace(/^export /gm, '').replace(/^const /gm, 'var ').replace(/function (pkList|pkById|pkDel)Asli\(/g, 'function $1(');
+  const data = jadiJs('dataOrang'), cetak = jadiJs('cetakPkl'), layar = jadiJs('layarData');
+  return baca('../js/pkl.js').replace('/* ---------- Tampilan utama', () => cetak + '\n/* ---------- Tampilan utama').replace('/* ---------- Saringan', () => data + '\n' + layar + '\n/* ---------- Saringan').replace('/* Pengingat, koreksi, dan foto absen:', () => ingat + '\n/* Pengingat, koreksi, dan foto absen:').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
+}
+// Satu fungsi utuh (ditutup "}" di kolom 0) dari gabungan sumber, untuk uji yang hanya memuat fungsi tertentu.
+export function fungsiPkl(src, nama) {
+  const a = src.search(new RegExp('^(async )?function ' + nama + '\\(', 'm'));
+  if (a < 0) throw new Error('tidak ada ' + nama);
+  return src.slice(a, src.indexOf('\n}\n', a) + 3);
 }

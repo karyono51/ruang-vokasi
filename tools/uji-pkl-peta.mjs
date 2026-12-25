@@ -1,8 +1,8 @@
 // Uji penyusun data Peta Pantau PKL: status, cakupan guru, data uji diabaikan
-import { pklSemua } from './_ts-pkl.mjs';
+import { pklSemua, fungsiPkl } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const src = pklSemua();
-const blok = src.slice(src.indexOf('function pkPetaData'), src.indexOf('function pkTabPeta'));
+const blok = fungsiPkl(src, 'pkPetaData');
 const D = { tempat: [{ id: 't1', nama: 'A', lat: '-6.9', lng: '107.6' }, { id: 't2', nama: 'B' }],
   tugas: ['s1', 's2', 's3'].map((sid, i) => ({ sid, tempatId: i < 2 ? 't1' : 't2', status: 'aktif', guruId: i < 2 ? 'g1' : 'g2' })),
   absen: [{ sid: 's1', tanggal: 'd', tipe: 'masuk', lokasi: 'tidak', jam: '07:00' }, { sid: 's2', tanggal: 'd', tipe: 'masuk', uji: 1 }] };

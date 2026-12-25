@@ -1292,10 +1292,10 @@
   function pkOk(o) {
     return typeof schAkunOk === "function" ? schAkunOk({ sekolah: o.sekolah || "" }) : true;
   }
-  function pkList(k) {
+  function pkListAsli(k) {
     return PK.D[k].filter(pkOk);
   }
-  function pkById(k, id) {
+  function pkByIdAsli(k, id) {
     return PK.D[k].filter(function(x) {
       return x.id === id;
     })[0] || null;
@@ -1457,7 +1457,7 @@
   function pkPut(k, o) {
     return PklInti.alur.taruh(pkAlur(), k, o);
   }
-  async function pkDel(k, id) {
+  async function pkDelAsli(k, id) {
     if (typeof isLihat === "function" && isLihat()) {
       toast("Peran ini hanya dapat melihat data.");
       return;
@@ -1651,9 +1651,9 @@
     pkBandingNis,
     pkBimbing,
     pkBukanMilik,
-    pkById,
+    pkByIdAsli,
     pkContohTersembunyi,
-    pkDel,
+    pkDelAsli,
     pkFlat,
     pkFlush,
     pkFmtMnt,
@@ -1672,7 +1672,7 @@
     pkJarak,
     pkKl,
     pkKunjunganAkhir,
-    pkList,
+    pkListAsli,
     pkLoad,
     pkLoadLocal,
     pkMasukKerja,
@@ -2165,6 +2165,579 @@
     pkbTgl,
     pkbUntukTeks
   }, Symbol.toStringTag, { value: "Module" }));
+  function pkJamPulang(tp) {
+    return PklInti.lain.jamPulang(tp);
+  }
+  function pkPerluJurnal(sid) {
+    if (typeof pkSiswaBukanXII === "function" && pkSiswaBukanXII(sid)) return null;
+    const g = pkTugasSiswa(sid), d = pkToday(), sama = function(x) {
+      return x.sid === sid && x.tanggal === d;
+    };
+    const tipe = pkList("absen").filter(function(x) {
+      return sama(x) && !x.uji;
+    }).map(function(x) {
+      return x.tipe;
+    });
+    return PklInti.perluJurnal(g, d, tipe, pkList("jurnal").some(sama)) ? { tugas: g, tempat: pkById("tempat", g.tempatId) } : null;
+  }
+  function pkIngatData() {
+    return { perlu: !!pkPerluJurnal(S.user.id), izin: typeof Notification !== "undefined" && Notification.permission === "default" };
+  }
+  function pkIngatHtml() {
+    if (!S.user || !pkTugasSiswa(S.user.id)) return "";
+    return pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "ingat", "pk-ingat", pkIngatData);
+  }
+  function pkIcs(g, tp, jadwal) {
+    return PklInti.lain.ics(g, tp, jadwal, pkToday(), /* @__PURE__ */ new Date());
+  }
+  function pkKalender() {
+    const g = pkTugasSiswa(S.user.id);
+    if (!g) return;
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([pkIcs(g, pkById("tempat", g.tempatId), pkHariTempat(g.tempatId))], { type: "text/calendar" }));
+    a.href = url;
+    a.download = "pengingat-jurnal-pkl.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+    }, 6e4);
+    toast("Buka berkas yang terunduh, lalu simpan ke kalender.");
+  }
+  function pkIngatCek() {
+    try {
+      if (!S.user || isStaff() || typeof Notification === "undefined" || Notification.permission !== "granted" || !navigator.serviceWorker) return;
+      if (!PK.loaded && !PK.loading) pkLoadLocal();
+      const p = pkPerluJurnal(S.user.id), kunci = "tbsm-ingat-jurnal-" + S.user.id;
+      if (!PklInti.lanjut.waktunyaIngat(!!p, pkJam(), function() {
+        return pkJamPulang(p.tempat);
+      }, localStorage.getItem(kunci), pkToday())) return;
+      localStorage.setItem(kunci, pkToday());
+      const cek = Cloud.on && Cloud.db && navigator.onLine !== false ? pkRepoDaftar("pkl_catat", [Appwrite.Query.equal("sid", [S.user.id]), Appwrite.Query.equal("jenis", ["jurnal"]), Appwrite.Query.equal("tanggal", [pkToday()])]) : Promise.resolve([]);
+      cek.catch(function() {
+        return [];
+      }).then(function(L) {
+        if (!L.length) pkIngatKirim();
+      });
+    } catch {
+    }
+  }
+  function pkIngatKirim() {
+    try {
+      navigator.serviceWorker.ready.then(function(r) {
+        r.showNotification("Jurnal PKL belum diisi", { body: "Tulis kegiatan hari ini sebelum lupa.", icon: "assets/icon-192.png", tag: "jurnal-pkl" });
+      });
+    } catch {
+    }
+  }
+  const PK_KOREKSI$1 = [["masuk", "Hadir"], ["izin", "Izin"], ["sakit", "Sakit"], ["alpa", "Tanpa keterangan (batalkan absen)"]];
+  function pkOptKoreksi$1() {
+    return PklInti.lanjut.pilihanKoreksi(pkList("tugas"), pkTempatSaya() ? S.user.id : null, function(v, l, ket) {
+      return pkO(v, l, ket);
+    }, pkNm, pkTempatNama);
+  }
+  function pkTerapkanKoreksi(A, K) {
+    return PklInti.lain.terapkanKoreksi(A, K);
+  }
+  function pkKoreksiData(d) {
+    return { boleh: !isLihat(), baris: PklInti.lanjut.barisKoreksi(pkList("koreksi"), d, PK_KOREKSI$1, pkNm) };
+  }
+  function pklFotoTerima(file, inp) {
+    PklInti.foto.terima({ pk: function() {
+      return PK;
+    }, render: function() {
+      render();
+    }, kecilkan: pkCompress, hariIni: pkToday }, file, inp);
+  }
+  const pengingat = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    __proto__: null,
+    PK_KOREKSI: PK_KOREKSI$1,
+    pkIcs,
+    pkIngatCek,
+    pkIngatData,
+    pkIngatHtml,
+    pkIngatKirim,
+    pkJamPulang,
+    pkKalender,
+    pkKoreksiData,
+    pkOptKoreksi: pkOptKoreksi$1,
+    pkPerluJurnal,
+    pkTerapkanKoreksi,
+    pklFotoTerima
+  }, Symbol.toStringTag, { value: "Module" }));
+  function pkAlatSaring() {
+    return { kelas: pkKl, namaSiswa: pkNm, namaTempat: pkTempatNama, guru: pkUser, berkoordinat: pkTempatBerkoordinat, statusPks: pkPksStatus, kunjunganAkhir: pkKunjunganAkhir, hariSejak: pkHariSejak, terisiJalan: function(id) {
+      return pkTerisiJalan(id, "");
+    } };
+  }
+  function pkSaring$1(tab, recs, get) {
+    const sat = PK_SATUAN[tab] || "data", H = PklInti.saring(pkAlatSaring(), { atribut: PK_SARING[tab] || [], label: PK_SL, tetap: PK_TETAP, satuan: sat }, PK.flt[tab] = PK.flt[tab] || {}, recs, get), item = H.item, aktif = H.aktif, out = H.list;
+    (PK.sar = PK.sar || {})[tab] = item;
+    return { list: out, aktif, bar: item.length ? '<details class="pk-sar" data-pksar="' + tab + '"' + ((PK.sarBuka || {})[tab] ? " open" : "") + "><summary>Saring" + (aktif ? '<span class="pk-sar-n">' + aktif + " aktif</span>" : "") + "</summary>" + pkReact("saring", "pk-saring-" + tab, { tab, item }) + "</details>" + (aktif ? '<div class="note">Menampilkan ' + out.length + " dari " + recs.length + " " + sat + '. <button type="button" class="btn small" data-act="pkl-flt-reset" data-v="' + tab + '">Setel ulang saringan</button></div>' : "") : "" };
+  }
+  function pkPill(c, t) {
+    return '<span class="pill ' + c + '">' + esc(t) + "</span>";
+  }
+  function pkTempatCard(t, kecil) {
+    const ps = pkPksStatus(t), n = pkList("tugas").filter(function(x) {
+      return x.tempatId === t.id && x.status === "aktif";
+    }).length;
+    return '<div class="note"><b>' + esc(t.nama) + "</b>" + (t.bidang ? " · " + esc(t.bidang) : "") + "<br>" + esc([t.alamat, t.kota].filter(Boolean).join(", ")) + (t.instruktur ? "<br>Instruktur: " + esc(t.instruktur) + (t.instrTelp ? " (" + esc(t.instrTelp) + ")" : "") : "") + (t.jam ? "<br>Jam kerja: " + esc(t.jam) : "") + "<br>Hari kerja: " + esc((PK_HARI.filter(function(x) {
+      return x[0] === (t.hari || "12345");
+    })[0] || PK_HARI[0])[1]) + (kecil ? "" : "<br>" + pkPill(ps[0], ps[1]) + " " + pkPill("plain", n + (t.kuota ? "/" + t.kuota : "") + " siswa")) + "</div>";
+  }
+  function pkSiswaData() {
+    const me = S.user, tg = pkTugasSiswa(me.id), tp = tg && pkById("tempat", tg.tempatId), t = pkToday(), mine = pkList("absen").filter(function(x) {
+      return x.sid === me.id;
+    }).sort(function(a, b) {
+      return b.ts - a.ts;
+    }), hr = mine.filter(function(x) {
+      return x.tanggal === t;
+    }), jr = pkList("jurnal").filter(function(x) {
+      return x.sid === me.id;
+    }).sort(function(a, b) {
+      return String(b.tanggal).localeCompare(String(a.tanggal)) || b.ts - a.ts;
+    }), mulai = tg && tg.mulai || "", selesai = tg && tg.selesai || "", luar = function(a) {
+      return PklInti.siswaData.luarPeriode(a, mulai, selesai);
+    }, d = {
+      idSiswa: me.id,
+      ikonKamera: svg(ICO.camera || "", 18),
+      tempat: null,
+      guru: "",
+      instruktur: "",
+      periode: "",
+      belum: "Anda belum ditempatkan. Guru pembimbing akan menetapkan tempat PKL Anda" + (pkSet().daftar === "tidak" ? "." : "; daftar tempat ada di bawah."),
+      hariIni: null,
+      rekap: null
+    };
+    if (tg && tp) {
+      const gu = tg.guruId && pkUser(tg.guruId);
+      d.tempat = {
+        nama: tp.nama || "",
+        bidang: tp.bidang || "",
+        alamat: [tp.alamat, tp.kota].filter(Boolean).join(", "),
+        instruktur: tp.instruktur || "",
+        instrTelp: tp.instrTelp || "",
+        jam: tp.jam || "",
+        hari: (PK_HARI.filter(function(x) {
+          return x[0] === (tp.hari || "12345");
+        })[0] || PK_HARI[0])[1]
+      };
+      d.guru = gu ? gu.nama : tg.guruNama || "-";
+      d.instruktur = tg.instruktur || "";
+      d.periode = pkPeriodeTeks(tg);
+    }
+    if (tg) {
+      d.hariIni = { tanggal: t, chips: Object.keys(PK_TIPE).map(function(k) {
+        const a = hr.filter(function(x) {
+          return x.tipe === k;
+        })[0];
+        return a ? { label: PK_TIPE[k], jam: a.jam || "" } : null;
+      }).filter(Boolean) };
+      const r = pkRekap(me.id);
+      d.rekap = { hadir: r.hadir, izin: r.izin, sakit: r.sakit, alpa: r.alpa, mulai, selesai, luarPeriode: mine.filter(luar).length };
+    }
+    const Kk = pkAbsenKunci(me.id), buka = pkAbsenTerbuka(Kk);
+    d.absen = { boleh: !Kk.mulai && buka.length > 0, alasan: Kk.mulai || (buka.length ? "" : "Absen hari ini sudah lengkap.") };
+    const bj0 = tg ? pkBolehJurnal$1(me.id, void 0) : "Anda belum ditempatkan di tempat PKL.";
+    d.jurnalBuka = { boleh: !bj0, alasan: Kk.mulai ? "" : bj0 };
+    d.riwayat = PklInti.siswaData.riwayat(mine, PK_TIPE, pkFotoSrc, luar);
+    d.jurnal = PklInti.siswaData.jurnalSaya(jr, pkFotoSrc, Date.now());
+    return d;
+  }
+  function pkSiswaView() {
+    const tg = pkTugasSiswa(S.user.id);
+    let h = (typeof pkbSiswaView === "function" ? pkbSiswaView() : "") + pkIngatHtml() + pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "siswa", "pk-siswa", pkSiswaData()) + (typeof pkMingguKartu === "function" ? pkMingguKartu() : "");
+    const T0 = pkList("tempat").sort(pkUrutNama), Z = pkSaring$1("daftar", T0), T = Z.list, sd = pkSet().daftar;
+    if (sd === "selalu" || sd === "belum" && !tg) h += '<div class="card"><details data-pkd="daftar"' + (PK.tOpen ? " open" : "") + "><summary><b>Daftar tempat PKL (" + T.length + (Z.aktif ? " dari " + T0.length : "") + ")</b></summary>" + Z.bar + (T.length ? T.map(function(x) {
+      return pkTempatCard(x, false);
+    }).join("") : '<div class="note">' + (T0.length ? "Tidak ada tempat PKL yang cocok dengan saringan." : "Belum ada tempat PKL.") + "</div>") + "</details></div>";
+    return h;
+  }
+  function pkThumb(a) {
+    const src = pkFotoSrc(a);
+    return src ? '<img class="pk-th" data-act="pkl-zoom" data-v="' + esc(a.id) + '" src="' + src + '" alt="Foto">' : a.foto || a.fotoAda ? '<div class="pk-th pk-kosong">foto</div>' : "";
+  }
+  function pkAksi(k, id) {
+    return '<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="pkl-edit" data-k="' + k + '" data-v="' + esc(id) + '">Ubah</button><button type="button" class="btn small danger" data-act="pkl-del" data-k="' + k + '" data-v="' + esc(id) + '">Hapus</button></div>';
+  }
+  function pkRingkasData() {
+    const t = pkToday(), T = pkListSaya$1("tempat"), G = pkListSaya$1("tugas").filter(function(x) {
+      return x.status === "aktif" && !pkContohTersembunyi(x);
+    }), bel = pkHanyaBimbingan$1() ? null : pkSiswaAll().filter(pkPeserta$1).filter(function(u) {
+      return !pkTugasSiswa(u.id);
+    }).length;
+    return PklInti.siswaData.ringkas(
+      { tempat: T, tugas: G, absen: pkListSaya$1("absen"), jurnal: pkListSaya$1("jurnal"), nilai: pkListSaya$1("nilai").length, belum: bel },
+      t,
+      { jalan: function(g) {
+        return pkSedangJalan(g, t);
+      }, masuk: function(g) {
+        return pkMasukKerja(t, pkHariTempat(g.tempatId));
+      }, kunjunganAkhir: pkKunjunganAkhir, hariSejak: pkHariSejak }
+    );
+  }
+  function pkTempatSaya$1() {
+    if (actRole() !== "guru" || !S.user) return null;
+    return PklInti.daftar.tempatGuru(S.user.id, pkList("tugas"), pkList("kunjungan"), pkList("tempat"));
+  }
+  function pkSidSaya$1() {
+    return pkHanyaBimbingan$1() ? PklInti.daftar.sidGuru(S.user.id, pkList("tugas")) : null;
+  }
+  function pkListSaya$1(k) {
+    let L = pkList(k);
+    if (k === "jurnal" && isStaff()) L = L.filter(function(x) {
+      return akunTampilNama(x.nama);
+    });
+    if (!pkHanyaBimbingan$1()) return L;
+    return PklInti.daftar.lingkupGuru(k, L, S.user.id, { tempat: pkTempatSaya$1, sid: pkSidSaya$1 });
+  }
+  function pkKoordData(L) {
+    const n = L.filter(function(t) {
+      return !pkTempatBerkoordinat(t);
+    }).length;
+    return PklInti.absenTab.koord(n, L.length, !!n && isLihat(), (PK.flt.tempat || {}).koord);
+  }
+  function pkAlatTab() {
+    return {
+      nama: pkNm,
+      kelas: pkKl,
+      namaTempat: pkTempatNama,
+      guru: pkUser,
+      tglRingkas: pkTglRingkas,
+      hari: PK_HARI,
+      cek: PK_CEK,
+      tipe: PK_TIPE,
+      statusPks: pkPksStatus,
+      aktifDi: function(id) {
+        return pkList("tugas").filter(function(x) {
+          return x.tempatId === id && x.status === "aktif";
+        }).length;
+      },
+      terisiJalan: function(id) {
+        return pkTerisiJalan(id, "");
+      },
+      kunjunganAkhir: pkKunjunganAkhir,
+      hariSejak: pkHariSejak,
+      esc,
+      aksi: pkAksi,
+      thumb: pkThumb,
+      tanda: pkTandaAbsen,
+      periode: pkPeriodeTeks,
+      nilaiAkhir: pkNilaiAkhir,
+      predikat: pkPredikat,
+      rekap: pkRekap,
+      cekSiswa: pkCekOf$1
+    };
+  }
+  function pkTempatData() {
+    const L = PK._tempat || { T: [], kosong: "" };
+    return { kosong: L.kosong, tempat: PklInti.tab.tempat(pkAlatTab(), L.T, !isLihat(), PK.kq || {}) };
+  }
+  function pkTabTempatData() {
+    const sy = pkTempatSaya$1(), T0 = PklInti.daftar.urut.tempat(sy || pkList("tempat")), Z = pkSaring$1("tempat", T0), T = Z.list;
+    const K = PklInti.judul.tempat(T.length, T0.length, Z.aktif, !!sy);
+    PK._tempat = { T, kosong: K.kosong };
+    return {
+      judul: K.judul,
+      bimbingan: !!sy,
+      tombol: typeof pkxTombol === "function" ? pkxTombol() : [],
+      koord: pkKoordData(T0),
+      saring: pkKotakSaring("tempat", Z, T0.length),
+      daftar: pkTempatData()
+    };
+  }
+  function pkTugasData() {
+    const L = PK._tugas || { G: [], kosong: "" };
+    return { kosong: L.kosong, tugas: PklInti.tab.tugas(pkAlatTab(), L.G, pkToday(), pkBolehTempatkan$1()) };
+  }
+  function pkTabTugasData() {
+    const G0 = PklInti.daftar.urut.tugas(pkListSaya$1("tugas"), pkTempatNama, pkNm), Z = pkSaring$1("tugas", G0), G = Z.list, bel = pkHanyaBimbingan$1() ? [] : pkSiswaAll().filter(pkPeserta$1).filter(function(u) {
+      return !pkTugasSiswa(u.id);
+    });
+    const K = PklInti.judul.tugas(G.length, G0.length, Z.aktif);
+    PK._tugas = { G, kosong: K.kosong };
+    return {
+      judul: K.judul,
+      cepat: pkBolehTempatkan$1() ? pkCepatData() : null,
+      tombol: pkTombolEkspor("tugas"),
+      saring: pkKotakSaring("tugas", Z, G0.length),
+      belum: bel.length ? { jumlah: bel.length, nama: bel.map(function(u) {
+        return u.nama + (u.kelas ? " (" + u.kelas + ")" : "");
+      }).join(", ") } : null,
+      daftar: pkTugasData()
+    };
+  }
+  function pkAbsenData() {
+    const L = PK._absen || { A: [], blm: [], total: 0 }, H = typeof pkoAbsenHari === "function" ? pkoAbsenHari() : [];
+    return PklInti.tab.absen(pkAlatTab(), L, H, isStaff(), actRole() === "admin");
+  }
+  function pkTabAbsenData() {
+    const d = PK.ft || pkToday(), A0 = PklInti.absenTab.padaTanggal(pkListSaya$1("absen"), d, function(x) {
+      return akunTampilNama(x.nama);
+    }), Z = pkSaring$1("absen", A0), A = Z.list, G = pkListSaya$1("tugas").filter(function(x) {
+      return x.status === "aktif" && !pkContohTersembunyi(x);
+    }), blm = PklInti.absenTab.belum(G, A, d, function(g) {
+      return pkMasukKerja(d, pkHariTempat(g.tempatId));
+    });
+    PK._absen = { A, blm, total: A0.length, aktif: Z.aktif };
+    return {
+      uji: pkUjiData(),
+      tanggal: d,
+      koreksi: pkKoreksiData(d),
+      tombol: pkTombolEkspor("absen"),
+      saring: pkKotakSaring("absen", Z, A0.length),
+      absen: pkAbsenData()
+    };
+  }
+  function pkTandaAbsen(a) {
+    const t = PklInti.tanda.peringatan(a);
+    return t ? '<div class="note"><span class="pill warn">' + t[0] + "</span> " + esc(t[1]) + "</div>" : "";
+  }
+  function pkUjiData() {
+    if (actRole() !== "admin") return null;
+    const G = pkList("tugas").filter(function(g) {
+      return g.status === "aktif" && !pkContohTersembunyi(g);
+    });
+    return { hari: pkToday(), siswa: G.map(function(g) {
+      return { sid: g.sid, nama: pkNm(g) };
+    }) };
+  }
+  function pkJurnalData() {
+    const L = PK._jurnal || { J: [], kosong: "" };
+    return { kosong: L.kosong, jurnal: PklInti.tab.jurnal(pkAlatTab(), L.J) };
+  }
+  function pkTombolEkspor(tab) {
+    return typeof pkoTombol === "function" ? pkoTombol(tab) : [];
+  }
+  function pkKotakSaring(tab, Z, total) {
+    return PklInti.tombol.kotak(tab, (PK.sar || {})[tab], (PK.sarBuka || {})[tab], Z.aktif, Z.list.length, total, PK_SATUAN);
+  }
+  function pkTabJurnalData() {
+    const J0 = PklInti.daftar.urut.jurnal(pkListSaya$1("jurnal")), Z = pkSaring$1("jurnal", J0), J = Z.list.slice(0, 60);
+    const K = PklInti.judul.jurnal(Z.list.length, J0.length, Z.aktif);
+    PK._jurnal = { J, kosong: K.kosong };
+    return { jumlah: K.jumlah, tombol: pkTombolEkspor("jurnal"), saring: pkKotakSaring("jurnal", Z, J0.length), daftar: pkJurnalData() };
+  }
+  function pkKunjunganData() {
+    const L = PK._kunjungan || { K: [], kosong: "" };
+    return { kosong: L.kosong, kunjungan: PklInti.tab.kunjungan(pkAlatTab(), L.K) };
+  }
+  function pkNilaiData() {
+    const L = PK._nilai || { N: [], kosong: "" };
+    return { kosong: L.kosong, nilai: PklInti.tab.nilai(pkAlatTab(), L.N) };
+  }
+  function pkCekOf$1(sid) {
+    return pkById("cek", "cek_" + sid);
+  }
+  function pkCekData() {
+    const L = PK._cek || { G: [], kosong: "" };
+    return { kosong: L.kosong, daftar: PK_CEK.map(function(x) {
+      return [x[0], x[1]];
+    }), siswa: PklInti.tab.cek(pkAlatTab(), L.G) };
+  }
+  function pkTabKunjunganData() {
+    const K0 = PklInti.daftar.urut.kunjungan(pkListSaya$1("kunjungan")), Z = pkSaring$1("kunjungan", K0), K = Z.list;
+    const H = PklInti.judul.kunjungan(K.length, K0.length, Z.aktif);
+    PK._kunjungan = { K, kosong: H.kosong };
+    return { jumlah: H.jumlah, tombol: pkTombolEkspor("kunjungan"), saring: pkKotakSaring("kunjungan", Z, K0.length), daftar: pkKunjunganData() };
+  }
+  function pkTabNilaiData() {
+    const N0 = PklInti.daftar.urut.nilai(pkListSaya$1("nilai")), Z = pkSaring$1("nilai", N0), N = Z.list;
+    PK.vis.nilai = N.map(function(x) {
+      return x.sid;
+    });
+    const K = PklInti.judul.nilai(N.length, N0.length, Z.aktif);
+    PK._nilai = { N, kosong: K.kosong };
+    return { jumlah: K.jumlah, semua: K.semua, tombol: pkTombolEkspor("nilai"), saring: pkKotakSaring("nilai", Z, N0.length), daftar: pkNilaiData() };
+  }
+  function pkTabCekData() {
+    const G0 = PklInti.daftar.urut.nama(pkListSaya$1("tugas").filter(function(x) {
+      return x.status !== "dibatalkan";
+    }), pkNm), Z = pkSaring$1("cek", G0), G = Z.list;
+    PK._cek = { G, kosong: PklInti.judul.cek(G0.length).kosong };
+    return { tombol: pkTombolEkspor("cek"), saring: pkKotakSaring("cek", Z, G0.length), daftar: pkCekData() };
+  }
+  function pkBolehTempatkan$1() {
+    const r = actRole();
+    return r === "admin" || r === "hubin";
+  }
+  function pkHanyaBimbingan$1() {
+    return actRole() === "guru" && !!S.user;
+  }
+  function pkRekapBaris$1() {
+    const kt = pkHanyaBimbingan$1();
+    return PklInti.daftar.rekapBaris({
+      tugas: pkList("tugas"),
+      nilai: pkList("nilai"),
+      jurnal: pkList("jurnal"),
+      cek: PK_CEK,
+      hanyaBimbingan: kt,
+      guruId: kt ? S.user.id : "",
+      tampil: akunTampilNama,
+      nama: pkNm,
+      kelas: pkKl,
+      roster: pkRosterSiswa,
+      rekap: pkRekap,
+      cekSiswa: pkCekOf$1,
+      nilaiAkhir: pkNilaiAkhir,
+      guru: pkUser,
+      nis: function(sid) {
+        return pkNisSiswa(pkUser(sid));
+      },
+      banding: pkBandingNis
+    });
+  }
+  function pkRekapData() {
+    return { baris: PklInti.tab.rekap(pkAlatTab(), PK._rekap || []) };
+  }
+  function pkTabRekapData() {
+    const R0 = pkRekapBaris$1(), Z = pkSaring$1("rekap", R0, function(x) {
+      return x.g;
+    }), R = Z.list;
+    PK._rekap = R;
+    const K = PklInti.judul.rekap(R.length, R0.length, Z.aktif, pkHanyaBimbingan$1());
+    return {
+      judul: K.judul,
+      catatan: K.catatan,
+      tombol: pkTombolEkspor("rekap"),
+      saring: pkKotakSaring("rekap", Z, R0.length),
+      bulanan: pkBulananData(),
+      daftar: pkRekapData()
+    };
+  }
+  function pkPeserta$1(u) {
+    return pkTingkatXII(u.kelas) || !!pkTugasSiswa(u.id);
+  }
+  function pkJudulData() {
+    const sk = typeof schNama === "function" ? schNama() : "", kd = typeof schKode === "function" ? schKode() : "", staf = isStaff();
+    const d = /* @__PURE__ */ new Date(), y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
+    const tab = pkTabs().filter(function(x) {
+      return x[0] === PK.tab;
+    })[0] || PK_TABS[0];
+    const pil = [{ t: "Tahun ajaran " + y + "/" + (y + 1) + (PK_SEMESTER[kd] ? " · Semester " + pkSemesterTeks(kd) : ""), polos: false }];
+    if (sk) pil.push({ t: sk, polos: true });
+    pil.push({ t: "Kelas XII", polos: true });
+    if (isLihat()) pil.push({ t: "Hanya lihat", polos: true });
+    return { ikon: pkIkon(staf ? tab[0] : "saya", 18), judul: staf ? tab[1] : "PKL saya", pil };
+  }
+  function pkPetaData() {
+    const d = PK.ft || pkToday();
+    return PklInti.petaSetelan.dataPeta({
+      tanggal: d,
+      bengkelSaya: pkTempatSaya$1(),
+      absen: pkList("absen"),
+      tempat: pkList("tempat"),
+      tugas: pkList("tugas"),
+      guruId: function() {
+        return S.user.id;
+      },
+      tersembunyi: pkContohTersembunyi,
+      guru: pkUser,
+      nama: pkNm,
+      kelas: pkKl,
+      masukKerja: function(tid) {
+        return pkMasukKerja(d, pkHariTempat(tid));
+      }
+    });
+  }
+  function pkBulananData() {
+    const sy = pkTempatSaya$1(), abs = pkList("absen"), T = pkList("tugas").filter(function(g) {
+      return g.status !== "dibatalkan" && akunTampilNama(pkNm(g)) && (!sy || g.guruId === S.user.id);
+    });
+    return { hariIni: pkToday(), siswa: PklInti.absenTab.bulanan(abs, T, { nama: pkNm, kelas: pkKl, namaTempat: pkTempatNama, hariTempat: pkHariTempat }) };
+  }
+  function pkCepatData() {
+    return {
+      hariIni: pkToday(),
+      siswa: pkRosterSiswa().filter(function(u) {
+        return !pkTugasSiswa(u.id);
+      }).sort(pkBandingNis).map(function(u) {
+        return { id: u.id, nama: u.nama, kelas: u.kelas || "" };
+      }),
+      bengkel: pkList("tempat").sort(pkUrutNama).map(function(t) {
+        return { id: t.id, nama: t.nama, sisa: +t.kuota ? Math.max(0, +t.kuota - pkTerisi(t.id, "")) : null };
+      }),
+      guru: pkGuruAll().map(function(u) {
+        return { id: u.id, nama: u.nama };
+      }),
+      simpan: pkCepatSimpan
+    };
+  }
+  async function pkCepatSimpan(ids, tempatId, guruId, mulai, selesai) {
+    const boleh = pkBolehTempatkan$1(), tp = boleh ? pkById("tempat", tempatId) : null;
+    return PklInti.tombolForm.cepatSimpan({
+      hitung: function() {
+        return PklInti.lain2.cepat({ boleh, tempat: tp, mulai, selesai, ids, aktif: function(sid) {
+          return pkAktifTugas(sid, "");
+        }, terisi: function(t) {
+          return pkTerisi(t, "");
+        } });
+      },
+      guru: function() {
+        return pkUser(guruId);
+      },
+      id: function() {
+        return uid();
+      },
+      taruh: function(o) {
+        return pkPut("tugas", o);
+      },
+      render: function() {
+        render();
+      },
+      pesan: function(n, nama, tunda) {
+        return PklInti.lain2.pesanCepat(n, nama || "", tunda);
+      }
+    }, tp, guruId, mulai, selesai);
+  }
+  const layarData = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    __proto__: null,
+    pkAbsenData,
+    pkAksi,
+    pkAlatSaring,
+    pkAlatTab,
+    pkBolehTempatkan: pkBolehTempatkan$1,
+    pkBulananData,
+    pkCekData,
+    pkCekOf: pkCekOf$1,
+    pkCepatData,
+    pkCepatSimpan,
+    pkHanyaBimbingan: pkHanyaBimbingan$1,
+    pkJudulData,
+    pkJurnalData,
+    pkKoordData,
+    pkKotakSaring,
+    pkKunjunganData,
+    pkListSaya: pkListSaya$1,
+    pkNilaiData,
+    pkPeserta: pkPeserta$1,
+    pkPetaData,
+    pkPill,
+    pkRekapBaris: pkRekapBaris$1,
+    pkRekapData,
+    pkRingkasData,
+    pkSaring: pkSaring$1,
+    pkSidSaya: pkSidSaya$1,
+    pkSiswaData,
+    pkSiswaView,
+    pkTabAbsenData,
+    pkTabCekData,
+    pkTabJurnalData,
+    pkTabKunjunganData,
+    pkTabNilaiData,
+    pkTabRekapData,
+    pkTabTempatData,
+    pkTabTugasData,
+    pkTandaAbsen,
+    pkTempatCard,
+    pkTempatData,
+    pkTempatSaya: pkTempatSaya$1,
+    pkThumb,
+    pkTombolEkspor,
+    pkTugasData,
+    pkUjiData
+  }, Symbol.toStringTag, { value: "Module" }));
   function pkSchema(k) {
     return PklInti.skemaFormulir(k, {
       tp: pkTP(),
@@ -2317,107 +2890,22 @@
     pkSimpan,
     pkTombolData
   }, Symbol.toStringTag, { value: "Module" }));
-  function pkJamPulang(tp) {
-    return PklInti.lain.jamPulang(tp);
-  }
-  function pkPerluJurnal(sid) {
-    if (typeof pkSiswaBukanXII === "function" && pkSiswaBukanXII(sid)) return null;
-    const g = pkTugasSiswa(sid), d = pkToday(), sama = function(x) {
-      return x.sid === sid && x.tanggal === d;
-    };
-    const tipe = pkList("absen").filter(function(x) {
-      return sama(x) && !x.uji;
-    }).map(function(x) {
-      return x.tipe;
-    });
-    return PklInti.perluJurnal(g, d, tipe, pkList("jurnal").some(sama)) ? { tugas: g, tempat: pkById("tempat", g.tempatId) } : null;
-  }
-  function pkIngatData() {
-    return { perlu: !!pkPerluJurnal(S.user.id), izin: typeof Notification !== "undefined" && Notification.permission === "default" };
-  }
-  function pkIngatHtml() {
-    if (!S.user || !pkTugasSiswa(S.user.id)) return "";
-    return pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "ingat", "pk-ingat", pkIngatData);
-  }
-  function pkIcs(g, tp, jadwal) {
-    return PklInti.lain.ics(g, tp, jadwal, pkToday(), /* @__PURE__ */ new Date());
-  }
-  function pkKalender() {
-    const g = pkTugasSiswa(S.user.id);
-    if (!g) return;
-    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([pkIcs(g, pkById("tempat", g.tempatId), pkHariTempat(g.tempatId))], { type: "text/calendar" }));
-    a.href = url;
-    a.download = "pengingat-jurnal-pkl.ics";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function() {
-      URL.revokeObjectURL(url);
-    }, 6e4);
-    toast("Buka berkas yang terunduh, lalu simpan ke kalender.");
-  }
-  function pkIngatCek() {
-    try {
-      if (!S.user || isStaff() || typeof Notification === "undefined" || Notification.permission !== "granted" || !navigator.serviceWorker) return;
-      if (!PK.loaded && !PK.loading) pkLoadLocal();
-      const p = pkPerluJurnal(S.user.id), kunci = "tbsm-ingat-jurnal-" + S.user.id;
-      if (!PklInti.lanjut.waktunyaIngat(!!p, pkJam(), function() {
-        return pkJamPulang(p.tempat);
-      }, localStorage.getItem(kunci), pkToday())) return;
-      localStorage.setItem(kunci, pkToday());
-      const cek = Cloud.on && Cloud.db && navigator.onLine !== false ? pkRepoDaftar("pkl_catat", [Appwrite.Query.equal("sid", [S.user.id]), Appwrite.Query.equal("jenis", ["jurnal"]), Appwrite.Query.equal("tanggal", [pkToday()])]) : Promise.resolve([]);
-      cek.catch(function() {
-        return [];
-      }).then(function(L) {
-        if (!L.length) pkIngatKirim();
-      });
-    } catch {
-    }
-  }
-  function pkIngatKirim() {
-    try {
-      navigator.serviceWorker.ready.then(function(r) {
-        r.showNotification("Jurnal PKL belum diisi", { body: "Tulis kegiatan hari ini sebelum lupa.", icon: "assets/icon-192.png", tag: "jurnal-pkl" });
-      });
-    } catch {
-    }
-  }
-  const PK_KOREKSI$1 = [["masuk", "Hadir"], ["izin", "Izin"], ["sakit", "Sakit"], ["alpa", "Tanpa keterangan (batalkan absen)"]];
-  function pkOptKoreksi$1() {
-    return PklInti.lanjut.pilihanKoreksi(pkList("tugas"), pkTempatSaya() ? S.user.id : null, function(v, l, ket) {
-      return pkO(v, l, ket);
-    }, pkNm, pkTempatNama);
-  }
-  function pkTerapkanKoreksi(A, K) {
-    return PklInti.lain.terapkanKoreksi(A, K);
-  }
-  function pkKoreksiData(d) {
-    return { boleh: !isLihat(), baris: PklInti.lanjut.barisKoreksi(pkList("koreksi"), d, PK_KOREKSI$1, pkNm) };
-  }
-  function pklFotoTerima(file, inp) {
-    PklInti.foto.terima({ pk: function() {
-      return PK;
-    }, render: function() {
-      render();
-    }, kecilkan: pkCompress, hariIni: pkToday }, file, inp);
-  }
-  const pengingat = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
-    __proto__: null,
-    PK_KOREKSI: PK_KOREKSI$1,
-    pkIcs,
-    pkIngatCek,
-    pkIngatData,
-    pkIngatHtml,
-    pkIngatKirim,
-    pkJamPulang,
-    pkKalender,
-    pkKoreksiData,
-    pkOptKoreksi: pkOptKoreksi$1,
-    pkPerluJurnal,
-    pkTerapkanKoreksi,
-    pklFotoTerima
-  }, Symbol.toStringTag, { value: "Module" }));
-  Object.assign(globalThis, repo, dataOrang, cetakPkl, cetakDaftar, mingguan, excel, modBeranda, modIo, modAlat, formulir, pengingat);
+  Object.assign(
+    globalThis,
+    repo,
+    dataOrang,
+    layarData,
+    cetakPkl,
+    cetakDaftar,
+    mingguan,
+    excel,
+    modBeranda,
+    modIo,
+    modAlat,
+    formulir,
+    pengingat,
+    { pkList: pkListAsli, pkById: pkByIdAsli, pkDel: pkDelAsli }
+  );
   if (typeof document !== "undefined") {
     pasangExcelTempat();
     pasangMingguan();

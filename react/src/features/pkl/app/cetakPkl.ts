@@ -1,5 +1,5 @@
 /* Cetak PDF (Lampiran 2 dan 5) dan ekspor Excel PKL. Dipindah apa adanya dari js/pkl.js (tahap 4). */
-import { pkById, pkKl, pkKunjunganAkhir, pkList, pkNilaiAkhir, pkNisSiswa, pkNm, pkPksStatus, pkPredikat, pkRekap, pkSelisihMnt, pkSlug, pkTempatNama, pkToday, pkTugasSiswa, pkUser } from './dataOrang';
+import { pkKl, pkKunjunganAkhir, pkNilaiAkhir, pkNisSiswa, pkNm, pkPksStatus, pkPredikat, pkRekap, pkSelisihMnt, pkSlug, pkTempatNama, pkToday, pkTugasSiswa, pkUser } from './dataOrang';
 declare const window: Dok;
 declare const schEf: Dok;
 declare const needP: Dok;
