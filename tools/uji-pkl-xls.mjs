@@ -31,7 +31,7 @@ function boot(opt = {}) {
     writeFile: (wb, name) => { log.files.push({ wb, name }); },
   };
   const ctx = {
-    console, navigator: { onLine: true }, Math, JSON, Object, Array, Number, String, Date, Promise, parseInt, setTimeout: () => 0, Image: function () {}, URL: {},
+    console, navigator: { onLine: true }, Math, JSON, Object, Array, Number, String, Date, Promise, parseInt, setTimeout: () => 0, clearTimeout: () => {}, Image: function () {}, URL: {},
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
     document: { addEventListener(t, f) { (hs[t] = hs[t] || []).push(f); }, getElementById: () => null, querySelector: () => null, createElement: el, head: el(), body: el() },
     window: { addEventListener() {}, XLSX }, ICO: { chev: '', camera: '' }, NAVTABS: [], svg: () => '',

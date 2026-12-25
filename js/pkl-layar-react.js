@@ -459,9 +459,203 @@
     pkxTombol,
     pkxTulis
   }, Symbol.toStringTag, { value: "Module" }));
-  Object.assign(globalThis, repo, cetakDaftar, mingguan, excel);
+  const PKBR = { t: void 0, maks: 40 };
+  const PKB_BACA = "tbsm-pkl-baca.";
+  function pkbBaca() {
+    try {
+      return +localStorage.getItem(PKB_BACA + (S.user && S.user.id || "")) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+  function pkbTandaiBaca(ts) {
+    try {
+      if (S.user) localStorage.setItem(PKB_BACA + S.user.id, String(ts));
+    } catch (e) {
+    }
+  }
+  function pkbPesanSaya() {
+    var me = S.user.id;
+    return pkList("info").filter(function(x) {
+      return x.sid === me;
+    }).sort(function(a, b) {
+      return (b.ts || 0) - (a.ts || 0);
+    });
+  }
+  function pkbTgl(s) {
+    return s ? pkTglRingkas(s) : "";
+  }
+  function pkbSiswaData() {
+    var me = S.user, tg = pkTugasSiswa(me.id), tp = tg && pkById("tempat", tg.tempatId), mg = tg && typeof pkmgNomor === "function" ? "Minggu ke-" + pkmgNomor(me.id, pkmgSenin(pkToday())) : "";
+    return PklInti.beranda.siswa(!!tg, [mg, tp ? tp.nama : ""], pkbPesanSaya(), pkList("jurnal").filter(function(x) {
+      return x.sid === me.id;
+    }), pkbBaca(), pkbTgl);
+  }
+  function pkbSiswaTandai() {
+    clearTimeout(PKBR.t);
+    PKBR.t = setTimeout(function() {
+      if (!S.user || S.tab !== "pkl") return;
+      var m = 0;
+      pkbPesanSaya().forEach(function(x) {
+        if ((x.ts || 0) > m) m = x.ts || 0;
+      });
+      if (m > pkbBaca()) pkbTandaiBaca(m);
+    }, 6e3);
+  }
+  function pkbSiswaView() {
+    pkbSiswaTandai();
+    return pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "beranda", "pk-beranda", pkbSiswaData);
+  }
+  function pkbBimbingan() {
+    return pkListSaya("tugas").filter(function(g) {
+      return g.status === "aktif" && !pkContohTersembunyi(g);
+    }).sort(function(a, b) {
+      return pkNm(a).localeCompare(pkNm(b), "id");
+    });
+  }
+  function pkbStatusHari(g, tgl, A, hr) {
+    return PklInti.statusHari(g, tgl, A.map(function(x) {
+      return x.tipe;
+    }), function() {
+      return pkMasukKerja(tgl, hr);
+    });
+  }
+  function pkbStafData() {
+    var tgl = pkToday(), G = pkbBimbingan(), Aall = pkListSaya("absen").filter(function(x) {
+      return x.tanggal === tgl && !x.uji;
+    }), Jall = pkListSaya("jurnal"), me = S.user.id, adm = actRole() === "admin";
+    var R = PklInti.beranda.staf(
+      { tugas: G, absen: Aall, jurnal: Jall, tempat: pkListSaya("tempat"), info: pkList("info").filter(function(x) {
+        return adm || x.dari === me;
+      }) },
+      tgl,
+      { nama: pkNm, kelas: pkKl, namaTempat: pkTempatNama, status: function(g, A) {
+        return pkbStatusHari(g, tgl, A, pkHariTempat(g.tempatId));
+      }, kunjunganAkhir: pkKunjunganAkhir, hariSejak: pkHariSejak, tgl: pkbTgl }
+    );
+    return {
+      peran: "staf",
+      tanggal: pkbTgl(tgl),
+      boleh: !isLihat(),
+      ringkas: R.ringkas,
+      perhatian: R.perhatian,
+      baris: R.baris.slice(0, PKBR.maks),
+      sisa: Math.max(0, R.baris.length - PKBR.maks),
+      terkirim: R.terkirim,
+      kosong: pkHanyaBimbingan() ? "Anda belum membimbing siswa. Minta Admin atau Wakasek Hubin menetapkan siswa bimbingan Anda." : "Belum ada siswa PKL aktif."
+    };
+  }
+  function pkTabBeranda() {
+    return pkReact("beranda", "pk-r-beranda", pkbStafData) + (typeof pkMingguKartu === "function" ? pkMingguKartu() : "");
+  }
+  function pkbOptUntuk() {
+    return PklInti.daftar.opsiPenerima(pkbBimbingan(), { opsi: pkO, grup: pkG, nama: pkNm, namaTempat: pkTempatNama });
+  }
+  function pkbPenerima(untuk) {
+    return PklInti.daftar.penerima(pkbBimbingan(), untuk);
+  }
+  function pkbUntukTeks(untuk, R) {
+    return PklInti.daftar.untukTeks(untuk, R, pkNm, pkTempatNama);
+  }
+  function pkbKirim(o) {
+    if (!isStaff() || isLihat()) {
+      PK.msg = "Hanya guru, Wakasek Hubin, atau admin yang dapat mengirim pesan.";
+      return render();
+    }
+    var R = pkbPenerima(o.untuk);
+    if (!R.length) {
+      PK.msg = "Tidak ada siswa penerima. Pilih penerima lain.";
+      return render();
+    }
+    if (R.length > 60) {
+      PK.msg = "Terlalu banyak penerima (" + R.length + "). Kirim per tempat PKL (maks 60 siswa).";
+      return render();
+    }
+    var judul = String(o.judul || "").trim().slice(0, 80), isi = String(o.isi || "").trim().slice(0, 800);
+    if (!judul || !isi) {
+      PK.msg = "Lengkapi: judul dan isi pesan";
+      return render();
+    }
+    var me = S.user, grup = uid(), untuk = pkbUntukTeks(o.untuk, R), tgl = pkToday();
+    PK.simpan = 1;
+    render();
+    Promise.all(R.map(function(g) {
+      return pkPut("info", { id: uid(), grup, sid: g.sid, judul, isi, penting: o.prioritas === "penting" ? 1 : 0, dari: me.id, dariNama: me.nama || "", untuk, jml: R.length, tanggal: tgl });
+    })).then(function(r) {
+      PK.simpan = 0;
+      PK.mode = "list";
+      PK.f = null;
+      PK.msg = "";
+      PK.tab = "beranda";
+      if (r.some(function(x) {
+        return !x;
+      })) toast("Sebagian pesan tersimpan di perangkat dan dikirim saat online.");
+      else toast("Pesan terkirim ke " + R.length + " siswa.");
+      render();
+    }, function() {
+      PK.simpan = 0;
+      PK.msg = "Gagal mengirim. Coba lagi.";
+      render();
+    });
+  }
+  function pkbHapusGrup(grup) {
+    var me = S.user.id, adm = actRole() === "admin", L = pkList("info").filter(function(x) {
+      return (x.grup || x.id) === grup && (adm || x.dari === me);
+    });
+    if (!L.length) return;
+    var kerja = function() {
+      Promise.all(L.map(function(x) {
+        return pkDel("info", x.id);
+      })).then(render);
+    };
+    if (typeof uiConfirm === "function") uiConfirm("Hapus pesan ini untuk semua penerima (" + L.length + " siswa)?\nPesan yang dihapus hilang dari Beranda siswa.").then(function(ok) {
+      if (ok) kerja();
+    });
+    else kerja();
+  }
+  function pasangBeranda() {
+    document.addEventListener("click", function(e) {
+      var b = e.target.closest && e.target.closest('[data-act^="pkl-pesan"]');
+      if (!b || !S.user) return;
+      var a = b.dataset.act, v = b.dataset.v;
+      if (a === "pkl-pesan-baru" || a === "pkl-pesan-siswa") {
+        if (!isStaff() || isLihat()) {
+          toast("Peran ini tidak dapat mengirim pesan.");
+          return;
+        }
+        PK.pesanUntuk = a === "pkl-pesan-siswa" ? v : "";
+        pkFormBuka("info");
+      } else if (a === "pkl-pesan-hapus") {
+        if (isStaff() && !isLihat()) pkbHapusGrup(v);
+      }
+    });
+  }
+  const modBeranda = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    __proto__: null,
+    PKBR,
+    PKB_BACA,
+    pasangBeranda,
+    pkTabBeranda,
+    pkbBaca,
+    pkbBimbingan,
+    pkbHapusGrup,
+    pkbKirim,
+    pkbOptUntuk,
+    pkbPenerima,
+    pkbPesanSaya,
+    pkbSiswaData,
+    pkbSiswaTandai,
+    pkbSiswaView,
+    pkbStafData,
+    pkbStatusHari,
+    pkbTandaiBaca,
+    pkbTgl,
+    pkbUntukTeks
+  }, Symbol.toStringTag, { value: "Module" }));
+  Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda);
   if (typeof document !== "undefined") {
     pasangExcelTempat();
     pasangMingguan();
+    pasangBeranda();
   }
 })();

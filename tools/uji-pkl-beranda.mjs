@@ -1,4 +1,5 @@
 // Uji Beranda PKL (js/pkl-beranda.js): data siswa/staf, pesan pembimbing, nomor WhatsApp, hak kirim, hapus pesan.
+import beranda from './_ts-beranda.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 const src = (f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
 const pkl = src('pkl.js'), potong = (a, b) => pkl.slice(pkl.indexOf(a), pkl.indexOf(b));
@@ -26,7 +27,7 @@ vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), '
 vm.runInContext(potong('function pkIso(', 'function pkRekap('), c);
 vm.runInContext(potong('function pkTglRingkas(', 'function pkPeriodeTeks('), c);
 vm.runInContext(src('pkl-inti.js'), c);
-vm.runInContext(src('pkl-beranda.js'), c);
+vm.runInContext(beranda(), c);
 
 console.log('Pesan pembimbing -> siswa');
 c.PK.mode = 'form';

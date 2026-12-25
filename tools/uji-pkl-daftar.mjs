@@ -1,8 +1,9 @@
 /* Pembanding tahap 4: lingkup guru, rekap, dan penerima pesan (PklInti.daftar) lawan salinan beku JS lama, data acak berbiji tetap. */
+import beranda from './_ts-beranda.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const fungsi = (js, n) => { const a = js.indexOf('function ' + n + '('); assert(a >= 0, n); return js.slice(a, js.indexOf('\n}\n', a) + 3); };
-const js = baca('../js/pkl.js'), br = baca('../js/pkl-beranda.js');
+const js = baca('../js/pkl.js'), br = beranda();
 const baru = ['pkTempatSaya', 'pkSidSaya', 'pkListSaya', 'pkRekapBaris'].map((n) => fungsi(js, n)).join('') + ['pkbOptUntuk', 'pkbPenerima', 'pkbUntukTeks'].map((n) => fungsi(br, n)).join('');
 const lama = baca('./_pkl-daftar-lama.js'), inti = baca('../js/pkl-inti.js');
 let biji = 7;

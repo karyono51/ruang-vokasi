@@ -1,8 +1,9 @@
 /* Pembanding Beranda PKL siswa: pkl-beranda.js baru (+ PklInti.beranda) lawan salinan beku JS lama, data acak berbiji tetap. */
+import beranda from './_ts-beranda.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = baca('../js/pkl-beranda.js');
-const a = js.indexOf('function pkbSiswaData(){'); assert(a >= 0);
+const js = beranda();
+const a = js.indexOf('function pkbSiswaData('); assert(a >= 0);
 const baru = js.slice(a, js.indexOf('\n}\n', a) + 3), lama = baca('./_pkl-beranda-siswa-lama.js');
 let biji = 41;
 const acak = (L) => L[(biji = (biji * 48271) % 2147483647) % L.length];
