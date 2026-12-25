@@ -1,7 +1,8 @@
 // Membandingkan template impor (template.ts lewat glue pkl-io.js) dengan salinan beku JS lama.
+import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 const baca=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
-const io=baca('../js/pkl-io.js'),baru=io.slice(io.indexOf('function pkoDataTemplate'),io.indexOf('/* ---------- Impor ----------'));
+const io=sumber('io'),baru=io.slice(io.indexOf('function pkoDataTemplate'),io.indexOf('/* ---------- Impor ----------'));
 const lama=baca('./_pkl-template-lama.js').replace(/pkoTemplate/g,'lamaTemplate');
 const c={console}; vm.createContext(c);
 vm.runInContext(baca('../js/pkl-inti.js'),c);

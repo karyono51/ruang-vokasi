@@ -10,7 +10,7 @@ function jalan(kode, tab, k) {
     pkoTabel: () => ({ n: k.n, saring: k.saring, p: k.p }), pkKop: (d, j) => log.push(['kop', j]), pkAscii: (s) => String(s), PK_TH: { a: 1 },
     pkTtd: (d, ...a) => log.push(['ttd', ...a]), pkPdfFoot: () => log.push(['kaki']), pkoList: () => k.J, pkUser: (s) => (s === 'x' ? null : { nama: s === 'b' ? 'Ani' : 'Budi' }),
     pkoSaringTeks: () => k.saring, pkPdfJurnalHal: (d, s) => log.push(['hal', s]), pkoKode: () => 'K', pkToday: () => '2026-12-23' };
-  vm.createContext(c); vm.runInContext(kode, c); c.pkpCetak(tab);
+  const stub = { ...c }; vm.createContext(c); vm.runInContext(kode, c); Object.assign(c, stub); c.pkpCetak(tab);
   return JSON.stringify(log);
 }
 const baru = baca('../js/pkl-inti.js') + '\n' + baca('../js/pkl-layar-react.js');

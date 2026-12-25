@@ -5,7 +5,8 @@ import * as cetakDaftar from './cetakDaftar';
 import * as mingguan from './mingguan';
 import * as excel from './excelTempat';
 import * as modBeranda from './beranda';
+import * as modIo from './io';
 
-Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda);
+Object.assign(globalThis, repo, cetakDaftar, mingguan, excel, modBeranda, modIo);
 // uji di node memuat bundel tanpa DOM
-if (typeof document !== 'undefined') { excel.pasangExcelTempat(); mingguan.pasangMingguan(); modBeranda.pasangBeranda(); }
+if (typeof document !== 'undefined') { excel.pasangExcelTempat(); mingguan.pasangMingguan(); modBeranda.pasangBeranda(); modIo.pasangIo(); }

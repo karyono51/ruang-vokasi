@@ -1,7 +1,8 @@
 /* Uji pembanding isi tabel ekspor PKL: ekspor.ts (lewat js/pkl-inti.js) lawan salinan beku JS lama. node tools/uji-pkl-ekspor.mjs */
+import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const io = baca('../js/pkl-io.js');
+const io = sumber('io');
 const env = io.slice(io.indexOf('function pkoEnv(){'), io.indexOf('function pkoEkspor(tab){'));
 let benih = 7; const acak = (n) => (benih = (benih * 48271) % 2147483647) % n;
 const pilih = (...a) => a[acak(a.length)];

@@ -199,7 +199,7 @@ function pkFormView(){
  PK.formulir=kolom;
  h+=pkReact('formulir','pk-formulir',{id:k+':'+(f.id||'')+':'+(PK.fno||0),kolom:kolom});
  if(k==='nilai')h+='<div class="note" id="pk-na">'+pkNilaiTeks(f)+'</div>';
- return h+pkAksiAtas('pkl-save','Simpan')+'</div>';
+ return h+pkAksiAtas('pkl-save',k==='info'?'Kirim':'Simpan')+'</div>';
 }
 function pkNilaiTeks(f){return PklInti.isiForm.nilaiTeks(pkNilaiAkhir(f),pkPredikat)}
 

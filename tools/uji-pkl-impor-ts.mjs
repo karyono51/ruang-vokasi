@@ -1,4 +1,5 @@
 // Membandingkan impor TypeScript (js/pkl-inti.js) dengan salinan JavaScript lama.
+import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let n=0; const c={console,uid:()=>'id'+(n++)}; vm.createContext(c);
 const muat=f=>vm.runInContext(fs.readFileSync(new URL(f,import.meta.url),'utf8'),c);
@@ -21,7 +22,7 @@ function pkoSama(ex,o,keys,def){return keys.every(function(k){var a=ex[k],b=o[k]
 `,c);
 muat('./lama-pkl-impor.js');
 vm.runInContext('var L={t:pkoParseTugas,k:pkoParseKunjungan,n:pkoParseNilai,c:pkoParseCek}',c);
-const src=fs.readFileSync(new URL('../js/pkl-io.js',import.meta.url),'utf8');
+const src=sumber('io');
 vm.runInContext(src.slice(src.indexOf('function pkoLingkungan'),src.indexOf('/* ---------- Template')),c);
 let s=7; const acak=a=>a[(s=(s*48271)%2147483647)%a.length];
 const teks=['','  ','x','panjang sekali melebihi batas dua puluh'];

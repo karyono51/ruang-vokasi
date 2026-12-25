@@ -1,4 +1,5 @@
 /* Pembanding pencocokan impor: cari.ts lawan salinan beku JS lama. */
+import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const LAMA = "function lamaSiswaCari(r,pool){\n var nis=pkxTeks(r.nis),nama=pkxTeks(r.nama),kl=pkxTeks(r.kelas),L;\n if(nis){\n  var k=pkoNo(nis);L=pool.filter(function(u){return pkoNo(pkoNis(u))===k||pkoNo(u.username)===k||pkoNo(String(u.email||'').split('@')[0])===k});\n  if(L.length===1)return {u:L[0]};\n  return {err:L.length?'NIS/Username \"'+nis+'\" cocok dengan '+L.length+' akun':'NIS/Username tidak ditemukan: '+nis};\n }\n if(!nama)return {err:'Nama siswa atau NIS/Username wajib diisi'};\n L=pool.filter(function(u){return pkxNorm(u.nama)===pkxNorm(nama)});\n if(kl&&L.length>1)L=L.filter(function(u){return pkxNorm(u.kelas)===pkxNorm(kl)});\n if(L.length===1)return {u:L[0]};\n return {err:L.length?'Ada '+L.length+' siswa bernama \"'+nama+'\". Isi NIS/Username.':'Siswa tidak ditemukan: '+nama+' (nama harus sama dengan akun, atau isi NIS/Username)'};\n}\nfunction lamaTempatCari(nama,kota){\n var n=pkxNorm(nama),k=pkxNorm(kota),L=pkList('tempat').filter(function(t){return pkxNorm(t.nama)===n&&(!k||pkxNorm(t.kota)===k)});\n if(L.length===1)return {t:L[0]};\n return {err:L.length?'Ada '+L.length+' tempat bernama \"'+nama+'\". Isi kolom Kota tempat.':'Tempat PKL tidak ditemukan: '+nama+(kota?' ('+kota+')':'')+'. Tambahkan dulu di tab Tempat PKL.'};\n}\nfunction lamaGuruCari(nama){\n var n=pkxNorm(nama),L=pkGuruAll().filter(function(u){return pkxNorm(u.nama)===n});\n if(L.length===1)return {g:L[0]};\n return {err:L.length?'Ada '+L.length+' guru bernama \"'+nama+'\"':'Guru pembimbing tidak ditemukan: '+nama+' (nama harus sama dengan akun guru)'};\n}\nfunction lamaRingkas(h,sp){\n var b=h.ok.filter(function(x){return x.baru}).length,u=h.ok.length-b,t=[];\n if(b)t.push(b+' '+sp.satuan+' baru');if(u)t.push(u+' diperbarui');if(h.same)t.push(h.same+' tidak berubah');if(h.err.length)t.push(h.err.length+' ditolak');\n return t.join(', ');\n}\n";
@@ -6,7 +7,7 @@ const U = [{ nama: 'Ani', kelas: 'XI', username: '1' }, { nama: 'Ani', kelas: 'X
 const teks = (s) => String(s ?? '').trim(), norm = (s) => teks(s).toLowerCase();
 const c = { pkxTeks: teks, pkxNorm: norm, pkoNo: (s) => teks(s).replace(/^0+/, ''), pkoNis: (u) => u.username || '', pkList: () => U, pkGuruAll: () => U };
 vm.createContext(c);
-const io = baca('../js/pkl-io.js');
+const io = sumber('io');
 const baru = io.split('\n').filter((l) => /^function pko(SiswaCari|TempatCari|GuruCari)\(/.test(l)).join('\n');
 vm.runInContext([baca('../js/pkl-inti.js'), baru, LAMA].join('\n'), c);
 const sama = (a, b) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b));

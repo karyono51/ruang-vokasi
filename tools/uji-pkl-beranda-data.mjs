@@ -1,8 +1,8 @@
 /* Pembanding Beranda PKL pembimbing: pkl-beranda.js baru (+ PklInti.beranda) lawan salinan beku JS lama, data acak berbiji tetap. */
-import beranda from './_ts-beranda.mjs';
+import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = beranda();
+const js = sumber('beranda');
 const a = js.indexOf('function pkbStafData('); assert(a >= 0);
 const baru = js.slice(a, js.indexOf('\n}\n', a) + 3), lama = baca('./_pkl-beranda-lama.js');
 let biji = 31;

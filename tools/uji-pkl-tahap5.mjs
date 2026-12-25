@@ -1,4 +1,5 @@
 /* Pembanding tahap 5: Excel lengkap, PDF nilai, keterangan saringan, dan alur impor lawan salinan beku JS lama. */
+import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 import { layar } from './_layar.mjs';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -7,7 +8,7 @@ const fungsi = (js, n) => {
   const baris = js.slice(a, js.indexOf('\n', a));
   return (baris.endsWith('}') && baris.split('{').length === baris.split('}').length ? baris : js.slice(a, js.indexOf('\n}\n', a) + 2)) + '\n';
 };
-const js = baca('../js/pkl.js'), io = baca('../js/pkl-io.js'), xl = layar(), inti = baca('../js/pkl-inti.js');
+const js = baca('../js/pkl.js'), io = sumber('io'), xl = layar(), inti = baca('../js/pkl-inti.js');
 const baru = ['pkXls', 'pkAscii', 'pkKop', 'pkTtd', 'pkPdfFoot', 'pkPdfIdent', 'pkPdfNilaiHal'].map((n) => fungsi(js, n)).join('') + fungsi(io, 'pkoSaringTeks') + fungsi(io, 'pkoImpor') + fungsi(xl, 'pkxLihat') + fungsi(xl, 'pkxImpor');
 const lama = baca('./_pkl-berkas5-lama.js');
 let biji = 5;
