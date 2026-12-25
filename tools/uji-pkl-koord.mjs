@@ -1,6 +1,7 @@
 // Uji alat koordinat Tempat PKL: tempel angka/tautan Maps, saringan "belum berkoordinat", isian cepat
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const inti = fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8');
 const potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 const pesan = [], disimpan = [];

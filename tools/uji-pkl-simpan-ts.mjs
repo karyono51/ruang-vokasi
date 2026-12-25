@@ -1,7 +1,8 @@
 // Membandingkan tombol Simpan formulir PKL (siapSimpan.ts + pkl.js) dengan salinan beku JS lama.
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 const baca=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
-const src=baca('../js/pkl.js'),a=src.indexOf('function pkEnvSimpan'),b=src.indexOf('\n}\n',src.indexOf('function pkSimpan(){',a))+3;
+const src=pklSemua(),a=src.indexOf('function pkEnvSimpan'),b=src.indexOf('\n}\n',src.indexOf('function pkSimpan(){',a))+3;
 const c={console,Promise}; vm.createContext(c);
 vm.runInContext(baca('../js/pkl-inti.js'),c);
 vm.runInContext(`

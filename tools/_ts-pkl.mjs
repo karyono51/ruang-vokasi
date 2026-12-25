@@ -8,3 +8,10 @@ export default function sumber(nama) {
   const P = 'pasang' + nama[0].toUpperCase() + nama.slice(1);
   return simpan[nama] = stripTypeScriptTypes(s).replace(/^export /gm, '') + '\nif (typeof document !== "undefined") ' + P + '();\n';
 }
+// Isi js/pkl.js ditambah fungsi yang sudah pindah ke siswaAlat.ts, untuk uji yang mengambil fungsi dari sumbernya.
+export function pklSemua() {
+  const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+  const s = baca('../react/src/features/pkl/app/siswaAlat.ts').replace(/^import .*$/gm, '').replace(/: Dok\b/g, '');
+  const pindah = stripTypeScriptTypes(s).replace(/^export /gm, '').replace(/^const /gm, 'var ').replace(/^\/\* Pengaturan.*$/m, '');
+  return baca('../js/pkl.js').replace('/* ---------- Tampilan siswa', () => pindah + '\n/* ---------- Tampilan siswa');
+}

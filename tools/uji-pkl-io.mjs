@@ -2,6 +2,7 @@
    SheetJS dan jsPDF diganti tiruan kecil (XLSX.read/utils/writeFile, jsPDF.text/autoTable/save) karena tidak dimuat di node.
    Diuji: tombol per tab dan peran, isi ekspor mengikuti saringan, template, impor Penempatan/Monitoring/Nilai/Kelengkapan
    (pencocokan siswa/tempat/guru, kuota, satu penempatan aktif, pindah tempat, sel kosong, pratinjau, Appwrite), PDF per tab, pemasangan skrip. */
+import { pklSemua } from './_ts-pkl.mjs';
 import sumber from './_ts-pkl.mjs';
 import { pasangBingkai } from './bingkai-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
@@ -297,7 +298,7 @@ const pasang = (b, tab, rows, nm) => b.ctx.pkoImpor(tab, berkas(rows, nm));
     const t = baca('js/' + fl); nama.forEach((n) => { if (new RegExp('(?:^|[;\\n])\\s*(?:async\\s+)?(?:function|var|let|const)\\s+' + n + '\\b').test(t)) bentrok.push(fl + ':' + n); });
   }
   T('nama global pkl-io.js (pko*, PKO*) tidak bentrok', nama.length > 35 && bentrok.every((x) => x.startsWith('pkl-layar-react.js:')), bentrok);
-  const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js'));
+  const srcPkl = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+pklSemua());
   T('pkl.js memanggil pkoTombol/pkxTombol hanya bila ada (tetap jalan tanpa modul tambahan)', srcPkl.includes("typeof pkoTombol==='function'") && srcPkl.includes("typeof pkxTombol==='function'?pkxTombol():[]"));
   console.log('Rekap per siswa: guru biasa hanya siswa bimbingan, admin semua');
   const namaRekap = (b2) => b2.ctx.pkRekapBaris().map((r) => r.nama);

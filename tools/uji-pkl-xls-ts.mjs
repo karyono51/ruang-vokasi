@@ -1,8 +1,9 @@
 /* Uji pembanding Excel Tempat PKL: tempatXls.ts (lewat js/pkl-inti.js) lawan salinan beku JS lama. node tools/uji-pkl-xls-ts.mjs */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 import { layar } from './_layar.mjs';
 const baca = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const pkl = baca('../js/pkl.js');
+const pkl = pklSemua();
 const HARI = /var PK_HARI=(\[.*?\]\]);/.exec(pkl)[1];
 const XLSX = 'var window={XLSX:1};var XLSX={SSF:{parse_date_code:function(n){var d=new Date(Date.UTC(1899,11,30)+n*86400000);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}}}};window.XLSX=XLSX;var PK_HARI=' + HARI + ';';
 const muat = (kode) => { const c = {}; vm.createContext(c); vm.runInContext(XLSX + kode, c); return c; };

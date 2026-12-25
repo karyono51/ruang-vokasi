@@ -1,7 +1,8 @@
 // Cetak jurnal lama vs baru: kartu dan urutan panggilan PDF harus sama.
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs';import assert from 'node:assert';
 import { layar } from './_layar.mjs';
-const baca=p=>fs.readFileSync(p,'utf8'),inti=baca('js/pkl-inti.js'),mg=layar(),k=baca('js/pkl.js');
+const baca=p=>fs.readFileSync(p,'utf8'),inti=baca('js/pkl-inti.js'),mg=layar(),k=pklSemua();
 const baru=mg.slice(mg.indexOf('function pkmgCetakEnv('),mg.indexOf('function pasangMingguan('))+k.slice(k.indexOf('function pkJurnalEnv'),k.indexOf('\n',k.indexOf('function pkPdfJurnal(sid)'))+1);
 const lama=baca('tools/_pkl-cetak-lama.js');
 const N=['PKMG','S','isStaff','pkTugasSiswa','pkJurnalSiswa','pkListSaya','pkContohTersembunyi','pkNm','pkmgDaftarSenin','pkmgSenin','pkToday','pkPdfSiap','toast','pkmgNomor','pkmgBaris','pkmgHalIsi','pkmgHalKosong','pkPdfFoot','pkUser','pkSlug','pkoKode','pkmgTambah','pkmgTglPendek','pkO','bpSelect','pkTempatNama','window','pkIdentSiswa','pkKop','pkPdfIdent','PK_TH','pkAscii','pkTglHari','pkTtd'];

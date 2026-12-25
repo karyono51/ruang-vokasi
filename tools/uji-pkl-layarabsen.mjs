@@ -1,7 +1,8 @@
 /* Pembanding tahap 6 bagian 4 (buka layar, pilih jenis, kirim sampai tersimpan) lawan salinan beku JS lama. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-layarabsen-lama.js'), src = baca('../js/pkl.js');
+const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-layarabsen-lama.js'), src = pklSemua();
 const potong = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b); assert(i >= 0 && j > i, a); return src.slice(i, j); };
 const baru = potong('function pkAbsenBuka(){', 'function pkAbsenFormData(){') + potong('function pkAbsenKirim(){', '/* ---------- Tampilan siswa')
   + 'function pkPilihJenis(v){PklInti.layarAbsen.pilihJenis(PK,v,pkAbsenKunci(S.user.id),toast,function(){render()})}';

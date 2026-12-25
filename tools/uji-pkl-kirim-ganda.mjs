@@ -1,7 +1,8 @@
 // Satu catatan tidak boleh dikirim dua kali bersamaan (pkPut saat pkFlush berjalan)
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = f => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
-const src = baca('pkl.js'), potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
+const src = pklSemua(), potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 let buat = 0, ubah = 0; const server = new Map(), tunda = () => new Promise(r => setTimeout(r, 5));
 const PK = { D: { absen: [] } };
 const c = { pkRepoAmbil: async () => ({}), pkParse: d => d, console, setTimeout, PK, S: { user: { id: 's1' } }, Cloud: { on: true, db: {} }, PKC: { absen: 'pkl_catat' },

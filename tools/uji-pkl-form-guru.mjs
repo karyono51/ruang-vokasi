@@ -1,6 +1,7 @@
 // Pilihan form PKL untuk guru hanya memuat bimbingannya
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)));
 const D = { tempat: [{ id: 't1', nama: 'A' }, { id: 't2', nama: 'B' }], nilai: [], kunjungan: [], tugas: [{ id: 'x', sid: 's1', tempatId: 't1', guruId: 'g1', status: 'aktif' }, { id: 'y', sid: 's2', tempatId: 't2', guruId: 'g2', status: 'aktif' }] };
 let guru = true;

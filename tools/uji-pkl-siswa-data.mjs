@@ -1,7 +1,8 @@
 /* Pembanding ringkasan dan layar PKL siswa: pkl.js baru (+ PklInti.siswaData) lawan salinan beku JS lama, data acak berbiji tetap. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = baca('../js/pkl.js');
+const js = pklSemua();
 const fungsi = (n) => { const a = js.indexOf('function ' + n + '(){'); assert(a >= 0, n); return js.slice(a, js.indexOf('\n}\n', a) + 3); };
 const baru = ['pkRingkasData', 'pkSiswaData'].map(fungsi).join(''), lama = baca('./_pkl-siswa-lama.js');
 let biji = 23;

@@ -1,7 +1,8 @@
 /* Pembanding judul dan pesan kosong tab PKL: pkl.js baru (+ PklInti.judul) lawan salinan beku JS lama, semua kombinasi. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = baca('../js/pkl.js');
+const js = pklSemua();
 const fungsi = (n) => { const a = js.indexOf('function ' + n + '(){'); assert(a >= 0, n); return js.slice(a, js.indexOf('\n}\n', a) + 3); };
 const NAMA = ['pkTabTempatData', 'pkTabTugasData', 'pkTabJurnalData', 'pkTabKunjunganData', 'pkTabNilaiData', 'pkTabCekData', 'pkTabRekapData'];
 const isi = (n) => Array.from({ length: n }, (_, i) => ({ id: 'i' + i, sid: 's' + i, nama: 'N' + i, tempatId: 't', tanggal: '2026-01-01' }));

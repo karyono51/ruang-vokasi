@@ -1,4 +1,5 @@
 /* Pembanding tahap 6 bagian 3 lawan salinan beku JS lama. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const fungsi = (js, n) => {
@@ -7,7 +8,7 @@ const fungsi = (js, n) => {
   return b;
 };
 const N = ['pkBandingNis', 'pkAbsId', 'pkSlug', 'pkJam', 'pkHariSejak', 'pkOptSiswa', 'pkOptGuru'];
-const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-bagian3-lama.js'), baru = baca('../js/pkl.js');
+const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-bagian3-lama.js'), baru = pklSemua();
 let biji = 11;
 const acak = (L) => L[(biji = (biji * 48271) % 2147483647) % L.length];
 const siswa = () => ({ id: acak(['s1', 's2', 's3']), nama: acak(['Ani', 'Édi Ö', '']), kelas: acak(['', 'XII-1', 'XII-2']), nis: acak(['', '12', '9', '12.3']) });

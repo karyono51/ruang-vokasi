@@ -2,6 +2,7 @@
    SheetJS tidak dimuat di node, jadi XLSX diganti tiruan kecil (read, sheet_to_json, aoa_to_sheet, writeFile, SSF.parse_date_code).
    Yang diuji: penguraian baris dan pesan galat, pencocokan tempat yang ada, sel kosong tidak menghapus, pratinjau lalu terapkan,
    mode lokal dan Appwrite, peran (Guru/Admin impor, Kepsek hanya ekspor), ekspor lalu impor ulang tanpa perubahan, template, batas, pemuatan skrip. */
+import { pklSemua } from './_ts-pkl.mjs';
 import { pasangBingkai } from './bingkai-pkl.mjs';
 import { layar } from './_layar.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
@@ -50,7 +51,7 @@ function boot(opt = {}) {
   };
   ctx.XLSX = XLSX;
   vm.createContext(ctx);
-  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;this.PKX=PKX;', ctx);
+  vm.runInContext(baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+pklSemua()) + '\n;this.PK=PK;this.PKX=PKX;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   const ubah = (f) => hs.change.forEach((f2) => f2({ target: { dataset: { pkximp: '' }, files: [f], value: 'x' } }));
   pasangBingkai(ctx);
@@ -225,6 +226,6 @@ async function siap(opt = {}, data = []) {
     const t = baca('js/' + fl); nama.forEach((n) => { if (new RegExp('(?:^|[;\\n])\\s*(?:async\\s+)?(?:function|var|let|const)\\s+' + n + '\\b').test(t)) bentrok.push(fl + ':' + n); });
   }
   T('nama global pkl-xls.js (pkx*, PKX*) tidak bentrok dengan berkas lain', nama.length > 20 && bentrok.length === 0, bentrok);
-  T('pkl.js hanya memanggil pkxTombol bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxTombol==='function'\?pkxTombol\(\):\[\]/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js'))));
+  T('pkl.js hanya memanggil pkxTombol bila ada (tetap jalan tanpa pkl-xls.js)', /typeof pkxTombol==='function'\?pkxTombol\(\):\[\]/.test((baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+pklSemua())));
   console.log(`\nUji PKL Excel: ${pass} lulus, ${fail} gagal`); process.exit(fail ? 1 : 0);
 })();

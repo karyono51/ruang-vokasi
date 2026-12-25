@@ -1,6 +1,7 @@
 /* Uji layar siswa PKL (React-TS): node tools/uji-pkl-siswa.mjs
    Mencakup: aturan periode (absen di luar periode penempatan dan data uji admin tampil di riwayat tetapi tidak dihitung Hadir),
    bentuk data layar siswa dan formulir absen, sesi absen baru, pemuat modul (js/pkl-siswa-react.js), dan berkas bundel. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let pass = 0, fail = 0;
 const T = (n, c, i) => { if (c) pass++; else fail++; console.log((c ? '  ok   ' : '  GAGAL ') + n + (c ? '' : ' ' + JSON.stringify(i))); };
@@ -33,7 +34,7 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/akun-contoh.js') + '\n' + baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/akun-contoh.js') + '\n' + baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+pklSemua()) + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   return { ctx, log, hs, store, dbDocs, klik };
 }

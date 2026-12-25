@@ -1,6 +1,7 @@
 // Uji data kehadiran bulanan dan penempatan cepat
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const D = { absen: [{ sid: 's1', tanggal: 'd', tipe: 'masuk', lokasi: 'tidak' }, { sid: 's1', tanggal: 'e', tipe: 'sakit' }], tugas: [{ id: 'g', sid: 's1', tempatId: 't', status: 'aktif' }] };
 const tp = { id: 't', nama: 'A', kuota: 2 }; const put = [];
 const c = { pkHariTempat: () => '12345', S: { user: { id: 'x' } }, pkList: k => D[k], pkTempatSaya: () => null, pkNm: g => g.sid, pkKl: () => 'XII', pkTempatNama: () => 'A', pkToday: () => 'd', pkAkunUmum: () => false, akunTampilNama: () => true, akunTampil: () => true,

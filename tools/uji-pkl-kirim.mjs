@@ -1,7 +1,8 @@
 // Jalankan pkAbsenKirim lama dan baru pada keadaan acak, bandingkan efeknya.
 import fs from 'node:fs';import assert from 'node:assert';
 const inti=new Function(fs.readFileSync('js/pkl-inti.js','utf8')+';return PklInti')();
-const ambil=(p)=>fs.readFileSync(p,'utf8').match(/^function pkAbsenKirim[\s\S]*?^}/m)[0];
+import { pklSemua } from './_ts-pkl.mjs';
+const ambil=(p)=>(p==='js/pkl.js'?pklSemua():fs.readFileSync(p,'utf8')).match(/^function pkAbsenKirim[\s\S]*?^}/m)[0];
 const pick=a=>a[Math.random()*a.length|0];
 const N=['PklInti','PK','S','PK_TIPE','pkTugasSiswa','pkToday','pkFotoWajib','render','actRole','pkAbsenKunci','pkMasukMalam','pkList','pkById','pkTempatBerkoordinat','pkSet','setTimeout','pkJarak','pkAbsId','pkJam','pkPut','pkGpsSegar','toast','pkLoad'];
 const lama=ambil('tools/_pkl-kirim-lama.js'),baru=ambil('js/pkl.js');let kirim=0;

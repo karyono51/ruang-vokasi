@@ -1,8 +1,9 @@
 // Uji Beranda PKL (js/pkl-beranda.js): data siswa/staf, pesan pembimbing, nomor WhatsApp, hak kirim, hapus pesan.
+import { pklSemua } from './_ts-pkl.mjs';
 import sumber from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 const src = (f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
-const pkl = src('pkl.js'), potong = (a, b) => pkl.slice(pkl.indexOf(a), pkl.indexOf(b));
+const pkl = pklSemua(), potong = (a, b) => pkl.slice(pkl.indexOf(a), pkl.indexOf(b));
 let ok = 0; const T = (n, c, d) => { if (!c) { console.error('  GAGAL', n, d || ''); process.exitCode = 1; } else { ok++; console.log('  ok  ', n); } };
 const mem = {}; const D = { absen: [], jurnal: [], tempat: [{ id: 't1', nama: 'Bengkel Maju', hari: '12345', instruktur: 'Pak Ins', instrTelp: '0812-3456-7890', telp: '022 123456' }, { id: 't2', nama: 'CV Dua', hari: '12345' }], tugas: [], info: [], kunjungan: [] };
 D.tugas = [{ id: 'g1', sid: 's1', tempatId: 't1', status: 'aktif', mulai: '2027-01-04', selesai: '2027-06-30', guruId: 'gr', instruktur: 'Pak Ins' }, { id: 'g2', sid: 's2', tempatId: 't2', status: 'aktif', mulai: '2027-01-04', selesai: '2027-06-30', guruId: 'gr' }, { id: 'g3', sid: 's3', tempatId: 't2', status: 'aktif', mulai: '2027-01-04', guruId: 'lain' }];

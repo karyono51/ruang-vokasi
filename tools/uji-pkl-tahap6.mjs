@@ -1,4 +1,5 @@
 /* Pembanding tahap 6 bagian 1: foto, pemilih peta, data tab Peta, dan pengaturan lawan salinan beku JS lama. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const fungsi = (js, n) => {
@@ -6,7 +7,7 @@ const fungsi = (js, n) => {
   const b = js.slice(a, js.indexOf('\n', a));
   return (b.endsWith('}') && b.split('{').length === b.split('}').length ? b : js.slice(a, js.indexOf('\n}\n', a) + 2)) + '\n';
 };
-const js = baca('../js/pkl.js'), inti = baca('../js/pkl-inti.js');
+const js = pklSemua(), inti = baca('../js/pkl-inti.js');
 const NAMA = ['pkFotoOk', 'pkFotoSrc', 'pkPump', 'pkSet', 'pkSetelanData', 'pkLokGalat', 'pkLeaflet', 'pkPeta', 'pkZoom', 'pklFotoTerima', 'pkPetaData'];
 const baru = fungsi(js, 'pkAlatFoto') + NAMA.map((n) => fungsi(js, n)).join(''), lama = baca('./_pkl-peta6-lama.js');
 let biji = 3;

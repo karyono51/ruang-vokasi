@@ -1,13 +1,14 @@
 /* Pembanding tahap 6 bagian 2 lawan salinan beku JS lama. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+import { pklSemua } from './_ts-pkl.mjs';
 const fungsi = (js, n) => {
   const a = js.indexOf('function ' + n + '('); assert(a >= 0, n);
   const b = js.slice(a, js.indexOf('\n', a));
   return (b.endsWith('}') && b.split('{').length === b.split('}').length ? b : js.slice(a, js.indexOf('\n}\n', a) + 2)) + '\n';
 };
 const NAMA = ['pkSedangPkl', 'pkMasaPkl', 'pkAdaBimbingan', 'pkOptKoreksi', 'pkKoreksiData', 'pkSuratBuka'];
-const kode = (f) => NAMA.map((n) => fungsi(baca(f), n)).join('');
+const kode = (f) => NAMA.map((n) => fungsi(f.endsWith('js/pkl.js') ? pklSemua() : baca(f), n)).join('');
 const inti = baca('../js/pkl-inti.js');
 let biji = 7;
 const acak = (L) => L[(biji = (biji * 48271) % 2147483647) % L.length];

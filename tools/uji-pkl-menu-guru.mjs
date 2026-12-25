@@ -1,6 +1,7 @@
 // Menu PKL tersembunyi hanya untuk guru yang bukan pembimbing
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const kode = src.slice(src.indexOf('var PKB='), src.indexOf('var _renderP=render;'));
 let peran = 'guru', server = [], gagal = false, gambar = 0, muat = 0; const simpan = {};
 const c = { S: { user: { id: 'g1' }, tab: 'beranda' }, PK: { D: { tugas: [] }, err: [], loading: false }, Cloud: { on: true }, navigator: { onLine: true }, actRole: () => peran,

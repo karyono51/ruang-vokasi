@@ -1,7 +1,8 @@
 /* Pembanding kunci tombol absen: pkl.js baru (+ PklInti.kunci) lawan salinan beku JS lama, data acak berbiji tetap. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = baca('../js/pkl.js');
+const js = pklSemua();
 const a = js.indexOf('function pkAbsenKunci(sid){'); assert(a >= 0);
 const muat = (kode) => { const c = {}; vm.createContext(c); vm.runInContext(baca('../js/pkl-inti.js') + '\n' + kode, c); return c; };
 const A = muat(js.slice(a, js.indexOf('\n}\n', a) + 3)), B = muat(baca('./_pkl-kunci-lama.js'));

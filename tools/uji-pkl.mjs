@@ -1,6 +1,7 @@
 /* Uji menu PKL (js/pkl.js): node tools/uji-pkl.mjs
    Mencakup: hitungan (jarak, hari kerja, rekap, nilai), absen selfie siswa (validasi, duplikat, lokasi), penempatan (kuota, ganda),
    tempat, nilai, jurnal, kelengkapan, mode Appwrite (koleksi, payload, kueri siswa), Kepala Sekolah hanya melihat, appwrite.json, menu. */
+import { pklSemua } from './_ts-pkl.mjs';
 import { pasangBingkai } from './bingkai-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 let pass = 0, fail = 0;
@@ -35,7 +36,8 @@ function boot(opt = {}) {
     XLSX: null, ...(opt.ctx || {}),
   };
   vm.createContext(ctx);
-  vm.runInContext(baca('js/akun-contoh.js') + '\n' + baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js')) + '\n;this.PK=PK;', ctx);
+  vm.runInContext(baca('js/akun-contoh.js') + '\n' + baca('js/komponen.js') + '\n' + (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')), ctx);
+  vm.runInContext(pklSemua() + '\n;this.PK=PK;', ctx);
   const klik = (act, d = {}) => hs.click.forEach((f) => f({ target: { closest: () => ({ dataset: { act, ...d } }) } }));
   pasangBingkai(ctx);
   return { ctx, log, hs, store, dbDocs, klik };
@@ -499,7 +501,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   }
   console.log('Semua <select> PKL lewat pembangun yang sama');
   {
-    const src = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+baca('js/pkl.js'));
+    const src = (baca('js/pkl-inti.js')+'\n'+baca('js/pkl-layar-react.js')+'\n'+pklSemua());
     T('pkl.js tidak merakit <select> manual: semua lewat bpSelect/bpField (js/komponen.js)', (src.match(/'<select/g) || []).length === 0, (src.match(/'<select/g) || []).length);
     T('komponen.js punya tepat satu perakit <select>', (baca('js/komponen.js').match(/'<select/g) || []).length === 1);
     const x = boot().ctx;

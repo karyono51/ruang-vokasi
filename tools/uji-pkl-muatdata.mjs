@@ -1,7 +1,8 @@
 /* Pembanding tahap 6 bagian 6 (muat dan salinan perangkat) lawan salinan beku JS lama. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-muatdata-lama.js'), src = baca('../js/pkl.js');
+const inti = baca('../js/pkl-inti.js'), lama = baca('./_pkl-muatdata-lama.js'), src = pklSemua();
 const potong = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert(i >= 0 && j > i, a); return src.slice(i, j); };
 const baru = potong('function pkSaveLocal(){', 'function pkPack(') + potong('function pkLoad(){', 'function pkPut(k,o){');
 let biji = 3;

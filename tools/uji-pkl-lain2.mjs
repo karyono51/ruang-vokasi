@@ -1,7 +1,8 @@
 // Membandingkan pengaturan, koordinat, penempatan cepat, dan draf dengan salinan beku JS lama.
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm';
 const baca=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
-const src=baca('../js/pkl.js');
+const src=pklSemua();
 const nama=['pkSetSimpan','pkKoordSimpan','pkDrafBaca','pkCepatSimpan'];
 const baru=nama.map(n=>{const a=src.indexOf((n==='pkCepatSimpan'?'async ':'')+'function '+n+'(');const b=n==='pkDrafBaca'?src.indexOf('\n',a):src.indexOf('\n}',a)+2;return src.slice(a,b)}).join('\n');
 const muat=kode=>{const c={console};vm.createContext(c);vm.runInContext(baca('../js/pkl-inti.js'),c);vm.runInContext(`

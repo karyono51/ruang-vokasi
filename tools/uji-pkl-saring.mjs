@@ -1,7 +1,8 @@
 /* Pembanding saringan daftar PKL: pkSaring baru (+ PklInti.saring) lawan salinan beku JS lama, data acak berbiji tetap. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = baca('../js/pkl.js'), lama = baca('./_pkl-saring-lama.js');
+const js = pklSemua(), lama = baca('./_pkl-saring-lama.js');
 const tetapan = lama.slice(0, lama.indexOf('function pkAttr(a,o){'));
 const baru = js.slice(js.indexOf('function pkAlatSaring(){'), js.indexOf('function pkDefault(k){'));
 let biji = 7;

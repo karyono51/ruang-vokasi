@@ -1,6 +1,7 @@
 // Uji antrean pkl: catatan belum terkirim hanya dikirim pemiliknya; label "Menunggu catatan" hilang setelah catatan guru terisi
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 const dikirim = [];
 let me = { id: 'g1' }, peran = 'guru';

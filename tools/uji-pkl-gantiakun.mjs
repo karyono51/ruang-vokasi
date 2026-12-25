@@ -1,6 +1,7 @@
 /* Admin -> siswa -> admin di HP yang sama: penempatan harus tetap tampil (pkLoad asli dari js/pkl.js, aturannya di muatData.ts). */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const ambil = (a) => { const i = src.indexOf(a); return src.slice(i, src.indexOf('\n}\n', i) + 3); };
 const baris = (a) => { const i = src.indexOf(a); return src.slice(i, src.indexOf('\n', i)); };
 const toko = new Map(); let staf = true;

@@ -1,12 +1,12 @@
-// Potret 24 Des 2026, sesudah 4 berkas PKL lama dihapus (versi 87). Perbarui saat tahap migrasi selesai.
+// Potret 24 Des 2026, sesudah 4 berkas PKL lama dihapus (versi 88). Perbarui saat tahap migrasi selesai.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export type Status = 'Sebagian' | 'Belum';
 export type Modul = { nama: string; status: Status; ts: number; js: number; sudah: string };
 export const TANGGAL = '25 Desember 2026';
-export const BARIS = { ts: 6970, js: 29960 };
+export const BARIS = { ts: 7097, js: 29833 };
 const m = (nama: string, ts: number, js: number, sudah = ''): Modul => ({ nama, ts, js, sudah, status: ts ? 'Sebagian' : 'Belum' });
 export const MODUL: Modul[] = [
-  m('PKL', 4274, 916, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan, juga baca, simpan, dan template impor, serta pemeriksaan data tombol Simpan formulir.'),
+  m('PKL', 4401, 789, 'Semua tab staf, ringkasan, koreksi, pengaturan, banyak daftar, serta aturan hitung rekap dan nilai, aturan akses database, dan isi tabel ekspor Excel/PDF, aturan Excel Tempat PKL, baris jurnal mingguan, dan aturan impor Penempatan, Monitoring, Nilai, Kelengkapan, juga baca, simpan, dan template impor, serta pemeriksaan data tombol Simpan formulir.'),
   m('LKPD', 1320, 6863, 'Daftar kartu, panel Pengaturan, sebagian Lembar Kerja, Analisa, dan kartu tersaring.'),
   m('Observasi', 589, 2188, 'Daftar, sebagian formulir, rekap dan detail UKK.'),
   m('Akademik', 461, 1081, 'Daftar dan dasbor Guru/Kelas, formulir Rombel dan Guru, tugas mengajar.'),
@@ -15,7 +15,8 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 87: ekspor dan impor Excel PKL ke TypeScript, tombol formulir pesan menjadi Kirim; 6 dari 7 berkas lama sudah dihapus. Tersisa pkl.js. Belum dicoba di HP.',
+  'Versi 88: pengaturan, koordinat, surat perjanjian, aturan absen, dan draf PKL dipindah dari pkl.js ke TypeScript. PKL belum 100%. Belum dicoba di HP.',
+  'Versi 87: ekspor dan impor Excel PKL ke TypeScript, tombol formulir pesan menjadi Kirim; 6 dari 7 berkas lama sudah dihapus. Tersisa pkl.js. Sudah diuji di HP dan aman.',
   'Versi 86: Beranda PKL dan pesan ke TypeScript; 5 dari 7 berkas lama sudah dihapus. Tersisa pkl.js dan pkl-io.js. Sudah diuji di HP dan aman.',
   'Versi 85: 4 dari 7 berkas JavaScript PKL sudah dihapus (database, cetak PDF daftar, jurnal mingguan, Excel Tempat PKL). Tersisa pkl.js, pkl-io.js, pkl-beranda.js. Sudah diuji di HP dan aman.',
   'Versi 84: muat data dan salinan perangkat PKL ke TypeScript. PKL belum 100%. Belum dicoba di HP.',

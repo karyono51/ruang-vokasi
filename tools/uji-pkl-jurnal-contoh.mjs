@@ -1,6 +1,7 @@
 /* Jurnal akun contoh: tersembunyi dari guru, tampil di admin bersaklar, siswa tetap melihat miliknya. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const i = src.indexOf('function pkListSaya(');
 let staf, tampil;
 const c = { isStaff: () => staf, akunTampilNama: (n) => n !== 'Contoh' || tampil, pkHanyaBimbingan: () => false,

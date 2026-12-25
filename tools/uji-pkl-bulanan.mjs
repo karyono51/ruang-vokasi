@@ -1,7 +1,8 @@
 /* Pembanding data koordinat, absen bulanan, dan tab Absensi: pkl.js baru (+ PklInti.absenTab) lawan salinan beku JS lama. */
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const js = baca('../js/pkl.js');
+const js = pklSemua();
 const fungsi = (n) => { const a = js.indexOf('function ' + n + '('); assert(a >= 0, n); return js.slice(a, js.indexOf('\n}\n', a) + 3); };
 const baru = ['pkKoordData', 'pkBulananData', 'pkTabAbsenData'].map(fungsi).join(''), lama = baca('./_pkl-bulanan-lama.js');
 let biji = 5;

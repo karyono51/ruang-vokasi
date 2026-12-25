@@ -1,7 +1,8 @@
 // Uji cetak jurnal mingguan PKL (js/pkl-mingguan.js): pemilihan minggu, isi baris, rekap, format kosong, hak cetak.
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const src = (f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
-const pkl = src('pkl.js'), potong = (a, b) => pkl.slice(pkl.indexOf(a), pkl.indexOf(b));
+const pkl = pklSemua(), potong = (a, b) => pkl.slice(pkl.indexOf(a), pkl.indexOf(b));
 let ok = 0; const T = (n, c, d) => { if (!c) { console.error('  GAGAL', n, d || ''); process.exitCode = 1; } else { ok++; console.log('  ok  ', n); } };
 
 const D = { absen: [], jurnal: [], tempat: [{ id: 't1', nama: 'Bengkel Maju', hari: '12345' }], tugas: [], info: [] };
@@ -34,7 +35,7 @@ c.window.jspdf.jsPDF = fakeDoc;
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js', import.meta.url), 'utf8'), c);
 vm.runInContext(potong('function pkIso(', 'function pkRekap(') .replace(/var PK_HARI[^\n]*\n/, ''), c);
-vm.runInContext(src('pkl-layar-react.js'), c);
+const stub = { ...c }; vm.runInContext(src('pkl-layar-react.js'), c); Object.assign(c, stub);
 
 console.log('Minggu dan nomor');
 T('Senin dari Jumat 2027-01-15 = 2027-01-11', c.pkmgSenin('2027-01-15') === '2027-01-11');

@@ -1,6 +1,7 @@
 // Uji libur, koreksi absen guru, dan shift malam
+import { pklSemua } from './_ts-pkl.mjs';
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
-const src = fs.readFileSync(new URL('../js/pkl.js', import.meta.url), 'utf8');
+const src = pklSemua();
 const potong = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 const D = { absen: [] };
 const c = { pkById: () => ({ hari: '12345', libur: '2027-02-10' }), pkSet: () => ({ libur: '2027-01-01 Tahun Baru\n2027-03-08 2027-03-09' }),
