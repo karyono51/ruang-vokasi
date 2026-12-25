@@ -45,9 +45,11 @@ export function pkPeta(){PklInti.petaPilih.pilih({f:PK.f,muat:pkLeaflet,pakai:pk
    Pemindai kamera sudah dihapus dari aplikasi. Surat yang sudah terlanjur terlampir (pksFile: 'drive:<fileId>' atau data lokal) tetap
    bisa dibuka dan dilepas; surat baru diunggah sebagai berkas PDF dari HP (guru/admin). */
 export function pkSuratData(f: Dok){return {t:'surat',k:'_surat',ada:!!f.pksFile,hal:Number(f.pksHal)||0,boleh:!isLihat!()}}
+// Surat yang baru diunggah disimpan di memori: server baru mau mengirimnya setelah data tempat PKL disimpan.
+let suratBaru: Dok = null;
 export function pkSuratUnggah(file: Dok){
  PklInti.tombolForm.suratUnggah({pk:function(){return PK},render:function(){render()},toast:function(m: Dok){toast(m)},lihat:function(){return isLihat!()},
-  kirim:typeof ldCall==='function'?function(p: Dok){return pkRepoDrive(p)}:null},file);
+  kirim:typeof ldCall==='function'?function(p: Dok){return pkRepoDrive(p).then(function(x: Dok){suratBaru={id:'drive:'+x.fileId,data:p.data};return x})}:null},file);
 }
 export function pkBukaPdf(dataUrl: Dok,nama: Dok){
  // eslint-disable-next-line prefer-const
@@ -61,6 +63,7 @@ export function pkSuratBuka(t: Dok){
  if(!t)return;
  const H=PklInti.lanjut.sumberSurat(t,function(n: Dok){return pkSlug(n,30)},typeof ldCall==='function');
  if(H.cara==='data')return pkBukaPdf(H.data,H.nama);
+ if(H.cara==='drive'&&suratBaru&&t.pksFile===suratBaru.id)return pkBukaPdf(suratBaru.data,H.nama);
  if(H.cara==='drive'){
   toast('Mengambil surat perjanjian…');
   pkRepoDrive({action:'getpks',docId:t.id,fileId:H.fileId}).then(function(r: Dok){pkBukaPdf(r.data,H.nama)}).catch(function(e: Dok){toast((e&&e.message)||'Surat tidak bisa dibuka.')});

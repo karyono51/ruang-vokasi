@@ -1255,6 +1255,7 @@
   function pkSuratData(f) {
     return { t: "surat", k: "_surat", ada: !!f.pksFile, hal: Number(f.pksHal) || 0, boleh: !isLihat() };
   }
+  let suratBaru = null;
   function pkSuratUnggah(file) {
     PklInti.tombolForm.suratUnggah({
       pk: function() {
@@ -1270,7 +1271,10 @@
         return isLihat();
       },
       kirim: typeof ldCall === "function" ? function(p) {
-        return pkRepoDrive(p);
+        return pkRepoDrive(p).then(function(x) {
+          suratBaru = { id: "drive:" + x.fileId, data: p.data };
+          return x;
+        });
       } : null
     }, file);
   }
@@ -1296,6 +1300,7 @@
       return pkSlug(n, 30);
     }, typeof ldCall === "function");
     if (H.cara === "data") return pkBukaPdf(H.data, H.nama);
+    if (H.cara === "drive" && suratBaru && t.pksFile === suratBaru.id) return pkBukaPdf(suratBaru.data, H.nama);
     if (H.cara === "drive") {
       toast("Mengambil surat perjanjian…");
       pkRepoDrive({ action: "getpks", docId: t.id, fileId: H.fileId }).then(function(r) {

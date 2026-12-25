@@ -15,7 +15,7 @@ export const MODUL: Modul[] = [
 ];
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 88: pengaturan, koordinat, surat perjanjian, aturan absen, dan draf PKL dipindah dari pkl.js ke TypeScript. PKL belum 100%. Belum dicoba di HP.',
+  'Versi 88: pengaturan, koordinat, surat perjanjian, aturan absen, dan draf PKL dipindah dari pkl.js ke TypeScript. PKL belum 100%. Sudah diuji di HP; satu kendala surat perjanjian diperbaiki di 88b.',
   'Versi 87: ekspor dan impor Excel PKL ke TypeScript, tombol formulir pesan menjadi Kirim; 6 dari 7 berkas lama sudah dihapus. Tersisa pkl.js. Sudah diuji di HP dan aman.',
   'Versi 86: Beranda PKL dan pesan ke TypeScript; 5 dari 7 berkas lama sudah dihapus. Tersisa pkl.js dan pkl-io.js. Sudah diuji di HP dan aman.',
   'Versi 85: 4 dari 7 berkas JavaScript PKL sudah dihapus (database, cetak PDF daftar, jurnal mingguan, Excel Tempat PKL). Tersisa pkl.js, pkl-io.js, pkl-beranda.js. Sudah diuji di HP dan aman.',
