@@ -11,7 +11,7 @@ const besar = L => L.reduce((n, f) => n + Buffer.byteLength(baca(f)), 0);
 const ts = m => besar(daftar('react/src/features/' + m).filter(f => /\.tsx?$/.test(f) && !/\.test\./.test(f)));
 const JS = daftar('js').filter(f => f.endsWith('.js') && !/^js\/(vendor|soal-lkpd)\//.test(f) && !/-react\.js$|pkl-inti\.js$/.test(f));
 const MODUL = [['PKL', 'pkl', /^js\/pkl/], ['LKPD', 'lkpd', /^js\/lkpd/], ['Observasi', 'observasi', /^js\/observasi/], ['Akademik', 'akademik', /^js\/akademik/],
-  ['Alumni', 'alumni', /^js\/alumni/], ['Bank soal', '', /^js\/banksoal/], ['CBT', '', /^js\/cbt/], ['Absen selfie', '', /^js\/absen/]]
+  ['Alumni', 'alumni', /^js\/alumni/], ['Bank soal', 'banksoal', /^js\/banksoal/], ['CBT', 'cbt', /^js\/cbt/], ['Absen selfie', 'absen', /^js\/absen/]]
   .map(([nama, dir, pola]) => ({ nama, ts: dir ? ts(dir) : 0, js: besar(JS.filter(f => pola.test(f))) }));
 /* Tahap PKL = kelompok bagian pkl.js menurut komentar "---------- Judul ----------". */
 const TAHAP = [['formulir', /^Form generik/], ['absen', /^(Foto absen|Koreksi|Pengingat)/], ['data', /^(Data|Orang|Rekap|Pilihan)/], ['cetak', /^PDF/]];

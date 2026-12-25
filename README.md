@@ -170,6 +170,7 @@ Dijalankan dari folder proyek dengan Node.js (tanpa pustaka tambahan).
 - `docs-CETAK-RIWAYAT.md`: Cetak riwayat latihan siswa
 
 ### Arah pengembangan
+- **`docs-RENCANA-MIGRASI.md`: ACUAN UTAMA migrasi React-TS** (di `docs/`). Dokumen lain mengikuti ini.
 - `docs-ACUAN-RUANG-VOKASI.md`: Acuan pengembangan React + TypeScript (ringkasan, kondisi repo, daftar migrasi); naskah lengkap di `docs/acuan/`
 - `docs-HUBIN.md`: Peran Wakasek Hubin (kelola PKL seluruh sekolah, cara membuat akun, batas izin)
 - `docs-REGULASI-PKL.md`: Regulasi PKL yang dirujuk, format Lampiran 2 jurnal, dan dasar cetak jurnal mingguan (terisi dan kosong)

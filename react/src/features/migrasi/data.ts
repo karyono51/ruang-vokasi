@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '25 Desember 2026';
-export const VERSI = 94;
+export const VERSI = 96;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 96: rencana gelombang ditetapkan sebagai acuan utama migrasi, ditulis di dokumen proyek dan dijaga uji otomatis. Kode fitur tidak berubah. Belum dicoba di HP.',
+  'Versi 95: rencana migrasi bertahap (gelombang 0 sampai 6) masuk tab Rencana, dan pemeriksaan keamanan migrasi ditambahkan sebagai alat. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 94: tahap 5, data layar siswa dan staf ke TypeScript. Sekaligus memperbaiki rekap yang sejak versi 92 bisa tidak menghitung arsip dan koreksi absen. Belum dicoba di HP.',
   'Versi 93: tahap 4, cetak PDF Daftar Nilai dan Jurnal serta ekspor Excel semua tab PKL ke TypeScript. Sudah diuji di HP.',
   'Versi 92: tahap 3, muat dan simpan data, daftar siswa dan guru, serta rekap kehadiran ke TypeScript. Sudah diuji di HP.',
@@ -98,3 +100,23 @@ export const ATURAN: { judul: string; butir: string[] }[] = [
   { judul: 'Keamanan', butir: ['Izin per peran dan fitur, diperiksa di server.', 'Data antarsekolah terpisah; input divalidasi.', 'Tidak ada rahasia di frontend. Menyembunyikan tombol bukan pengamanan.'] },
   { judul: 'Larangan', butir: ['Mengarang hasil audit atau mengklaim selesai tanpa uji.', 'Menghapus fitur atau mengganti database tanpa persetujuan.', 'Mematikan strict, memakai data tiruan sebagai bukti integrasi, menambah dependensi berlebihan.'] },
 ];
+
+/** Urutan gelombang migrasi. `modul` = nama di UKURAN, persennya dihitung otomatis; `status` dipakai bila tak bisa diukur. */
+export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: string; status?: 'Selesai' | 'Berjalan' | 'Belum'; modul?: string[] }[] = [
+  { fokus: 'Baseline dan kontrak', prioritas: 'P0', status: 'Berjalan', keluar: 'Sambungan global, data, dan peran terdata; tes awal lulus.' },
+  { fokus: 'Fondasi aplikasi', prioritas: 'P0', status: 'Berjalan', keluar: 'Lint, tes, dan build lulus. Komponen bersama sudah ada; router belum.' },
+  { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Belum', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
+  { fokus: 'Modul yang sebagian React', prioritas: 'P1', modul: ['Akademik', 'Alumni', 'LKPD', 'Observasi'], keluar: 'Fitur dan data sama seperti sebelumnya.' },
+  { fokus: 'PKL', prioritas: 'P1', modul: ['PKL'], keluar: 'Peta, absensi, jurnal, nilai, dan rekap lulus per peran.' },
+  { fokus: 'Modul belum React', prioritas: 'P1', modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },
+  { fokus: 'Pembersihan dan rilis', prioritas: 'P2', status: 'Belum', keluar: 'Kode lama dihapus setelah tak ada pemanggil; rollback siap.' },
+];
+export const GERBANG = [
+  'Sambungan lama (window) tidak dihapus sebelum pemanggilnya diganti.',
+  'npm run lint, test, dan build lulus; periksa, audit izin, dan uji-semua lulus.',
+  'Pendengar ketukan, pewaktu, dan pengamat dibersihkan saat layar ditutup.',
+  'Kunci dan bentuk data di perangkat tetap terbaca versi baru.',
+  'Versi bundel dan cache bisa dikembalikan bila bermasalah.',
+];
+export const ACUAN_UTAMA = 'Rencana ini acuan utama migrasi. Bila catatan lain berbeda, ikuti rencana ini.';
+export const ATURAN_URUTAN = 'Modul belum React (gelombang 5) baru dimulai setelah gelombang 0, 1, dan 2 selesai. PKL yang sedang berjalan boleh dituntaskan.';

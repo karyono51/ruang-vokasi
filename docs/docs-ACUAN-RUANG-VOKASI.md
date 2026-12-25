@@ -1,5 +1,7 @@
 # Acuan pengembangan Ruang Vokasi (React + TypeScript)
 
+> Untuk urutan dan syarat migrasi, acuan utama adalah `docs-RENCANA-MIGRASI.md`.
+
 Naskah lengkap: `docs/acuan/Acuan_Pengembangan_Ruang_Vokasi.txt` (Master Prompt Final, "Transformasi Total Arsitektur Ruang Vokasi"). Berkas itu disimpan apa adanya sebagai pegangan arah; catatan ini merangkum isinya dan membandingkannya dengan kondisi repo. Folder `docs/` tidak ikut terbit ke `dist/`.
 
 ## Tujuan acuan

@@ -1,5 +1,7 @@
 # Phase 1: audit sumber dan blueprint migrasi React-TS
 
+> Untuk urutan dan syarat migrasi, acuan utama adalah `docs-RENCANA-MIGRASI.md`.
+
 > Dilengkapi 19 Des 2026 oleh `docs-AUDIT-ARSITEKTUR.md` (peta dependensi, database, API, autentikasi, hak akses, modul, performa, keamanan; angka diperbarui). Angka di dokumen ini adalah keadaan 15 Des.
 
 Mengikuti `docs-ACUAN-RUANG-VOKASI.md`. Audit dilakukan pada zip `tbsm-terbaru.zip` (15 Des 2026) dengan membaca kode dan menjalankan uji. Angka di bawah hasil hitungan langsung, bukan perkiraan.

@@ -96,6 +96,9 @@ for (const p of semua) {
 // Zip yang diekstrak ke dalam folder proyek membuat salinan tbsm/: deploy tetap hijau tetapi pembaruan tidak aktif (terjadi 21 Des 2026).
 if (fs.existsSync(path.join(root, 'tbsm'))) G('Ada folder tbsm/ di dalam proyek (salah ekstrak). Berkas di dalamnya tidak dipakai situs. Jalankan: rm -rf tbsm');
 
+const rencana = spawnSync(process.execPath, [path.join(root, 'tools/uji-rencana.mjs')], { encoding: 'utf8' });
+if (rencana.status !== 0) G((rencana.stderr || 'uji-rencana gagal').trim());
+
 console.log('Diperiksa: ' + nJs + ' berkas JS, ' + semua.filter((x) => x.endsWith('.json')).length + ' JSON, index.html, manifest, service worker, dan pola rahasia.');
 if (gagal.length) { console.error('\nGAGAL (' + gagal.length + '):'); gagal.forEach((m) => console.error(' - ' + m)); process.exit(1); }
 console.log('Semua pemeriksaan lolos.');

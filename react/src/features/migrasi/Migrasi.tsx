@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ATURAN, CATATAN, PKL_SELESAI, RENCANA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, PKL_SELESAI, RENCANA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, VERSI } from './data';
 import { SEMUA, TAHAP_PKL, UKURAN } from './ukuran';
 
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
@@ -76,11 +76,28 @@ function Acuan() {
   </div>;
 }
 
-const TAB = ['Progres', 'Riwayat', 'Acuan'] as const;
+function Rencana() {
+  return <div className="stack">
+    <Kartu judul="Acuan utama migrasi" nada="warn"><div className="note">{ACUAN_UTAMA} {ATURAN_URUTAN}</div></Kartu>
+    {GELOMBANG.map((g, i) => {
+      const isi = UKURAN.filter(u => g.modul?.includes(u.nama));
+      const n = isi.length ? persen(isi.reduce((a, u) => a + u.ts, 0), isi.reduce((a, u) => a + u.js, 0)) : null;
+      return <Kartu key={g.fokus} judul={`${i}. ${g.fokus}`} aksi={<Pill nada={g.status === 'Selesai' || n === 100 ? 'ok' : g.status === 'Belum' || n === 0 ? 'plain' : 'warn'}>{n === null ? g.status : `${n}% TS`}</Pill>}>
+        <div className="note">{g.prioritas}{g.modul && g.modul.length > 1 ? ' · ' + g.modul.join(', ') : ''}. Lulus bila: {g.keluar}</div>
+      </Kartu>;
+    })}
+    <Kartu judul="Gerbang sebelum rilis">
+      <ul className="note">{GERBANG.map(x => <li key={x}>{x}</li>)}</ul>
+      <div className="note">Cek cepat: node tools/migration-safety-gate.mjs (tambah --full untuk uji lengkap).</div>
+    </Kartu>
+  </div>;
+}
+
+const TAB = ['Rencana', 'Progres', 'Riwayat', 'Acuan'] as const;
 export default function Migrasi() {
   const [tab, setTab] = useState<(typeof TAB)[number]>(TAB[0]);
   return <div className="stack">
     <Pilihan label="Bagian" isi={TAB} aktif={tab} pilih={setTab} />
-    {tab === 'Progres' ? <Progres /> : tab === 'Riwayat' ? <Riwayat /> : <Acuan />}
+    {tab === 'Progres' ? <Progres /> : tab === 'Rencana' ? <Rencana /> : tab === 'Riwayat' ? <Riwayat /> : <Acuan />}
   </div>;
 }

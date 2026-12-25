@@ -1,3 +1,9 @@
+## 25 Des 2026 (v96): rencana menjadi acuan utama migrasi (gelombang 0)
+- `docs/docs-RENCANA-MIGRASI.md`, `tools/uji-rencana.mjs` (dipanggil periksa.mjs dan uji-semua). Tab Rencana tampil pertama. Kode fitur tidak berubah. Belum dicoba di HP.
+
+## 25 Des 2026 (v95): rencana migrasi di menu React-TS
+- Tab Rencana (gelombang 0 sampai 6 dan gerbang rilis). `tools/migration-safety-gate.mjs` ditambahkan; laporannya di `artifacts/` (tidak ikut git). Kode fitur tidak berubah. Belum dicoba di HP.
+
 ## 25 Des 2026 (v94): tahap 5, data layar siswa dan staf ke TypeScript
 - `react/src/features/pkl/app/layarData.ts`. Data, ID, dan izin tidak berubah. Belum dicoba di HP.
 - Perbaikan sejak v92: kode TypeScript melewati bungkus `pkList`, `pkById`, `pkDel` (arsip dan koreksi absen), sehingga rekap bisa tidak menghitungnya. Uji: `tools/uji-pkl-bungkus.mjs`.
