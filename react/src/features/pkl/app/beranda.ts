@@ -13,18 +13,18 @@ export const PKBR: { t: ReturnType<typeof setTimeout> | undefined; maks: number 
 export const PKB_BACA='tbsm-pkl-baca.';
 
 /* ---------- Penyimpanan kecil di perangkat ---------- */
-export function pkbBaca(){try{return +(localStorage.getItem(PKB_BACA+((S.user&&S.user.id)||'')) as string)||0}catch(e){return 0}}
-export function pkbTandaiBaca(ts: Dok){try{if(S.user)localStorage.setItem(PKB_BACA+S.user!.id,String(ts))}catch(e){}}
+export function pkbBaca(){try{return +(localStorage.getItem(PKB_BACA+((S.user&&S.user.id)||'')) as string)||0}catch{return 0}}
+export function pkbTandaiBaca(ts: Dok){try{if(S.user)localStorage.setItem(PKB_BACA+S.user!.id,String(ts))}catch{}}
 
 /* ---------- Siswa ---------- */
 export function pkbPesanSaya(){
- var me=S.user!.id;
+ const me=S.user!.id;
  return pkList('info').filter(function(x: Dok){return x.sid===me}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
 }
 export function pkbTgl(s: Dok){return s?pkTglRingkas(s):''}
 /* Isinya disusun di react/src/features/pkl/berandaData.ts. */
 export function pkbSiswaData(){
- var me=S.user!,tg=pkTugasSiswa(me.id),tp=tg&&pkById('tempat',tg.tempatId),
+ const me=S.user!,tg=pkTugasSiswa(me.id),tp=tg&&pkById('tempat',tg.tempatId),
   mg=(tg&&typeof pkmgNomor==='function')?'Minggu ke-'+pkmgNomor(me.id,pkmgSenin(pkToday())):'';
  return PklInti.beranda.siswa(!!tg,[mg,tp?tp.nama:''],pkbPesanSaya(),pkList('jurnal').filter(function(x){return x.sid===me.id}),pkbBaca(),pkbTgl);
 }
@@ -33,7 +33,7 @@ export function pkbSiswaTandai(){
  clearTimeout(PKBR.t);
  PKBR.t=setTimeout(function(){
   if(!S.user||S.tab!=='pkl')return;
-  var m=0;pkbPesanSaya().forEach(function(x){if((x.ts||0)>m)m=x.ts||0});
+  let m=0;pkbPesanSaya().forEach(function(x){if((x.ts||0)>m)m=x.ts||0});
   if(m>pkbBaca())pkbTandaiBaca(m);
  },6000);
 }
@@ -51,8 +51,8 @@ export function pkbStatusHari(g: Dok,tgl: Dok,A: Dok,hr: Dok){
 }
 /* Baris siswa, daftar "perlu perhatian", dan pesan terkirim disusun di react/src/features/pkl/berandaData.ts. */
 export function pkbStafData(){
- var tgl=pkToday(),G=pkbBimbingan(),Aall=pkListSaya('absen').filter(function(x){return x.tanggal===tgl&&!x.uji}),Jall=pkListSaya('jurnal'),me=S.user!.id,adm=actRole()==='admin';
- var R=PklInti.beranda.staf({tugas:G,absen:Aall,jurnal:Jall,tempat:pkListSaya('tempat'),info:pkList('info').filter(function(x){return adm||x.dari===me})},tgl,
+ const tgl=pkToday(),G=pkbBimbingan(),Aall=pkListSaya('absen').filter(function(x){return x.tanggal===tgl&&!x.uji}),Jall=pkListSaya('jurnal'),me=S.user!.id,adm=actRole()==='admin';
+ const R=PklInti.beranda.staf({tugas:G,absen:Aall,jurnal:Jall,tempat:pkListSaya('tempat'),info:pkList('info').filter(function(x){return adm||x.dari===me})},tgl,
   {nama:pkNm,kelas:pkKl,namaTempat:pkTempatNama,status:function(g,A){return pkbStatusHari(g,tgl,A,pkHariTempat(g.tempatId))},kunjunganAkhir:pkKunjunganAkhir,hariSejak:pkHariSejak,tgl:pkbTgl});
  return {peran:'staf',tanggal:pkbTgl(tgl),boleh:!isLihat!(),
   ringkas:R.ringkas,perhatian:R.perhatian,baris:R.baris.slice(0,PKBR.maks),sisa:Math.max(0,R.baris.length-PKBR.maks),terkirim:R.terkirim,
@@ -75,12 +75,12 @@ export function pkbUntukTeks(untuk: Dok,R: Dok){
 /* dipanggil dari pkSimpan (k==='info') setelah isian wajib terperiksa */
 export function pkbKirim(o: Dok){
  if(!isStaff()||isLihat!()){PK.msg='Hanya guru, Wakasek Hubin, atau admin yang dapat mengirim pesan.';return render()}
- var R=pkbPenerima(o.untuk);
+ const R=pkbPenerima(o.untuk);
  if(!R.length){PK.msg='Tidak ada siswa penerima. Pilih penerima lain.';return render()}
  if(R.length>60){PK.msg='Terlalu banyak penerima ('+R.length+'). Kirim per tempat PKL (maks 60 siswa).';return render()}
- var judul=String(o.judul||'').trim().slice(0,80),isi=String(o.isi||'').trim().slice(0,800);
+ const judul=String(o.judul||'').trim().slice(0,80),isi=String(o.isi||'').trim().slice(0,800);
  if(!judul||!isi){PK.msg='Lengkapi: judul dan isi pesan';return render()}
- var me=S.user!,grup=uid(),untuk=pkbUntukTeks(o.untuk,R),tgl=pkToday();
+ const me=S.user!,grup=uid(),untuk=pkbUntukTeks(o.untuk,R),tgl=pkToday();
  PK.simpan=1;render();
  Promise.all(R.map(function(g){
   return pkPut('info',{id:uid(),grup:grup,sid:g.sid,judul:judul,isi:isi,penting:o.prioritas==='penting'?1:0,dari:me.id,dariNama:me.nama||'',untuk:untuk,jml:R.length,tanggal:tgl});
@@ -91,16 +91,16 @@ export function pkbKirim(o: Dok){
  },function(){PK.simpan=0;PK.msg='Gagal mengirim. Coba lagi.';render()});
 }
 export function pkbHapusGrup(grup: Dok){
- var me=S.user!.id,adm=actRole()==='admin',L=pkList('info').filter(function(x){return (x.grup||x.id)===grup&&(adm||x.dari===me)});
+ const me=S.user!.id,adm=actRole()==='admin',L=pkList('info').filter(function(x){return (x.grup||x.id)===grup&&(adm||x.dari===me)});
  if(!L.length)return;
- var kerja=function(){Promise.all(L.map(function(x){return pkDel('info',x.id)})).then(render)};
+ const kerja=function(){Promise.all(L.map(function(x){return pkDel('info',x.id)})).then(render)};
  if(typeof uiConfirm==='function')uiConfirm('Hapus pesan ini untuk semua penerima ('+L.length+' siswa)?\nPesan yang dihapus hilang dari Beranda siswa.').then(function(ok: boolean){if(ok)kerja()});else kerja();
 }
 
 export function pasangBeranda(){
 document.addEventListener('click',function(e: Dok){
- var b=e.target.closest&&e.target.closest('[data-act^="pkl-pesan"]');if(!b||!S.user)return;
- var a=b.dataset.act,v=b.dataset.v;
+ const b=e.target.closest&&e.target.closest('[data-act^="pkl-pesan"]');if(!b||!S.user)return;
+ const a=b.dataset.act,v=b.dataset.v;
  if(a==='pkl-pesan-baru'||a==='pkl-pesan-siswa'){
   if(!isStaff()||isLihat!()){toast('Peran ini tidak dapat mengirim pesan.');return}
   PK.pesanUntuk=a==='pkl-pesan-siswa'?v:'';pkFormBuka('info');

@@ -464,18 +464,18 @@
   function pkbBaca() {
     try {
       return +localStorage.getItem(PKB_BACA + (S.user && S.user.id || "")) || 0;
-    } catch (e) {
+    } catch {
       return 0;
     }
   }
   function pkbTandaiBaca(ts) {
     try {
       if (S.user) localStorage.setItem(PKB_BACA + S.user.id, String(ts));
-    } catch (e) {
+    } catch {
     }
   }
   function pkbPesanSaya() {
-    var me = S.user.id;
+    const me = S.user.id;
     return pkList("info").filter(function(x) {
       return x.sid === me;
     }).sort(function(a, b) {
@@ -486,7 +486,7 @@
     return s ? pkTglRingkas(s) : "";
   }
   function pkbSiswaData() {
-    var me = S.user, tg = pkTugasSiswa(me.id), tp = tg && pkById("tempat", tg.tempatId), mg = tg && typeof pkmgNomor === "function" ? "Minggu ke-" + pkmgNomor(me.id, pkmgSenin(pkToday())) : "";
+    const me = S.user, tg = pkTugasSiswa(me.id), tp = tg && pkById("tempat", tg.tempatId), mg = tg && typeof pkmgNomor === "function" ? "Minggu ke-" + pkmgNomor(me.id, pkmgSenin(pkToday())) : "";
     return PklInti.beranda.siswa(!!tg, [mg, tp ? tp.nama : ""], pkbPesanSaya(), pkList("jurnal").filter(function(x) {
       return x.sid === me.id;
     }), pkbBaca(), pkbTgl);
@@ -495,7 +495,7 @@
     clearTimeout(PKBR.t);
     PKBR.t = setTimeout(function() {
       if (!S.user || S.tab !== "pkl") return;
-      var m = 0;
+      let m = 0;
       pkbPesanSaya().forEach(function(x) {
         if ((x.ts || 0) > m) m = x.ts || 0;
       });
@@ -521,10 +521,10 @@
     });
   }
   function pkbStafData() {
-    var tgl = pkToday(), G = pkbBimbingan(), Aall = pkListSaya("absen").filter(function(x) {
+    const tgl = pkToday(), G = pkbBimbingan(), Aall = pkListSaya("absen").filter(function(x) {
       return x.tanggal === tgl && !x.uji;
     }), Jall = pkListSaya("jurnal"), me = S.user.id, adm = actRole() === "admin";
-    var R = PklInti.beranda.staf(
+    const R = PklInti.beranda.staf(
       { tugas: G, absen: Aall, jurnal: Jall, tempat: pkListSaya("tempat"), info: pkList("info").filter(function(x) {
         return adm || x.dari === me;
       }) },
@@ -562,7 +562,7 @@
       PK.msg = "Hanya guru, Wakasek Hubin, atau admin yang dapat mengirim pesan.";
       return render();
     }
-    var R = pkbPenerima(o.untuk);
+    const R = pkbPenerima(o.untuk);
     if (!R.length) {
       PK.msg = "Tidak ada siswa penerima. Pilih penerima lain.";
       return render();
@@ -571,12 +571,12 @@
       PK.msg = "Terlalu banyak penerima (" + R.length + "). Kirim per tempat PKL (maks 60 siswa).";
       return render();
     }
-    var judul = String(o.judul || "").trim().slice(0, 80), isi = String(o.isi || "").trim().slice(0, 800);
+    const judul = String(o.judul || "").trim().slice(0, 80), isi = String(o.isi || "").trim().slice(0, 800);
     if (!judul || !isi) {
       PK.msg = "Lengkapi: judul dan isi pesan";
       return render();
     }
-    var me = S.user, grup = uid(), untuk = pkbUntukTeks(o.untuk, R), tgl = pkToday();
+    const me = S.user, grup = uid(), untuk = pkbUntukTeks(o.untuk, R), tgl = pkToday();
     PK.simpan = 1;
     render();
     Promise.all(R.map(function(g) {
@@ -599,11 +599,11 @@
     });
   }
   function pkbHapusGrup(grup) {
-    var me = S.user.id, adm = actRole() === "admin", L = pkList("info").filter(function(x) {
+    const me = S.user.id, adm = actRole() === "admin", L = pkList("info").filter(function(x) {
       return (x.grup || x.id) === grup && (adm || x.dari === me);
     });
     if (!L.length) return;
-    var kerja = function() {
+    const kerja = function() {
       Promise.all(L.map(function(x) {
         return pkDel("info", x.id);
       })).then(render);
@@ -615,9 +615,9 @@
   }
   function pasangBeranda() {
     document.addEventListener("click", function(e) {
-      var b = e.target.closest && e.target.closest('[data-act^="pkl-pesan"]');
+      const b = e.target.closest && e.target.closest('[data-act^="pkl-pesan"]');
       if (!b || !S.user) return;
-      var a = b.dataset.act, v = b.dataset.v;
+      const a = b.dataset.act, v = b.dataset.v;
       if (a === "pkl-pesan-baru" || a === "pkl-pesan-siswa") {
         if (!isStaff() || isLihat()) {
           toast("Peran ini tidak dapat mengirim pesan.");
