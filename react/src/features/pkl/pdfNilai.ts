@@ -14,7 +14,7 @@ export function kop(doc: Doc, judul: string, sc: D) {
 }
 export function ttd(doc: Doc, y: number, kiri: string[], kanan: string[], kota: string) {
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-  if (y > H - 55) { doc.addPage(); y = 24; }
+  if (y > H - 44) { doc.addPage(); y = 24; }
   doc.setFontSize(10).setTextColor(0);
   doc.text(kota + ', ' + tglCetak(), W - 50, y, { align: 'center' });
   doc.text(kiri[0], 50, y + 6, { align: 'center' }); doc.text(kanan[0], W - 50, y + 6, { align: 'center' });

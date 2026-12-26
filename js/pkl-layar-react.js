@@ -663,6 +663,7 @@
       cariSiswa: function(r) {
         return pkoSiswaCari(r, pool || (pool = pkSiswaAll()));
       },
+      hariIni: pkToday(),
       cariTempat: pkoTempatCari,
       tempatNama: pkTempatNama,
       cariGuru: pkoGuruCari,

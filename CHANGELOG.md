@@ -1,3 +1,11 @@
+## 26 Des 2026 (v99, gelombang 4): perbaikan hasil periksa PKL
+- Tempat PKL yang masih berisi siswa aktif tidak bisa dihapus.
+- Formulir Tempat PKL menolak kuota, radius, dan koordinat di luar batas, serta nama dan kota yang sudah ada. Monitoring bertanggal masa depan ditolak.
+- Teks panjang tanpa spasi tidak lagi melebarkan layar.
+- Kehadiran bulanan: hari ini tidak lagi ditandai tanpa keterangan sebelum harinya lewat.
+- PDF Daftar Nilai: tanda tangan tidak terlempar sendirian ke halaman 2. Catatan kaki PDF Rekap dibetulkan.
+- Layar siswa menulis tanggal seperti "23 Des 2026". Belum dicoba di HP.
+
 ## 26 Des 2026 (v98): pembimbing otomatis dan tab PKL siswa
 - Memilih bengkel di Penempatan mengisi guru pembimbing dari penempatan yang sudah ada; pilihan sendiri tidak ditimpa.
 - PKL siswa dibagi tab Beranda, Absen, Jurnal, dan Tempat PKL (bila daftar tempat diaktifkan). Belum dicoba di HP.

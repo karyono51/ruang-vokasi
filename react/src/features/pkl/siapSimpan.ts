@@ -33,6 +33,9 @@ function tempat(o: Dok, e: EnvSimpan): Siap | null {
     else return { galat: 'Koordinat tidak terbaca. Contoh: -6.9175, 107.6191' };
   }
   if (+o.lat === 0 && +o.lng === 0) { o.lat = ''; o.lng = ''; }
+  const nk = (x: Dok) => [x.nama, x.kota].map((v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
+  const lama = e.cari('tempat', o.id);
+  if ((!lama || nk(lama) !== nk(o)) && e.daftar('tempat').some((x) => x.id !== o.id && nk(x) === nk(o))) return { galat: 'Tempat PKL dengan nama dan kota ini sudah ada. Ubah data yang lama.' };
   let rusak = false;
   for (const x of ['lat', 'lng']) {
     if (o[x] !== '' && o[x] != null) {
@@ -41,8 +44,11 @@ function tempat(o: Dok, e: EnvSimpan): Siap | null {
     } else delete o[x];
   }
   if (rusak) return { galat: 'Koordinat harus berupa angka.' };
+  if (Math.abs(+(o.lat || 0)) > 90 || Math.abs(+(o.lng || 0)) > 180) return { galat: 'Koordinat di luar jangkauan: lintang -90 sampai 90, bujur -180 sampai 180.' };
   if (o.kuota !== '' && o.kuota != null) o.kuota = +o.kuota; else delete o.kuota;
+  if (o.kuota !== undefined && !(Number.isInteger(o.kuota) && o.kuota >= 0 && o.kuota <= 1000)) return { galat: 'Kuota harus bilangan bulat 0 sampai 1000.' };
   o.radius = +o.radius || 200;
+  if (o.radius < 0 || o.radius > 50000) return { galat: 'Radius harus lebih dari 0 (meter), paling banyak 50000.' };
   return null;
 }
 
@@ -97,6 +103,7 @@ export function siapkanSimpan(k: string, f: Dok, e: EnvSimpan): Siap {
     o.tempatId = o.tempatId || (t && t.tempatId) || '';
   }
   if (k === 'jurnalcat') o.diberi = me.nama;
+  if (k === 'kunjungan' && String(o.tanggal) > e.hariIni()) return { galat: 'Tanggal monitoring tidak boleh melewati hari ini.' };
   if (k === 'kunjungan') { const g = o.guruId && e.user(o.guruId); o.guruNama = g ? g.nama : ''; }
   delete o.__bad;
   if (k === 'koreksi') {

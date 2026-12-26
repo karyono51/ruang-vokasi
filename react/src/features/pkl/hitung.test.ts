@@ -20,6 +20,10 @@ describe('rekap PKL', () => {
     expect(k('2026-12-16')).toBe(''); // belum terjadi
     expect(k('2026-12-14', { ...s, selesai: '2026-12-11' })).toBe('');
   });
+  it('hari ini belum dihitung tanpa keterangan', () => {
+    expect(k('2026-12-15')).toBe('');
+    expect(k('2026-12-14')).toBe('A');
+  });
   it('hadir di luar lokasi tetap dihitung hadir', () => {
     expect(jumlah(['H', 'L', 'I', 'S', 'A', ''])).toEqual({ H: 2, I: 1, S: 1, A: 1 });
   });

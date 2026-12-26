@@ -9,9 +9,9 @@ export function hariSebulan(bulan: string): Hari[] {
   }));
 }
 
-// Alpa: hari kerja dalam masa PKL, sampai hari ini, tanpa catatan (sama dengan tab Rekap)
+// Alpa: hari kerja dalam masa PKL, sampai kemarin, tanpa catatan (sama dengan tab Rekap)
 export const kode = (s: Baris, h: Hari, hariIni: string): string => s.catat[h.tgl] ??
-  (s.hari.includes(String(h.w)) && !s.libur.includes(h.tgl) && s.mulai && h.tgl >= s.mulai && h.tgl <= hariIni && (!s.selesai || h.tgl <= s.selesai) ? 'A' : '');
+  (s.hari.includes(String(h.w)) && !s.libur.includes(h.tgl) && s.mulai && h.tgl >= s.mulai && h.tgl < hariIni && (!s.selesai || h.tgl <= s.selesai) ? 'A' : '');
 
 export function jumlah(k: string[]) {
   const n = (c: string) => k.filter(x => x === c).length;

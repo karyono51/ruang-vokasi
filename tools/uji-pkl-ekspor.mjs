@@ -32,7 +32,8 @@ for (let k = 0; k < 3000; k++) {
   const pilihTetap = ya ? t : null;
   vm.createContext(c);
   const jalan = (kode) => { vm.runInContext(kode, c); return JSON.stringify(c.pkoTabel(tab)); };
-  const lama = jalan(baca('./_pkl-ekspor-lama.js'));
+  // v99: catatan kaki rekap sengaja berubah (hari kerja tiap bengkel)
+  const lama = jalan(baca('./_pkl-ekspor-lama.js')).replace('hari kerja Senin-Jumat sejak mulai PKL', 'hari kerja tiap bengkel sejak mulai PKL sampai kemarin');
   const baru = jalan(baca('../js/pkl-inti.js') + '\n' + env);
   assert.strictEqual(baru, lama, 'tab ' + tab + ', kasus ' + k); jumlah++;
 }

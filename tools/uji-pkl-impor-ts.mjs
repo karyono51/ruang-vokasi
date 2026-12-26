@@ -11,6 +11,7 @@ var D={},pkList=k=>D[k]||[],U=[{id:'a',nama:'Ani',kelas:'XII'},{id:'b',nama:'Bud
 var pkSiswaAll=()=>U,pkUser=id=>U.find(u=>u.id===id),pkoPeserta=u=>!u.luar;
 function pkoSiswaCari(r,p){var u=p.find(x=>x.nama===r.nama);return u?{u:u}:{err:'tidak ada siswa'}}
 var pkTempatNama=id=>'PT '+id;
+function pkToday(){return '2099-12-31'}
 function pkoTempatCari(n){return n==='T1'||n==='T2'?{t:{id:n,nama:n,kuota:n==='T1'?1:'',instruktur:'Dedi'}}:{err:'tidak ada tempat'}}
 function pkoGuruCari(n){return n==='Guru'?{g:{id:'a',nama:'Guru'}}:{err:'tidak ada guru'}}
 var pkTugasSiswa=s=>pkList('tugas').find(t=>t.sid===s),pkCekOf=s=>pkList('cek').find(t=>t.sid===s);

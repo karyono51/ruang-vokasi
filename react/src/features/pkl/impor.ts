@@ -9,6 +9,7 @@ type Cari<K extends string, T> = { err: string } | ({ err?: undefined } & Record
 export type Orang = { id: string; nama: string; kelas?: string };
 export type Lingkungan = {
   maksTeks: number;
+  hariIni?: string;
   tgl: (v: unknown) => string | null;
   uid: () => string;
   daftar: (nama: 'kunjungan' | 'tugas' | 'nilai') => Sel[];
@@ -64,6 +65,7 @@ export function kunjungan(rows: Baris[], L: Lingkungan): Hasil {
     const tgl = L.tgl(r.tanggal);
     if (kosong(r.tanggal)) tolak('Tanggal kosong');
     if (tgl === null) tolak('Tanggal tidak terbaca (tulis yyyy-mm-dd atau dd/mm/yyyy): ' + teks(r.tanggal));
+    if (L.hariIni && String(tgl) > L.hariIni) tolak('Tanggal monitoring tidak boleh melewati hari ini');
     if (kosong(r.tempat)) tolak('Tempat PKL kosong');
     const tc = L.cariTempat(teks(r.tempat), teks(r.kota));
     if (tc.err !== undefined) return tolak(tc.err);

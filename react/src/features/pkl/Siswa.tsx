@@ -35,13 +35,15 @@ function Thumb({ id, foto, ada, alt }: { id: string; foto: string; ada: boolean;
 }
 
 // Riwayat dan jurnal bisa panjang dan memuat foto; memo dengan pembanding isi (lihat bandingkan.ts) menghindari gambar ulang butir yang datanya sama.
+const tgl = (s: string) => { const d = new Date(s + 'T00:00:00'); return !s || isNaN(d.getTime()) ? s : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
+
 const Absen = memo(function Absen({ a }: { a: BarisAbsenSiswa }) {
   return (
     <BarisDaftar rapat>
       <div className="pk-row">
         <Thumb id={a.id} foto={a.foto} ada={a.fotoAda} alt={`Selfie ${a.nama}`} />
         <div className="note grow">
-          <b>{a.tipe}</b> · {a.tanggal} {a.jam}{' '}
+          <b>{a.tipe}</b> · {tgl(a.tanggal)} {a.jam}{' '}
           {a.lokasi && <span className={'pill ' + a.lokasi[0]}>{a.lokasi[1]}</span>}
           {a.cat && <><br />{a.cat}</>}
           {a.uji && <><br /><Pill nada="warn">Data uji coba admin, tidak dihitung</Pill></>}
@@ -59,7 +61,7 @@ const Jurnal = memo(function Jurnal({ j }: { j: BarisJurnalSiswa }) {
       <div className="pk-row">
         <Thumb id={j.id} foto={j.foto} ada={j.fotoAda} alt="Foto" />
         <div className="note grow">
-          <b>{j.tanggal}</b> · {j.unit}<br />{j.uraian}
+          <b>{tgl(j.tanggal)}</b> · {j.unit}<br />{j.uraian}
           {j.kendala && <><br /><i>Pertanyaan saya: {j.kendala}</i></>}
           {j.cat && <><br /><i>Catatan: {j.cat}</i></>}
           {j.diketahui && <><br /><Pill nada="ok">Diketahui: {j.diketahui}</Pill></>}
@@ -86,7 +88,7 @@ export default function Siswa(d: DataSiswa) {
           <div className="note">Guru pembimbing: {d.guru}{d.instruktur && ` · Instruktur: ${d.instruktur}`}<br />Periode: {d.periode}</div>
         </> : <KeadaanKosong>{d.belum}</KeadaanKosong>}
       </Kartu>}
-      {di('beranda', 'absen') && d.hariIni && <Kartu judul={`Hari ini (${d.hariIni.tanggal})`}>
+      {di('beranda', 'absen') && d.hariIni && <Kartu judul={`Hari ini (${tgl(d.hariIni.tanggal)})`}>
         <div className="chips">
           {d.hariIni.chips.map(c => <Pill key={c.label} nada="ok">{c.label} {c.jam}</Pill>)}
           {!d.hariIni.chips.length && <Pill nada="warn">Belum absen</Pill>}
@@ -105,9 +107,9 @@ export default function Siswa(d: DataSiswa) {
           <div className="card"><span className="label">Izin · Sakit</span><b className="mono">{r.izin} · {r.sakit}</b></div>
           <div className="card"><span className="label">Tanpa ket.</span><b className="mono">{r.alpa}</b></div>
         </div>
-        {r.mulai && <p className="note">Dihitung sejak {r.mulai}{r.selesai && ` sampai ${r.selesai}`}.</p>}
+        {r.mulai && <p className="note">Dihitung sejak {tgl(r.mulai)}{r.selesai && ` sampai ${tgl(r.selesai)}`}.</p>}
         {r.luarPeriode > 0 && <p className="note"><Pill nada="warn">{r.luarPeriode} absen tidak dihitung</Pill> Tanggalnya
-          di luar periode PKL{r.mulai && ` (mulai ${r.mulai})`}. Bila tanggal mulai keliru, minta guru pembimbing mengubahnya di Penempatan.</p>}
+          di luar periode PKL{r.mulai && ` (mulai ${tgl(r.mulai)})`}. Bila tanggal mulai keliru, minta guru pembimbing mengubahnya di Penempatan.</p>}
       </>}
       {di('absen') && <Kartu judul="Riwayat absen">
         {d.riwayat.length ? d.riwayat.map(a => <Absen key={a.id} a={a} />) : <KeadaanKosong>Belum ada absen.</KeadaanKosong>}

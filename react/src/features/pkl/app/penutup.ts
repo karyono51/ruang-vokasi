@@ -205,6 +205,7 @@ export function pasangPenutup(){
   '.pk-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.pk-bar .f{margin:0}.pk-ket{display:block;margin:4px 0 14px;font-size:12px;line-height:1.45;color:var(--muted)}#pk-tugas .dv>.note{line-height:1.65}#pk-tugas .dv>.note+div{margin-top:10px}.pk-ket[hidden]{display:none}.pk-sar{margin:8px 0}.pk-sar>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600}.pk-sar>summary::-webkit-details-marker{display:none}.pk-sar>summary::after{content:"\\25BE";margin-left:auto;color:var(--muted);transition:transform .15s}.pk-sar[open]>summary::after{transform:rotate(180deg)}.pk-sar-n{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warn-bg,rgba(230,126,34,.15));color:var(--warn,#b8610f)}.pk-sar .pk-bar{margin:10px 0 4px}'+
   '.pk-bd-msg{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:8px;background:var(--surface)}.pk-bd-msg.penting{border-left-color:var(--warn)}.pk-bd-msg.baru{border-left-color:var(--ok)}.pk-bd-msg b{display:block}'+
   '.pk-zoom{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:14px}.pk-zoom img{max-width:100%;max-height:100%;border-radius:12px}';
+ PK_CSS.textContent+='main:has(#pk-kepala) :is(.note,.pk-bd-msg,.pk-bd-msg *){overflow-wrap:anywhere}main:has(#pk-kepala) :is(.pk-row>.grow,.pk-bd-msg,.card){min-width:0}';
  document.head.appendChild(PK_CSS);
  /* Jadwal penyelenggaraan: peserta tingkat XII; Darul Fatwa semester 6, Medina semester 5. */
  /* Pemeriksaan dan penyiapan data: react/src/features/pkl/siapSimpan.ts. */
@@ -219,7 +220,9 @@ export function pasangPenutup(){
   else if(a==='pkl-cancel'){if(PK.mode==='form')pkDrafHapus();PK.mode='list';PK.f=null;PK.msg='';render()}
   else if(a==='pkl-save')pkSimpan();
   else if(a==='pkl-del'){
-   var dk=k;if(typeof uiConfirm==='function')uiConfirm('Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.').then(function(ok: Dok){if(ok)pkDel(dk,v).then(render)});else pkDel(dk,v).then(render);
+   var dk=k;var isi=dk==='tempat'?pkList('tugas').filter(function(x: Dok){return x.tempatId===v&&x.status==='aktif'}).length:0;
+   if(isi){toast('Tidak bisa dihapus: '+isi+' siswa masih ditempatkan di sini. Pindahkan atau selesaikan penempatannya dulu.');return}
+   if(typeof uiConfirm==='function')uiConfirm('Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.').then(function(ok: Dok){if(ok)pkDel(dk,v).then(render)});else pkDel(dk,v).then(render);
   }
   else if(a==='pkl-uji')pkUjiBuat();
   else if(a==='pkl-absen')pkAbsenBuka();

@@ -126,7 +126,7 @@ export function pkoSama(ex: Dok,o: Dok,keys: Dok,def: Dok){return keys.every(fun
 export function pkoLingkungan(){
  let pool: Dok=null;
  return {maksTeks:PKX_TEKS,tgl:pkxTgl,uid:uid,daftar:pkList,cariSiswa:function(r: Dok){return pkoSiswaCari(r,pool||(pool=pkSiswaAll()))},
-  cariTempat:pkoTempatCari,tempatNama:pkTempatNama,cariGuru:pkoGuruCari,peserta:pkoPeserta,user:pkUser,tugasSiswa:pkTugasSiswa,cekOf:pkCekOf,
+  hariIni:pkToday(),cariTempat:pkoTempatCari,tempatNama:pkTempatNama,cariGuru:pkoGuruCari,peserta:pkoPeserta,user:pkUser,tugasSiswa:pkTugasSiswa,cekOf:pkCekOf,
   kolomCek:PK_CEK.map(function(x: Dok){return x[0]}),labelCek:PKO_PENDEK};
 }
 export function pkoParseTugas(rows: Dok){return PklInti.impor.tugas(rows,pkoLingkungan() as Dok)}
