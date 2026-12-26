@@ -57,6 +57,7 @@
 
 ### Arah pengembangan
 - **[`docs-RENCANA-MIGRASI.md`](docs-RENCANA-MIGRASI.md): ACUAN UTAMA migrasi React-TS** . Dokumen lain mengikuti ini.
+- [`docs-BASELINE-GELOMBANG-0.md`](docs-BASELINE-GELOMBANG-0.md): daftar sambungan global dan kunci penyimpanan perangkat
 - [`docs-STRUKTUR-TARGET.md`](docs-STRUKTUR-TARGET.md): struktur folder tujuan migrasi React-TS
 - [`docs-ACUAN-RUANG-VOKASI.md`](docs-ACUAN-RUANG-VOKASI.md): Acuan pengembangan React + TypeScript (ringkasan, kondisi repo, daftar migrasi); naskah lengkap di [`acuan/`](acuan/)
 - [`docs-HUBIN.md`](docs-HUBIN.md): Peran Wakasek Hubin (kelola PKL seluruh sekolah, cara membuat akun, batas izin)

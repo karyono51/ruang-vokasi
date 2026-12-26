@@ -6,6 +6,9 @@
 - PDF Daftar Nilai: tanda tangan tidak terlempar sendirian ke halaman 2. Catatan kaki PDF Rekap dibetulkan.
 - Layar siswa menulis tanggal seperti "23 Des 2026". Belum dicoba di HP.
 
+## 26 Des 2026: baseline sambungan global dan penyimpanan (gelombang 0)
+- `docs/docs-BASELINE-GELOMBANG-0.md` ditambahkan. Kode tidak berubah; status gelombang belum diubah.
+
 ## 26 Des 2026 (v98): pembimbing otomatis dan tab PKL siswa
 - Memilih bengkel di Penempatan mengisi guru pembimbing dari penempatan yang sudah ada; pilihan sendiri tidak ditimpa.
 - PKL siswa dibagi tab Beranda, Absen, Jurnal, dan Tempat PKL (bila daftar tempat diaktifkan). Belum dicoba di HP.
