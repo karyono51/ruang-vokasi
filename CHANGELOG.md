@@ -1,3 +1,6 @@
+## 26 Des 2026: gelombang 0 ditandai Selesai
+- Status di tab Rencana diubah atas persetujuan pemilik aplikasi. Baseline: `docs/docs-BASELINE-GELOMBANG-0.md`. Kode fitur tidak berubah.
+
 ## 26 Des 2026 (v99, gelombang 4): perbaikan hasil periksa PKL
 - Tempat PKL yang masih berisi siswa aktif tidak bisa dihapus.
 - Formulir Tempat PKL menolak kuota, radius, dan koordinat di luar batas, serta nama dan kota yang sudah ada. Monitoring bertanggal masa depan ditolak.
