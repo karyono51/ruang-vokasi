@@ -7,7 +7,7 @@
 export const NEON_COLS = new Set(['soal_run', 'soal_hasil', 'soal_kunci']);
 export const neonAktif = () => String(process.env.CBT_DB || '').toLowerCase() === 'neon' && !!process.env.NEON_URL;
 
-/* Skema (idempoten). Dijalankan oleh aksi admin dbUji, atau salin dari neon-schema.sql ke SQL Editor Neon. */
+/* Skema (idempoten). Dijalankan oleh aksi admin dbUji, atau salin dari sql/neon-schema.sql ke SQL Editor Neon. */
 export const NEON_SKEMA = [
   `CREATE TABLE IF NOT EXISTS soal_run (
      id text PRIMARY KEY, sid text, sesi_id text, sekolah text, prodi text,

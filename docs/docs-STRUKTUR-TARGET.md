@@ -53,6 +53,7 @@ tbsm/
 │   │   ├── constants/
 │   │   └── styles/
 │   └── tests/
+├── sql/
 ├── functions/
 │   ├── akun-admin/
 │   ├── cbt/
@@ -71,4 +72,4 @@ tbsm/
 - Halamannya dibuat oleh `tools/bangun-seo.mjs`; jangan diedit langsung.
 
 ## Belum diputuskan
-- Letak halaman HTML motor, dan berkas SQL.
+- Letak halaman HTML motor.

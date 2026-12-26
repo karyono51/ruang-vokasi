@@ -31,7 +31,7 @@ Jenis LKPD menentukan isi awal yang bisa diubah: praktik (job sheet) memuat K3 d
 ## Pasang di server (sekali)
 1. Berkas fungsi baru: `functions/akun-admin/src/modul-ajar.js` (mandiri, tidak tertimpa `tools/gabung-cbt.mjs`) dan perubahan kecil di `src/main.js`. Paket siap unggah: `functions/akun-admin.tar.gz` (di Termux: `tar czf functions/akun-admin.tar.gz -C functions/akun-admin .` bila ingin membuat ulang).
 2. Appwrite, fungsi `akun-admin`: unggah tar.gz sebagai deployment baru (build `npm install`), aktifkan. **Tidak perlu** variabel atau scope baru: `NEON_URL` yang dipakai CBT sudah cukup. `CBT_DB` boleh tetap `neon`.
-3. Tabel `modul_ajar` dibuat otomatis saat pertama dipakai (atau jalankan `neon-modul-ajar.sql` di SQL Editor Neon).
+3. Tabel `modul_ajar` dibuat otomatis saat pertama dipakai (atau jalankan `sql/neon-modul-ajar.sql` di SQL Editor Neon).
 4. Push situs seperti biasa, buka Peta LKPD, ketuk Modul ajar. Bilah status harus berubah menjadi Tersinkron.
 5. Kembali ke keadaan semula: modul ajar tetap berjalan lokal bila fungsi lama dipasang kembali (status "Hanya di perangkat ini"); tabel `modul_ajar` boleh dibiarkan.
 

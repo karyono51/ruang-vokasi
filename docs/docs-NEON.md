@@ -42,7 +42,7 @@ Ubah `CBT_DB` di fungsi menjadi `appwrite` (atau hapus) lalu redeploy; klien tid
 - Catatan ujian yang sedang berjalan di Appwrite saat peralihan dibaca lewat cadangan, tetapi pantauan dan "akhiri semua" hanya melihat catatan di Neon. Hindari peralihan di tengah ujian.
 - Neon membuat komputasi tidur setelah 5 menit tanpa aktivitas; siswa pertama bisa terasa lebih lambat 1 sampai 2 detik. Bila batas bulanan paket gratis terlampaui, Neon menghentikan komputasi sampai bulan berikutnya. Pantau di dasbor Neon pada hari ujian.
 - Uji otomatis memakai Postgres tiruan di memori (`tools/uji-neon.mjs`); SQL asli belum dijalankan di sana. Tombol **Siapkan tabel** dan **Uji sambungan** adalah pembuktiannya di Neon sungguhan.
-- `neon-schema.sql` sama dengan tombol Siapkan tabel (dibuat dari `NEON_SKEMA`); boleh dijalankan manual di SQL Editor Neon.
+- `sql/neon-schema.sql` sama dengan tombol Siapkan tabel (dibuat dari `NEON_SKEMA`); boleh dijalankan manual di SQL Editor Neon.
 
 ## Menjaga CBT_DB saat push
 

@@ -8,7 +8,7 @@
       "README.md",
       "CHANGELOG.md",
       "docs/**",
-      "neon-*.sql",
+      "sql/**",
       "up.sh",
       "tools/**",
       "functions/**",
