@@ -21,7 +21,7 @@ Dikelompokkan menurut menu di aplikasi. Rincian tiap fitur ada di berkas dokumen
 ## Memulai
 
 ### Jalankan lokal
-Buka `index.html` atau jalankan `python3 -m http.server 8080`. Mode lokal: login `admin` / `admin123`, **segera ganti sandi** di menu Akun.
+Jalankan `node tools/bangun-dist.mjs && python3 -m http.server 8080 -d dist`. Mode lokal: login `admin` / `admin123`, **segera ganti sandi** di menu Akun.
 
 ### Deploy
 **GitHub Pages**: push ke branch `main`, aktifkan *Settings > Pages > Source: GitHub Actions*. Workflow ada di `.github/workflows/pages.yml`.
@@ -81,7 +81,7 @@ Menu **Observasi LKPD Praktik** (Admin dan Guru) memakai koleksi yang sama denga
 ```
 index.html            satu halaman; memuat semua skrip berurutan (urutan penting, lihat catatan di bawah)
 service-worker.js     cache cangkang aplikasi untuk offline; daftar dan nama cache ditulis otomatis oleh tools/rilis.mjs
-manifest*.json        manifest PWA (umum, df, medina) dan ikon di assets/
+public/               halaman publik, assets/, manifest PWA; terbit di tingkat atas
 css/                  app.css, banksoal.css
 js/                   92 skrip aplikasi + js/soal-lkpd/ (21 berkas soal per modul LKPD)
 functions/            Appwrite Functions: akun-admin, cbt, foto-drive

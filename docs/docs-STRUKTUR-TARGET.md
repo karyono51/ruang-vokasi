@@ -73,6 +73,4 @@ tbsm/
 ## Sudah diterapkan
 - Halaman publik ada di `public/`. `tools/bangun-dist.mjs` menerbitkannya di tingkat atas, jadi alamatnya tetap.
 - Berkas SQL ada di `tools/sql/`.
-
-## Belum dipindahkan
-- `assets/`, ikon, dan `manifest*.json` ke `public/`.
+- `assets/` dan `manifest*.json` ada di `public/` (ikon tetap di `public/assets/` agar alamatnya tidak berubah).

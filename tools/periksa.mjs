@@ -55,19 +55,21 @@ for (const p of semua.filter((x) => x.endsWith('.json'))) {
 }
 
 /* 3. index.html */
+/* sebagian berkas publik disimpan di public/ tetapi terbit di tingkat atas */
+const ada = (p) => fs.existsSync(path.join(root, p)) || fs.existsSync(path.join(root, 'public', p));
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const m of idx.matchAll(/(?:src|href)="((?:js|css|assets)\/[^"?#'+]+)(?:\?[^"]*)?"/g)) {
-  if (!fs.existsSync(path.join(root, m[1]))) G('index.html merujuk berkas yang tidak ada: ' + m[1]);
+  if (!ada(m[1])) G('index.html merujuk berkas yang tidak ada: ' + m[1]);
 }
 for (const m of idx.matchAll(/<script[^>]+src="(https:\/\/[^"]+)"[^>]*>/g)) {
   if (!/integrity="sha(256|384|512)-/.test(m[0])) G('Skrip CDN tanpa integrity (SRI): ' + m[1] + '  (jalankan node tools/hitung-sri.mjs)');
 }
 
 /* 4. Manifest dan daftar cache */
-for (const f of semua.filter((x) => /^manifest.*\.json$/.test(path.basename(x)) && path.dirname(x) === root)) {
+for (const f of semua.filter((x) => /^manifest.*\.json$/.test(path.basename(x)) && [root, path.join(root, 'public')].includes(path.dirname(x)))) {
   try {
     const mf = JSON.parse(fs.readFileSync(f, 'utf8'));
-    for (const ic of mf.icons || []) if (!fs.existsSync(path.join(root, ic.src))) G(rel(f) + ': ikon tidak ada: ' + ic.src);
+    for (const ic of mf.icons || []) if (!ada(ic.src)) G(rel(f) + ': ikon tidak ada: ' + ic.src);
   } catch (e) { /* sudah dilaporkan di langkah 2 */ }
 }
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
@@ -75,7 +77,7 @@ const lk = /^var LOCAL=(\[.*\]);$/m.exec(sw);
 if (!lk) G('service-worker.js: daftar LOCAL tidak ditemukan');
 else for (const u of new Function('return ' + lk[1])()) {
   const p = u.split('?')[0];
-  if (p !== './' && !fs.existsSync(path.join(root, p)) && !fs.existsSync(path.join(root, 'public', p))) G('service-worker.js: berkas di daftar cache tidak ada: ' + p);
+  if (p !== './' && !ada(p)) G('service-worker.js: berkas di daftar cache tidak ada: ' + p);
 }
 
 /* 5. Rahasia */

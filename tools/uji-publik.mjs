@@ -68,7 +68,7 @@ ok(fs.readdirSync(path.join(root, 'public')).filter((f) => /^(kalkulator|cek-gej
   ok(['Memahami sebelum melakukan.', 'Belajar melalui pengalaman nyata.', 'Membuktikan kemampuan secara profesional.', 'Masa Depan Vokasi Dimulai dari Kompetensi.', 'Pengetahuan', 'Produksi dan Proyek', 'Portofolio Kompetensi', 'Kesiapan Kerja'].every((t) => h.includes(t)), 'beranda utama: tiga pilar, ekosistem, dan penutup sesuai acuan');
   ok(!/Kartu|Manajemen Pengguna|Pengaturan Sistem|Manajemen Sekolah/.test(h) && h.includes('id="pilar"') && h.includes('id="ekosistem"') && h.includes('id="industri"'), 'beranda utama: tidak ada kartu modul; bagian pilar, ekosistem, industri ada');
   ok(['Beranda', 'Tiga Pilar', 'Ruang TeFa', 'Tentang'].every((t) => h.includes('>' + t + '<')) && h.includes('href="business-center.html"') && h.includes('href="tefa.html"') && h.includes('href="tentang.html"'), 'navbar dan tautan TeFa, Business Center, Tentang tersedia');
-  ok(['belajar', 'berkarya', 'berkompetensi'].every((k) => fs.existsSync(root + '/assets/pilar-' + k + '.jpg') && h.includes('assets/pilar-' + k + '.jpg')), 'foto tiga pilar ada dan dipakai');
+  ok(['belajar', 'berkarya', 'berkompetensi'].every((k) => fs.existsSync(root + '/public/assets/pilar-' + k + '.jpg') && h.includes('assets/pilar-' + k + '.jpg')), 'foto tiga pilar ada dan dipakai');
   ok((hb.match(/class="pb-tk"/g) || []).length === 16 && hb.indexOf('id="alat"') < hb.indexOf('id="teknologi"') && ['injeksi', 'listrik', 'keselamatan', 'pintar'].every((c) => hb.includes('data-v="' + c + '"')), 'bagian teknologi: 16 topik, filter kategori, tampil sesudah alat bantu');
   ok(h.indexOf('data-pb="pasang"') > h.indexOf('</main>'), 'tombol Pasang di HP pindah ke kaki halaman'); }
 /* tautan sekolah (?s=): tema, nama, dan kartu utama sekolah tetap; profil pribadi tidak tampil */
@@ -157,7 +157,7 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   ok(hd(idx).includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-ruang-vokasi.jpg"') && hd(idx).includes('summary_large_image') && hd(idx).includes('twitter:image"') && hd(idx).includes('og:image:alt') && hd(idx).includes('hreflang="x-default"'), 'beranda: gambar pratinjau besar, Twitter, hreflang');
   const gi = idxJ['@graph'], fqI = gi.find((x) => x['@type'] === 'FAQPage');
   ok(gi.some((x) => x['@type'] === 'Person') && gi.some((x) => x['@type'] === 'WebPage') && fqI && fqI.mainEntity.length === 6, 'beranda: JSON-LD memuat Person, WebPage, dan FAQPage dari FAQ');
-  ok(!fs.readFileSync(root + '/assets/og-ruang-vokasi.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/assets/og-ruang-vokasi.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
+  ok(!fs.readFileSync(root + '/public/assets/og-ruang-vokasi.jpg').slice(0, 2).equals(Buffer.from([0x89, 0x50])) && fs.statSync(root + '/public/assets/og-ruang-vokasi.jpg').size < 300000, 'gambar pratinjau JPEG, di bawah 300 KB');
   const ns = /<noscript><main[\s\S]*?<\/noscript>/.exec(idx)[0];
   ok(T.PAGES.every((x) => ns.includes('href="' + x[0] + '"')) && ns.includes('tentang.html'), 'noscript beranda menaut ke semua panduan dan tentang');
   const tg = r('tentang.html'), e404 = r('404.html');
@@ -169,14 +169,14 @@ ok(r('kalkulator-motor.html').includes('124,9 cc') && r('kalkulator-motor.html')
   for (const [d, [par, nama, ik]] of Object.entries(PINTU)) {
     const p = r(d + '/index.html');
     ok(/<meta name="robots" content="index,follow/.test(p) && p.includes('rel="canonical" href="https://karyono51.github.io/ruang-vokasi/' + d + '/"') && smap.includes('/' + d + '/'), d + ': bisa diindeks, ada canonical, masuk sitemap');
-    ok(p.includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-' + par + '.jpg"') && p.includes('og:site_name" content="' + nama + '"') && p.includes('og:image:width" content="1200"') && fs.existsSync(root + '/assets/og-' + par + '.jpg'), d + ': pratinjau 1200x630 hanya satu sekolah');
+    ok(p.includes('og:image" content="https://karyono51.github.io/ruang-vokasi/assets/og-' + par + '.jpg"') && p.includes('og:site_name" content="' + nama + '"') && p.includes('og:image:width" content="1200"') && fs.existsSync(root + '/public/assets/og-' + par + '.jpg'), d + ': pratinjau 1200x630 hanya satu sekolah');
     ok(p.includes('"@type":"HighSchool"') && p.includes('"NPSN"') && p.includes('href="../?s=' + par + '#masuk"') && p.includes('supported by @pakar1501'), d + ': JSON-LD HighSchool, tombol masuk, kredit @pakar1501');
     const lain = par === 'medina' ? 'Darul Fatwa' : 'Medina';
-    ok(!p.includes(lain) && !p.includes('Ruang Vokasi') && fs.existsSync(root + '/assets/' + ik), d + ': hanya satu identitas (tanpa sekolah lain dan tanpa Ruang Vokasi)');
+    ok(!p.includes(lain) && !p.includes('Ruang Vokasi') && fs.existsSync(root + '/public/assets/' + ik), d + ': hanya satu identitas (tanpa sekolah lain dan tanpa Ruang Vokasi)');
   }
   const semuaHtml = fs.readdirSync(root).filter((f) => f.endsWith('.html') && !f.startsWith('google')).concat(Object.keys(PINTU).map((d) => d + '/index.html'));
   ok(semuaHtml.every((f) => !/Pakar1501|praktik-tbsm|KBM Praktik TBSM/.test(r(f))), 'tidak ada nama Pakar1501, KBM Praktik TBSM, atau alamat praktik-tbsm di halaman publik (handle @pakar1501 tetap boleh)');
-  ok(semuaHtml.every((f) => !r(f).includes('assets/logo.jpg')) && fs.existsSync(root + '/assets/favicon.png') && !fs.existsSync(root + '/assets/logo.jpg') && !fs.existsSync(root + '/assets/og-pakar1501.jpg'), 'favicon baru dipakai, berkas lama (logo.jpg, og-pakar1501.jpg) sudah dibuang');
+  ok(semuaHtml.every((f) => !r(f).includes('assets/logo.jpg')) && fs.existsSync(root + '/public/assets/favicon.png') && !fs.existsSync(root + '/public/assets/logo.jpg') && !fs.existsSync(root + '/public/assets/og-pakar1501.jpg'), 'favicon baru dipakai, berkas lama (logo.jpg, og-pakar1501.jpg) sudah dibuang');
   const tg2 = r('tentang.html');
   ok(['RUANG VOKASI', 'INDONESIAN VOCATIONAL LEARNING PLATFORM', 'Belajar. Berkarya. Berkompetensi.', 'Digital Learning', 'Practical Learning', 'Assessment', 'Portfolio', 'PLATFORM PEMBELAJARAN VOKASI INDONESIA'].every((x) => tg2.includes(x)), 'tentang: kartu merek Ruang Vokasi lengkap (tagline, deskripsi, empat tag)');
   ok(tg2.includes('<dt>Nama produk</dt><dd>RUANG VOKASI</dd>') && tg2.includes('<dt>Nama sistem</dt><dd>Sistem Pembelajaran dan Asesmen Vokasi</dd>') && tg2.includes('<dt>Singkatan</dt><dd>SIPAV</dd>') && tg2.includes('<dt>Sasaran</dt><dd>SMK/MAK</dd>') && tg2.includes('<dt>Identitas sekolah</dt><dd>dapat dikonfigurasi masing-masing sekolah.</dd>'), 'tentang: struktur nama (produk, sistem, SIPAV, sasaran, identitas sekolah)');

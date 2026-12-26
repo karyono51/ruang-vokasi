@@ -7,7 +7,7 @@ Aplikasi penilaian dan pembelajaran praktik Teknik Bisnis Sepeda Motor untuk **S
 ## Memulai
 
 ### Jalankan lokal
-Buka `index.html` atau jalankan `python3 -m http.server 8080`. Mode lokal: login `admin` / `admin123`, **segera ganti sandi** di menu Akun.
+Jalankan `node tools/bangun-dist.mjs && python3 -m http.server 8080 -d dist`. Mode lokal: login `admin` / `admin123`, **segera ganti sandi** di menu Akun.
 
 ### Memasang pembaruan
 Dari folder proyek di Termux, setiap ada zip baru `tbsm*.zip` di Downloads:
