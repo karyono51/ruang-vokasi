@@ -1,3 +1,8 @@
+## 26 Des 2026 (v103, gelombang 4): status salinan koreksi absen
+- Daftar Koreksi absen menampilkan tanggal dan status kirim ke akun siswa, beserta pesan galatnya.
+- Salinan yang belum terkirim tidak lagi dianggap sudah ada.
+- Selisih Izin antara admin dan siswa belum dipastikan penyebabnya.
+
 ## 26 Des 2026 (v102, gelombang 2): kontrak fungsi server
 - `tools/uji-kontrak-fungsi.mjs` (52 pemeriksaan, Appwrite tiruan): pintu masuk `akun-admin` dan `foto-drive`.
 - Menu React-TS: gelombang 2 menjadi Berjalan; catatan versi 98-101 dilengkapi.

@@ -1,4 +1,5 @@
 import { pkToday, pkJam, pkLoadLocal, pkTugasSiswa, pkNm, pkTempatNama, pkHariTempat, pkO } from './dataOrang';
+import { pkTglRingkas } from './cetakPkl';
 /* Pengingat jurnal (tanpa server push), koreksi absen, dan terima foto absen. Dipindah dari js/pkl.js (tahap 2);
    pewaktu dan penangan ketukan tetap di pkl.js. Nama di `declare` adalah global yang dipanggil saat berjalan. */
 type Fungsi = (...a: unknown[]) => unknown;
@@ -61,7 +62,14 @@ export function pkOptKoreksi() {
 }
 export function pkTerapkanKoreksi(A: unknown, K: unknown) { return PklInti.lain.terapkanKoreksi!(A, K); }
 export function pkKoreksiData(d: unknown) {
-  return { boleh: !isLihat(), baris: PklInti.lanjut.barisKoreksi!(pkList('koreksi'), d, PK_KOREKSI, pkNm) };
+  const baris = PklInti.lanjut.barisKoreksi!(pkList('koreksi'), d, PK_KOREKSI, pkNm) as { id?: string; cat: string }[];
+  if (typeof pkById !== 'function') return { boleh: !isLihat(), baris };
+  /* tanggal dan status salinan untuk siswa ditampilkan supaya kegagalan kirim tidak diam-diam */
+  return { boleh: !isLihat(), baris: baris.map((b) => {
+    const s = pkById('koreksisiswa', b.id) as { r?: number; d?: number; err?: string } | null;
+    const status = s && s.r && !s.d ? 'Terkirim ke siswa' : 'BELUM terkirim ke siswa' + (s && s.err ? ' (' + s.err + ')' : '');
+    return { ...b, cat: [pkTglRingkas(d as string), b.cat, status].filter(Boolean).join(' · ') };
+  }) };
 }
 export function pklFotoTerima(file: unknown, inp: unknown) {
   PklInti.foto.terima({ pk: function () { return PK; }, render: function () { render(); }, kecilkan: pkCompress, hariIni: pkToday }, file, inp);

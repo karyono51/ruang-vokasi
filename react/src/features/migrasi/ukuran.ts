@@ -1,4 +1,4 @@
 // Dibuat oleh tools/ukur-migrasi.mjs. Jangan diubah manual.
-export const SEMUA = {"ts":606953,"js":2307637};
-export const UKURAN = [{"nama":"PKL","ts":429173,"js":0},{"nama":"LKPD","ts":68723,"js":603378},{"nama":"Observasi","ts":32131,"js":206977},{"nama":"Akademik","ts":29539,"js":119990},{"nama":"Alumni","ts":19234,"js":33885},{"nama":"Bank soal","ts":0,"js":134280},{"nama":"CBT","ts":0,"js":80741},{"nama":"Absen selfie","ts":0,"js":120972}];
+export const SEMUA = {"ts":607581,"js":2307637};
+export const UKURAN = [{"nama":"PKL","ts":429801,"js":0},{"nama":"LKPD","ts":68723,"js":603378},{"nama":"Observasi","ts":32131,"js":206977},{"nama":"Akademik","ts":29539,"js":119990},{"nama":"Alumni","ts":19234,"js":33885},{"nama":"Bank soal","ts":0,"js":134280},{"nama":"CBT","ts":0,"js":80741},{"nama":"Absen selfie","ts":0,"js":120972}];
 export const TAHAP_PKL = {"formulir":0,"absen":0,"data":0,"cetak":0,"layar":0,"menu":0} as const;

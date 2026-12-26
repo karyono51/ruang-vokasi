@@ -2280,7 +2280,13 @@
     return PklInti.lain.terapkanKoreksi(A, K);
   }
   function pkKoreksiData(d) {
-    return { boleh: !isLihat(), baris: PklInti.lanjut.barisKoreksi(pkList("koreksi"), d, PK_KOREKSI$1, pkNm) };
+    const baris = PklInti.lanjut.barisKoreksi(pkList("koreksi"), d, PK_KOREKSI$1, pkNm);
+    if (typeof pkById !== "function") return { boleh: !isLihat(), baris };
+    return { boleh: !isLihat(), baris: baris.map((b) => {
+      const s = pkById("koreksisiswa", b.id);
+      const status = s && s.r && !s.d ? "Terkirim ke siswa" : "BELUM terkirim ke siswa" + (s && s.err ? " (" + s.err + ")" : "");
+      return { ...b, cat: [pkTglRingkas(d), b.cat, status].filter(Boolean).join(" · ") };
+    }) };
   }
   function pklFotoTerima(file, inp) {
     PklInti.foto.terima({ pk: function() {

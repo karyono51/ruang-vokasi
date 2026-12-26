@@ -15,7 +15,7 @@ export function salinanKoreksi(k: Catatan) {
 
 /** Koreksi yang salinannya belum ada atau sudah berbeda. */
 export function koreksiBelumDisalin(K: Catatan[], S: Catatan[]) {
-  const ada = new Set(S.map(x => x.id + '|' + x.tipe + '|' + x.tanggal + '|' + x.sid));
+  const ada = new Set(S.filter(x => x.r).map(x => x.id + '|' + x.tipe + '|' + x.tanggal + '|' + x.sid));
   return K.filter(k => !ada.has(k.id + '|' + k.tipe + '|' + k.tanggal + '|' + k.sid));
 }
 

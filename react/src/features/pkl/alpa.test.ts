@@ -24,7 +24,8 @@ describe('tanpa keterangan', () => {
     const k = { id: 'k1', sid: 's', nama: 'Ani', tanggal: '2026-12-14', tipe: 'sakit', cat: 'demam', oleh: 'Guru', sekolah: 'MEDINA' };
     const s = salinanKoreksi(k);
     expect(Object.keys(s).sort()).toEqual(['id', 'sekolah', 'sid', 'tanggal', 'tipe']);
-    expect(koreksiBelumDisalin([k], [s])).toEqual([]);
+    expect(koreksiBelumDisalin([k], [{ ...s, r: 1 }])).toEqual([]);
+    expect(koreksiBelumDisalin([k], [s])).toHaveLength(1);
     expect(koreksiBelumDisalin([{ ...k, tipe: 'masuk' }], [s])).toHaveLength(1);
   });
 });
