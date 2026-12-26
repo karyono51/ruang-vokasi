@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',
   'Gelombang 0 (baseline dan kontrak) ditandai Selesai: sambungan global, data, dan peran terdata, tes awal lulus. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 97: tahap penutup, js/pkl.js dipindah ke TypeScript lalu dihapus, sehingga tidak ada JavaScript PKL tulisan tangan. Tipe di lapisan penyambung masih longgar dan gelombang PKL belum ditandai lulus. Belum dicoba di HP.',
@@ -107,7 +108,7 @@ export const ATURAN: { judul: string; butir: string[] }[] = [
 /** Urutan gelombang migrasi. `modul` = nama di UKURAN, persennya dihitung otomatis; `status` dipakai bila tak bisa diukur. */
 export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: string; status?: 'Selesai' | 'Berjalan' | 'Belum'; modul?: string[] }[] = [
   { fokus: 'Baseline dan kontrak', prioritas: 'P0', status: 'Selesai', keluar: 'Sambungan global, data, dan peran terdata; tes awal lulus.' },
-  { fokus: 'Fondasi aplikasi', prioritas: 'P0', status: 'Berjalan', keluar: 'Lint, tes, dan build lulus. Komponen bersama dan router React-TS ada.' },
+  { fokus: 'Fondasi aplikasi', prioritas: 'P0', status: 'Selesai', keluar: 'Lint, tes, dan build lulus. Komponen bersama dan router React-TS ada.' },
   { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Belum', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
   { fokus: 'Modul yang sebagian React', prioritas: 'P1', modul: ['Akademik', 'Alumni', 'LKPD', 'Observasi'], keluar: 'Fitur dan data sama seperti sebelumnya.' },
   { fokus: 'PKL', prioritas: 'P1', modul: ['PKL'], keluar: 'Peta, absensi, jurnal, nilai, dan rekap lulus per peran.' },

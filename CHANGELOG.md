@@ -1,3 +1,6 @@
+## 26 Des 2026: gelombang 1 ditandai Selesai
+- Router React-TS sudah diuji pemilik aplikasi di HP dan aman. Kode fitur tidak berubah.
+
 ## 26 Des 2026 (gelombang 1): router React-TS
 - `js/rute.js` diganti `react/src/app/router/` (dibangun ke `js/rute-react.js`). Perilaku dipertahankan.
 - Syarat lulus gelombang 1 kini mencantumkan router, atas permintaan pemilik aplikasi. Status masih Berjalan.
