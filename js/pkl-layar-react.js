@@ -2907,7 +2907,8 @@
       const v = val == null ? "" : val;
       return { t: "html", k: fl.k, html: PklInti.isiForm.foto(fl.l, v, pkFotoWajib("jurnal"), v ? pkFotoSrc({ id: f && f.id || "", foto: v }) : "", svg(ICO.camera || "", 18), esc) };
     }
-    return PklInti.susunKolom({ norm: pkNorm, datar: pkFlat, opsi: pkO }, fl, val, f || {});
+    const kolom = PklInti.susunKolom({ norm: pkNorm, datar: pkFlat, opsi: pkO }, fl, val, f || {});
+    return fl.k === "libur" ? { ...kolom, umum: pkSet().libur || "" } : kolom;
   }
   function pkDefault(k) {
     const u = PK.pesanUntuk;

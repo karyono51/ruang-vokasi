@@ -1,4 +1,5 @@
 import { pkToday, pkFotoSrc, pkPut, pkUser, pkTugasSiswa, pkNm, pkKl, PK_HARI, pkNilaiAkhir, pkPredikat, pkO, pkNorm, pkFlat, pkOptSiswa, pkOptTempat, pkOptGuru, PK_NEGERI, PK_STATUS, PK_VERIF, PK_MODE } from './dataOrang';
+import { pkSet } from './siswaAlat';
 /* Formulir PKL: susun tampilan, buka, dan simpan. Dipindah dari js/pkl.js (tahap 1); penangan ketukan tetap di pkl.js.
    Nama di `declare` adalah global dari pkl.js dan berkas lama lain, dipanggil saat berjalan. */
 type Obj = Record<string, unknown>;
@@ -27,7 +28,9 @@ export function pkKolom(fl: Isian, val: unknown, f?: Obj) {
     const v = val == null ? '' : val;
     return { t: 'html', k: fl.k, html: PklInti.isiForm.foto!(fl.l, v, pkFotoWajib('jurnal'), v ? pkFotoSrc({ id: (f && f.id) || '', foto: v }) : '', svg(ICO.camera || '', 18), esc) };
   }
-  return PklInti.susunKolom({ norm: pkNorm, datar: pkFlat, opsi: pkO }, fl, val, f || {});
+  const kolom = PklInti.susunKolom({ norm: pkNorm, datar: pkFlat, opsi: pkO }, fl, val, f || {}) as Obj;
+  /* Kalender libur bengkel ikut menampilkan libur sekolah dari Pengaturan PKL. */
+  return fl.k === 'libur' ? { ...kolom, umum: pkSet().libur || '' } : kolom;
 }
 export function pkDefault(k: string) {
   const u = PK.pesanUntuk;

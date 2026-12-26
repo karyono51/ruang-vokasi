@@ -1,3 +1,9 @@
+## 26 Des 2026 (v104, gelombang 4): kalender hari libur
+- Pengaturan PKL dan formulir Tempat PKL: libur ditandai di kalender (satu hari atau rentang, dengan keterangan), ada daftar libur dengan tombol Hapus. Ketik manual tetap tersedia.
+- Formulir Tempat PKL menandai libur sekolah dan hari bukan kerja bengkel.
+- Pengaturan: libur disimpan sekali lewat tombol Simpan libur.
+- Format teks `libur`, ID, dan izin tidak berubah. Berkas: `libur.ts`, `KalenderLibur.tsx`, `libur.test.ts`. Belum dicoba di HP.
+
 ## 26 Des 2026 (v103, gelombang 4): status salinan koreksi absen
 - Daftar Koreksi absen menampilkan tanggal dan status kirim ke akun siswa, beserta pesan galatnya.
 - Salinan yang belum terkirim tidak lagi dianggap sudah ada.

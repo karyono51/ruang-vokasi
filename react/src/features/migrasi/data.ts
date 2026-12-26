@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '26 Desember 2026';
-export const VERSI = 103;
+export const VERSI = 104;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -18,6 +18,7 @@ export const CATATAN = [
   'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',
   'Gelombang 0 (baseline dan kontrak) ditandai Selesai: sambungan global, data, dan peran terdata, tes awal lulus. Kode fitur tidak berubah. Belum dicoba di HP.',
+  'Versi 104 (gelombang 4): hari libur PKL diatur lewat kalender (satu hari atau beberapa hari, daftar libur, ketik manual tetap ada). Format data tidak berubah. Belum dicoba di HP.',
   'Versi 103: daftar koreksi absen menampilkan tanggal dan status kirim ke siswa; salinan yang gagal dicoba lagi. Penyebab selisih belum dipastikan.',
   'Versi 102: Gelombang 2 dimulai. Uji kontrak fungsi server (akun-admin dan foto-drive): tanpa login ditolak, aksi admin hanya untuk admin. Status Berjalan, belum Selesai. Kode fitur tidak berubah.',
   'Versi 101: tanggal tanpa keterangan tampil di akun siswa dan bisa dikoreksi guru. Belum dicoba dengan Appwrite.',

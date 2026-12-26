@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { AlatLokasi, AlatSurat } from './AlatFormulir';
+import KalenderLibur from './KalenderLibur';
 
 type Opsi = { v: string; l: string; ket?: string; off?: boolean; g?: string; o?: Opsi[] };
 export type Kolom =
@@ -7,7 +8,7 @@ export type Kolom =
   | { t: 'lok'; k: string; ket: string }
   | { t: 'surat'; k: string; ada: boolean; hal: number; boleh: boolean }
   | { t: 'select'; k: string; l: string; cur: string; ket: string; judul: string; cari: boolean; opsi: Opsi[] }
-  | { t: 'text' | 'date' | 'number' | 'textarea'; k: string; l: string; cur: string; ph?: string };
+  | { t: 'text' | 'date' | 'number' | 'textarea'; k: string; l: string; cur: string; ph?: string; umum?: string };
 export type DataFormulir = { id: string; kolom: Kolom[] };
 
 // Nilai tetap dipegang PK.f: penangan 'input' dan 'change' di pkl.js membaca data-pkl.
@@ -40,6 +41,11 @@ function Isian({ kolom }: { kolom: Kolom[] }) {
         <span className="pk-ket" data-pkket="" />
       </label>
     );
+    if (x.k === 'libur') {
+      const h = kolom.find(y => y.k === 'hari');
+      return <KalenderLibur key={x.k} judul="Tanggal libur bengkel" atribut="data-pkl" nilai={x.cur} umum={x.umum}
+        hariKerja={h && 'cur' in h ? h.cur || '12345' : '12345'} />;
+    }
     return (
       <label key={x.k} className="f">{x.l}
         {x.t === 'textarea'
