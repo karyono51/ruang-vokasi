@@ -10,7 +10,7 @@ let lulus = 0, gagal = 0;
 const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + n); } };
 const idx = r('index.html'), js = r('js/capaian-cp.js'), sw = r('service-worker.js');
 ok(/js\/capaian-cp\.js\?v=[0-9a-f]+/.test(idx), 'index memuat capaian-cp.js berversi');
-ok(idx.indexOf('js/cbt.js') < idx.indexOf('js/capaian-cp.js') && idx.indexOf('js/bank-cp.js') < idx.indexOf('js/capaian-cp.js') && idx.indexOf('js/capaian-cp.js') < idx.indexOf('js/rute.js'), 'urutan: cbt.js dan bank-cp.js dulu, rute.js sesudahnya');
+ok(idx.indexOf('js/cbt.js') < idx.indexOf('js/capaian-cp.js') && idx.indexOf('js/bank-cp.js') < idx.indexOf('js/capaian-cp.js') && idx.indexOf('js/capaian-cp.js') < idx.indexOf('js/rute-react.js'), 'urutan: cbt.js dan bank-cp.js dulu, rute.js sesudahnya');
 ok(sw.includes('js/capaian-cp.js'), 'service worker menyimpan capaian-cp.js');
 ok(!/fetch\(|XMLHttpRequest|bsPut|Cloud\.|createDocument|updateDocument/.test(js), 'tidak menulis ke server secara langsung (hanya lewat pkPut)');
 ok(/pkPut\('refleksi'/.test(js) && /jenis 'refleksi'/.test(js), 'pengiriman lewat pkPut jenis refleksi (pkl_catat, tanpa koleksi baru)');

@@ -4,7 +4,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 type Props = { children: ReactNode };
 type State = { galat: Error | null };
 
-// Satu komponen yang rusak tidak boleh mengosongkan seluruh layar PKL.
+// Satu komponen yang rusak tidak boleh mengosongkan seluruh layar.
 // Setelah galat, render berikutnya dengan data baru dicoba lagi.
 export default class ErrorBoundary extends Component<Props, State> {
   state: State = { galat: null };
@@ -14,7 +14,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(galat: Error, info: ErrorInfo) {
-    console.error('Layar PKL gagal digambar:', galat, info.componentStack);
+    console.error('Layar React gagal digambar:', galat, info.componentStack);
   }
 
   componentDidUpdate(sebelumnya: Props) {

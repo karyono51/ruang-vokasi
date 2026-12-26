@@ -11,7 +11,7 @@ const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + 
 const idx = r('index.html'), js = r('js/bahasa-awam.js'), css = r('css/awam.css'), sw = r('service-worker.js');
 ok(/js\/bahasa-awam\.js\?v=[0-9a-f]+/.test(idx), 'index memuat bahasa-awam.js berversi');
 ok(/css\/awam\.css\?v=[0-9a-f]+/.test(idx), 'index memuat awam.css berversi');
-ok(idx.indexOf('js/ux.js') < idx.indexOf('js/bahasa-awam.js') && idx.indexOf('js/bahasa-awam.js') < idx.indexOf('js/rute.js'), 'urutan: ux.js, bahasa-awam.js, rute.js');
+ok(idx.indexOf('js/ux.js') < idx.indexOf('js/bahasa-awam.js') && idx.indexOf('js/bahasa-awam.js') < idx.indexOf('js/rute-react.js'), 'urutan: ux.js, bahasa-awam.js, rute.js');
 ok(sw.includes('js/bahasa-awam.js') && sw.includes('css/awam.css'), 'service worker menyimpan kedua berkas');
 ok((css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'kurung kurawal awam.css seimbang');
 ok(!/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test(css), 'awam.css tidak membuat teks di bawah 12px');

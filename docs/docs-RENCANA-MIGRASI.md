@@ -16,7 +16,7 @@ Ditetapkan 25 Des 2026. Dokumen ini dan tab **Rencana** di menu React-TS adalah 
 
 ### 1. Fondasi aplikasi
 - Prioritas: P0
-- Lulus bila: Lint, tes, dan build lulus. Komponen bersama sudah ada; router belum.
+- Lulus bila: Lint, tes, dan build lulus. Komponen bersama dan router React-TS ada.
 
 ### 2. Batas server dan data
 - Prioritas: P0

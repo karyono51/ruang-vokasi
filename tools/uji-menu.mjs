@@ -21,5 +21,5 @@ const md = fs.readFileSync(new URL('../js/menu-dasbor.js', import.meta.url), 'ut
 T('laci: subjudul kelompok, aria-controls, Buka semua, Enter dan Esc di kotak cari', /class="gs"/.test(md) && /aria-controls/.test(md) && /mn-semua/.test(md) && /e\.key==='Enter'/.test(md) && /e\.key==='Escape'/.test(md));
 const idx = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const at = (f) => idx.indexOf('js/' + f + '.js');
-T('urutan muat: menu-peta sebelum menu-dasbor, rute paling akhir', at('menu-peta') > 0 && at('menu-peta') < at('menu-dasbor') && [...idx.matchAll(/<script src="js\/([^"?]+)\.js/g)].pop()[1] === 'rute');
+T('urutan muat: menu-peta sebelum menu-dasbor, rute paling akhir', at('menu-peta') > 0 && at('menu-peta') < at('menu-dasbor') && [...idx.matchAll(/<script src="js\/([^"?]+)\.js/g)].pop()[1] === 'rute-react');
 process.exit(gagal ? 1 : 0);

@@ -10,7 +10,7 @@ let lulus = 0, gagal = 0;
 const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + n); } };
 const idx = r('index.html'), js = r('js/beranda-tugas.js'), sw = r('service-worker.js'), css = r('css/awam.css');
 ok(/js\/beranda-tugas\.js\?v=[0-9a-f]+/.test(idx), 'index memuat beranda-tugas.js berversi');
-ok(idx.indexOf('js/bahasa-awam.js') < idx.indexOf('js/beranda-tugas.js') && idx.indexOf('js/beranda-tugas.js') < idx.indexOf('js/rute.js'), 'urutan: bahasa-awam, beranda-tugas, rute');
+ok(idx.indexOf('js/bahasa-awam.js') < idx.indexOf('js/beranda-tugas.js') && idx.indexOf('js/beranda-tugas.js') < idx.indexOf('js/rute-react.js'), 'urutan: bahasa-awam, beranda-tugas, rute');
 ok(sw.includes('js/beranda-tugas.js'), 'service worker menyimpan beranda-tugas.js');
 ok(/\.tg-prog/.test(css) && (css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'gaya kartu ada dan kurung seimbang');
 ok(/V\.mode==='exam'/.test(js) && !/innerHTML\s*=/.test(js.replace(/insertAdjacentHTML/g, '')), 'melewati layar ujian, tanpa innerHTML=');

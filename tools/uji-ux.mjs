@@ -11,7 +11,7 @@ const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + 
 const idx = r('index.html'), css = r('css/ux.css'), js = r('js/ux.js'), sw = r('service-worker.js');
 ok(/css\/ux\.css\?v=[0-9a-f]+/.test(idx), 'index memuat ux.css berversi');
 ok(/js\/ux\.js\?v=[0-9a-f]+/.test(idx), 'index memuat ux.js berversi');
-ok(idx.indexOf('js/breadcrumb.js') < idx.indexOf('js/ux.js') && idx.indexOf('js/ux.js') < idx.indexOf('js/rute.js'), 'ux.js sesudah breadcrumb.js, sebelum rute.js');
+ok(idx.indexOf('js/breadcrumb.js') < idx.indexOf('js/ux.js') && idx.indexOf('js/ux.js') < idx.indexOf('js/rute-react.js'), 'ux.js sesudah breadcrumb.js, sebelum rute.js');
 ok(idx.indexOf('css/tampilan.css') < idx.indexOf('css/ux.css'), 'ux.css dimuat terakhir');
 ok(sw.includes('css/ux.css') && sw.includes('js/ux.js'), 'service worker menyimpan ux.css dan ux.js');
 try { new vm.Script(js); ok(true, ''); } catch (e) { ok(false, 'sintaks ux.js: ' + e.message); }

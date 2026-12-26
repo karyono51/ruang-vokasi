@@ -1,3 +1,8 @@
+## 26 Des 2026 (gelombang 1): router React-TS
+- `js/rute.js` diganti `react/src/app/router/` (dibangun ke `js/rute-react.js`). Perilaku dipertahankan.
+- Syarat lulus gelombang 1 kini mencantumkan router, atas permintaan pemilik aplikasi. Status masih Berjalan.
+- `ErrorBoundary`: catatan galat tidak lagi menyebut PKL.
+
 ## 26 Des 2026: gelombang 0 ditandai Selesai
 - Status di tab Rencana diubah atas persetujuan pemilik aplikasi. Baseline: `docs/docs-BASELINE-GELOMBANG-0.md`. Kode fitur tidak berubah.
 

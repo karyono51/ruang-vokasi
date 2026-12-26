@@ -10,7 +10,7 @@ const r = (f) => fs.readFileSync(path.join(root, asal(f)), 'utf8');
 let lulus = 0, gagal = 0;
 const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + n); } };
 const idx = r('index.html'), js = r('js/publik.js'), css = r('css/publik.css'), sw = r('service-worker.js');
-ok(idx.indexOf('js/ux.js') < idx.indexOf('js/publik.js') && idx.indexOf('js/publik.js') < idx.indexOf('js/rute.js'), 'publik.js sesudah ux.js, sebelum rute.js');
+ok(idx.indexOf('js/ux.js') < idx.indexOf('js/publik.js') && idx.indexOf('js/publik.js') < idx.indexOf('js/rute-react.js'), 'publik.js sesudah ux.js, sebelum rute.js');
 ok(/css\/publik\.css\?v=[0-9a-f]+/.test(idx) && sw.includes('js/publik.js') && sw.includes('css/publik.css'), 'index dan service worker memuat publik');
 ok((css.match(/{/g) || []).length === (css.match(/}/g) || []).length, 'kurung kurawal css seimbang');
 ok(css.includes('prefers-reduced-motion'), 'css menghormati reduced-motion');
