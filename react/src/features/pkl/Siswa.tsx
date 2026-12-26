@@ -19,11 +19,13 @@ export type BarisJurnalSiswa = {
   terkirim: boolean; foto: string; fotoAda: boolean; bolehUbah: boolean;
 };
 export type RekapSiswa = { hadir: number; izin: number; sakit: number; alpa: number; mulai: string; selesai: string; luarPeriode: number };
+export type BagianSiswa = 'beranda' | 'absen' | 'jurnal';
 export type DataSiswa = {
   idSiswa: string; ikonKamera: string;
   tempat: TempatInfo | null; guru: string; instruktur: string; periode: string; belum: string;
   hariIni: { tanggal: string; chips: { label: string; jam: string }[] } | null;
   absen: { boleh: boolean; alasan: string }; jurnalBuka: { boleh: boolean; alasan: string };
+  bagian?: BagianSiswa;
   rekap: RekapSiswa | null; riwayat: BarisAbsenSiswa[]; jurnal: BarisJurnalSiswa[];
 };
 
@@ -71,9 +73,10 @@ const Jurnal = memo(function Jurnal({ j }: { j: BarisJurnalSiswa }) {
 
 export default function Siswa(d: DataSiswa) {
   const t = d.tempat, r = d.rekap;
+  const di = (...b: BagianSiswa[]) => !d.bagian || b.includes(d.bagian);
   return (
     <>
-      <Kartu judul="Penempatan saya">
+      {di('beranda') && <Kartu judul="Penempatan saya">
         {t ? <>
           <div className="note">
             <b>{t.nama}</b>{t.bidang && ` · ${t.bidang}`}<br />{t.alamat}
@@ -82,8 +85,8 @@ export default function Siswa(d: DataSiswa) {
           </div>
           <div className="note">Guru pembimbing: {d.guru}{d.instruktur && ` · Instruktur: ${d.instruktur}`}<br />Periode: {d.periode}</div>
         </> : <KeadaanKosong>{d.belum}</KeadaanKosong>}
-      </Kartu>
-      {d.hariIni && <Kartu judul={`Hari ini (${d.hariIni.tanggal})`}>
+      </Kartu>}
+      {di('beranda', 'absen') && d.hariIni && <Kartu judul={`Hari ini (${d.hariIni.tanggal})`}>
         <div className="chips">
           {d.hariIni.chips.map(c => <Pill key={c.label} nada="ok">{c.label} {c.jam}</Pill>)}
           {!d.hariIni.chips.length && <Pill nada="warn">Belum absen</Pill>}
@@ -96,7 +99,7 @@ export default function Siswa(d: DataSiswa) {
         {d.absen.alasan && <KeadaanKosong>{d.absen.alasan}</KeadaanKosong>}
         {d.jurnalBuka.alasan && <KeadaanKosong>{d.jurnalBuka.alasan}</KeadaanKosong>}
       </Kartu>}
-      {r && <>
+      {di('absen') && r && <>
         <div className="stats">
           <div className="card"><span className="label">Hadir</span><b className="mono">{r.hadir}</b></div>
           <div className="card"><span className="label">Izin · Sakit</span><b className="mono">{r.izin} · {r.sakit}</b></div>
@@ -106,12 +109,16 @@ export default function Siswa(d: DataSiswa) {
         {r.luarPeriode > 0 && <p className="note"><Pill nada="warn">{r.luarPeriode} absen tidak dihitung</Pill> Tanggalnya
           di luar periode PKL{r.mulai && ` (mulai ${r.mulai})`}. Bila tanggal mulai keliru, minta guru pembimbing mengubahnya di Penempatan.</p>}
       </>}
-      <Kartu judul="Riwayat absen">
+      {di('absen') && <Kartu judul="Riwayat absen">
         {d.riwayat.length ? d.riwayat.map(a => <Absen key={a.id} a={a} />) : <KeadaanKosong>Belum ada absen.</KeadaanKosong>}
-      </Kartu>
-      <Kartu judul="Jurnal kegiatan" aksi={d.jurnal.length > 0 && <TombolAksi kecil data-act="pkl-pdf-jurnal" data-v={d.idSiswa}>PDF jurnal saya</TombolAksi>}>
+      </Kartu>}
+      {di('jurnal') && <Kartu judul="Jurnal kegiatan" aksi={d.jurnal.length > 0 && <TombolAksi kecil data-act="pkl-pdf-jurnal" data-v={d.idSiswa}>PDF jurnal saya</TombolAksi>}>
+        {d.bagian && d.tempat && <KelompokTombol>
+          <TombolAksi nada="utama" data-act="pkl-new" data-k="jurnal" disabled={!d.jurnalBuka.boleh}>Tulis jurnal</TombolAksi>
+        </KelompokTombol>}
+        {d.bagian && d.jurnalBuka.alasan && <KeadaanKosong>{d.jurnalBuka.alasan}</KeadaanKosong>}
         {d.jurnal.length ? d.jurnal.map(j => <Jurnal key={j.id} j={j} />) : <KeadaanKosong>Belum ada jurnal.</KeadaanKosong>}
-      </Kartu>
+      </Kartu>}
     </>
   );
 }

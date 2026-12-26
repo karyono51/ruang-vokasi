@@ -4,11 +4,26 @@
 type Data = any;
 
 /** Pilihan yang memicu perubahan isian lain. true = formulir perlu digambar ulang. */
+const guruOtomatis = new WeakMap<object, string>();
+
+/** Pembimbing terakhir di bengkel: penempatan aktif lebih dulu, lalu tanggal mulai terbaru. */
+export function pembimbingTempat(tempatId: string, tugas: Data[]): string {
+  const nilai = (x: Data) => (x.status === 'aktif' ? '1' : '0') + (x.mulai || '');
+  const ada = tugas.filter((x) => x.tempatId === tempatId && x.guruId && x.status !== 'dibatalkan');
+  return ada.sort((a, b) => nilai(b).localeCompare(nilai(a)))[0]?.guruId || '';
+}
+
 function kait(fk: string, k: string, f: Data, v: string, tempat: (id: string) => Data, tugas: () => Data[]): boolean {
   if (k !== 'tempatId') return false;
   if (fk === 'tugas') {
     const tp = tempat(v);
     if (tp && !f.instruktur) f.instruktur = tp.instruktur || '';
+    // pembimbing ikut bengkel; pilihan yang dibuat sendiri tidak ditimpa
+    if (!f.guruId || guruOtomatis.get(f) === f.guruId) {
+      const g = pembimbingTempat(v, tugas());
+      if (g || f.guruId) f.guruId = g;
+      guruOtomatis.set(f, g);
+    }
     return true;
   }
   if (fk !== 'kunjungan' || f.guruId) return false;

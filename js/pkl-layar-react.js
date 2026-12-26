@@ -2346,12 +2346,23 @@
     return d;
   }
   function pkSiswaView() {
-    const tg = pkTugasSiswa(S.user.id);
-    let h = (typeof pkbSiswaView === "function" ? pkbSiswaView() : "") + pkIngatHtml() + pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "siswa", "pk-siswa", pkSiswaData()) + (typeof pkMingguKartu === "function" ? pkMingguKartu() : "");
-    const T0 = pkList("tempat").sort(pkUrutNama), Z = pkSaring$1("daftar", T0), T = Z.list, sd = pkSet().daftar;
-    if (sd === "selalu" || sd === "belum" && !tg) h += '<div class="card"><details data-pkd="daftar"' + (PK.tOpen ? " open" : "") + "><summary><b>Daftar tempat PKL (" + T.length + (Z.aktif ? " dari " + T0.length : "") + ")</b></summary>" + Z.bar + (T.length ? T.map(function(x) {
-      return pkTempatCard(x, false);
-    }).join("") : '<div class="note">' + (T0.length ? "Tidak ada tempat PKL yang cocok dengan saringan." : "Belum ada tempat PKL.") + "</div>") + "</details></div>";
+    const tg = pkTugasSiswa(S.user.id), sd = pkSet().daftar, adaDaftar = sd === "selalu" || sd === "belum" && !tg;
+    const tabs = [["beranda", "Beranda", "saya"], ["absen", "Absen", "absen"], ["jurnal", "Jurnal", "jurnal"]].concat(adaDaftar ? [["tempat", "Tempat PKL", "tempat"]] : []);
+    const tab = tabs.some(function(x) {
+      return x[0] === PK.tab;
+    }) ? PK.tab : "beranda";
+    let h = pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "menu", "pk-tab-siswa", { tab, daftar: tabs.map(function(x) {
+      return { k: x[0], l: x[1], ikon: pkIkon(x[2], 16) };
+    }) });
+    if (tab === "beranda") h += (typeof pkbSiswaView === "function" ? pkbSiswaView() : "") + pkIngatHtml();
+    if (tab !== "tempat") h += pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "siswa", "pk-siswa", Object.assign(pkSiswaData(), { bagian: tab }));
+    if (tab === "jurnal" && typeof pkMingguKartu === "function") h += pkMingguKartu();
+    if (tab === "tempat") {
+      const T0 = pkList("tempat").sort(pkUrutNama), Z = pkSaring$1("daftar", T0), T = Z.list;
+      h += '<div class="card"><b>Daftar tempat PKL (' + T.length + (Z.aktif ? " dari " + T0.length : "") + ")</b>" + Z.bar + (T.length ? T.map(function(x) {
+        return pkTempatCard(x, false);
+      }).join("") : '<div class="note">' + (T0.length ? "Tidak ada tempat PKL yang cocok dengan saringan." : "Belum ada tempat PKL.") + "</div>") + "</div>";
+    }
     return h;
   }
   function pkThumb(a) {

@@ -1,3 +1,7 @@
+## 26 Des 2026 (v98): pembimbing otomatis dan tab PKL siswa
+- Memilih bengkel di Penempatan mengisi guru pembimbing dari penempatan yang sudah ada; pilihan sendiri tidak ditimpa.
+- PKL siswa dibagi tab Beranda, Absen, Jurnal, dan Tempat PKL (bila daftar tempat diaktifkan). Belum dicoba di HP.
+
 ## 26 Des 2026 (v97, gelombang 4): tahap penutup PKL
 - `js/pkl.js` dipindah ke `react/src/features/pkl/app/penutup.ts`, dibangun ke `js/pkl-menu-react.js` (dimuat di posisi lama). Isi dipindah apa adanya; data, ID, dan izin tidak berubah.
 - Uji lama kini membaca sumber TypeScript lewat `tools/_ts-pkl.mjs`. CI juga memeriksa `pkl-layar-react.js` dan `pkl-menu-react.js` sama dengan sumbernya.

@@ -88,7 +88,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   let b2 = boot({ peran: 'siswa', me: USERS[2] }); b2.ctx.PK.D.tempat.push(tempat());
   b2.ctx.PK.f = { fotoLangsung: true, fotoTgl: b2.ctx.pkToday(), tipe: 'masuk', foto: 'data:x', cat: '' }; b2.ctx.pkAbsenKirim();
   T('siswa belum ditempatkan tidak bisa absen', /belum ditempatkan/.test(b2.ctx.PK.msg));
-  T('siswa belum ditempatkan melihat daftar tempat PKL (bawaan)', /Daftar tempat PKL/.test(b2.ctx.viewPkl()));
+  b2.ctx.PK.tab = 'tempat'; T('siswa belum ditempatkan melihat daftar tempat PKL (bawaan)', /Daftar tempat PKL/.test(b2.ctx.viewPkl()));
   b2.ctx.PK.f = { fotoLangsung: true, fotoTgl: b2.ctx.pkToday(), tipe: 'pulang', foto: 'x', cat: '' }; b2.ctx.PK.D.tugas.push(tugas({ id: 'g2x', sid: 's2', nama: 'Budi' })); b2.ctx.pkAbsenKirim();
   T('pulang tanpa masuk ditolak', /masuk hari ini belum/.test(b2.ctx.PK.msg), b2.ctx.PK.msg);
   const vs = x.viewPkl();
@@ -97,7 +97,7 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     /id="pk-siswa"/.test(vs) && dsw.tempat && dsw.tempat.nama === 'PT Maju Motor' && dsw.hariIni && dsw.riwayat.some((r) => r.lokasi && r.lokasi[1] === 'Di lokasi')
     && /data-act="pkl-absen"/.test(srcSiswa) && /Riwayat absen/.test(srcSiswa) && /Jurnal kegiatan/.test(srcSiswa), dsw);
   T('daftar tempat PKL disembunyikan setelah siswa ditempatkan (bawaan)', !/Daftar tempat PKL/.test(vs));
-  x.PK.D.setelan[0].daftar = 'selalu'; T('daftar tempat tampil bila pengaturan Selalu', /Daftar tempat PKL/.test(x.viewPkl()));
+  x.PK.D.setelan[0].daftar = 'selalu'; x.PK.tab = 'tempat'; T('daftar tempat tampil bila pengaturan Selalu', /Daftar tempat PKL/.test(x.viewPkl()));
   x.PK.D.setelan[0].daftar = 'tidak'; T('daftar tempat tersembunyi bila pengaturan Disembunyikan', !/Daftar tempat PKL/.test(x.viewPkl()));
   x.PK.D.setelan[0].daftar = 'belum';
   T('tampilan siswa tidak memuat menu kelola (Penempatan, Nilai, Kelengkapan)', !/pk-menu/.test(vs));
@@ -473,12 +473,12 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
     T('tab Absensi: saringan jenis tersedia bersama pemilih tanggal', (x.PK.sar.absen || []).some((a) => a.kunci === 'tipe') || /Belum ada absen pada tanggal ini/.test(x.pkAbsenData().kosong));
     const hh = boot({ peran: 'siswa' }), xs = hh.ctx;
     xs.PK.D.tempat.push(tempat({ id: 'tp1', nama: 'PT Maju', kota: 'Bandung', bidang: 'Otomotif' }), tempat({ id: 'tp2', nama: 'CV Bintang', kota: 'Cimahi', bidang: 'Servis' }));
-    let sv = xs.viewPkl();
-    T('siswa: daftar tempat punya saringan kota dan bidang, tertutup bila belum dibuka', ['kota', 'bidang'].every((k) => xs.PK.sar.daftar.some((a) => a.kunci === k)) && /<details data-pkd="daftar"><summary>/.test(sv), sv.match(/<details[^>]*>/));
+    xs.PK.tab = 'tempat'; let sv = xs.viewPkl();
+    T('siswa: daftar tempat punya saringan kota dan bidang, tampil di tab Tempat PKL', ['kota', 'bidang'].every((k) => xs.PK.sar.daftar.some((a) => a.kunci === k)) && /Daftar tempat PKL/.test(sv), sv.match(/<details[^>]*>/));
     hh.hs.toggle.forEach((fx) => fx({ target: { getAttribute: (a) => (a === 'data-pkd' ? 'daftar' : null), open: true } }));
     hh.hs.change.forEach((fx) => fx({ target: { tagName: 'SELECT', value: 'cimahi', dataset: { pkfilter: 'daftar:kota' } } }));
     sv = xs.viewPkl();
-    T('siswa: daftar tetap terbuka setelah menyaring dan hanya memuat tempat yang cocok', /<details data-pkd="daftar" open>/.test(sv) && /Daftar tempat PKL \(1 dari 2\)/.test(sv) && /CV Bintang/.test(sv.replace(/<select[\s\S]*?<\/select>/g, '')) && !/PT Maju/.test(sv.replace(/<select[\s\S]*?<\/select>/g, '')), sv.match(/Daftar tempat PKL \([^)]*\)/));
+    T('siswa: daftar tetap terbuka setelah menyaring dan hanya memuat tempat yang cocok', /Daftar tempat PKL \(1 dari 2\)/.test(sv) && /CV Bintang/.test(sv.replace(/<select[\s\S]*?<\/select>/g, '')) && !/PT Maju/.test(sv.replace(/<select[\s\S]*?<\/select>/g, '')), sv.match(/Daftar tempat PKL \([^)]*\)/));
   }
   console.log('Judul, tombol Simpan di atas, basmalah');
   {

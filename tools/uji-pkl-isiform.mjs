@@ -49,7 +49,9 @@ for (let i = 0; i < 20000; i++) {
     val: acak([null, '', 'drive:x']), wajib: acak([0, 1]), src: acak([true, false]), nilai: acak([null, 80]), hasil: acak([null, 'data:x']),
     draf: acak([null, { k: 'tugas', id: '', ts: 1798100000000, f: { a: 1 } }, { k: 'x', id: '7', ts: 'rusak', f: {} }]) };
   const x = jalan(baru, k);
-  assert.strictEqual(x, jalan(lama, k), 'kasus ' + i + ' ' + JSON.stringify(k));
+  // v98: di Penempatan, guruId sengaja terisi otomatis (diuji di pembimbing.test.ts), jadi tidak dibandingkan
+  const samakan = (h) => k.fk === 'tugas' ? String(h).replace(/,"guruId":"[^"]*"|"guruId":"[^"]*",?/g, '') : h;
+  assert.strictEqual(samakan(x), samakan(jalan(lama, k)), 'kasus ' + i + ' ' + JSON.stringify(k));
   for (const s of ['["lok"', '["tunda"]', 'ins', 'g9', 'Nilai akhir (rata', 'pk-row', '["buka"']) if (x.includes(s)) jalur.add(s);
 }
 assert.strictEqual(jalur.size, 7, 'ada jalur yang tidak teruji: ' + [...jalur]);

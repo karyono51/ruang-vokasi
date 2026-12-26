@@ -55,3 +55,4 @@ declare const svg: Dok;
 declare function pkList(k?: Dok): Dok[];
 declare function pkById(k: Dok, id?: Dok): Dok;
 declare function pkDel(k: Dok, id: Dok): Promise<Dok>;
+declare function pkIkon(k: string, n: number): string;

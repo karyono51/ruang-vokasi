@@ -310,7 +310,7 @@ function siswa(tg, absen, opt = {}) {
   {
     const log = [], el = () => ({ appendChild() {}, remove() {}, addEventListener() {}, setAttribute() {}, style: {} });
     const slot = { appendChild(e) { this.anak = e; }, id: 'x' };
-    const win = { addEventListener() {}, PklSiswa: { beranda: () => {}, judul: () => {}, draf: () => {}, ingat: () => {}, siswa: (e, d) => log.push(['siswa', d.tempat && d.tempat.nama]), absenform: (e, d) => log.push(['absenform', d.tipe]) }, PklPeta: { judul: () => {}, tombol: () => {}, draf: () => {}, menu: () => {}, jurnal: (e, d) => log.push(['peta-jurnal', d.k]), saring: () => {} } };
+    const win = { addEventListener() {}, PklSiswa: { menu: () => {}, beranda: () => {}, judul: () => {}, draf: () => {}, ingat: () => {}, siswa: (e, d) => log.push(['siswa', d.tempat && d.tempat.nama]), absenform: (e, d) => log.push(['absenform', d.tipe]) }, PklPeta: { judul: () => {}, tombol: () => {}, draf: () => {}, menu: () => {}, jurnal: (e, d) => log.push(['peta-jurnal', d.k]), saring: () => {} } };
     const { x } = siswa({}, [], { ctx: { setTimeout: (f) => { f(); return 0; }, muatMalas: (p) => { log.push(['muat', p]); return Promise.resolve(); }, window: win, document: { addEventListener() {}, getElementById: () => slot, querySelector: () => null, createElement: el, head: el(), body: el() } } });
     x.pkSiswaView(); x.PK.f = { tipe: 'masuk', foto: '', cat: '' }; x.pkAbsenView(); x.pkReact('jurnal', 'pk-jurnal', { k: 1 });
     await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));

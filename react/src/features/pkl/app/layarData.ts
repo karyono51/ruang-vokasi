@@ -62,10 +62,17 @@ export function pkSiswaData(): Dok{
 }
 /* Layar siswa digambar React-TS (js/pkl-siswa-react.js). Daftar tempat PKL tetap HTML karena memuat saringan bersama. */
 export function pkSiswaView(): Dok{
- const tg=pkTugasSiswa(S.user.id);
- let h=(typeof pkbSiswaView==='function'?pkbSiswaView():'')+pkIngatHtml()+pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',pkSiswaData())+(typeof pkMingguKartu==='function'?pkMingguKartu():'');
- const T0=pkList('tempat').sort(pkUrutNama),Z=pkSaring('daftar',T0),T=Z.list,sd=pkSet().daftar;
- if(sd==='selalu'||(sd==='belum'&&!tg))h+='<div class="card"><details data-pkd="daftar"'+(PK.tOpen?' open':'')+'><summary><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b></summary>'+Z.bar+(T.length?T.map(function(x?: Dok){return pkTempatCard(x,false)}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</details></div>';
+ const tg=pkTugasSiswa(S.user.id),sd=pkSet().daftar,adaDaftar=sd==='selalu'||(sd==='belum'&&!tg);
+ const tabs=[['beranda','Beranda','saya'],['absen','Absen','absen'],['jurnal','Jurnal','jurnal']].concat(adaDaftar?[['tempat','Tempat PKL','tempat']]:[]);
+ const tab=tabs.some(function(x){return x[0]===PK.tab})?PK.tab:'beranda';
+ let h=pkReactMod('js/pkl-siswa-react.js','PklSiswa','menu','pk-tab-siswa',{tab:tab,daftar:tabs.map(function(x){return {k:x[0],l:x[1],ikon:pkIkon(x[2],16)}})});
+ if(tab==='beranda')h+=(typeof pkbSiswaView==='function'?pkbSiswaView():'')+pkIngatHtml();
+ if(tab!=='tempat')h+=pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',Object.assign(pkSiswaData(),{bagian:tab}));
+ if(tab==='jurnal'&&typeof pkMingguKartu==='function')h+=pkMingguKartu();
+ if(tab==='tempat'){
+  const T0=pkList('tempat').sort(pkUrutNama),Z=pkSaring('daftar',T0),T=Z.list;
+  h+='<div class="card"><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+Z.bar+(T.length?T.map(function(x?: Dok){return pkTempatCard(x,false)}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</div>';
+ }
  return h;
 }
 export function pkThumb(a?: Dok): Dok{const src=pkFotoSrc(a);return src?'<img class="pk-th" data-act="pkl-zoom" data-v="'+esc(a.id)+'" src="'+src+'" alt="Foto">':((a.foto||a.fotoAda)?'<div class="pk-th pk-kosong">foto</div>':'')}
