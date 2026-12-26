@@ -73,9 +73,34 @@ export async function masihSegar(h, sekarang = Date.now()) {
   if (!r.ok) throw new h.Fail('Gagal membaca Drive (' + r.status + ').', 502);
   return ((await r.json()).files || []).some((f) => NAMA.test(f.name) && !f.name.includes('TIDAK-LENGKAP') && sekarang - Date.parse(f.modifiedTime) < 6.5 * 864e5);
 }
+/* Pulihkan dari menu Backup: cek = ID mana yang hilang; pulihkan = buat kembali. Tidak pernah menimpa. */
+const ID_SAH = /^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
+async function cek(nama, ids, key, h) {
+  if (!KOLEKSI.includes(nama) || !Array.isArray(ids) || ids.length > 100 || !ids.every((i) => ID_SAH.test(i))) throw new h.Fail('Permintaan cek tidak sah.', 400);
+  if (!ids.length) return { hilang: [] };
+  const p = new URLSearchParams();
+  [{ method: 'equal', attribute: '$id', values: ids }, { method: 'select', values: ['$id'] }, { method: 'limit', values: [100] }].forEach((q) => p.append('queries[]', JSON.stringify(q)));
+  const ada = new Set(((await h.aw('/databases/' + DB() + '/collections/' + nama + '/documents?' + p, { 'X-Appwrite-Key': key })).documents || []).map((d) => d.$id));
+  return { hilang: ids.filter((i) => !ada.has(i)) };
+}
+async function pulihkanDok(nama, dokumen, key, h) {
+  if (!KOLEKSI.includes(nama) || !Array.isArray(dokumen) || dokumen.length > 10 || !dokumen.every((d) => d && ID_SAH.test(d.$id))) throw new h.Fail('Permintaan pulihkan tidak sah.', 400);
+  let dibuat = 0, ada = 0; const gagal = [];
+  for (const d of dokumen) {
+    const data = Object.fromEntries(Object.entries(d).filter(([k]) => k[0] !== '$'));
+    try {
+      await h.aw('/databases/' + DB() + '/collections/' + nama + '/documents', { 'X-Appwrite-Key': key, 'content-type': 'application/json' },
+        { method: 'POST', body: JSON.stringify({ documentId: d.$id, data, permissions: d.$permissions || [] }) });
+      dibuat++;
+    } catch (e) { if (e.status === 409 || /\(409\)|already exists/i.test(e.message)) ada++; else gagal.push(d.$id + ': ' + String(e.message).slice(0, 120)); }
+  }
+  return { dibuat, ada, gagal };
+}
 export async function aksiCadangan(callerId, body, key, h) {
   await wajibAdmin(callerId, key, h);
   if (body.action === 'cadangan-buat') return buatCadangan(key, h);
+  if (body.action === 'cadangan-cek') return { ok: true, ...(await cek(String(body.nama), body.ids, key, h)) };
+  if (body.action === 'cadangan-pulihkan') return { ok: true, ...(await pulihkanDok(String(body.nama), body.dokumen, key, h)) };
   if (body.action === 'cadangan-info') return { ok: true, koleksi: KOLEKSI, tabel: neonAda() ? TABEL_NEON : [] };
   if (body.action === 'cadangan-data') return { ok: true, ...(await halaman(body.sumber, String(body.nama), String(body.after || '') || null, 50, key, h)) };
   const tok = await h.accessToken(), parent = await h.folderId(tok);

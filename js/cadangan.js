@@ -25,6 +25,50 @@ async function bkUnduh(){
  a.href=u;a.download='cadangan-tbsm_'+new Date().toLocaleDateString('sv-SE')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},30000);
  bkRender('Selesai diunduh'+(info.tabel.length?'.':' (tanpa Neon: NEON_URL belum diisi di foto-drive).'));
 }
+/* Pulihkan: pilih berkas -> pratinjau data yang hilang -> centang -> ketik PULIHKAN. Tidak ada yang tercentang dari awal. */
+function bkRingkas(d){
+ var o=Object.assign({},d);try{var j=JSON.parse(d.data);if(j&&typeof j==='object'&&!Array.isArray(j))Object.assign(o,j)}catch(e){}
+ return Object.keys(o).filter(function(k){return k[0]!=='$'&&k!=='data'&&!/sandi|password|kunci|token|hash/i.test(k)&&o[k]!==null&&o[k]!==''&&typeof o[k]!=='object'}).slice(0,8).map(function(k){return k+': '+String(o[k]).slice(0,60)});
+}
+async function bkPeriksa(file){
+ var cad=JSON.parse(await file.text());
+ if(!cad||cad.v!==1||!cad.data||!cad.data.appwrite)throw new Error('Berkas ini bukan cadangan Ruang Vokasi.');
+ var nama=Object.keys(cad.data.appwrite),H=[];
+ for(var i=0;i<nama.length;i++){
+  var n=nama[i],L=cad.data.appwrite[n],ids=L.map(function(d){return d.$id}),h={};
+  bkRender('Memeriksa '+n+' ('+(i+1)+'/'+nama.length+')…');
+  for(var j=0;j<ids.length;j+=100)(await ldCall({action:'cadangan-cek',nama:n,ids:ids.slice(j,j+100)})).hilang.forEach(function(x){h[x]=1});
+  L.forEach(function(d){if(h[d.$id])H.push({k:n,d:d,pilih:false})});
+ }
+ BK.cad={nama:file.name,dibuat:cad.dibuat,H:H};
+ bkRender(H.length?'':'Tidak ada data yang hilang. Semua isi cadangan masih ada di server.');
+}
+async function bkPulihkan(){
+ var P=BK.cad.H.filter(function(x){return x.pilih}),ok=0,gagal=[],i=0;
+ try{
+  while(i<P.length){
+   var k=P[i].k,G=[];while(i<P.length&&P[i].k===k&&G.length<10)G.push(P[i++]);
+   bkRender('Memulihkan '+i+'/'+P.length+'…');
+   var r=await ldCall({action:'cadangan-pulihkan',nama:k,dokumen:G.map(function(x){return x.d})});
+   ok+=r.dibuat+r.ada;gagal=gagal.concat(r.gagal);
+   G.forEach(function(x){if(!r.gagal.some(function(g){return g.indexOf(x.d.$id+':')===0}))BK.cad.H.splice(BK.cad.H.indexOf(x),1)});
+  }
+ }catch(e){throw new Error(e.message+' ('+ok+' data sudah dipulihkan)')}
+ bkRender(ok+' data dipulihkan.'+(gagal.length?' '+gagal.length+' gagal: '+gagal.slice(0,3).join('; '):''));
+}
+function viewPulihkan(dis){
+ var c=BK.cad,h='<div class="card"><b>Pulihkan data</b><div class="note">Pilih berkas cadangan (dari Download atau Drive). Data yang masih ada tidak ditimpa. Akun login dan Neon tidak ikut.</div><input type="file" accept=".json,application/json" data-bkf aria-label="Berkas cadangan"'+dis+'>';
+ if(!c)return h+'</div>';
+ var grup={};c.H.forEach(function(x,i){(grup[x.k]=grup[x.k]||[]).push(i)});
+ h+='<div class="note">'+esc(c.nama)+' · dibuat '+esc(new Date(c.dibuat).toLocaleString('id-ID'))+' · '+c.H.length+' data hilang</div>';
+ Object.keys(grup).forEach(function(k){
+  h+='<div class="note"><label><input type="checkbox" data-bkg="'+esc(k)+'"'+(grup[k].every(function(i){return c.H[i].pilih})?' checked':'')+dis+'> <b>'+esc(k)+'</b> ('+grup[k].length+')</label></div>';
+  grup[k].forEach(function(i){var x=c.H[i],r=bkRingkas(x.d);h+='<div class="note" style="margin-left:18px"><label><input type="checkbox" data-bki="'+i+'"'+(x.pilih?' checked':'')+dis+'> '+esc(r.slice(0,2).join(' · ')||x.d.$id)+'</label><details><summary>Rincian</summary>'+esc(['ID: '+x.d.$id].concat(r).join('\n')).replace(/\n/g,'<br>')+'</details></div>'});
+ });
+ var n=c.H.filter(function(x){return x.pilih}).length;
+ if(c.H.length)h+='<label class="note">Ketik PULIHKAN untuk konfirmasi<br><input type="text" data-bkk autocomplete="off" autocapitalize="characters"'+dis+'></label><button type="button" class="btn small primary" data-bk="pulih"'+(n&&!dis?'':' disabled')+'>Pulihkan terpilih ('+n+')</button>';
+ return h+'</div>';
+}
 function viewCadangan(){
  if(!Cloud.on)return '<h2>Backup</h2><div class="note">Tersedia saat aplikasi tersambung ke server.</div>';
  if(!BK.st)setTimeout(bkMuat,0);
@@ -33,7 +77,7 @@ function viewCadangan(){
   '<div class="card"><b>Cadangkan data</b><div class="note">Data Appwrite dan Neon. Berkas berisi data pribadi siswa dan kunci jawaban: jangan dibagikan.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small primary" data-bk="drive"'+d+'>Cadangkan ke Drive</button><button type="button" class="btn small" data-bk="unduh"'+d+'>Unduh ke perangkat</button></div>'+(BK.pesan?'<div class="note" role="status">'+esc(BK.pesan)+'</div>':'')+'</div>'+
   '<div class="card"><b>Cadangan di Drive</b><div class="note">Otomatis sekitar seminggu sekali bila jadwal Interval terpasang. Tautan hanya terbuka untuk akun Google pemilik Drive.</div>'+
   (BK.st<2?'<div class="note">Memuat…</div>':BK.L.map(function(f){return '<div class="note"><a href="'+esc(f.webViewLink)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a><br>'+esc(new Date(f.modifiedTime).toLocaleString('id-ID'))+' · '+Math.ceil((f.size||0)/1024)+' KB</div>'}).join('')||'<div class="note">Belum ada cadangan.</div>')+
-  '<button type="button" class="btn small" data-bk="segar">Segarkan daftar</button></div>';
+  '<button type="button" class="btn small" data-bk="segar">Segarkan daftar</button></div>'+viewPulihkan(d);
 }
 if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('cadangan')<0)NAVTABS.push('cadangan');
 var _bkVk=viewKatalog;viewKatalog=function(){if(S.tab==='cadangan'&&bkAdm())return viewCadangan();return _bkVk.apply(this,arguments)};
@@ -47,6 +91,17 @@ var _bkR=render;render=function(){_bkR.apply(this,arguments);try{if(S.user)windo
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-bk]');if(!b||!bkAdm()||BK.sibuk)return;
  if(b.dataset.bk==='segar'){BK.st=0;BK.pesan='';render();return}
+ if(b.dataset.bk==='pulih'){var t=document.querySelector('[data-bkk]');if(!t||t.value.trim().toUpperCase()!=='PULIHKAN'){t&&t.focus();toastBk(t);return}}
+ bkJalan({drive:bkDrive,unduh:bkUnduh,pulih:bkPulihkan}[b.dataset.bk]);
+});
+function toastBk(t){if(t)t.placeholder='Ketik PULIHKAN dulu'}
+function bkJalan(f){
  BK.sibuk=true;bkRender('Menyiapkan…');
- (b.dataset.bk==='drive'?bkDrive():bkUnduh()).catch(function(x){bkRender('Gagal: '+x.message)}).then(function(){BK.sibuk=false;render()});
+ f().catch(function(x){bkRender('Gagal: '+x.message)}).then(function(){BK.sibuk=false;render()});
+}
+document.addEventListener('change',function(e){
+ var t=e.target;if(!t.matches||!bkAdm()||BK.sibuk)return;
+ if(t.matches('[data-bkf]')){var f=t.files[0];if(f){BK.cad=null;bkJalan(function(){return bkPeriksa(f)})}}
+ else if(t.matches('[data-bki]')){BK.cad.H[+t.dataset.bki].pilih=t.checked;render()}
+ else if(t.matches('[data-bkg]')){BK.cad.H.forEach(function(x){if(x.k===t.dataset.bkg)x.pilih=t.checked});render()}
 });

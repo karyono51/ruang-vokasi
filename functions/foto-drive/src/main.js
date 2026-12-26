@@ -130,12 +130,12 @@ async function upload(callerId, body, key) {
   return { ok: true, fileId: j.id };
 }
 
-async function aw(path, headers) {
+async function aw(path, headers, opsi = {}) {
   const base = String(process.env.APPWRITE_ENDPOINT || process.env.APPWRITE_FUNCTION_API_ENDPOINT || '').replace(/\/$/, '');
   if (!base) throw new Fail('Alamat API Appwrite tidak tersedia di fungsi.', 500);
   let r;
   try {
-    r = await fetch(base + path, { headers: { 'X-Appwrite-Project': process.env.APPWRITE_FUNCTION_PROJECT_ID || '', ...headers } });
+    r = await fetch(base + path, { ...opsi, headers: { 'X-Appwrite-Project': process.env.APPWRITE_FUNCTION_PROJECT_ID || '', ...headers } });
   } catch (e) {
     throw new Fail('Tidak dapat menghubungi Appwrite (' + ((e && e.cause && (e.cause.code || e.cause.message)) || (e && e.message) || 'galat jaringan') + ').', 502);
   }
@@ -276,7 +276,7 @@ export default async ({ req, res, error }) => {
     if (body.action === 'bulan') return res.json(await laporanBulan(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
-    if (/^cadangan-(buat|info|data|daftar)$/.test(body.action || '')) return res.json(await aksiCadangan(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
+    if (/^cadangan-(buat|info|data|daftar|cek|pulihkan)$/.test(body.action || '')) return res.json(await aksiCadangan(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'peta') {
       if (!await bolehSoal(callerId, req.headers['x-appwrite-key'])) throw new Fail('Hanya guru atau admin.', 403);
       return res.json(await bacaTautan(body.url, Fail));

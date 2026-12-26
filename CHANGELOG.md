@@ -1,3 +1,8 @@
+## 26 Des 2026 (v106, gelombang 2): tombol Pulihkan di menu Backup
+- Pilih berkas cadangan, lihat data yang hilang, centang yang dipulihkan, ketik PULIHKAN. Data yang ada tidak ditimpa.
+- Aksi baru `cadangan-cek` dan `cadangan-pulihkan` di fungsi `foto-drive` (perlu deploy ulang).
+- Belum diuji dengan Appwrite asli.
+
 ## 26 Des 2026 (v105, gelombang 2): pulihkan cadangan data
 - `tools/pulihkan-cadangan.mjs`: buat kembali dokumen Appwrite yang hilang dari `cadangan-tbsm_*.json`. Simulasi bawaan; `--terapkan` untuk menulis; data yang ada tidak ditimpa.
 - `tools/uji-pulihkan-cadangan.mjs`: bolak-balik dengan fungsi cadangan asli, Appwrite tiruan.
