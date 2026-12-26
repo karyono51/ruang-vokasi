@@ -10,6 +10,12 @@ except Exception:
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
+    def translate_path(self,path):
+        f=super().translate_path(path)
+        if not pathlib.Path(f).exists():
+            g=ROOT/'public'/pathlib.Path(f).relative_to(ROOT)
+            if g.exists(): return str(g)
+        return f
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(ROOT)))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 URL='http://127.0.0.1:%d/'%srv.server_port
@@ -43,7 +49,7 @@ def konteks(b,gelap):
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox'])
     ctx=konteks(b,False)
-    halaman=sorted(x.relative_to(ROOT).as_posix() for x in list(ROOT.glob('*.html'))+list(ROOT.glob('smk-*/*.html')) if not x.name.startswith('google'))
+    halaman=sorted(x.relative_to(ROOT).as_posix().removeprefix('public/') for x in list(ROOT.glob('*.html'))+list(ROOT.glob('public/*.html'))+list(ROOT.glob('smk-*/*.html')) if not x.name.startswith('google'))
     for h in halaman+['index.html?s=medina','index.html?s=df']:
         pg=ctx.new_page();galat=[];pg.on('pageerror',lambda e:galat.append(str(e)))
         pg.goto(URL+h);pg.wait_for_timeout(500)

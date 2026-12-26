@@ -75,7 +75,7 @@ const lk = /^var LOCAL=(\[.*\]);$/m.exec(sw);
 if (!lk) G('service-worker.js: daftar LOCAL tidak ditemukan');
 else for (const u of new Function('return ' + lk[1])()) {
   const p = u.split('?')[0];
-  if (p !== './' && !fs.existsSync(path.join(root, p))) G('service-worker.js: berkas di daftar cache tidak ada: ' + p);
+  if (p !== './' && !fs.existsSync(path.join(root, p)) && !fs.existsSync(path.join(root, 'public', p))) G('service-worker.js: berkas di daftar cache tidak ada: ' + p);
 }
 
 /* 5. Rahasia */

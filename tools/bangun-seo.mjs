@@ -275,7 +275,7 @@ ${cta}
 </main>`
   });
 }
-for (const p of PAGES) fs.writeFileSync(path.join(root, p[0]), halaman(p));
+for (const p of PAGES) fs.writeFileSync(path.join(root, 'public', p[0]), halaman(p));
 
 /* tentang.html: AboutPage + penulis + dua sekolah, daftar semua panduan dari PAGES. Struktur nama mengikuti kartu identitas Ruang Vokasi. */
 const TOPI = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12 60 26 32 40 4 26z"/><path d="M16 36v10c0 3 7 8 16 8s16-5 16-8V36L32 45z"/><rect x="55" y="27" width="3" height="19" rx="1.5"/></svg>';
@@ -313,7 +313,7 @@ ${kartu}
 </main>`
   });
 }
-fs.writeFileSync(path.join(root, 'tentang.html'), tentang());
+fs.writeFileSync(path.join(root, 'public', 'tentang.html'), tentang());
 
 /* pintu masuk sekolah: smk-medina/ dan smk-darul-fatwa/ hanya halaman pendek untuk tautan yang dibagikan.
    Pratinjau (WhatsApp, dll.) menampilkan satu sekolah dengan logonya apa adanya; saat dibuka langsung masuk ke ../?s=<sekolah>.
@@ -424,7 +424,7 @@ ${faq}
 <ul class="l"><li><a href="business-center.html">Contoh unit usaha: Business Center Otomotif</a></li><li><a href="tentang.html">Tentang Ruang Vokasi dan aplikasinya</a></li><li><a href="./">Beranda Ruang Vokasi</a></li></ul>
 </main>` });
 }
-fs.writeFileSync(path.join(root, 'tefa.html'), tefaStatis());
+fs.writeFileSync(path.join(root, 'public', 'tefa.html'), tefaStatis());
 
 /* business-center.html: halaman statis yang bisa diindeks untuk unit usaha Ruang TeFa (versi interaktifnya di ./#business-center) */
 function bcStatis() {
@@ -452,7 +452,7 @@ ${bylineHtml(TGL2, TGL2_ID)}</section>
 <p>Teaching Factory adalah model pembelajaran SMK berbasis produksi barang atau jasa yang dikerjakan peserta didik dengan standar dan prosedur kerja industri. Ruang TeFa membantu mencatat, mengelola, dan menilai kegiatan itu dalam satu tempat. <a href="tefa.html">Baca halaman Ruang TeFa</a> atau <a href="./">kembali ke beranda Ruang Vokasi</a>.</p>
 </main>` });
 }
-fs.writeFileSync(path.join(root, 'business-center.html'), bcStatis());
+fs.writeFileSync(path.join(root, 'public', 'business-center.html'), bcStatis());
 fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + 'sitemap.xml\n');
 
 /* sitemap.xml: beranda, tentang, semua panduan (404.html sengaja tidak ada) */

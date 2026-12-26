@@ -53,7 +53,6 @@ tbsm/
 │   │   ├── constants/
 │   │   └── styles/
 │   └── tests/
-├── sql/
 ├── functions/
 │   ├── akun-admin/
 │   ├── cbt/
@@ -71,5 +70,9 @@ tbsm/
 - `smk-medina/` dan `smk-darul-fatwa/` tetap di tingkat atas, tanpa folder induk, agar tautan yang sudah dibagikan tidak rusak.
 - Halamannya dibuat oleh `tools/bangun-seo.mjs`; jangan diedit langsung.
 
-## Belum diputuskan
-- Letak halaman HTML motor.
+## Sudah diterapkan
+- Halaman publik ada di `public/`. `tools/bangun-dist.mjs` menerbitkannya di tingkat atas, jadi alamatnya tetap.
+- Berkas SQL ada di `tools/sql/`.
+
+## Belum dipindahkan
+- `assets/`, ikon, dan `manifest*.json` ke `public/`.

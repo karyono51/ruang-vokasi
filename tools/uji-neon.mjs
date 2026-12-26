@@ -115,8 +115,8 @@ const runIds = (rid) => JSON.parse(pg.soal_run.get(rid).data.payload).ids;
 
 import fs from 'node:fs';
 console.log('Skema');
-{ const sk = fs.readFileSync(path.join(root, 'sql/neon-schema.sql'), 'utf8').replace(/\s+/g, ' ');
-  cek('sql/neon-schema.sql memuat semua pernyataan NEON_SKEMA', neon.NEON_SKEMA.every((q) => sk.includes(q.replace(/\s+/g, ' ').trim().replace(/\( /g, '(').replace(/ \)/g, ')')) || sk.includes(q.replace(/\s+/g, ' ').trim())), 'jalankan ulang pembuatan neon-schema.sql'); }
+{ const sk = fs.readFileSync(path.join(root, 'tools/sql/neon-schema.sql'), 'utf8').replace(/\s+/g, ' ');
+  cek('tools/sql/neon-schema.sql memuat semua pernyataan NEON_SKEMA', neon.NEON_SKEMA.every((q) => sk.includes(q.replace(/\s+/g, ' ').trim().replace(/\( /g, '(').replace(/ \)/g, ')')) || sk.includes(q.replace(/\s+/g, ' ').trim())), 'jalankan ulang pembuatan neon-schema.sql'); }
 console.log('Mulai, simpan, kirim: data baru ke Neon, kunci lama dari Appwrite');
 siapkan();
 let r = await call('ad', { action: 'dbUji' });

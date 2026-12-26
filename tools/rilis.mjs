@@ -30,7 +30,9 @@ if (args.includes('--pasang-hook')) {
 }
 
 const sha = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
-const read = (f) => fs.readFileSync(path.join(root, f));
+/* halaman publik disimpan di public/ tetapi terbit di tingkat atas */
+const asal = (f) => (fs.existsSync(path.join(root, f)) ? f : 'public/' + f);
+const read = (f) => fs.readFileSync(path.join(root, asal(f)));
 const gagal = (m) => { console.error('GAGAL: ' + m); process.exit(1); };
 
 /* 1. index.html */
@@ -69,7 +71,7 @@ const mLocal = /^var LOCAL=(\[.*\]);$/m.exec(sw);
 if (!mLocal) gagal('baris "var LOCAL=[...];" tidak ditemukan di service-worker.js');
 const lokalLama = new Function('return ' + mLocal[1])();
 const statis = lokalLama.map((u) => u.split('?')[0]).filter((u) => !/^(js|css)\//.test(u));
-const hilang = statis.filter((u) => u !== './' && !fs.existsSync(path.join(root, u)));
+const hilang = statis.filter((u) => u !== './' && !fs.existsSync(path.join(root, asal(u))));
 if (hilang.length) gagal('berkas di daftar cache tidak ada: ' + hilang.join(', '));
 const urls = [...statis, ...hashed.map(([p, h]) => p + '?v=' + h)];
 /* cadangan: pastikan setiap berkas JS di folder js/ yang dirujuk lewat index.html ikut tercatat */

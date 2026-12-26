@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const r = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const asal = (f) => (fs.existsSync(path.join(root, f)) ? f : 'public/' + f);
+const r = (f) => fs.readFileSync(path.join(root, asal(f)), 'utf8');
 let lulus = 0, gagal = 0;
 const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + n); } };
 const idx = r('index.html'), js = r('js/publik.js'), css = r('css/publik.css'), sw = r('service-worker.js');
@@ -54,7 +55,7 @@ ok(hb.includes('Tips rawat'), 'tanpa link sekolah: dua sekolah tampil, ada tips'
 ok(!h.includes('Untuk warga sekolah') && !h.includes('Lampu indikator'), 'bagian lama sudah diganti');
 ok(!/<section class="pb-hero"[^>]*>(?:(?!<\/section>)[^])*<img/.test(h), 'kartu utama (dua sekolah): tidak ada <img> logo');
 ok(!h.includes('class="pb-pts"') && hb.includes('Tanpa login') && h.includes('data-pb="pasang"'), 'tanpa chip ganda di kartu utama; tombol Pasang tampil');
-ok(fs.readdirSync(root).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).every((f) => /<header>[^]*?<img src="assets\/logo-ruang-vokasi\.svg"/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis memakai logo Ruang Vokasi seperti navbar beranda');
+ok(fs.readdirSync(path.join(root, 'public')).filter((f) => /^(kalkulator|cek-gejala|siap|kamus|tips).*\.html$/.test(f)).every((f) => /<header>[^]*?<img src="assets\/logo-ruang-vokasi\.svg"/.test(r(f).split('</header>')[0] + '</header>')), 'header halaman panduan statis memakai logo Ruang Vokasi seperti navbar beranda');
 /* tombol login dikurangi: satu tombol besar di kartu utama + satu tombol kecil di bilah atas (hanya tampak setelah kartu utama tergulir) */
 { const n = (h.match(/class="btn small primary" data-pb="masuk"/g) || []).length;
   ok(n === 1, 'beranda pribadi (tanpa ?s=): satu tombol Masuk di bilah atas yang selalu tampak (ada ' + n + ')');

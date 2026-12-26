@@ -43,11 +43,13 @@ export function bangun() {
   fs.rmSync(dist, { recursive: true, force: true });
   let n = 0, html = 0;
   for (const rel of walk(root)) {
-    if (!POLA_PUBLIK.some((re) => re.test(rel))) continue;
-    const tujuan = path.join(dist, rel);
+    /* public/x.html terbit sebagai x.html, jadi alamat situs tidak berubah */
+    const terbit = rel.replace(/^public\//, '');
+    if (!POLA_PUBLIK.some((re) => re.test(terbit))) continue;
+    const tujuan = path.join(dist, terbit);
     fs.mkdirSync(path.dirname(tujuan), { recursive: true });
-    if (/^(?:[^/]+\.html|smk-[a-z-]+\/index\.html)$/.test(rel) && !rel.startsWith('google')) {
-      fs.writeFileSync(tujuan, sisipCsp(fs.readFileSync(path.join(root, rel), 'utf8'), rel)); html++;
+    if (/^(?:[^/]+\.html|smk-[a-z-]+\/index\.html)$/.test(terbit) && !terbit.startsWith('google')) {
+      fs.writeFileSync(tujuan, sisipCsp(fs.readFileSync(path.join(root, rel), 'utf8'), terbit)); html++;
     } else fs.copyFileSync(path.join(root, rel), tujuan);
     n++;
   }
