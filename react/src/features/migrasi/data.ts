@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '26 Desember 2026';
-export const VERSI = 97;
+export const VERSI = 102;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -18,6 +18,11 @@ export const CATATAN = [
   'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',
   'Gelombang 0 (baseline dan kontrak) ditandai Selesai: sambungan global, data, dan peran terdata, tes awal lulus. Kode fitur tidak berubah. Belum dicoba di HP.',
+  'Versi 102: Gelombang 2 dimulai. Uji kontrak fungsi server (akun-admin dan foto-drive): tanpa login ditolak, aksi admin hanya untuk admin. Status Berjalan, belum Selesai. Kode fitur tidak berubah.',
+  'Versi 101: tanggal tanpa keterangan tampil di akun siswa dan bisa dikoreksi guru. Belum dicoba dengan Appwrite.',
+  'Versi 100: Beranda siswa, daftar tempat PKL, dan notifikasi dirapikan. Belum dicoba di HP.',
+  'Versi 99: perbaikan hasil periksa PKL (batas isian, hapus tempat berisi siswa ditolak). Belum dicoba di HP.',
+  'Versi 98: pembimbing otomatis dan tab PKL siswa.',
   'Versi 97: tahap penutup, js/pkl.js dipindah ke TypeScript lalu dihapus, sehingga tidak ada JavaScript PKL tulisan tangan. Tipe di lapisan penyambung masih longgar dan gelombang PKL belum ditandai lulus. Belum dicoba di HP.',
   'Versi 96: rencana gelombang ditetapkan sebagai acuan utama migrasi, ditulis di dokumen proyek dan dijaga uji otomatis. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 95: rencana migrasi bertahap (gelombang 0 sampai 6) masuk tab Rencana, dan pemeriksaan keamanan migrasi ditambahkan sebagai alat. Kode fitur tidak berubah. Belum dicoba di HP.',
@@ -109,7 +114,7 @@ export const ATURAN: { judul: string; butir: string[] }[] = [
 export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: string; status?: 'Selesai' | 'Berjalan' | 'Belum'; modul?: string[] }[] = [
   { fokus: 'Baseline dan kontrak', prioritas: 'P0', status: 'Selesai', keluar: 'Sambungan global, data, dan peran terdata; tes awal lulus.' },
   { fokus: 'Fondasi aplikasi', prioritas: 'P0', status: 'Selesai', keluar: 'Lint, tes, dan build lulus. Komponen bersama dan router React-TS ada.' },
-  { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Belum', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
+  { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Berjalan', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
   { fokus: 'Modul yang sebagian React', prioritas: 'P1', modul: ['Akademik', 'Alumni', 'LKPD', 'Observasi'], keluar: 'Fitur dan data sama seperti sebelumnya.' },
   { fokus: 'PKL', prioritas: 'P1', modul: ['PKL'], keluar: 'Peta, absensi, jurnal, nilai, dan rekap lulus per peran.' },
   { fokus: 'Modul belum React', prioritas: 'P1', modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },

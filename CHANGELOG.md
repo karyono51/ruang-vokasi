@@ -1,3 +1,9 @@
+## 26 Des 2026 (v102, gelombang 2): kontrak fungsi server
+- `tools/uji-kontrak-fungsi.mjs` (52 pemeriksaan, Appwrite tiruan): pintu masuk `akun-admin` dan `foto-drive`.
+- Menu React-TS: gelombang 2 menjadi Berjalan; catatan versi 98-101 dilengkapi.
+- Kode fitur dan fungsi server tidak berubah.
+- Belum untuk lulus: uji kontrak dengan Appwrite asli (izin koleksi per peran) dan uji pulihkan cadangan.
+
 ## 26 Des 2026 (v101, gelombang 4): tanpa keterangan bisa dilihat dan dikoreksi
 - Akun siswa (tab Absen) menampilkan tanggal-tanggal tanpa keterangan.
 - Tab Absensi guru/admin: kartu "Tanpa keterangan" per tanggal, koreksi banyak siswa sekaligus (Hadir, Izin, atau Sakit beserta alasan).
