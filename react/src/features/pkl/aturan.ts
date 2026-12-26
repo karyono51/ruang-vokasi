@@ -55,6 +55,19 @@ export function rekap(tugas: TugasRekap | null | undefined, absen: CatatAbsen[],
   };
 }
 
+/** Tanggal "tanpa keterangan": hari kerja sejak mulai PKL sampai kemarin tanpa catatan hadir, izin, atau sakit. */
+export function tanggalAlpa(tugas: TugasRekap | null | undefined, absen: CatatAbsen[], hariIni: string, jadwal: string): string[] {
+  const dari = tugas?.mulai || '';
+  if (!dari) return [];
+  const sudah = new Set(absen.filter(x => ['masuk', 'izin', 'sakit'].includes(x.tipe)).map(x => x.tanggal));
+  const hasil: string[] = [];
+  for (const d = awalHari(dari); ; d.setDate(d.getDate() + 1)) {
+    const t = iso(d);
+    if (t >= hariIni || (tugas?.selesai && t > tugas.selesai)) return hasil;
+    if (masukKerja(t, jadwal) && !sudah.has(t)) hasil.push(t);
+  }
+}
+
 export type NilaiTp = { tp1?: unknown; tp2?: unknown; tp3?: unknown; tp4?: unknown };
 
 /** Rata-rata TP yang terisi, satu desimal; null bila belum ada. */

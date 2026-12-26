@@ -69,12 +69,30 @@ export function pkLoad(): Dok{
  return PklInti.muatData.muat({PK:PK,saya:function(){return S.user&&S.user.id},cloud:function(){return Cloud.on},siap:function(){return Cloud.on&&Cloud.db&&navigator.onLine!==false},
   lokal:pkLoadLocal,kuras:pkFlush,staf:function(){return isStaff()},inc:pkIncBaca,tulisInc:pkIncTulis,hapusInc:function(){try{localStorage.removeItem(PK_INC)}catch{}},db:CFG.DB,penuh:PK_PENUH,koleksi:PKC,semua:PK_KOLEKSI,
   kueri:function(a?: Dok,b?: Dok,c?: Dok){return pkRepoKueri(a,b,c)},daftar:function(c?: Dok,q?: Dok){return pkRepoDaftar(c,q)},urai:pkParse,periksa:pkPeriksa,simpan:pkSaveLocal,
-  selesai:function(){if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}});
+  selesai:function(){if(typeof pkSalinKoreksiLama==='function')pkSalinKoreksiLama();if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}});
 }
-export function pkPut(k?: Dok,o?: Dok): Promise<any>{return PklInti.alur.taruh(pkAlur(),k,o)}
+/* Koreksi absen disalin ringkas ke koleksi pkl supaya siswa ikut melihatnya (pkl_nilai hanya untuk staf). */
+export function pkPut(k?: Dok,o?: Dok): Promise<any>{const p=PklInti.alur.taruh(pkAlur(),k,o);return k==='koreksi'?pkDenganSalinan(p,o):p}
+export function pkDenganSalinan(p?: Dok,o?: Dok): Promise<any>{return Promise.all([p,pkSalinKoreksi([o])]).then(function(r?: Dok){return r[0]&&r[1]})}
+export async function pkSalinKoreksi(K?: Dok): Promise<boolean>{
+ let beres=true;
+ for(const k of K){
+  const lama=PK.D.koreksisiswa.filter(function(x?: Dok){return x.id===k.id})[0],s=Object.assign({},PklInti.lain.salinanKoreksi(k),lama&&lama.r?{r:lama.r}:null);
+  if(!await PklInti.alur.taruh(pkAlur(),'koreksisiswa',s))beres=false;
+ }
+ return beres;
+}
+/* koreksi yang dibuat sebelum ada salinan (atau dari HP lain yang belum diperbarui) disalin sekali setelah muat */
+export function pkSalinKoreksiLama(): Dok{
+ if(!PK.D.koreksisiswa||!S.user||!isStaff()||(typeof isLihat==='function'&&isLihat())||PK.err.length)return;
+ const K=PklInti.lain.koreksiBelumDisalin(pkListAsli('koreksi'),pkListAsli('koreksisiswa'));
+ if(K.length)pkSalinKoreksi(K).catch(function(){});
+}
 export async function pkDelAsli(k?: Dok,id?: Dok): Promise<void>{
  if(typeof isLihat==='function'&&isLihat()){toast('Peran ini hanya dapat melihat data.');return}
- await PklInti.muat.hapus(function(){return PK.D[k]},id,{server:!!Cloud.on,hapusServer:function(){return pkRepoHapus(PKC[k],id) as Promise<boolean>},simpan:pkSaveLocal,pesan:toast});
+ const hapus=function(j?: Dok){return PklInti.muat.hapus(function(){return PK.D[j]},id,{server:!!Cloud.on,hapusServer:function(){return pkRepoHapus(PKC[j],id) as Promise<boolean>},simpan:pkSaveLocal,pesan:toast})};
+ await hapus(k);
+ if(k==='koreksi'&&!PK.D.koreksi.some(function(x?: Dok){return x.id===id}))await hapus('koreksisiswa');
 }
 
 /* ---------- Orang dan tempat ---------- */
@@ -114,6 +132,10 @@ export function pkHariKerja(a?: Dok,b?: Dok,hari?: Dok): Dok{return PklInti.hari
 export function pkRekap(sid?: Dok): Dok{
  const t=pkTugasSiswa(sid),A=pkList('absen').filter(function(x?: Dok){return x.sid===sid&&!x.uji});
  return PklInti.rekap(t,A,pkToday(),pkHariTempat(t&&t.tempatId));
+}
+export function pkAlpa(sid?: Dok): Dok{
+ const t=pkTugasSiswa(sid),A=pkList('absen').filter(function(x?: Dok){return x.sid===sid&&!x.uji});
+ return PklInti.tanggalAlpa(t,A,pkToday(),pkHariTempat(t&&t.tempatId));
 }
 export function pkNilaiAkhir(n?: Dok): Dok{return PklInti.nilaiAkhir(n)}
 export function pkPredikat(v?: Dok): Dok{return PklInti.predikat(v)}

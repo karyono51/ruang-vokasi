@@ -8,6 +8,25 @@ export function terapkanKoreksi(A: Catatan[], K: Catatan[]) {
     { id: k.id, sid: k.sid, nama: k.nama, kelas: k.kelas, sekolah: k.sekolah, tanggal: k.tanggal, tipe: k.tipe, cat: k.cat, olehNama: k.oleh, jam: '', ts: k.ts, lokasi: '?', koreksi: 1, r: k.r }))];
 }
 
+/** Salinan koreksi yang boleh dibaca siswa: tanpa nama dan alasan (koleksi pkl terbaca semua akun login). */
+export function salinanKoreksi(k: Catatan) {
+  return { id: k.id, sid: k.sid, tanggal: k.tanggal, tipe: k.tipe, sekolah: k.sekolah };
+}
+
+/** Koreksi yang salinannya belum ada atau sudah berbeda. */
+export function koreksiBelumDisalin(K: Catatan[], S: Catatan[]) {
+  const ada = new Set(S.map(x => x.id + '|' + x.tipe + '|' + x.tanggal + '|' + x.sid));
+  return K.filter(k => !ada.has(k.id + '|' + k.tipe + '|' + k.tanggal + '|' + k.sid));
+}
+
+/** Kelompokkan tanggal tanpa keterangan per tanggal, terbaru dulu. */
+export function alpaPerTanggal(L: { sid: string; nama: string; tanggal: string[] }[]) {
+  const m = new Map<string, { sid: string; nama: string }[]>();
+  L.forEach(x => x.tanggal.forEach(t => { const a = m.get(t) || []; a.push({ sid: x.sid, nama: x.nama }); m.set(t, a); }));
+  return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([tanggal, siswa]) => ({ tanggal, siswa: siswa.sort((a, b) => a.nama.localeCompare(b.nama, 'id')) }));
+}
+
 /** Jam di akhir teks jam kerja bengkel; bawaan 16:00. */
 export function jamPulang(tp?: { jam?: unknown } | null): string {
   const m = /(\d{1,2})[.:](\d{2})\s*$/.exec(String((tp && tp.jam) || ''));

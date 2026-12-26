@@ -6,6 +6,10 @@ declare let NAVTABS: Dok;
 declare let bkBack: Dok;
 declare let esc: Dok;
 declare let uiInfo: Dok;
+declare let uiConfirm: Dok;
+declare let isLihat: Dok;
+declare let pkById: Dok;
+declare let pkTgl: Dok;
 declare let ldOpenCam: Dok;
 declare let muatMalas: Dok;
 declare let pkAbsenBuka: Dok;
@@ -78,7 +82,7 @@ export var PKKEY: Dok='tbsm-pkl',
 export var PKD: Dok={cache:{},loading:{},failed:{},q:[],run:0,off:false,tm:0};
 /* tab PKL diingat selama sesi peramban, agar muat ulang tidak kembali ke Tempat PKL */
 export function pkTabTersimpan(){try{return sessionStorage.getItem('pkTab')||'beranda'}catch(e){return 'beranda'}}
-export var PK: Dok={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[],info:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
+export var PK: Dok={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[],koreksisiswa:[],info:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
 export var PK_TIPE: Dok={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 export var PK_CEK: Dok=[['pembekalan','Pembekalan PKL selesai'],['pks','Naskah perjanjian kerja sama ditandatangani'],['jaminan','Jaminan kesehatan dan keselamatan kerja tercantum di naskah'],
  ['ortu','Persetujuan orang tua/wali'],['program','Program PKL (TP-ATP) disahkan sekolah dan dunia kerja'],['serah','Penyerahan siswa ke dunia kerja'],['orientasi','Orientasi kerja oleh instruktur'],
@@ -112,6 +116,26 @@ export function pkStaffView(){
 export function pkTabTempat(){return pkReact('tabtempat','pk-tabtempat',pkTabTempatData())}
 export function pkTabTugas(){return pkReact('tabtugas','pk-tabtugas',pkTabTugasData())}
 export function pkTabAbsen(){return pkReact('tababsen','pk-tababsen',pkTabAbsenData())}
+/* Koreksi banyak siswa sekaligus dari daftar "Tanpa keterangan" (misalnya ada kegiatan di sekolah). */
+export function pkAlpaSimpan(b?: Dok): Dok{
+ if(isLihat!()){toast('Peran ini hanya dapat melihat data.');return}
+ const w=b.closest('details'),tgl=b.dataset.v,tipe=w.querySelector('select').value,cat=w.querySelector('input[type=text]').value.trim();
+ const sids=Array.from(w.querySelectorAll('input[type=checkbox]:checked'),function(x?: Dok){return String(x.value)});
+ if(!sids.length){toast('Pilih minimal satu siswa.');return}
+ if(!cat){toast('Isi alasan atau keterangan.');return}
+ const simpan=async function(){
+  b.disabled=true;let gagal=0;
+  for(const sid of sids){
+   const g=pkTugasSiswa(sid);
+   const id='kr_'+tgl.replace(/-/g,'')+sid.slice(0,24),lama=pkById('koreksi',id);
+   const o=Object.assign({id:id,sid:sid,nama:pkNm(g),kelas:pkKl(g),sekolah:g.sekolah||'',tanggal:tgl,tipe:tipe,cat:cat,oleh:S.user.nama},lama&&lama.r?{r:lama.r}:null);
+   if(!await pkPut('koreksi',o))gagal++;
+  }
+  toast(gagal?gagal+' koreksi belum terkirim. Dikirim ulang saat data dimuat lagi.':sids.length+' siswa dikoreksi.');render();
+ };
+ const pesan='Simpan koreksi?\n'+sids.length+' siswa pada '+pkTgl(tgl)+'.';
+ if(typeof uiConfirm==='function')uiConfirm(pesan,{ok:'Simpan'}).then(function(ok?: Dok){if(ok)simpan()});else simpan();
+}
 export function pkUjiBuat(){
  if(actRole()!=='admin')return toast('Hanya admin.');
  var sid=(document.getElementById('pkuji-sid') as Dok||{}).value,tgl=(document.getElementById('pkuji-tgl') as Dok||{}).value,tg=sid&&pkTugasSiswa(sid);
@@ -225,6 +249,7 @@ export function pasangPenutup(){
    if(isi){var pesan='Tempat PKL tidak bisa dihapus\n'+isi+' siswa masih ditempatkan di sini.\nPindahkan atau selesaikan penempatannya di tab Penempatan, lalu hapus lagi.';if(typeof uiInfo==='function')uiInfo(pesan,{ok:'Mengerti'});else toast(pesan);return}
    if(typeof uiConfirm==='function')uiConfirm('Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.').then(function(ok: Dok){if(ok)pkDel(dk,v).then(render)});else pkDel(dk,v).then(render);
   }
+  else if(a==='pkl-alpa')pkAlpaSimpan(b);
   else if(a==='pkl-uji')pkUjiBuat();
   else if(a==='pkl-absen')pkAbsenBuka();
   else if(a==='pkl-tipe')PklInti.layarAbsen.pilihJenis(PK,v,pkAbsenKunci(S.user.id),toast,function(){render()});
@@ -310,7 +335,7 @@ export function pasangPenutup(){
  /* ---------- Tempat PKL, Kehadiran bulanan, dan Penempatan cepat (React-TS, berkas yang sama dengan Peta) ---------- */
  /* Penyisip: isi lama (React sudah tergambar) dipasang kembali segera setelah render() selesai, sebelum layar digambar,
     jadi daftar tidak kosong sekejap dan posisi gulir tidak melompat; data baru menyusul begitu modul siap. */
- /* Pengingat, koreksi, dan foto absen: react/src/features/pkl/app/pengingat.ts. */
+/* Pengingat, koreksi, dan foto absen: react/src/features/pkl/app/pengingat.ts. */
  /* ---------- Penyambung ---------- */
  if(typeof setInterval==='function')setInterval(function(){pkIngatCek()},5*60000);
  if(typeof setTimeout==='function')setTimeout(function(){pkIngatCek()},8000);
@@ -323,6 +348,6 @@ export function pasangPenutup(){
  });
  /* dipasang paling luar setelah semua skrip (arsip absen juga membungkus pkList), agar absen arsip ikut terkoreksi */
  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){
-  var asal=pkList;(globalThis as Dok).pkList=function(k: Dok){var L=asal(k);if(k!=='absen')return L;var K=asal('koreksi');return K.length?pkTerapkanKoreksi(L,K):L};
+  var asal=pkList;(globalThis as Dok).pkList=function(k: Dok){var L=asal(k);if(k!=='absen')return L;var K=asal(isStaff()?'koreksi':'koreksisiswa');return K.length?pkTerapkanKoreksi(L,K):L};
  });
 }

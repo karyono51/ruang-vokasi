@@ -1,5 +1,6 @@
 import TombolAksi from '../../components/ui/TombolAksi';
 import Absen, { type DataAbsen } from './Absen';
+import AlpaKoreksi, { type DataAlpa } from './AlpaKoreksi';
 import Koreksi, { type DataKoreksi } from './Koreksi';
 import { BarisEkspor, KotakSaring, type DataKotakSaring, type Tombol } from './Bingkai';
 
@@ -8,6 +9,7 @@ export type DataTabAbsen = {
   uji: { siswa: { sid: string; nama: string }[]; hari: string } | null;
   tanggal: string;
   koreksi: DataKoreksi;
+  alpa?: DataAlpa;
   tombol: Tombol[];
   saring: DataKotakSaring;
   absen: DataAbsen;
@@ -24,10 +26,11 @@ function UjiCoba({ siswa, hari }: NonNullable<DataTabAbsen['uji']>) {
   </details>;
 }
 
-export default function TabAbsen({ uji, tanggal, koreksi, tombol, saring, absen }: DataTabAbsen) {
+export default function TabAbsen({ uji, tanggal, koreksi, alpa, tombol, saring, absen }: DataTabAbsen) {
   return <div className="stack" style={{ paddingTop: 0 }}>
     {uji && <UjiCoba {...uji} />}
     <Koreksi {...koreksi} />
+    {alpa && <AlpaKoreksi {...alpa} />}
     <div className="card">
       <b>Absensi harian</b>
       <label className="f">Tanggal<input key={tanggal} type="date" data-pkft="" defaultValue={tanggal} /></label>

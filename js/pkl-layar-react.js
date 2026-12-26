@@ -1450,24 +1450,53 @@
       periksa: pkPeriksa,
       simpan: pkSaveLocal,
       selesai: function() {
+        if (typeof pkSalinKoreksiLama === "function") pkSalinKoreksiLama();
         if (typeof pkCatatBimbingan === "function") pkCatatBimbingan();
         if (S.tab === "pkl") render();
       }
     });
   }
   function pkPut(k, o) {
-    return PklInti.alur.taruh(pkAlur(), k, o);
+    const p = PklInti.alur.taruh(pkAlur(), k, o);
+    return k === "koreksi" ? pkDenganSalinan(p, o) : p;
+  }
+  function pkDenganSalinan(p, o) {
+    return Promise.all([p, pkSalinKoreksi([o])]).then(function(r) {
+      return r[0] && r[1];
+    });
+  }
+  async function pkSalinKoreksi(K) {
+    let beres = true;
+    for (const k of K) {
+      const lama = PK.D.koreksisiswa.filter(function(x) {
+        return x.id === k.id;
+      })[0], s = Object.assign({}, PklInti.lain.salinanKoreksi(k), lama && lama.r ? { r: lama.r } : null);
+      if (!await PklInti.alur.taruh(pkAlur(), "koreksisiswa", s)) beres = false;
+    }
+    return beres;
+  }
+  function pkSalinKoreksiLama() {
+    if (!PK.D.koreksisiswa || !S.user || !isStaff() || typeof isLihat === "function" && isLihat() || PK.err.length) return;
+    const K = PklInti.lain.koreksiBelumDisalin(pkListAsli("koreksi"), pkListAsli("koreksisiswa"));
+    if (K.length) pkSalinKoreksi(K).catch(function() {
+    });
   }
   async function pkDelAsli(k, id) {
     if (typeof isLihat === "function" && isLihat()) {
       toast("Peran ini hanya dapat melihat data.");
       return;
     }
-    await PklInti.muat.hapus(function() {
-      return PK.D[k];
-    }, id, { server: !!Cloud.on, hapusServer: function() {
-      return pkRepoHapus(PKC[k], id);
-    }, simpan: pkSaveLocal, pesan: toast });
+    const hapus = function(j) {
+      return PklInti.muat.hapus(function() {
+        return PK.D[j];
+      }, id, { server: !!Cloud.on, hapusServer: function() {
+        return pkRepoHapus(PKC[j], id);
+      }, simpan: pkSaveLocal, pesan: toast });
+    };
+    await hapus(k);
+    if (k === "koreksi" && !PK.D.koreksi.some(function(x) {
+      return x.id === id;
+    })) await hapus("koreksisiswa");
   }
   function pkSiswaAll() {
     return S.users.filter(function(u) {
@@ -1559,6 +1588,12 @@
     });
     return PklInti.rekap(t, A, pkToday(), pkHariTempat(t && t.tempatId));
   }
+  function pkAlpa(sid) {
+    const t = pkTugasSiswa(sid), A = pkList("absen").filter(function(x) {
+      return x.sid === sid && !x.uji;
+    });
+    return PklInti.tanggalAlpa(t, A, pkToday(), pkHariTempat(t && t.tempatId));
+  }
   function pkNilaiAkhir(n) {
     return PklInti.nilaiAkhir(n);
   }
@@ -1648,6 +1683,7 @@
     pkAktifTugas,
     pkAkunUmum,
     pkAlatFoto,
+    pkAlpa,
     pkAlur,
     pkBandingNis,
     pkBimbing,
@@ -1655,6 +1691,7 @@
     pkByIdAsli,
     pkContohTersembunyi,
     pkDelAsli,
+    pkDenganSalinan,
     pkFlat,
     pkFlush,
     pkFmtMnt,
@@ -1696,6 +1733,8 @@
     pkRekap,
     pkRemote,
     pkRosterSiswa,
+    pkSalinKoreksi,
+    pkSalinKoreksiLama,
     pkSaveLocal,
     pkSelectHtml,
     pkSelisihMnt,
@@ -1710,7 +1749,7 @@
     pkUrutNama,
     pkUser
   }, Symbol.toStringTag, { value: "Module" }));
-  const PKC = { tempat: "pkl", tugas: "pkl_tugas", absen: "pkl_catat", jurnal: "pkl_catat", kunjungan: "pkl_nilai", nilai: "pkl_nilai", cek: "pkl_nilai", koreksi: "pkl_nilai", setelan: "pkl", info: "pkl" };
+  const PKC = { tempat: "pkl", tugas: "pkl_tugas", absen: "pkl_catat", jurnal: "pkl_catat", kunjungan: "pkl_nilai", nilai: "pkl_nilai", cek: "pkl_nilai", koreksi: "pkl_nilai", koreksisiswa: "pkl", setelan: "pkl", info: "pkl" };
   const PK_KOLEKSI = ["pkl", "pkl_tugas", "pkl_catat", "pkl_nilai"];
   function pkRepoEnv() {
     return {
@@ -2336,6 +2375,8 @@
         return a ? { label: PK_TIPE[k], jam: a.jam || "" } : null;
       }).filter(Boolean) };
       const r = pkRekap(me.id);
+      const al = pkAlpa(me.id);
+      if (al.length) d.alpa = al;
       d.rekap = { hadir: r.hadir, izin: r.izin, sakit: r.sakit, alpa: r.alpa, mulai, selesai, luarPeriode: mine.filter(luar).length };
     }
     const Kk = pkAbsenKunci(me.id), buka = pkAbsenTerbuka(Kk);
@@ -2565,10 +2606,24 @@
       uji: pkUjiData(),
       tanggal: d,
       koreksi: pkKoreksiData(d),
+      alpa: pkAlpaData(),
       tombol: pkTombolEkspor("absen"),
       saring: pkKotakSaring("absen", Z, A0.length),
       absen: pkAbsenData()
     };
+  }
+  function pkAlpaData() {
+    const G = pkListSaya$1("tugas").filter(function(g) {
+      return g.status !== "dibatalkan" && !pkContohTersembunyi(g);
+    });
+    const L = G.filter(function(g, i) {
+      return G.findIndex(function(y) {
+        return y.sid === g.sid;
+      }) === i;
+    }).map(function(g) {
+      return { sid: g.sid, nama: pkNm(g), tanggal: pkAlpa(g.sid) };
+    });
+    return { boleh: !isLihat(), hari: PklInti.lain.alpaPerTanggal(L) };
   }
   function pkTandaAbsen(a) {
     const t = PklInti.tanda.peringatan(a);
@@ -2778,6 +2833,7 @@
     pkAksi,
     pkAlatSaring,
     pkAlatTab,
+    pkAlpaData,
     pkBerandaTambahan,
     pkBolehTempatkan: pkBolehTempatkan$1,
     pkBulananData,

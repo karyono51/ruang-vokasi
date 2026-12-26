@@ -8,7 +8,7 @@ import { pkbSiswaView } from './beranda';
 import { pkxTombol } from './excelTempat';
 import { pkIngatHtml, pkKoreksiData } from './pengingat';
 import { pkTglRingkas, pkPeriodeTeks, pkSedangJalan } from './cetakPkl';
-import { pkParse, pkOk, pkToday, pkFotoSrc, pkPut, pkSiswaAll, pkContohTersembunyi, pkNisSiswa, pkBandingNis, pkRosterSiswa, pkGuruAll, pkUser, pkTugasSiswa, pkNm, pkKl, pkTempatNama, pkPksStatus, pkKunjunganAkhir, pkHariSejak, PK_HARI, pkHariTempat, pkMasukKerja, pkRekap, pkNilaiAkhir, pkPredikat, pkUrutNama, pkAktifTugas, pkTerisi, pkTerisiJalan } from './dataOrang';
+import { pkParse, pkOk, pkToday, pkFotoSrc, pkPut, pkSiswaAll, pkContohTersembunyi, pkNisSiswa, pkBandingNis, pkRosterSiswa, pkGuruAll, pkUser, pkTugasSiswa, pkNm, pkKl, pkTempatNama, pkPksStatus, pkKunjunganAkhir, pkHariSejak, PK_HARI, pkHariTempat, pkMasukKerja, pkRekap, pkAlpa, pkNilaiAkhir, pkPredikat, pkUrutNama, pkAktifTugas, pkTerisi, pkTerisiJalan } from './dataOrang';
 import { pkRepoDaftar } from './repo';
 declare const esc: Dok;
 declare const PK_SATUAN: Dok;
@@ -53,7 +53,7 @@ export function pkSiswaData(): Dok{
  if(tg){
   d.hariIni={tanggal:t,chips:Object.keys(PK_TIPE).map(function(k){const a=hr.filter(function(x){return x.tipe===k})[0];return a?{label:PK_TIPE[k],jam:a.jam||''}:null}).filter(Boolean)};
   const r=pkRekap(me.id);
-  d.rekap={hadir:r.hadir,izin:r.izin,sakit:r.sakit,alpa:r.alpa,mulai:mulai,selesai:selesai,luarPeriode:mine.filter(luar).length};
+  const al=pkAlpa(me.id);if(al.length)d.alpa=al;d.rekap={hadir:r.hadir,izin:r.izin,sakit:r.sakit,alpa:r.alpa,mulai:mulai,selesai:selesai,luarPeriode:mine.filter(luar).length};
  }
  const Kk=pkAbsenKunci(me.id),buka=pkAbsenTerbuka(Kk);d.absen={boleh:!Kk.mulai&&buka.length>0,alasan:Kk.mulai||(buka.length?'':'Absen hari ini sudah lengkap.')};
  const bj0=tg?pkBolehJurnal(me.id,undefined):'Anda belum ditempatkan di tempat PKL.';d.jurnalBuka={boleh:!bj0,alasan:Kk.mulai?'':bj0};
@@ -177,10 +177,16 @@ export function pkTabAbsenData(): Dok{
  const d=PK.ft||pkToday(),A0=PklInti.absenTab.padaTanggal(pkListSaya('absen'),d,function(x){return akunTampilNama(x.nama)}),Z=pkSaring('absen',A0),A=Z.list,G=pkListSaya('tugas').filter(function(x?: Dok){return x.status==='aktif'&&!pkContohTersembunyi(x)}),
   blm=PklInti.absenTab.belum(G,A,d,function(g){return pkMasukKerja(d,pkHariTempat(g.tempatId))});
  PK._absen={A:A,blm:blm,total:A0.length,aktif:Z.aktif};
- return {uji:pkUjiData(),tanggal:d,koreksi:pkKoreksiData(d),
+ return {uji:pkUjiData(),tanggal:d,koreksi:pkKoreksiData(d),alpa:pkAlpaData(),
    tombol:pkTombolEkspor('absen'),
    saring:pkKotakSaring('absen',Z,A0.length),
    absen:pkAbsenData()};
+}
+/* Semua tanggal tanpa keterangan siswa yang boleh dilihat akun ini, untuk dikoreksi sekaligus. */
+export function pkAlpaData(): Dok{
+ const G=pkListSaya('tugas').filter(function(g?: Dok){return g.status!=='dibatalkan'&&!pkContohTersembunyi(g)});
+ const L=G.filter(function(g?: Dok,i?: Dok){return G.findIndex(function(y?: Dok){return y.sid===g.sid})===i}).map(function(g?: Dok){return {sid:g.sid,nama:pkNm(g),tanggal:pkAlpa(g.sid)}});
+ return {boleh:!isLihat!(),hari:PklInti.lain.alpaPerTanggal(L)};
 }
 /* tanda untuk guru: data uji, atau tanggal absen berbeda dengan tanggal diterima server (WIB) */
 /* Jenis peringatan dan kalimatnya ditentukan di react/src/features/pkl/tandaAbsen.ts. */

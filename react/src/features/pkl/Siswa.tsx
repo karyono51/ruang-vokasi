@@ -27,7 +27,7 @@ export type DataSiswa = {
   absen: { boleh: boolean; alasan: string }; jurnalBuka: { boleh: boolean; alasan: string };
   bagian?: BagianSiswa;
   lanjutan?: Lanjutan | null;
-  rekap: RekapSiswa | null; riwayat: BarisAbsenSiswa[]; jurnal: BarisJurnalSiswa[];
+  rekap: RekapSiswa | null; alpa?: string[]; riwayat: BarisAbsenSiswa[]; jurnal: BarisJurnalSiswa[];
 };
 
 export type Lanjutan = {
@@ -84,6 +84,7 @@ function Thumb({ id, foto, ada, alt }: { id: string; foto: string; ada: boolean;
 }
 
 // Riwayat dan jurnal bisa panjang dan memuat foto; memo dengan pembanding isi (lihat bandingkan.ts) menghindari gambar ulang butir yang datanya sama.
+const hari = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 const tgl = (s: string) => { const d = new Date(s + 'T00:00:00'); return !s || isNaN(d.getTime()) ? s : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
 
 const Absen = memo(function Absen({ a }: { a: BarisAbsenSiswa }) {
@@ -127,7 +128,7 @@ export default function Siswa(d: DataSiswa) {
   if (d.bagian === 'beranda' && d.lanjutan && t) return <BerandaSiswaLengkap {...d} lanjutan={d.lanjutan} />;
   const di = (...b: BagianSiswa[]) => !d.bagian || b.includes(d.bagian);
   return (
-    <>
+    <div className="stack" style={{ paddingTop: 0 }}>
       {di('beranda') && <Kartu judul="Penempatan saya">
         {t ? <>
           <div className="note">
@@ -157,6 +158,11 @@ export default function Siswa(d: DataSiswa) {
           <div className="card"><span className="label">Izin · Sakit</span><b className="mono">{r.izin} · {r.sakit}</b></div>
           <div className="card"><span className="label">Tanpa ket.</span><b className="mono">{r.alpa}</b></div>
         </div>
+        {!!d.alpa?.length && <details className="card" open={d.alpa.length <= 14}>
+          <summary><b>Hari tanpa keterangan ({d.alpa.length})</b></summary>
+          <div className="chips">{[...d.alpa].reverse().map(t => <Pill key={t} nada="warn">{hari(t)}</Pill>)}</div>
+          <div className="note">Bila Anda hadir, izin, atau ada kegiatan sekolah pada hari itu, hubungi guru pembimbing untuk dikoreksi.</div>
+        </details>}
         {r.mulai && <p className="note">Dihitung sejak {tgl(r.mulai)}{r.selesai && ` sampai ${tgl(r.selesai)}`}.</p>}
         {r.luarPeriode > 0 && <p className="note"><Pill nada="warn">{r.luarPeriode} absen tidak dihitung</Pill> Tanggalnya
           di luar periode PKL{r.mulai && ` (mulai ${tgl(r.mulai)})`}. Bila tanggal mulai keliru, minta guru pembimbing mengubahnya di Penempatan.</p>}
@@ -171,6 +177,6 @@ export default function Siswa(d: DataSiswa) {
         {d.bagian && d.jurnalBuka.alasan && <KeadaanKosong>{d.jurnalBuka.alasan}</KeadaanKosong>}
         {d.jurnal.length ? d.jurnal.map(j => <Jurnal key={j.id} j={j} />) : <KeadaanKosong>Belum ada jurnal.</KeadaanKosong>}
       </Kartu>}
-    </>
+    </div>
   );
 }

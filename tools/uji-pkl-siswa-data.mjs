@@ -20,7 +20,7 @@ for (let n = 0; n < N; n++) {
     const c = { Date: { now: () => 1e9 }, S: { user: { id: 'me' } }, pkToday: () => '2026-12-01', pkList: salin, pkListSaya: salin, pkContohTersembunyi: (x) => x.id === 'u', pkHanyaBimbingan: () => bim,
       pkSiswaAll: () => [{ id: 'me' }, { id: 'y' }], pkPeserta: () => true, pkTugasSiswa: () => tg, pkKunjunganAkhir: (id) => (id === 't' ? { tanggal: '40' } : null), pkHariSejak: (t) => +t,
       pkSedangJalan: (g) => g.status === 'aktif', pkMasukKerja: (t, h) => h === 't', pkHariTempat: (id) => id, pkById: () => tp, pkUser: () => null, svg: () => '', ICO: {}, pkSet: () => ({}),
-      PK_HARI: [['12345', 'a'], ['123456', 'b']], PK_TIPE: { masuk: 'Masuk', izin: 'Izin' }, pkPeriodeTeks: () => 'p', pkRekap: () => ({ hadir: 1, izin: 2, sakit: 3, alpa: 4 }),
+      PK_HARI: [['12345', 'a'], ['123456', 'b']], PK_TIPE: { masuk: 'Masuk', izin: 'Izin' }, pkPeriodeTeks: () => 'p', pkRekap: () => ({ hadir: 1, izin: 2, sakit: 3, alpa: 4 }), pkAlpa: () => [],
       pkAbsenKunci: () => ({ mulai: kunci }), pkAbsenTerbuka: () => buka, pkBolehJurnal: () => tolak, pkFotoSrc: (o) => o.foto };
     vm.createContext(c); vm.runInContext(baca('../js/pkl-inti.js') + '\n' + kode, c);
     return JSON.stringify([c.pkRingkasData(), c.pkSiswaData()]);

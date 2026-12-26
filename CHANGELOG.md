@@ -1,3 +1,8 @@
+## 26 Des 2026 (v101, gelombang 4): tanpa keterangan bisa dilihat dan dikoreksi
+- Akun siswa (tab Absen) menampilkan tanggal-tanggal tanpa keterangan.
+- Tab Absensi guru/admin: kartu "Tanpa keterangan" per tanggal, koreksi banyak siswa sekaligus (Hadir, Izin, atau Sakit beserta alasan).
+- Perbaikan: koreksi absen dulu tidak terlihat di akun siswa. Kini disalin ringkas (tanpa nama dan alasan) ke koleksi `pkl`; koreksi lama tersalin saat guru/admin membuka PKL. Belum dicoba dengan Appwrite.
+
 ## 26 Des 2026 (v100, gelombang 4): Beranda siswa, daftar tempat, notifikasi
 - Menghapus tempat yang masih berisi siswa menampilkan dialog, bukan notifikasi bulat. Notifikasi panjang kini kotak bersudut tumpul dan tampil lebih lama.
 - Daftar tempat di akun siswa hanya nama, bidang, kota, jumlah siswa, dan kuota. Jumlahnya dibaca dari `pkl_tugas` saat tab dibuka (dulu salah: siswa hanya memuat penempatannya sendiri).

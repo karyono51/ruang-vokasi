@@ -38,7 +38,7 @@ S.observasi=['guru','siswa','ukk'].map((t,i)=>o({id:'o'+i,ts,tipe:t,guruId:'g1',
 AKD.D={tahun:[o({id:'t1',aktif:true,semester:'Ganjil'})],kelas:[o({id:'k1',tingkat:'X',anggota:['s1'],waliId:'g1',sekolah:'MEDINA'})],mapel:[o({id:'m1',kelompok:'umum',jp:2,kata:[X],cp:[],tingkat:['X'],sekolah:'MEDINA'})],tugas:[o({id:'tg1',guruId:'g1',mapelId:'m1',kelasId:'k1',jp:2,sekolah:'MEDINA',aktif:true})],guru:[o({id:'g1',sekolah:'MEDINA'})]};AKD.loaded=true;AKD.seeded=true;akLoad=async()=>{};
 ALM.rows=[o({id:'a1',tahun:'2025',sekolah:'MEDINA',ts,tracer:null})];ALM.loaded=true;
 const p=e=>o(Object.assign({sid:'s2',sekolah:'MEDINA',tanggal:td,ts,jam:'08:00',tid:'tp1',tempatId:'tp1',guruId:'u1',kelas:'XII',foto:'',acc:5,lat:-6.9,lng:107.6,jarak:10},e));
-PK.D={tempat:[p({id:'tp1',radius:100,kuota:3})],tugas:[p({id:'tu1',mulai:'2026-12-01',selesai:'2027-03-01'})],absen:[p({id:'ab1',tipe:'masuk',status:'hadir'})],jurnal:[p({id:'j1'})],kunjungan:[p({id:'kj1'})],nilai:[p({id:'n1',aspek:{},skor:{}})],cek:[],setelan:[],koreksi:[],info:[p({id:'i1'})],absenkelas:[],selfiekelas:[]};PK.loaded=true;pkLoad=async()=>{};
+PK.D={tempat:[p({id:'tp1',radius:100,kuota:3})],tugas:[p({id:'tu1',mulai:'2026-12-01',selesai:'2027-03-01'})],absen:[p({id:'ab1',tipe:'masuk',status:'hadir'})],jurnal:[p({id:'j1'})],kunjungan:[p({id:'kj1'})],nilai:[p({id:'n1',aspek:{},skor:{}})],cek:[],setelan:[],koreksi:[],koreksisiswa:[],info:[p({id:'i1'})],absenkelas:[],selfiekelas:[]};PK.loaded=true;pkLoad=async()=>{};
 S.tab='beranda';V.mode='list';render()}"""
 CEK="""()=>{const d=document.documentElement,m=document.querySelector('#app main');
 return {gulir:d.scrollWidth-d.clientWidth,suntik:!!window.__x||!!document.querySelector('img[src=x]'),isi:m?m.innerText.trim().length:0}}"""

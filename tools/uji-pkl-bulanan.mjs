@@ -18,7 +18,7 @@ for (let n = 0; n < N; n++) {
     const c = { PK: { ft, flt }, S: { user: { id: 'g' } }, pkToday: () => '2026-12-01', pkTempatSaya: () => sy, pkList: (k) => D[k].slice(), pkListSaya: (k) => D[k].slice(), akunTampilNama: (x) => x !== '',
       pkNm: (g) => g.nama, pkKl: (g) => g.kelas, pkTempatNama: (id) => 'T' + id, pkHariTempat: (id) => (id === 't' ? '12345|2026-12-02,x' : '123456'), pkTempatBerkoordinat: (t) => !!t.koord, isLihat: () => lihat,
       pkSaring: (t, A) => ({ list: A.slice(0, 5), aktif: 1 }), pkContohTersembunyi: (x) => x.id === '2', pkMasukKerja: (d, h) => h !== '123456' || d === '2026-12-01',
-      pkUjiData: () => null, pkKoreksiData: () => null, pkTombolEkspor: () => [], pkKotakSaring: () => null, pkAbsenData: () => null };
+      pkUjiData: () => null, pkKoreksiData: () => null, pkAlpaData: () => undefined, pkTombolEkspor: () => [], pkKotakSaring: () => null, pkAbsenData: () => null };
     vm.createContext(c); vm.runInContext(baca('../js/pkl-inti.js') + '\n' + kode, c);
     return JSON.stringify([c.pkKoordData(L), c.pkBulananData(), c.pkTabAbsenData(), c.PK._absen]);
   };

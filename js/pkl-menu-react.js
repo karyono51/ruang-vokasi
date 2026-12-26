@@ -9,7 +9,7 @@
       return "beranda";
     }
   }
-  var PK = { D: { tempat: [], tugas: [], absen: [], jurnal: [], kunjungan: [], nilai: [], cek: [], setelan: [], koreksi: [], info: [] }, loaded: false, loading: false, err: [], tab: pkTabTersimpan(), mode: "list", f: null, fk: "", gps: null, gpsMsg: "", ft: "", flt: {}, vis: {}, tOpen: false };
+  var PK = { D: { tempat: [], tugas: [], absen: [], jurnal: [], kunjungan: [], nilai: [], cek: [], setelan: [], koreksi: [], koreksisiswa: [], info: [] }, loaded: false, loading: false, err: [], tab: pkTabTersimpan(), mode: "list", f: null, fk: "", gps: null, gpsMsg: "", ft: "", flt: {}, vis: {}, tOpen: false };
   var PK_TIPE = { masuk: "Masuk", pulang: "Pulang", izin: "Izin", sakit: "Sakit" };
   var PK_CEK = [
     ["pembekalan", "Pembekalan PKL selesai"],
@@ -100,6 +100,41 @@
   }
   function pkTabAbsen() {
     return pkReact("tababsen", "pk-tababsen", pkTabAbsenData());
+  }
+  function pkAlpaSimpan(b) {
+    if (isLihat()) {
+      toast("Peran ini hanya dapat melihat data.");
+      return;
+    }
+    const w = b.closest("details"), tgl = b.dataset.v, tipe = w.querySelector("select").value, cat = w.querySelector("input[type=text]").value.trim();
+    const sids = Array.from(w.querySelectorAll("input[type=checkbox]:checked"), function(x) {
+      return String(x.value);
+    });
+    if (!sids.length) {
+      toast("Pilih minimal satu siswa.");
+      return;
+    }
+    if (!cat) {
+      toast("Isi alasan atau keterangan.");
+      return;
+    }
+    const simpan = async function() {
+      b.disabled = true;
+      let gagal = 0;
+      for (const sid of sids) {
+        const g = pkTugasSiswa(sid);
+        const id = "kr_" + tgl.replace(/-/g, "") + sid.slice(0, 24), lama = pkById("koreksi", id);
+        const o = Object.assign({ id, sid, nama: pkNm(g), kelas: pkKl(g), sekolah: g.sekolah || "", tanggal: tgl, tipe, cat, oleh: S.user.nama }, lama && lama.r ? { r: lama.r } : null);
+        if (!await pkPut("koreksi", o)) gagal++;
+      }
+      toast(gagal ? gagal + " koreksi belum terkirim. Dikirim ulang saat data dimuat lagi." : sids.length + " siswa dikoreksi.");
+      render();
+    };
+    const pesan = "Simpan koreksi?\n" + sids.length + " siswa pada " + pkTgl(tgl) + ".";
+    if (typeof uiConfirm === "function") uiConfirm(pesan, { ok: "Simpan" }).then(function(ok) {
+      if (ok) simpan();
+    });
+    else simpan();
   }
   function pkUjiBuat() {
     if (actRole() !== "admin") return toast("Hanya admin.");
@@ -278,7 +313,8 @@
           if (ok) pkDel(dk, v).then(render);
         });
         else pkDel(dk, v).then(render);
-      } else if (a === "pkl-uji") pkUjiBuat();
+      } else if (a === "pkl-alpa") pkAlpaSimpan(b);
+      else if (a === "pkl-uji") pkUjiBuat();
       else if (a === "pkl-absen") pkAbsenBuka();
       else if (a === "pkl-tipe") PklInti.layarAbsen.pilihJenis(PK, v, pkAbsenKunci(S.user.id), toast, function() {
         render();
@@ -473,7 +509,7 @@
       globalThis.pkList = function(k) {
         var L = asal(k);
         if (k !== "absen") return L;
-        var K = asal("koreksi");
+        var K = asal(isStaff() ? "koreksi" : "koreksisiswa");
         return K.length ? pkTerapkanKoreksi(L, K) : L;
       };
     });
@@ -497,6 +533,7 @@
     PK_TIPE,
     pasangPenutup,
     pkAdaBimbingan,
+    pkAlpaSimpan,
     pkBimbingKunci,
     pkCatatBimbingan,
     pkCekBimbingan,
