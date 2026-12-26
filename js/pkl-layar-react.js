@@ -2346,6 +2346,65 @@
     d.jurnal = PklInti.siswaData.jurnalSaya(jr, pkFotoSrc, Date.now());
     return d;
   }
+  function pkBerandaTambahan() {
+    const me = S.user, tg = pkTugasSiswa(me.id);
+    if (!tg) return null;
+    const tp = pkById("tempat", tg.tempatId), t = pkToday(), jr = pkList("jurnal").filter(function(x) {
+      return x.sid === me.id;
+    }), tipe = pkList("absen").filter(function(x) {
+      return x.sid === me.id && x.tanggal === t && !x.uji;
+    }).map(function(x) {
+      return x.tipe;
+    });
+    const titik = tp && tp.lat !== "" && tp.lat != null && tp.lng !== "" && tp.lng != null ? tp.lat + "," + tp.lng : tp ? [tp.nama, tp.alamat, tp.kota].filter(Boolean).join(" ") : "";
+    return {
+      kemajuan: PklInti.siswaData.kemajuan(tg.mulai || "", tg.selesai || "", t),
+      jurnalHariIni: jr.some(function(x) {
+        return x.tanggal === t;
+      }),
+      jumlahJurnal: jr.length,
+      masuk: tipe.indexOf("masuk") >= 0,
+      pulang: tipe.indexOf("pulang") >= 0,
+      libur: !pkMasukKerja(t, pkHariTempat(tg.tempatId)),
+      peta: titik ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(titik) : "",
+      telp: String(tp && tp.instrTelp || "").replace(/[^\d+]/g, "")
+    };
+  }
+  const PKISI = { u: "", t: 0, st: 0, n: null };
+  function pkIsiTempat() {
+    const hitung = function(L) {
+      const n = {};
+      L.forEach(function(x) {
+        if (x.status === "aktif") n[x.tempatId] = (n[x.tempatId] || 0) + 1;
+      });
+      return n;
+    };
+    if (!Cloud.on) return { st: 2, n: hitung(pkList("tugas")) };
+    if (PKISI.u !== S.user.id) {
+      PKISI.u = S.user.id;
+      PKISI.st = 0;
+      PKISI.n = null;
+    }
+    if (PKISI.st !== 1 && (!PKISI.st || Date.now() - PKISI.t > 3e5)) {
+      PKISI.st = 1;
+      const u = S.user.id;
+      Promise.resolve(pkRepoDaftar("pkl_tugas", [])).then(function(d) {
+        if (PKISI.u !== u) return;
+        PKISI.n = hitung(d.map(pkParse).filter(pkOk));
+        PKISI.st = 2;
+      }, function() {
+        PKISI.st = 3;
+      }).then(function() {
+        PKISI.t = Date.now();
+        if (S.tab === "pkl" && PK.tab === "tempat" && PK.mode === "list") render();
+      });
+    }
+    return { st: PKISI.st, n: PKISI.n };
+  }
+  function pkTempatSiswa(t, isi) {
+    const k = PklInti.siswaData.kuotaTempat(t.kuota, isi);
+    return '<div class="dv"><div class="note"><b>' + esc(t.nama) + "</b><br>" + esc([t.bidang, t.kota].filter(Boolean).join(" · ")) + "<br>" + pkPill(k.nada, k.teks) + "</div></div>";
+  }
   function pkSiswaView() {
     const tg = pkTugasSiswa(S.user.id), sd = pkSet().daftar, adaDaftar = sd === "selalu" || sd === "belum" && !tg;
     const tabs = [["beranda", "Beranda", "saya"], ["absen", "Absen", "absen"], ["jurnal", "Jurnal", "jurnal"]].concat(adaDaftar ? [["tempat", "Tempat PKL", "tempat"]] : []);
@@ -2355,13 +2414,22 @@
     let h = pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "menu", "pk-tab-siswa", { tab, daftar: tabs.map(function(x) {
       return { k: x[0], l: x[1], ikon: pkIkon(x[2], 16) };
     }) });
+    if (tab !== "tempat") h += pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "siswa", "pk-siswa", Object.assign(pkSiswaData(), { bagian: tab }, tab === "beranda" ? { lanjutan: pkBerandaTambahan() } : {}));
     if (tab === "beranda") h += (typeof pkbSiswaView === "function" ? pkbSiswaView() : "") + pkIngatHtml();
-    if (tab !== "tempat") h += pkReactMod("js/pkl-siswa-react.js", "PklSiswa", "siswa", "pk-siswa", Object.assign(pkSiswaData(), { bagian: tab }));
     if (tab === "jurnal" && typeof pkMingguKartu === "function") h += pkMingguKartu();
     if (tab === "tempat") {
-      const T0 = pkList("tempat").sort(pkUrutNama), Z = pkSaring$1("daftar", T0), T = Z.list;
-      h += '<div class="card"><b>Daftar tempat PKL (' + T.length + (Z.aktif ? " dari " + T0.length : "") + ")</b>" + Z.bar + (T.length ? T.map(function(x) {
-        return pkTempatCard(x, false);
+      const T0 = pkList("tempat").sort(pkUrutNama), Z = pkSaring$1("daftar", T0), I = pkIsiTempat();
+      const isi = function(x) {
+        return I.n ? I.n[x.id] || 0 : null;
+      };
+      const penuh = function(x) {
+        return PklInti.siswaData.kuotaTempat(x.kuota, isi(x)).sisa === 0 ? 1 : 0;
+      };
+      const T = Z.list.slice().sort(function(a, b) {
+        return penuh(a) - penuh(b);
+      });
+      h += '<div class="card"><b>Daftar tempat PKL (' + T.length + (Z.aktif ? " dari " + T0.length : "") + ")</b>" + (I.st === 1 && !I.n ? '<div class="note">Memuat jumlah siswa…</div>' : I.st === 3 && !I.n ? '<div class="note">Jumlah siswa belum bisa dimuat. Periksa internet, lalu buka lagi nanti.</div>' : "") + Z.bar + (T.length ? T.map(function(x) {
+        return pkTempatSiswa(x, isi(x));
       }).join("") : '<div class="note">' + (T0.length ? "Tidak ada tempat PKL yang cocok dengan saringan." : "Belum ada tempat PKL.") + "</div>") + "</div>";
     }
     return h;
@@ -2705,10 +2773,12 @@
   }
   const layarData = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
     __proto__: null,
+    PKISI,
     pkAbsenData,
     pkAksi,
     pkAlatSaring,
     pkAlatTab,
+    pkBerandaTambahan,
     pkBolehTempatkan: pkBolehTempatkan$1,
     pkBulananData,
     pkCekData,
@@ -2716,6 +2786,7 @@
     pkCepatData,
     pkCepatSimpan,
     pkHanyaBimbingan: pkHanyaBimbingan$1,
+    pkIsiTempat,
     pkJudulData,
     pkJurnalData,
     pkKoordData,
@@ -2745,6 +2816,7 @@
     pkTempatCard,
     pkTempatData,
     pkTempatSaya: pkTempatSaya$1,
+    pkTempatSiswa,
     pkThumb,
     pkTombolEkspor,
     pkTugasData,

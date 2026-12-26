@@ -43,9 +43,8 @@ export function Menu({ tab, daftar }: DataMenu) {
     <button key={x.k} type="button" role="tab" data-act="pkl-tab" data-v={x.k} aria-selected={x.k === tab} tabIndex={x.k === aktif ? 0 : -1}><Ikon svg={x.ikon} /><span>{x.l}</span></button>)}</div>;
 }
 
-export function Ingat({ perlu, izin }: DataIngat) {
-  return <Kartu judul={perlu ? 'Jurnal hari ini belum diisi' : 'Pengingat jurnal'}><KelompokTombol>
-    {perlu && <TombolAksi kecil nada="utama" data-act="pkl-new" data-k="jurnal">Isi jurnal sekarang</TombolAksi>}
+export function Ingat({ izin }: DataIngat) {
+  return <Kartu judul="Pengingat jurnal"><KelompokTombol>
     {izin && <TombolAksi kecil data-act="pkl-ingat-izin">Aktifkan notifikasi</TombolAksi>}
     <TombolAksi kecil data-act="pkl-ingat-kal">Pasang pengingat di kalender HP</TombolAksi>
   </KelompokTombol></Kartu>;

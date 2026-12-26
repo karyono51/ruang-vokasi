@@ -269,7 +269,9 @@
           return x.tempatId === v && x.status === "aktif";
         }).length : 0;
         if (isi) {
-          toast("Tidak bisa dihapus: " + isi + " siswa masih ditempatkan di sini. Pindahkan atau selesaikan penempatannya dulu.");
+          var pesan = "Tempat PKL tidak bisa dihapus\n" + isi + " siswa masih ditempatkan di sini.\nPindahkan atau selesaikan penempatannya di tab Penempatan, lalu hapus lagi.";
+          if (typeof uiInfo === "function") uiInfo(pesan, { ok: "Mengerti" });
+          else toast(pesan);
           return;
         }
         if (typeof uiConfirm === "function") uiConfirm("Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.").then(function(ok) {

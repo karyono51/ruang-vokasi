@@ -36,6 +36,26 @@ export function riwayat(absen: Data[], tipe: Record<string, string>, foto: (o: D
   }));
 }
 
+/** Minggu PKL berjalan, jumlah minggu, persen masa PKL, dan sisa hari. null bila periode belum lengkap. */
+export function kemajuan(mulai: string, selesai: string, hariIni: string) {
+  if (!mulai || !selesai || selesai < mulai) return null;
+  const hari = (t: string) => Math.round(Date.parse(t + 'T00:00:00Z') / 86400000);
+  const senin = (t: string) => hari(t) - ((new Date(t + 'T00:00:00Z').getUTCDay() + 6) % 7);
+  const total = (senin(selesai) - senin(mulai)) / 7 + 1;
+  const kini = hariIni < mulai ? 0 : Math.min(total, (senin(hariIni) - senin(mulai)) / 7 + 1);
+  const lama = hari(selesai) - hari(mulai) + 1, lewat = Math.min(lama, Math.max(0, hari(hariIni) - hari(mulai) + 1));
+  return { minggu: kini, total, persen: Math.round((lewat / lama) * 100), sisa: Math.max(0, hari(selesai) - hari(hariIni)) };
+}
+
+/** Kuota satu tempat untuk daftar siswa. isi null = jumlah belum diketahui. */
+export function kuotaTempat(kuota: unknown, isi: number | null): { teks: string; nada: 'ok' | 'warn' | 'plain'; sisa: number | null } {
+  const k = +(kuota as number) || 0;
+  if (isi == null) return { teks: k ? 'Kuota ' + k : 'Kuota belum ditentukan', nada: 'plain', sisa: null };
+  if (!k) return { teks: isi + ' siswa PKL · kuota belum ditentukan', nada: 'plain', sisa: null };
+  const sisa = Math.max(0, k - isi);
+  return { teks: isi + ' dari ' + k + ' siswa · ' + (sisa ? 'sisa ' + sisa : 'penuh'), nada: sisa ? 'ok' : 'warn', sisa };
+}
+
 const DIKETAHUI: Record<string, string> = { instruktur: 'instruktur', guru: 'guru pembimbing', keduanya: 'instruktur dan guru' };
 
 /** Jurnal boleh diubah siswa selama belum diberi catatan dan belum 7 hari. */

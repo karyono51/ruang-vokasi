@@ -74,9 +74,8 @@ const PesanTerkirimBaris = memo(function PesanTerkirimBaris({ t, boleh }: { t: P
 
 function Siswa(d: DataBerandaSiswa) {
   return (
-    <Kartu id="pk-bd-siswa" judul={<>Beranda PKL{d.baru > 0 && <> <Pill nada="ok">{d.baru} pesan baru</Pill></>}</>}>
-      {d.ringkas && <div className="note">{d.ringkas}</div>}
-      <BarisDaftar><b>Pesan dari pembimbing</b>
+    <Kartu id="pk-bd-siswa" judul={<>Pesan dari pembimbing{d.baru > 0 && <> <Pill nada="ok">{d.baru} pesan baru</Pill></>}</>}>
+      <BarisDaftar>
         {d.pesan.length ? d.pesan.map(p => <PesanKartu key={p.id} p={p} />) : <KeadaanKosong>Belum ada pesan dari pembimbing.</KeadaanKosong>}
       </BarisDaftar>
       {d.catatan.length > 0 && <BarisDaftar><b>Catatan terbaru di jurnal</b>

@@ -8,7 +8,8 @@ import { pkbSiswaView } from './beranda';
 import { pkxTombol } from './excelTempat';
 import { pkIngatHtml, pkKoreksiData } from './pengingat';
 import { pkTglRingkas, pkPeriodeTeks, pkSedangJalan } from './cetakPkl';
-import { pkToday, pkFotoSrc, pkPut, pkSiswaAll, pkContohTersembunyi, pkNisSiswa, pkBandingNis, pkRosterSiswa, pkGuruAll, pkUser, pkTugasSiswa, pkNm, pkKl, pkTempatNama, pkPksStatus, pkKunjunganAkhir, pkHariSejak, PK_HARI, pkHariTempat, pkMasukKerja, pkRekap, pkNilaiAkhir, pkPredikat, pkUrutNama, pkAktifTugas, pkTerisi, pkTerisiJalan } from './dataOrang';
+import { pkParse, pkOk, pkToday, pkFotoSrc, pkPut, pkSiswaAll, pkContohTersembunyi, pkNisSiswa, pkBandingNis, pkRosterSiswa, pkGuruAll, pkUser, pkTugasSiswa, pkNm, pkKl, pkTempatNama, pkPksStatus, pkKunjunganAkhir, pkHariSejak, PK_HARI, pkHariTempat, pkMasukKerja, pkRekap, pkNilaiAkhir, pkPredikat, pkUrutNama, pkAktifTugas, pkTerisi, pkTerisiJalan } from './dataOrang';
+import { pkRepoDaftar } from './repo';
 declare const esc: Dok;
 declare const PK_SATUAN: Dok;
 declare const PK_SEMESTER: Dok;
@@ -60,18 +61,51 @@ export function pkSiswaData(): Dok{
  d.jurnal=PklInti.siswaData.jurnalSaya(jr,pkFotoSrc,Date.now());
  return d;
 }
+/* Tambahan untuk Beranda siswa: kemajuan, status hari ini, peta, dan telepon instruktur. */
+export function pkBerandaTambahan(): Dok{
+ const me=S.user,tg=pkTugasSiswa(me.id);if(!tg)return null;
+ const tp=pkById('tempat',tg.tempatId),t=pkToday(),jr=pkList('jurnal').filter(function(x){return x.sid===me.id}),
+  tipe=pkList('absen').filter(function(x){return x.sid===me.id&&x.tanggal===t&&!x.uji}).map(function(x){return x.tipe});
+ const titik=tp&&tp.lat!==''&&tp.lat!=null&&tp.lng!==''&&tp.lng!=null?tp.lat+','+tp.lng:tp?[tp.nama,tp.alamat,tp.kota].filter(Boolean).join(' '):'';
+ return {kemajuan:PklInti.siswaData.kemajuan(tg.mulai||'',tg.selesai||'',t),jurnalHariIni:jr.some(function(x){return x.tanggal===t}),jumlahJurnal:jr.length,
+  masuk:tipe.indexOf('masuk')>=0,pulang:tipe.indexOf('pulang')>=0,libur:!pkMasukKerja(t,pkHariTempat(tg.tempatId)),
+  peta:titik?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(titik):'',telp:String((tp&&tp.instrTelp)||'').replace(/[^\d+]/g,'')};
+}
+/* Jumlah siswa per tempat. Akun siswa hanya memuat penempatannya sendiri, jadi daftar tempat membaca koleksi pkl_tugas
+   (terbaca semua pengguna login, tanpa nama) saat tabnya dibuka saja, lalu disimpan 5 menit. */
+export const PKISI: Dok={u:'',t:0,st:0,n:null};
+export function pkIsiTempat(): Dok{
+ const hitung=function(L?: Dok){const n: Dok={};L.forEach(function(x?: Dok){if(x.status==='aktif')n[x.tempatId]=(n[x.tempatId]||0)+1});return n};
+ if(!Cloud.on)return {st:2,n:hitung(pkList('tugas'))};
+ if(PKISI.u!==S.user.id){PKISI.u=S.user.id;PKISI.st=0;PKISI.n=null}
+ if(PKISI.st!==1&&(!PKISI.st||Date.now()-PKISI.t>300000)){
+  PKISI.st=1;const u=S.user.id;
+  Promise.resolve(pkRepoDaftar('pkl_tugas',[])).then(function(d?: Dok){if(PKISI.u!==u)return;PKISI.n=hitung(d.map(pkParse).filter(pkOk));PKISI.st=2},function(){PKISI.st=3}).then(function(){
+   PKISI.t=Date.now();if(S.tab==='pkl'&&PK.tab==='tempat'&&PK.mode==='list')render()});
+ }
+ return {st:PKISI.st,n:PKISI.n};
+}
+export function pkTempatSiswa(t?: Dok,isi?: Dok): Dok{
+ const k=PklInti.siswaData.kuotaTempat(t.kuota,isi);
+ return '<div class="dv"><div class="note"><b>'+esc(t.nama)+'</b><br>'+esc([t.bidang,t.kota].filter(Boolean).join(' · '))+'<br>'+pkPill(k.nada,k.teks)+'</div></div>';
+}
 /* Layar siswa digambar React-TS (js/pkl-siswa-react.js). Daftar tempat PKL tetap HTML karena memuat saringan bersama. */
 export function pkSiswaView(): Dok{
  const tg=pkTugasSiswa(S.user.id),sd=pkSet().daftar,adaDaftar=sd==='selalu'||(sd==='belum'&&!tg);
  const tabs=[['beranda','Beranda','saya'],['absen','Absen','absen'],['jurnal','Jurnal','jurnal']].concat(adaDaftar?[['tempat','Tempat PKL','tempat']]:[]);
  const tab=tabs.some(function(x){return x[0]===PK.tab})?PK.tab:'beranda';
  let h=pkReactMod('js/pkl-siswa-react.js','PklSiswa','menu','pk-tab-siswa',{tab:tab,daftar:tabs.map(function(x){return {k:x[0],l:x[1],ikon:pkIkon(x[2],16)}})});
+ if(tab!=='tempat')h+=pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',Object.assign(pkSiswaData(),{bagian:tab},tab==='beranda'?{lanjutan:pkBerandaTambahan()}:{}));
  if(tab==='beranda')h+=(typeof pkbSiswaView==='function'?pkbSiswaView():'')+pkIngatHtml();
- if(tab!=='tempat')h+=pkReactMod('js/pkl-siswa-react.js','PklSiswa','siswa','pk-siswa',Object.assign(pkSiswaData(),{bagian:tab}));
  if(tab==='jurnal'&&typeof pkMingguKartu==='function')h+=pkMingguKartu();
  if(tab==='tempat'){
-  const T0=pkList('tempat').sort(pkUrutNama),Z=pkSaring('daftar',T0),T=Z.list;
-  h+='<div class="card"><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+Z.bar+(T.length?T.map(function(x?: Dok){return pkTempatCard(x,false)}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</div>';
+  const T0=pkList('tempat').sort(pkUrutNama),Z=pkSaring('daftar',T0),I=pkIsiTempat();
+  const isi=function(x?: Dok){return I.n?I.n[x.id]||0:null};
+  const penuh=function(x?: Dok){return PklInti.siswaData.kuotaTempat(x.kuota,isi(x)).sisa===0?1:0};
+  const T=Z.list.slice().sort(function(a?: Dok,b?: Dok){return penuh(a)-penuh(b)});
+  h+='<div class="card"><b>Daftar tempat PKL ('+T.length+(Z.aktif?' dari '+T0.length:'')+')</b>'+
+   (I.st===1&&!I.n?'<div class="note">Memuat jumlah siswa…</div>':I.st===3&&!I.n?'<div class="note">Jumlah siswa belum bisa dimuat. Periksa internet, lalu buka lagi nanti.</div>':'')+
+   Z.bar+(T.length?T.map(function(x?: Dok){return pkTempatSiswa(x,isi(x))}).join(''):'<div class="note">'+(T0.length?'Tidak ada tempat PKL yang cocok dengan saringan.':'Belum ada tempat PKL.')+'</div>')+'</div>';
  }
  return h;
 }

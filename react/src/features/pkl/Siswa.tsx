@@ -26,8 +26,57 @@ export type DataSiswa = {
   hariIni: { tanggal: string; chips: { label: string; jam: string }[] } | null;
   absen: { boleh: boolean; alasan: string }; jurnalBuka: { boleh: boolean; alasan: string };
   bagian?: BagianSiswa;
+  lanjutan?: Lanjutan | null;
   rekap: RekapSiswa | null; riwayat: BarisAbsenSiswa[]; jurnal: BarisJurnalSiswa[];
 };
+
+export type Lanjutan = {
+  kemajuan: { minggu: number; total: number; persen: number; sisa: number } | null;
+  jurnalHariIni: boolean; jumlahJurnal: number; masuk: boolean; pulang: boolean; libur: boolean; peta: string; telp: string;
+};
+
+/** Beranda siswa: tindakan hari ini, kemajuan, lalu penempatan. */
+function BerandaSiswaLengkap(d: DataSiswa & { lanjutan: Lanjutan }) {
+  const L = d.lanjutan, r = d.rekap, k = L.kemajuan, t = d.tempat;
+  const perluJurnal = L.masuk && !L.jurnalHariIni;
+  const jam = (label: string) => d.hariIni?.chips.find(c => c.label === label)?.jam;
+  const baris = (nama: string, ada: boolean, isi: string) => <div className="note">{nama}: <Pill nada={ada ? 'ok' : 'plain'}>{isi}</Pill></div>;
+  return (
+    <div className="stack">
+      {d.hariIni && <Kartu judul={`Hari ini · ${tgl(d.hariIni.tanggal)}`} nada={L.masuk && L.jurnalHariIni ? 'ok' : 'biasa'}>
+        {L.libur && !L.masuk && <div className="note"><Pill nada="warn">Bengkel libur hari ini</Pill> Absen hanya bila Anda tetap masuk.</div>}
+        {baris('Absen masuk', L.masuk, L.masuk ? jam('Masuk') || 'sudah' : 'belum')}
+        {baris('Jurnal', L.jurnalHariIni, L.jurnalHariIni ? 'terisi' : 'belum')}
+        {baris('Absen pulang', L.pulang, L.pulang ? jam('Pulang') || 'sudah' : 'belum')}
+        {d.hariIni.chips.filter(c => c.label !== 'Masuk' && c.label !== 'Pulang').map(c => <div key={c.label} className="note"><Pill nada="warn">{c.label} {c.jam}</Pill></div>)}
+        <KelompokTombol>
+          {perluJurnal && <TombolAksi nada="utama" data-act="pkl-new" data-k="jurnal" disabled={!d.jurnalBuka.boleh}>Tulis jurnal</TombolAksi>}
+          {d.absen.boleh && <TombolAksi nada={perluJurnal ? undefined : 'utama'} data-act="pkl-absen">
+            <span dangerouslySetInnerHTML={{ __html: d.ikonKamera }} /> {L.masuk ? 'Absen pulang' : 'Absen dengan selfie'}</TombolAksi>}
+        </KelompokTombol>
+        {d.absen.alasan && <KeadaanKosong>{d.absen.alasan}</KeadaanKosong>}
+      </Kartu>}
+      {r && <Kartu judul="Kemajuan PKL" aksi={<TombolAksi kecil data-act="pkl-tab" data-v="absen">Riwayat</TombolAksi>}>
+        {k && <>
+          <div className="note"><b>{k.minggu ? `Minggu ke-${k.minggu} dari ${k.total}` : 'PKL belum dimulai'}</b> · {k.sisa ? `${k.sisa} hari lagi` : 'periode selesai'}</div>
+          <progress max={100} value={k.persen} aria-label={`Masa PKL berjalan ${k.persen} persen`} style={{ width: '100%', accentColor: 'var(--ok)' }} />
+        </>}
+        <div className="chips">
+          <Pill nada="ok">Hadir {r.hadir}</Pill><Pill nada="plain">Izin {r.izin} · Sakit {r.sakit}</Pill>
+          <Pill nada={r.alpa ? 'warn' : 'plain'}>Tanpa ket. {r.alpa}</Pill><Pill nada="plain">Jurnal {L.jumlahJurnal}</Pill>
+        </div>
+      </Kartu>}
+      {t && <Kartu judul="Penempatan saya">
+        <div className="note"><b>{t.nama}</b>{t.bidang && ` · ${t.bidang}`}<br />{t.alamat}<br />{t.hari}{t.jam && ` · ${t.jam}`}</div>
+        <div className="note">Guru pembimbing: {d.guru}{(d.instruktur || t.instruktur) && <><br />Instruktur: {d.instruktur || t.instruktur}</>}<br />Periode: {d.periode}</div>
+        {(L.peta || L.telp) && <KelompokTombol>
+          {L.peta && <a className="btn small" href={L.peta} target="_blank" rel="noopener noreferrer">Buka peta</a>}
+          {L.telp && <a className="btn small" href={`tel:${L.telp}`}>Telepon instruktur</a>}
+        </KelompokTombol>}
+      </Kartu>}
+    </div>
+  );
+}
 
 function Thumb({ id, foto, ada, alt }: { id: string; foto: string; ada: boolean; alt: string }) {
   if (foto) return <img className="pk-th" data-act="pkl-zoom" data-v={id} src={foto} alt={alt} />;
@@ -75,6 +124,7 @@ const Jurnal = memo(function Jurnal({ j }: { j: BarisJurnalSiswa }) {
 
 export default function Siswa(d: DataSiswa) {
   const t = d.tempat, r = d.rekap;
+  if (d.bagian === 'beranda' && d.lanjutan && t) return <BerandaSiswaLengkap {...d} lanjutan={d.lanjutan} />;
   const di = (...b: BagianSiswa[]) => !d.bagian || b.includes(d.bagian);
   return (
     <>

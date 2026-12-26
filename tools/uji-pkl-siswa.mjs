@@ -99,7 +99,7 @@ function siswa(tg, absen, opt = {}) {
   {
     const { x } = siswa({}, []);
     const v = x.pkSiswaView();
-    T('pkSiswaView: slot pengingat di atas slot layar siswa', v.indexOf('id="pk-ingat"') > -1 && v.indexOf('id="pk-ingat"') < v.indexOf('id="pk-siswa"'), v.slice(0, 200));
+    T('pkSiswaView: tindakan hari ini di atas pesan dan pengingat (v100)', v.indexOf('id="pk-siswa"') > -1 && v.indexOf('id="pk-siswa"') < v.indexOf('id="pk-ingat"'), v.slice(0, 200));
   }
 
   console.log('Formulir absen');

@@ -5,6 +5,7 @@ declare let AKD_PKL_TP: Dok;
 declare let NAVTABS: Dok;
 declare let bkBack: Dok;
 declare let esc: Dok;
+declare let uiInfo: Dok;
 declare let ldOpenCam: Dok;
 declare let muatMalas: Dok;
 declare let pkAbsenBuka: Dok;
@@ -221,7 +222,7 @@ export function pasangPenutup(){
   else if(a==='pkl-save')pkSimpan();
   else if(a==='pkl-del'){
    var dk=k;var isi=dk==='tempat'?pkList('tugas').filter(function(x: Dok){return x.tempatId===v&&x.status==='aktif'}).length:0;
-   if(isi){toast('Tidak bisa dihapus: '+isi+' siswa masih ditempatkan di sini. Pindahkan atau selesaikan penempatannya dulu.');return}
+   if(isi){var pesan='Tempat PKL tidak bisa dihapus\n'+isi+' siswa masih ditempatkan di sini.\nPindahkan atau selesaikan penempatannya di tab Penempatan, lalu hapus lagi.';if(typeof uiInfo==='function')uiInfo(pesan,{ok:'Mengerti'});else toast(pesan);return}
    if(typeof uiConfirm==='function')uiConfirm('Hapus data ini?\nData yang dihapus tidak bisa dikembalikan.').then(function(ok: Dok){if(ok)pkDel(dk,v).then(render)});else pkDel(dk,v).then(render);
   }
   else if(a==='pkl-uji')pkUjiBuat();

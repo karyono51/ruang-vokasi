@@ -1,3 +1,8 @@
+## 26 Des 2026 (v100, gelombang 4): Beranda siswa, daftar tempat, notifikasi
+- Menghapus tempat yang masih berisi siswa menampilkan dialog, bukan notifikasi bulat. Notifikasi panjang kini kotak bersudut tumpul dan tampil lebih lama.
+- Daftar tempat di akun siswa hanya nama, bidang, kota, jumlah siswa, dan kuota. Jumlahnya dibaca dari `pkl_tugas` saat tab dibuka (dulu salah: siswa hanya memuat penempatannya sendiri).
+- Beranda siswa: tindakan hari ini, kemajuan PKL, penempatan (peta dan telepon), lalu pesan dan pengingat. Belum dicoba di HP.
+
 ## 26 Des 2026: gelombang 1 ditandai Selesai
 - Router React-TS sudah diuji pemilik aplikasi di HP dan aman. Kode fitur tidak berubah.
 
