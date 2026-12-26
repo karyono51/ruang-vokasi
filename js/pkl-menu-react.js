@@ -9,7 +9,7 @@
       return "beranda";
     }
   }
-  var PK = { D: { tempat: [], tugas: [], absen: [], jurnal: [], kunjungan: [], nilai: [], cek: [], setelan: [], koreksi: [], koreksisiswa: [], info: [] }, loaded: false, loading: false, err: [], tab: pkTabTersimpan(), mode: "list", f: null, fk: "", gps: null, gpsMsg: "", ft: "", flt: {}, vis: {}, tOpen: false };
+  var PK = { D: { tempat: [], tugas: [], absen: [], jurnal: [], kunjungan: [], nilai: [], cek: [], setelan: [], koreksi: [], info: [] }, loaded: false, loading: false, err: [], tab: pkTabTersimpan(), mode: "list", f: null, fk: "", gps: null, gpsMsg: "", ft: "", flt: {}, vis: {}, tOpen: false };
   var PK_TIPE = { masuk: "Masuk", pulang: "Pulang", izin: "Izin", sakit: "Sakit" };
   var PK_CEK = [
     ["pembekalan", "Pembekalan PKL selesai"],
@@ -509,7 +509,7 @@
       globalThis.pkList = function(k) {
         var L = asal(k);
         if (k !== "absen") return L;
-        var K = asal(isStaff() ? "koreksi" : "koreksisiswa");
+        var K = asal("koreksi");
         return K.length ? pkTerapkanKoreksi(L, K) : L;
       };
     });

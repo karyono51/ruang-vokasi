@@ -96,11 +96,27 @@ async function pulihkanDok(nama, dokumen, key, h) {
   }
   return { dibuat, ada, gagal };
 }
+/* Isi satu cadangan di Drive, per potongan (jawaban fungsi dibatasi ukurannya). Hanya berkas cadangan di folder aplikasi. */
+const POTONG = 600000;
+async function isi(id, mulai, h) {
+  if (!/^[A-Za-z0-9_-]{5,100}$/.test(id) || !Number.isInteger(mulai) || mulai < 0) throw new h.Fail('Berkas tidak valid.', 400);
+  const tok = await h.accessToken(), parent = await h.folderId(tok), url = 'https://www.googleapis.com/drive/v3/files/' + id;
+  const m = await h.gfetch(url + '?fields=name,size,parents,trashed,appProperties', {}, tok);
+  if (!m.ok) throw new h.Fail('Berkas cadangan tidak ditemukan (' + m.status + ').', 404);
+  const f = await m.json();
+  if (f.trashed || !NAMA.test(f.name) || !(f.parents || []).includes(parent) || (f.appProperties || {}).kind !== 'cadangan-db') throw new h.Fail('Bukan berkas cadangan.', 403);
+  const total = Number(f.size) || 0, akhir = Math.min(mulai + POTONG, total);
+  if (mulai >= total) throw new h.Fail('Berkas cadangan kosong atau berubah.', 400);
+  const r = await h.gfetch(url + '?alt=media', { headers: { Range: 'bytes=' + mulai + '-' + (akhir - 1) } }, tok);
+  if (r.status !== 206 && !(r.ok && mulai === 0 && akhir === total)) throw new h.Fail('Gagal mengunduh dari Drive (' + r.status + ').', 502);
+  return { isi: Buffer.from(await r.arrayBuffer()).toString('base64'), lanjut: akhir < total ? akhir : null, total };
+}
 export async function aksiCadangan(callerId, body, key, h) {
   await wajibAdmin(callerId, key, h);
   if (body.action === 'cadangan-buat') return buatCadangan(key, h);
   if (body.action === 'cadangan-cek') return { ok: true, ...(await cek(String(body.nama), body.ids, key, h)) };
   if (body.action === 'cadangan-pulihkan') return { ok: true, ...(await pulihkanDok(String(body.nama), body.dokumen, key, h)) };
+  if (body.action === 'cadangan-isi') return { ok: true, ...(await isi(String(body.id || ''), Number(body.mulai || 0), h)) };
   if (body.action === 'cadangan-info') return { ok: true, koleksi: KOLEKSI, tabel: neonAda() ? TABEL_NEON : [] };
   if (body.action === 'cadangan-data') return { ok: true, ...(await halaman(body.sumber, String(body.nama), String(body.after || '') || null, 50, key, h)) };
   const tok = await h.accessToken(), parent = await h.folderId(tok);

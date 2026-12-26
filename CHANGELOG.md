@@ -1,3 +1,11 @@
+## 26 Des 2026 (v108): tombol Pulihkan di daftar cadangan Drive
+- Tiap cadangan punya tombol Pulihkan: isi diambil dari Drive (aksi `cadangan-isi`), lalu pratinjau seperti biasa.
+
+## 26 Des 2026 (v107): koreksi absen satu dokumen
+- Koreksi disimpan di `pkl_catat` lewat aksi `koreksi` di `foto-drive`; dibaca staf dan siswa pemiliknya (termasuk alasan).
+- Salinan di `pkl` dihapus. Koreksi lama dipindah dengan `tools/pindah-koreksi.mjs`.
+- Pratinjau pemulihan menampilkan nama, tanggal, status.
+
 ## 26 Des 2026 (v106, gelombang 2): tombol Pulihkan di menu Backup
 - Pilih berkas cadangan, lihat data yang hilang, centang yang dipulihkan, ketik PULIHKAN. Data yang ada tidak ditimpa.
 - Aksi baru `cadangan-cek` dan `cadangan-pulihkan` di fungsi `foto-drive` (perlu deploy ulang).

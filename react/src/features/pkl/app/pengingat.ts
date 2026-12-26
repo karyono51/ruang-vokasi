@@ -55,7 +55,7 @@ export function pkIngatKirim() {
     navigator.serviceWorker.ready.then(function (r) { r.showNotification('Jurnal PKL belum diisi', { body: 'Tulis kegiatan hari ini sebelum lupa.', icon: 'assets/icon-192.png', tag: 'jurnal-pkl' }); });
   } catch { /* sama seperti di atas */ }
 }
-/* Koreksi absen disimpan di pkl_nilai (hanya staf yang bisa membaca). Satu koreksi per siswa per tanggal. */
+/* Koreksi absen: satu dokumen di pkl_catat (staf dan siswa pemiliknya). Satu koreksi per siswa per tanggal. */
 export const PK_KOREKSI = [['masuk', 'Hadir'], ['izin', 'Izin'], ['sakit', 'Sakit'], ['alpa', 'Tanpa keterangan (batalkan absen)']];
 export function pkOptKoreksi() {
   return PklInti.lanjut.pilihanKoreksi!(pkList('tugas'), pkTempatSaya() ? S.user!.id : null, function (v: unknown, l: unknown, ket: unknown) { return pkO(v, l, ket); }, pkNm, pkTempatNama);
@@ -64,12 +64,7 @@ export function pkTerapkanKoreksi(A: unknown, K: unknown) { return PklInti.lain.
 export function pkKoreksiData(d: unknown) {
   const baris = PklInti.lanjut.barisKoreksi!(pkList('koreksi'), d, PK_KOREKSI, pkNm) as { id?: string; cat: string }[];
   if (typeof pkById !== 'function') return { boleh: !isLihat(), baris };
-  /* tanggal dan status salinan untuk siswa ditampilkan supaya kegagalan kirim tidak diam-diam */
-  return { boleh: !isLihat(), baris: baris.map((b) => {
-    const s = pkById('koreksisiswa', b.id) as { r?: number; d?: number; err?: string } | null;
-    const status = s && s.r && !s.d ? 'Terkirim ke siswa' : 'BELUM terkirim ke siswa' + (s && s.err ? ' (' + s.err + ')' : '');
-    return { ...b, cat: [pkTglRingkas(d as string), b.cat, status].filter(Boolean).join(' · ') };
-  }) };
+  return { boleh: !isLihat(), baris: baris.map((x) => ({ ...x, cat: [pkTglRingkas(d as string), x.cat].filter(Boolean).join(' · ') })) };
 }
 export function pklFotoTerima(file: unknown, inp: unknown) {
   PklInti.foto.terima({ pk: function () { return PK; }, render: function () { render(); }, kecilkan: pkCompress, hariIni: pkToday }, file, inp);

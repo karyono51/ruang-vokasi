@@ -82,7 +82,7 @@ export var PKKEY: Dok='tbsm-pkl',
 export var PKD: Dok={cache:{},loading:{},failed:{},q:[],run:0,off:false,tm:0};
 /* tab PKL diingat selama sesi peramban, agar muat ulang tidak kembali ke Tempat PKL */
 export function pkTabTersimpan(){try{return sessionStorage.getItem('pkTab')||'beranda'}catch(e){return 'beranda'}}
-export var PK: Dok={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[],koreksisiswa:[],info:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
+export var PK: Dok={D:{tempat:[],tugas:[],absen:[],jurnal:[],kunjungan:[],nilai:[],cek:[],setelan:[],koreksi:[],info:[]},loaded:false,loading:false,err:[],tab:pkTabTersimpan(),mode:'list',f:null,fk:'',gps:null,gpsMsg:'',ft:'',flt:{},vis:{},tOpen:false};
 export var PK_TIPE: Dok={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 export var PK_CEK: Dok=[['pembekalan','Pembekalan PKL selesai'],['pks','Naskah perjanjian kerja sama ditandatangani'],['jaminan','Jaminan kesehatan dan keselamatan kerja tercantum di naskah'],
  ['ortu','Persetujuan orang tua/wali'],['program','Program PKL (TP-ATP) disahkan sekolah dan dunia kerja'],['serah','Penyerahan siswa ke dunia kerja'],['orientasi','Orientasi kerja oleh instruktur'],
@@ -348,6 +348,6 @@ export function pasangPenutup(){
  });
  /* dipasang paling luar setelah semua skrip (arsip absen juga membungkus pkList), agar absen arsip ikut terkoreksi */
  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){
-  var asal=pkList;(globalThis as Dok).pkList=function(k: Dok){var L=asal(k);if(k!=='absen')return L;var K=asal(isStaff()?'koreksi':'koreksisiswa');return K.length?pkTerapkanKoreksi(L,K):L};
+  var asal=pkList;(globalThis as Dok).pkList=function(k: Dok){var L=asal(k);if(k!=='absen')return L;var K=asal('koreksi');return K.length?pkTerapkanKoreksi(L,K):L};
  });
 }

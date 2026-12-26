@@ -1,6 +1,7 @@
 import { aksiCadangan, buatCadangan, masihSegar } from './cadangan.js';
 import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, hapusDokArsipPkl, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { catat } from './catat.js';
+import { koreksi } from './koreksi.js';
 import { bacaTautan } from './peta.js';
 import { laporanOrtu, laporanBulan, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
@@ -276,11 +277,12 @@ export default async ({ req, res, error }) => {
     if (body.action === 'bulan') return res.json(await laporanBulan(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'laporan-foto') return res.json(await laporanFoto(body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (!callerId) return res.json({ ok: false, error: 'Harus login.' }, 401);
-    if (/^cadangan-(buat|info|data|daftar|cek|pulihkan)$/.test(body.action || '')) return res.json(await aksiCadangan(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
+    if (/^cadangan-(buat|info|data|daftar|cek|pulihkan|isi)$/.test(body.action || '')) return res.json(await aksiCadangan(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'peta') {
       if (!await bolehSoal(callerId, req.headers['x-appwrite-key'])) throw new Fail('Hanya guru atau admin.', 403);
       return res.json(await bacaTautan(body.url, Fail));
     }
+    if (body.action === 'koreksi') return res.json(await koreksi(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
     if (body.action === 'catat') return res.json(await catat(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail, gfetch, accessToken }));
     if (body.action === 'upload') return res.json(await upload(callerId, body, req.headers['x-appwrite-key']));
     if (body.action === 'getsoal') return res.json(await getSoal(body));

@@ -34,7 +34,7 @@ export function repoKueri(Q: Kueri, staf: unknown, me: string, sejak?: Record<st
     ['pkl', [Q.equal('jenis', ['tempat', 'setelan'])]],
     ['pkl', [Q.equal('sid', [me])]],
     ['pkl_tugas', [Q.equal('sid', [me])]],
-    ['pkl_catat', [Q.equal('sid', [me]), Q.equal('jenis', ['absen', 'jurnal'])]],
+    ['pkl_catat', [Q.equal('sid', [me]), Q.equal('jenis', ['absen', 'jurnal', 'koreksi'])]],
   ];
 }
 
@@ -74,10 +74,20 @@ export async function repoLewatServer(L: Lingkungan, p: Data): Promise<boolean> 
 
 const lewat = async (L: Lingkungan, col: string, p: Data) => col === 'pkl_catat' && await repoLewatServer(L, p);
 
+/* koreksi ditulis server supaya siswa pemiliknya mendapat izin baca; tanpa jalur cadangan */
+const simpanKoreksi = async (L: Lingkungan, id: string, data: Data) => {
+  if (data.jenis !== 'koreksi') return false;
+  if (!L.server) throw new Error('Server belum tersedia.');
+  await L.server({ action: 'koreksi', id, data });
+  return true;
+};
+
 export async function repoBaru(L: Lingkungan, col: string, id: string, data: Data): Promise<void> {
+  if (await simpanKoreksi(L, id, data)) return;
   if (!await lewat(L, col, { action: 'catat', id, data })) await repoBuat(L, col, id, data);
 }
 export async function repoUbah(L: Lingkungan, col: string, id: string, data: Data): Promise<void> {
+  if (await simpanKoreksi(L, id, data)) return;
   if (!await lewat(L, col, { action: 'catat', id, data })) await L.timpa(col, id, data);
 }
 export async function repoHapus(L: Lingkungan, col: string, id: string): Promise<unknown> {

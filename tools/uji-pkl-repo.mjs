@@ -46,6 +46,6 @@ for (const staf of [true, false]) for (const sejak of [null, {}, { pkl: '2026-12
     const c = { Date, Appwrite: { Query: { greaterThan: (a, v) => a + '>' + v, equal: (a, v) => a + '=' + v } } };
     vm.createContext(c); vm.runInContext(kode, c); return JSON.stringify(c.pkRepoKueri(staf, 'a', sejak));
   };
-  assert.strictEqual(q(BARU), q(LAMA)); jumlah++;
+  assert.strictEqual(q(BARU), q(LAMA).replace('absen,jurnal"', 'absen,jurnal,koreksi"')); jumlah++; /* v107: siswa ikut memuat koreksinya */
 }
 console.log('OK akses database PKL: ' + jumlah + ' keadaan sama dengan JS lama');
