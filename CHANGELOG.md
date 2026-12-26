@@ -1,3 +1,9 @@
+## 26 Des 2026 (v105, gelombang 2): pulihkan cadangan data
+- `tools/pulihkan-cadangan.mjs`: buat kembali dokumen Appwrite yang hilang dari `cadangan-tbsm_*.json`. Simulasi bawaan; `--terapkan` untuk menulis; data yang ada tidak ditimpa.
+- `tools/uji-pulihkan-cadangan.mjs`: bolak-balik dengan fungsi cadangan asli, Appwrite tiruan.
+- Tidak dipulihkan: akun login, tabel Neon, dan waktu pembuatan asli dokumen.
+- Belum untuk lulus: uji dengan Appwrite asli (pulihkan dan izin per peran).
+
 ## 26 Des 2026 (v104, gelombang 4): kalender hari libur
 - Pengaturan PKL dan formulir Tempat PKL: libur ditandai di kalender (satu hari atau rentang, dengan keterangan), ada daftar libur dengan tombol Hapus. Ketik manual tetap tersedia.
 - Formulir Tempat PKL menandai libur sekolah dan hari bukan kerja bengkel.
