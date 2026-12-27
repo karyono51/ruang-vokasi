@@ -48,6 +48,13 @@ function aksUrl(tok){var b=location.href.split('#')[0].split('?')[0];b=b.slice(0
 /* Aturan dari React-TS (bundel pkl-inti.js); salinan di atas jadi cadangan bila bundel lama masih tersimpan. */
 if(window.PklInti&&PklInti.absen){aksTgl=PklInti.absen.tanggalRamah;aksNorm=PklInti.absen.normal;aksTelat=PklInti.absen.telat;aksRekap=PklInti.absen.rekap;
  if(PklInti.absen.senin){aksYmd=PklInti.absen.ymd;aksAkhirMg=PklInti.absen.akhirMinggu;aksSenin=function(t,l){return PklInti.absen.senin(t||pkToday(),l)}}}
+if(window.PklInti&&PklInti.absen&&PklInti.absen.gabung){(function(A){
+ aksGabung=function(k,docs,t0){PK.D[k]=A.gabung(PK.D[k],docs.map(pkParse),t0)};
+ aksTambah=function(k,docs){PK.D[k]=A.tambah(PK.D[k],docs.map(pkParse))};
+ aksGabungKoreksi=function(docs,sid,tgl,t0){PK.D.koreksi=A.gabungKoreksi(PK.D.koreksi||[],docs.map(pkParse),sid,tgl,t0)};
+ aksGabungJurnal=function(docs,sid,tgl,t0){PK.D.jurnal=A.gabungJurnal(PK.D.jurnal,docs.map(pkParse),sid,tgl,t0)};
+ aksId=function(sid,tgl,tipe){return A.idTetap(sid,tgl,tipe)||uid()};
+})(PklInti.absen)}
 window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */

@@ -1,3 +1,6 @@
+## 27 Des 2026 (v123, gelombang 5): data absen selfie, tahap 1
+- Penggabungan catatan dan ID tetap memakai TypeScript. Fungsi lama tetap sebagai cadangan.
+
 ## 27 Des 2026 (v122, gelombang 5): target Absen selfie 100%
 - Kartu target di tab Progres; hitungan minggu pindah ke TypeScript.
 - `bangun-bundel.yml` jalan otomatis saat sumber React berubah.
