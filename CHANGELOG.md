@@ -1,3 +1,6 @@
+## 27 Des 2026 (v110, gelombang 2): cek izin guru cukup email
+- `tools/cek-izin-guru.mjs` mencari ID akun sendiri.
+
 ## 26 Des 2026 (v109): kartu Beranda siswa lebih hemat baca
 - Hanya tempat PKL milik siswa yang dibaca (sebelumnya semua tempat).
 - Koreksi absen hari ini ikut diambil.

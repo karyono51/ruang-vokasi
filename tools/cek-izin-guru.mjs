@@ -15,7 +15,8 @@ const ENDPOINT = process.env.APPWRITE_ENDPOINT || pick('APPWRITE_ENDPOINT');
 const PROJECT = process.env.APPWRITE_PROJECT || pick('APPWRITE_PROJECT');
 const DB = pick('DB') || 'tbsm';
 const arg = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
-if (!arg.email) { console.error('Pakai: node tools/cek-izin-guru.mjs --email=akun@sekolah.id [--akun=ID]'); process.exit(1); }
+if (!arg.email) { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); arg.email = (await rl.question('Email login guru pembimbing: ')).trim(); rl.close(); }
+arg.email = String(arg.email).toLowerCase();
 let pw = process.env.CEK_SANDI || '';
 if (!pw) { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); pw = (await rl.question('Kata sandi akun ' + arg.email + ': ')).trim(); rl.close(); }
 
@@ -36,8 +37,16 @@ async function semua(col) {
   }
 }
 const parse = (d) => { try { return JSON.parse(d.payload || '{}'); } catch (e) { return {}; } };
+/* ID akun dicari sendiri dari email, kecuali diberikan lewat --akun */
+if (!arg.akun) {
+  const q = 'queries[0]=' + encodeURIComponent(JSON.stringify({ method: 'equal', attribute: 'email', values: [arg.email] }));
+  const a = (await api(`/databases/${DB}/collections/akun/documents?${q}`)).documents[0];
+  if (a) { arg.akun = a.$id; console.log('Akun: ' + (a.nama || arg.email)); }
+  else console.log('Akun dengan email ini tidak ditemukan di daftar akun.');
+}
 const tugas = (await semua('pkl_tugas')).filter((d) => d.jenis === 'tugas').map((d) => ({ sid: d.sid, ...parse(d) })).filter((t) => t.status !== 'dibatalkan');
 const bimbing = new Set(arg.akun ? tugas.filter((t) => t.guruId === arg.akun).map((t) => t.sid) : []);
+if (arg.akun && !bimbing.size) console.log('PERHATIAN: akun ini tidak punya siswa bimbingan. Pakai akun guru pembimbing.');
 console.log(`== ${arg.email}: dokumen PKL yang TERBACA oleh akun ini ==`);
 let bocor = 0;
 for (const col of ['pkl_catat', 'pkl_nilai']) {
@@ -53,6 +62,6 @@ for (const col of ['pkl_catat', 'pkl_nilai']) {
     console.log(`    di luar siswa bimbingan (tanpa absenkelas/refleksi): ${pkljenis.length} dokumen${luar.length ? ', siswa: ' + luar.slice(0, 8).map(([s]) => s).join(', ') : ''}`);
   }
 }
-if (arg.akun) console.log(`\nSiswa bimbingan menurut penempatan: ${bimbing.size}. ${bocor ? 'KEBOCORAN: ' + bocor + ' dokumen PKL siswa lain terbaca. Jalankan izin-sekolah.mjs --pkl-bimbing --terapkan lalu periksa label akun.' : 'Tidak ada dokumen PKL siswa lain yang terbaca.'}`);
-else console.log('\nTambahkan --akun=<ID akun guru> untuk menghitung dokumen di luar bimbingan.');
+if (arg.akun && bimbing.size) console.log(`\nSiswa bimbingan menurut penempatan: ${bimbing.size}. ${bocor ? 'KEBOCORAN: ' + bocor + ' dokumen PKL siswa lain terbaca. Jalankan izin-sekolah.mjs --pkl-bimbing --terapkan lalu periksa label akun.' : 'Tidak ada dokumen PKL siswa lain yang terbaca.'}`);
+else console.log('\nKebocoran tidak dihitung.');
 process.exit(bocor ? 2 : 0);
