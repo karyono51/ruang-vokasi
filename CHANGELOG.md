@@ -1,3 +1,6 @@
+## 27 Des 2026 (v117, gelombang 5): aturan absen selfie ke TypeScript
+- `react/src/features/absen-selfie/inti.ts` (tanggal, telat, rekap bulanan) dan tesnya. Belum dipakai aplikasi; `js/absen-selfie.js` tidak berubah.
+
 ## 27 Des 2026 (v116, gelombang 2): ditandai Selesai
 - Penolakan guru bukan pembimbing (`koreksi`, `pkl-nilai`) lolos di server asli. Gelombang 2 ditandai Selesai dengan persetujuan pemilik; aksi lain baru diuji tiruan.
 
