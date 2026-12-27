@@ -433,6 +433,8 @@ function abRekapData(){
   return r.tipe==='absen'&&abKunci(r)===k&&r.kategori===kat&&String(r.tanggal).slice(0,7)===b&&(adm||r.pengamatId===S.user.id)}).sort(function(a,c){return String(a.tanggal).localeCompare(String(c.tanggal))});
  var sess=S2.map(function(r){return {r:r,rows:abPay(r).rows}});
  if(kat==='hadir'){
+  /* satu kolom per hari: antar guru yang terbaru menang (aturan di react/src/features/absen-selfie/harian.ts) */
+  var A=window.PklInti&&PklInti.absen;if(A&&A.satuPerHari)sess=A.satuPerHari(sess);
   /* tambahkan absen selfie: isi siswa yang belum punya status di sesi hari itu; hari yang hanya punya selfie menjadi sesi tambahan */
   var tg={};
   (typeof pkList==='function'?pkList('absenkelas'):[]).forEach(function(x){if(String(x.tanggal).slice(0,7)===b&&AB_RANK[x.tipe])tg[x.tanggal]=1});

@@ -8,7 +8,7 @@ Siswa punya barcode (QR) pribadi. Guru atau admin memindainya dengan kamera atau
 3. **Scan kamera**: arahkan ke barcode siswa. Tiap kode yang terbaca langsung mencatat Hadir, dengan bunyi dan getar. Kode yang sama diabaikan 2,5 detik; siswa yang sudah hadir tidak dicatat dua kali. Siswa yang bukan anggota rombel terpilih (pesan menyebut rombelnya), akun nonaktif, atau QR asing ditolak.
 4. **Scan dari galeri**: pilih satu atau beberapa gambar (kartu yang dikirim siswa, tangkapan layar). Satu gambar boleh memuat beberapa barcode. Hasilnya tampil di kartu Hasil pindai terakhir.
 5. **Tidak masuk**: di tiap siswa ada tombol status Hadir, Sakit, Izin, Alpa (ketuk lagi untuk menghapus). Ikon **barcode** di baris siswa membuka lembar keterangan: status, catatan (misalnya "demam, surat dokter menyusul"), tanggal dan jenis, serta QR siswa. Tombol **Belum ada status → Alpa** menandai sisa siswa sekaligus setelah semua dipindai.
-6. **Rekap dan Excel**: per rombel, bulan, dan jenis; jumlah H/S/I/A dan persen hadir tiap siswa. Ekspor Excel berisi sheet Rekap dan Harian.
+6. **Rekap dan Excel**: per rombel, bulan, dan jenis; jumlah H/S/I/A dan persen hadir tiap siswa. Ekspor Excel berisi sheet Rekap dan Harian. Untuk Kehadiran, satu kolom per tanggal; bila beberapa guru mengisi, isian terbaru yang dipakai. Praktik tetap satu kolom per sesi.
 
 Admin juga mendapat ikon barcode di tiap baris siswa pada menu **Akun**; isinya sama dengan lembar keterangan.
 

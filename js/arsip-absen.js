@@ -29,11 +29,13 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-arxls],[data-arkirim]');if(!b)return;
  var j=b.dataset.arxls||b.dataset.arkirim,m=AR.m[j];
  if(b.dataset.arxls){
+  return void arSiapEkspor(j==='harian'?[m]:[]).then(function(ok){if(!ok)return;
   var L=arHitung(j,m);if(!L.length)return toast('Belum ada data pada minggu ini.');
   if(typeof XLSX==='undefined')return toast('Pustaka Excel belum termuat.');
   var wb=XLSX.utils.book_new(),A=[['Nama','Kelas','Hadir','Sakit','Izin'].concat(j==='harian'?['Alpa']:[])];
   L.forEach(function(x){A.push([x.nama,x.kelas,x.H,x.S,x.I].concat(j==='harian'?[x.A]:[]))});
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'Mingguan');XLSX.writeFile(wb,'Absensi-'+j+'-'+m+'.xlsx');return;
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'Mingguan');XLSX.writeFile(wb,'Absensi-'+j+'-'+m+'.xlsx');
+  });
  }
  b.disabled=true;
  ldCall({action:'arsip-absen',jenis:j,minggu:m,sekolah:schKode()}).then(function(r){toast((r.jumlah?'Terarsip dan terverifikasi: '+r.jumlah+' dokumen '+schNama()+(r.berkas?' dalam '+r.berkas+' berkas rombel':'')+'.':'Tidak ada data '+schNama()+' untuk diarsipkan.')+(r.dibaca!=null?' Dibaca dari Appwrite: '+r.dibaca+' dokumen'+(r.penyaring==='penuh'?' (kueri ditolak, pembacaan penuh)':'')+'.':''))})
@@ -64,6 +66,16 @@ if(typeof abViewRekap==='function'){var _arVr=abViewRekap;abViewRekap=function()
  var h=_arVr();
  setTimeout(function(){arMuat(arSeninBulan(AB.rk.bulan)).then(function(){return arMuat([AR.m.harian])})},0);
  return '<div class="row"><button type="button" class="btn small" data-arsegar="1">Segarkan arsip</button></div>'+h;
+}}
+/* ekspor Excel harian: jangan diam-diam membuat berkas tanpa data arsip */
+function arSiapEkspor(minggu){
+ if(!Cloud.on)return Promise.resolve(true);
+ if(minggu.some(function(w){return AR.st[w]===1})){toast('Arsip masih dimuat, coba lagi sebentar.');return Promise.resolve(false)}
+ if(!minggu.some(function(w){return AR.st[w]===3}))return Promise.resolve(true);
+ return uiConfirm('Arsip Drive gagal dimuat, isi Excel bisa belum lengkap. Tetap ekspor?',{ok:'Ekspor'});
+}
+if(typeof abXls==='function'){var _arXls=abXls;abXls=function(){
+ return arSiapEkspor(arSeninBulan(AB.rk.bulan)).then(function(ok){if(ok)_arXls()});
 }}
 /* sesi yang sudah dipindah ke arsip tidak boleh dibuat ulang sebagian */
 if(typeof abSet==='function'){var _arSet=abSet;abSet=function(rb,t,j){

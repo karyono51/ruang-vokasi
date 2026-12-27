@@ -7,7 +7,7 @@ function normAktif(v){return !/^(tidak|nonaktif|non-aktif|0|false|no|n)$/i.test(
 function needX(){if(!window.XLSX){if(window.Pustaka)Pustaka.muat();toast('Pustaka Excel sedang disiapkan, coba lagi sebentar');return false}return true}
 function needP(){if(!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable)){if(window.Pustaka)Pustaka.muat();toast('Pustaka PDF sedang disiapkan, coba lagi sebentar');return false}return true}
 function sheet(aoa,w){var s=XLSX.utils.aoa_to_sheet(aoa);s['!cols']=w.map(function(x){return {wch:x}});return s}
-function dl(wb,name){XLSX.writeFile(wb,name+'_'+new Date().toISOString().slice(0,10)+'.xlsx')}
+function dl(wb,name){XLSX.writeFile(wb,name+'_'+new Date().toLocaleDateString('en-CA')+'.xlsx')}
 function book(pairs,name){var wb=XLSX.utils.book_new();pairs.forEach(function(p){XLSX.utils.book_append_sheet(wb,sheet(p[1],p[2]),p[0])});dl(wb,name)}
 
 /* ---------- Akun: impor ---------- */

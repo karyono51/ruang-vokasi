@@ -192,3 +192,16 @@ console.log('Absen selfie di Absensi');
  let ok=true;try{const r=X.abViewRekap();ok=/3 sesi/.test(r)}catch(e){ok=false}
  T('tampilan rekap memuat sesi selfie tanpa galat',ok,0);
 }
+
+/* dua guru mengisi tanggal yang sama: Excel menghitung satu hari, yang terbaru menang */
+{
+ vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),ctx);
+ ctx.pkList=()=>[];ctx.can=()=>true;
+ const isi=(id,guru,rows)=>({id,tipe:'absen',kelas:'X',kategori:'hadir',tanggal:'2027-02-02',pengamatId:id,guru,payload:JSON.stringify({rb:'rb1',rows})});
+ ctx.S.observasi=[isi('a','Ani',{s1:{s:'H',t:1}}),isi('b','Budi',{s1:{s:'S',t:2},s2:{s:'H',t:2}})];
+ X.AB.rk={bulan:'2027-02',rb:'rb1',j:'h'};
+ const D=X.abRekapData(),r=id=>D.rec.filter(o=>o.u.id===id)[0];
+ T('rekap dua guru: 1 hari, Andi Sakit 1 (bukan H+S), Budi 100%',D.sess.length===1&&D.sess[0].r.guru==='Ani/Budi'&&r('s1').c.S===1&&r('s1').c.H===0&&r('s2').pct===100,[D.sess,D.rec.map(o=>o.c)]);
+ const E=ctx.PklInti.evaluasiHarian(ctx.S.observasi.map(o=>({tanggal:o.tanggal,baris:JSON.parse(o.payload).rows})),'2027-02-01',id=>({nama:id,kelas:'X'}));
+ T('evaluasi mingguan dua guru: satu status per hari',E[0].S===1&&E[0].H===0&&E[1].H===1,E);
+}

@@ -1,3 +1,10 @@
+## 27 Des 2026 (v130, gelombang 5): export Excel absensi
+- Rekap bulanan (layar dan Excel) Kehadiran: beberapa pengisi pada tanggal yang sama menjadi satu hari; isian terbaru menang. Sebelumnya terhitung ganda dan persen hadir salah. Praktik tetap per sesi.
+- Evaluasi mingguan harian memakai aturan yang sama (`react/src/features/absen-selfie/harian.ts`).
+- Ekspor tidak lagi diam-diam tanpa data arsip yang sedang atau gagal dimuat.
+- Tanggal pada nama berkas Excel memakai waktu HP, bukan UTC.
+- Belum dicoba di HP.
+
 ## 27 Des 2026 (v129, gelombang 5): satu aturan kehadiran untuk guru dan orangtua
 - Laporan orangtua ikut membaca isian menu Absensi. Aturannya satu berkas TypeScript, dibangun juga untuk fungsi `foto-drive`.
 - Antar guru, koreksi terbaru yang dipakai. Link per siswa menghitung hari kelas dari seluruh kelas.

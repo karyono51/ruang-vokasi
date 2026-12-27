@@ -21,6 +21,8 @@ for (let i = 0; i < 4000; i++) {
     obs: Array.from({ length: acak(6) }, () => ({ tipe: acak(6) ? 'absen' : 'x', kategori: acak(6) ? 'hadir' : 'x', tanggal: tgl(),
       rows: Object.fromEntries(Array.from({ length: acak(6) }, () => [id(), { s: ['H', 'S', 'I', 'A', ''][acak(5)] }])) })),
   };
+  // Salinan lama menghitung per sesi; dibandingkan hanya pada data satu sesi per tanggal (hitung ganda diuji di uji-absensi).
+  data.obs = data.obs.filter((o, n, L) => L.findIndex((x) => x.tanggal === o.tanggal) === n);
   const sn = ['2027-03-01', '2027-03-08', '2027-03-15'][acak(3)];
   for (const c of [A, B]) { c.D.absen = data.absen; c.S.users = data.users; c.S.observasi = data.obs; }
   for (const j of ['pkl', 'harian']) assert.equal(bersih(A.arHitung(j, sn)), bersih(B.arHitung(j, sn)), `${i} ${j}`);

@@ -1,5 +1,6 @@
 // Aturan murni absen selfie kelas (gelombang 5), salinan perilaku js/absen-selfie.js.
 export * from './aturan';
+export { satuPerHari } from './harian';
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
