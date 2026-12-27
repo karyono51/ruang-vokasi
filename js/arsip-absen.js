@@ -31,7 +31,7 @@ function arKartu(j){
   '<div class="row"><button type="button" class="btn small primary" data-arxls="'+j+'">Ekspor Excel minggu</button>'+
   (S.role==='admin'&&Cloud.on?'<button type="button" class="btn small" data-arkirim="'+j+'">Arsipkan ke Drive</button>'+(j==='pkl'?'<button type="button" class="btn small danger" data-arpklhapus="'+m+'">Hapus dari Appwrite</button>':'')+(j==='harian'?'<button type="button" class="btn small danger" data-arhapus="'+m+'">Hapus dari Appwrite</button>':''):'')+'</div></div>';
 }
-if(typeof abViewRekap==='function'){var _arAb=abViewRekap;abViewRekap=function(){return arKartu('harian')+_arAb()}}
+if(typeof abViewRekap==='function'){var _arAb=abViewRekap;abViewRekap=function(){return _arAb()+arKartu('harian')}}
 if(typeof pkTabRekap==='function'){var _arPk=pkTabRekap;pkTabRekap=function(){return arKartu('pkl')+_arPk()}}
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.ar&&t.value){AR.m[t.dataset.ar]=arSenin(t.value);render()}});
 document.addEventListener('click',function(e){
@@ -77,7 +77,7 @@ if(typeof abViewRekap==='function'){var _arVr=abViewRekap;abViewRekap=function()
  /* arsip absen selfie ikut satu data rekap */
  if(Cloud.on&&S.user&&typeof akaMuat==='function'&&AKA.st===0)akaMuat().then(function(){if(S.tab==='absensi'&&AB.tab==='rekap')render()});
  setTimeout(function(){arMuat(arSeninBulan(AB.rk.bulan)).then(function(){return arMuat([AR.m.harian])})},0);
- return '<div class="row"><button type="button" class="btn small" data-arsegar="1">Segarkan arsip</button></div>'+h;
+ return h+'<div class="row"><button type="button" class="btn small" data-arsegar="1">Segarkan arsip</button></div>';
 }}
 /* ekspor Excel harian: jangan diam-diam membuat berkas tanpa data arsip */
 function arSiapEkspor(minggu){

@@ -55,7 +55,7 @@ if(window.PklInti&&PklInti.absen&&PklInti.absen.gabung){(function(A){
  aksGabungJurnal=function(docs,sid,tgl,t0){PK.D.jurnal=A.gabungJurnal(PK.D.jurnal,docs.map(pkParse),sid,tgl,t0)};
  aksId=function(sid,tgl,tipe){return A.idTetap(sid,tgl,tipe)||uid()};
 })(PklInti.absen)}
-window.AKSX={tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
+window.AKSX={boleh:aksStafBoleh,tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -430,14 +430,14 @@ function aksBukaStaf(){
   if(h&&h.t===t&&h.u===S.user.id&&Date.now()-h.at<300000&&!(PK.err||[]).length)return;
   return aksMuatHari(t)}).then(function(){aksCatatSegar();if(AKS.mode==='staf')aksRenderStaf()});
  akaMuat();
- aksMuatTautan();
+ if(!(AKS.tautanU===S.user.id&&Date.now()-(AKS.tautanT||0)<300000))aksMuatTautan();
 }
 async function aksMuatTautan(){
  if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined'){AKS.tautan=[];return}
  try{
   var L=await Cloud.list('pkl_nilai',[Appwrite.Query.equal('jenis',['tautan'])]);
   AKS.tautan=L.map(function(d){var p={};try{p=JSON.parse(d.payload||'{}')}catch(e){}p.id=d.$id;p.ts=d.ts;return p});
-  AKS.tautanMuat=1;if(AKS.mode==='staf')aksRenderStaf();
+  AKS.tautanMuat=1;AKS.tautanT=Date.now();AKS.tautanU=S.user.id;if(AKS.mode==='staf')aksRenderStaf();
  }catch(e){AKS.tautan=[];AKS.msg='Daftar link belum bisa dimuat: '+((e&&e.message)||e)}
 }
 function aksRbAktif(){
@@ -587,7 +587,7 @@ async function aksGandaHapus(){
 }
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
- var h='<div class="aks-bar"><b>Absen selfie kelas</b><span class="aks-bt"><button type="button" class="btn small" data-act="aks-segar"'+(AKS.segarBusy?' disabled':'')+'>'+(AKS.segarBusy?'Memuat…':'Segarkan')+'</button><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></span></div><div class="aks-body"><div class="note" role="status">'+esc(aksInfoSegar())+'</div>';
+ var h='<div class="aks-bar"><b>Absen selfie kelas</b><span class="aks-bt"><button type="button" class="btn small" data-act="aks-segar"'+(AKS.segarBusy?' disabled':'')+'>'+(AKS.segarBusy?'Memuat…':'Segarkan')+'</button><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></span></div>'+(typeof abTab==='function'&&S.tab==='absensi'?'<div class="aks-tabw">'+abTab('selfie')+'</div>':'')+'<div class="aks-body"><div class="note" role="status">'+esc(aksInfoSegar())+'</div>';
  if(!ops.length){o.innerHTML=h+'<div class="card"><p class="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div></div>';return}
  /* pengaturan */
  var pgIsi='<label class="f">Rombel<select data-aksf="rb">'+ops.map(function(x){return '<option value="'+esc(x.key)+'"'+(x.key===rb?' selected':'')+'>'+esc(x.nama)+'</option>'}).join('')+'</select></label>'+
@@ -777,15 +777,11 @@ function aksZoom(id){
  ov.innerHTML='<img src="'+src+'" alt="Selfie '+esc(a.nama||'')+'">';ov.addEventListener('click',function(){ov.remove()});document.body.appendChild(ov);
 }
 
-/* ---------- kartu di menu Absensi (guru/admin) ---------- */
-if(typeof viewAbsensi==='function'){
- var _vaAks=viewAbsensi;
- viewAbsensi=function(){
-  var h=_vaAks.apply(this,arguments);
-  try{if(aksStafBoleh())h='<div class="card"><div class="row sb"><div class="grow"><b>Absen selfie kelas</b><div class="note">Pengaturan rombel, rekap bulanan, foto harian, dan link report untuk orangtua.</div></div><button type="button" class="btn small primary" data-act="aks-staf">Buka</button></div></div>'+h}catch(e){}
-  return h;
- };
-}
+/* Pintu ke lembar ini adalah tab Selfie di menu Absensi (abTab di absensi.js). */
+document.addEventListener('click',function(e){
+ var b=AKS.ov&&e.target.closest&&e.target.closest('[data-act="abback"],[data-act="abrekap"]');
+ if(b&&AKS.ov.contains(b))aksTutup();
+});
 
 /* ---------- aksi dan input ---------- */
 document.addEventListener('click',function(e){

@@ -1,3 +1,10 @@
+## 27 Des 2026 (v132, gelombang 5): menu Absensi lebih ringkas
+- Satu baris tab: Isi absen, Rekap, Selfie. Kartu "Absen selfie kelas" dan tombol "Rekap dan Excel" diganti tab.
+- Isi absen: rombel, jenis, dan tanggal diringkas; enam penyaring satu baris; siswa pertama tampil utuh pada layar 360×740. "Sisanya Hadir/Alpa" dan "Segarkan" pindah ke bawah daftar.
+- Rekap: filter, Excel, dan daftar siswa lebih dulu; Evaluasi mingguan dan Segarkan arsip di bawah.
+- Hemat baca: catatan selfie per tanggal dan daftar link orangtua dibaca ulang paling cepat 5 menit sekali.
+- Diuji di Chromium dengan data contoh. Belum dicoba di HP.
+
 ## 27 Des 2026 (v131, gelombang 5): rekap absensi satu data
 - Manual guru, scan barcode, dan absen selfie digabung: satu status per siswa per hari; isian guru diutamakan, antar guru yang terbaru menang, selfie mengisi yang kosong.
 - Evaluasi mingguan kini menghitung selfie, sama dengan rekap bulanan. Arsip selfie di Drive ikut dibaca.

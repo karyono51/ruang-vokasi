@@ -42,9 +42,11 @@ Tanpa koleksi atau atribut Appwrite baru. Sesi disimpan di koleksi `observasi` (
 - Uji: `node tools/uji-absensi.mjs`.
 
 ## Tampilan daftar sesi (guru/admin)
-- **Ringkasan**: bilah kemajuan dan enam penyaring (Semua, Belum, Hadir, Sakit, Izin, Alpa). Ketuk angka untuk menyaring; ketuk lagi untuk kembali ke Semua.
-- **Sisanya Hadir / Sisanya Alpa**: menandai hanya siswa yang belum punya status, dengan konfirmasi.
-- **Bilah pindai** di dasar layar: Scan kamera, Scan dari galeri, dan hitungan tercatat.
+- **Tab** (v132): Isi absen, Rekap, Selfie. Selfie membuka lembar Absen selfie kelas.
+- **Hemat baca** (v132): catatan selfie per tanggal dan daftar link orangtua dibaca ulang paling cepat 5 menit sekali; **Segarkan** memaksa baca.
+- **Penyaring**: enam angka di atas daftar (Semua, Belum, Hadir, Sakit, Izin, Alpa). Ketuk angka untuk menyaring; ketuk lagi untuk kembali ke Semua.
+- **Sisanya Hadir / Sisanya Alpa** (di bawah daftar): menandai hanya siswa yang belum punya status, dengan konfirmasi.
+- **Bilah pindai** di dasar layar: hitungan tercatat, Scan kamera, Scan dari galeri.
 - **Tanggal**: nama hari ditampilkan, tombol ‹ › memindah satu hari.
 - Warna status: Hadir hijau, Sakit oranye, Izin biru, Alpa merah; tombol terpilih bertanda centang.
 

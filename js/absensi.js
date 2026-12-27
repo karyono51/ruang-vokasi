@@ -103,13 +103,21 @@ window.abManualHadir=function(){
 };
 function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j==='h'?abSelfiePakai(rows,abSiswa(rb),t):rows}
 /* muat catatan selfie tanggal terpilih dari server (maks sekali per menit per tanggal; tombol Segarkan memaksa) */
-var AB_SF={k:'',t:0,busy:0,rk:0}; /* rk = waktu terakhir pkLoad dari rekap */
+var AB_SF={w:{},busy:0,rk:0}; /* rk = waktu terakhir pkLoad dari rekap */
 function abMuatSelfie(paksa){
- var k=AB.tgl;
- if(AB_SF.busy||!(window.AKSX&&window.AKSX.muatHari))return;
- if(!paksa&&AB_SF.k===k&&Date.now()-AB_SF.t<60000)return;
+ var k=AB.tgl,w=((S.user&&S.user.id)||'')+'|'+k;
+ if(AB_SF.busy||!(window.AKSX&&window.AKSX.muatHari)||navigator.onLine===false)return;
+ /* hemat baca: tiap tanggal dibaca ulang paling cepat 5 menit sekali (sama dengan lembar Selfie); tombol Segarkan tetap membaca */
+ if(!paksa&&Date.now()-(AB_SF.w[w]||0)<300000)return;
+ var H=window.AKSX.state&&window.AKSX.state.hariN;
+ if(!paksa&&H&&H.t===k&&H.u===((S.user&&S.user.id)||'')&&Date.now()-H.at<300000){AB_SF.w[w]=H.at;return}
  AB_SF.busy=1;
- Promise.resolve(window.AKSX.muatHari(k)).catch(function(){}).then(function(){AB_SF.busy=0;AB_SF.k=k;AB_SF.t=Date.now();if(S.tab==='absensi'&&AB.tab!=='rekap'&&AB.j==='h')render()});
+ Promise.resolve(window.AKSX.muatHari(k)).then(function(){return !(window.AKSX.state&&window.AKSX.state.hariErr)},function(){return false}).then(function(ok){
+  AB_SF.busy=0;
+  /* gagal baca: boleh dicoba lagi setelah 1 menit */
+  AB_SF.w[w]=ok?Date.now():Date.now()-240000;
+  if(S.tab==='absensi'&&AB.tab!=='rekap'&&AB.j==='h')render();
+ });
 }
 /* kunci rombel sebuah dokumen: payload.rb; dokumen lama (hanya tingkat) = 'k'+kelas */
 function abKunci(r){var p=abPay(r);return p.rb||('k'+r.kelas)}
@@ -382,6 +390,12 @@ function abParse(t){var p=String(t).split('-');if(p.length!==3)return null;var d
 function abHariIndo(t){var d=abParse(t);if(!d)return String(t||'');return AB_HARI[d.getDay()]+', '+abTglIndo(t)+(t===ymd(Date.now())?' · hari ini':'')}
 function abGeser(t,n){var d=abParse(t);if(!d)return t;return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime())}
 function abKelasSt(k){return k==='H'?'ok':k==='S'?'warn':k==='I'?'info':k==='A'?'bad':'none'}
+/* satu baris tab untuk tiga bagian menu; Selfie hanya untuk guru dan admin (aksStafBoleh dari absen-selfie.js) */
+function abTab(aktif){
+ var t=[['isi','abback','Isi absen'],['rekap','abrekap','Rekap']];
+ if(window.AKSX&&AKSX.boleh&&AKSX.boleh())t.push(['selfie','aks-staf','Selfie']);
+ return '<nav class="abtab" aria-label="Bagian Absensi">'+t.map(function(x){return '<button type="button" data-act="'+x[1]+'"'+(x[0]===aktif?' aria-current="page"':'')+'>'+x[2]+'</button>'}).join('')+'</nav>';
+}
 function viewAbsensi(){
  abInit();
  if(AB.tab==='rekap')return abViewRekap();
@@ -401,28 +415,25 @@ function viewAbsensi(){
  }).join('');
  if(L.length&&!rows)rows='<div class="abkosong"><p class="muted">Tidak ada siswa dengan status ini.</p><button type="button" class="btn small" data-act="abf" data-v="all">Tampilkan semua</button></div>';
  var ket=AB.j==='p'?'<label class="f">Kegiatan praktik<input data-ab="ket" maxlength="100" value="'+esc(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket)+'" placeholder="Contoh: Praktik mikrometer"></label>':'';
- var seg=['H','S','I','A'].filter(function(k){return c[k]>0}).map(function(k){return '<i class="'+abKelasSt(k)+'" style="width:'+(c[k]*100/n).toFixed(2)+'%"></i>'}).join('');
  var chipF=AB_FIL.map(function(f){
   var k=f[0],jml=k==='all'?n:c[k];
-  return '<button type="button" data-act="abf" data-v="'+k+'" aria-pressed="'+(AB.f===k)+'">'+(k==='all'?'':'<i class="abdot '+abKelasSt(k==='B'?'':k)+'" aria-hidden="true"></i>')+f[1]+' <b class="mono">'+jml+'</b></button>';
+  return '<button type="button" data-act="abf" data-v="'+k+'" class="'+(k==='all'?'':abKelasSt(k==='B'?'':k))+'" aria-pressed="'+(AB.f===k)+'"><b class="mono">'+jml+'</b><span>'+f[1]+'</span></button>';
  }).join('');
- var ring=n?'<div class="card abs-sum"><div class="row sb"><span><b class="mono">'+done+' / '+n+'</b> sudah dicatat</span>'+(c.B?'<span class="pill plain">Belum <b class="mono">'+c.B+'</b></span>':'<span class="pill ok">Lengkap</span>')+'</div>'+
-  '<div class="abs-pr" role="img" aria-label="'+done+' dari '+n+' siswa sudah dicatat">'+seg+'</div>'+
-  (AB.j==='h'?'<div class="note">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'')+
-  '<div class="abf" role="group" aria-label="Saring daftar">'+chipF+'</div>'+
-  (c.B?'<div class="row abs-bulk"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'')+'</div>':'';
- var bar=n?'<div class="abbar" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+n+'</b> tercatat</span><span class="note">Hadir '+c.H+' · Sakit '+c.S+' · Izin '+c.I+' · Alpa '+c.A+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
- return '<div class="row sb"><h2>Absensi</h2><button type="button" class="btn small" data-act="abrekap">Rekap dan Excel</button></div>'+
-  '<div class="card abs-top">'+
-  '<div class="abs-two abs-rt"><label class="f">Rombel<select data-ab="rombel">'+kls+'</select></label><label class="f">Tanggal<input type="date" data-ab="tgl" value="'+esc(AB.tgl)+'"></label></div>'+
-  '<div class="abs-day"><button type="button" class="btn small abdn" data-act="abhari" data-v="-1" aria-label="Hari sebelumnya">‹</button><b class="abs-dl">'+esc(abHariIndo(AB.tgl))+'</b><button type="button" class="btn small abdn" data-act="abhari" data-v="1" aria-label="Hari berikutnya">›</button></div>'+
-  '<div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="'+(AB.j==='h')+'">Kehadiran</button><button type="button" data-act="abjenis" data-v="p" aria-pressed="'+(AB.j==='p')+'">Praktik</button></div>'+ket+
+ var ring=n?'<div class="abf" role="group" aria-label="Saring daftar">'+chipF+'</div>':'';
+ var sf=n&&AB.j==='h'?'<div class="note ab-sf">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'';
+ var massal=n&&c.B?'<div class="row abs-bulk"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'';
+ var bar=n?'<div class="abbar" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+n+'</b> sudah dicatat</span><span class="pill '+(c.B?'plain':'ok')+'">'+(c.B?'Belum '+c.B:'Lengkap')+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
+ return abTab('isi')+
+  '<div class="abs-top">'+
+  '<div class="abs-r1"><select data-ab="rombel" aria-label="Rombel">'+kls+'</select><div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="'+(AB.j==='h')+'">Kehadiran</button><button type="button" data-act="abjenis" data-v="p" aria-pressed="'+(AB.j==='p')+'">Praktik</button></div></div>'+
+  '<div class="abs-day"><button type="button" class="btn small abdn" data-act="abhari" data-v="-1" aria-label="Hari sebelumnya">‹</button><label class="abs-dl"><b>'+esc(abHariIndo(AB.tgl))+'</b><input type="date" data-ab="tgl" aria-label="Pilih tanggal" value="'+esc(AB.tgl)+'"></label><button type="button" class="btn small abdn" data-act="abhari" data-v="1" aria-label="Hari berikutnya">›</button></div>'+ket+
   (!n?'<button type="button" class="btn primary" data-act="abscan" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px">'+svg(ICO.barcode,20)+'Scan barcode siswa</button>':'')+
-  (abNative()?'':'<p class="note">Peramban ini tidak punya pemindai bawaan (misalnya Safari di iPhone). Pemindai cadangan dimuat saat Scan ditekan; bila belum terpasang, tandai manual dengan tombol status di bawah.</p>')+
   '</div>'+ring+log+
   (L.length?'<div class="card abl">'+rows+'</div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik, atau scan barcode siswa untuk pindah ke rombelnya.</p></div>')+
+  sf+massal+
   (L.length&&abRec(AB.rb,AB.tgl,AB.j)?'<div class="row"><button type="button" class="btn danger" data-act="abhapus">Hapus sesi</button></div>':'')+
-  '<details class="abhint"><summary>Cara pakai</summary><p class="note">Scan mencatat Hadir. Untuk siswa yang tidak masuk, ketuk Sakit, Izin, atau Alpa; ikon barcode membuka keterangan dan kartu barcode siswa. Ketuk angka di ringkasan untuk menyaring daftar. Data tersimpan sebagai milik akun ini (admin melihat semua).</p></details>'+
+  (abNative()?'':'<p class="note">Peramban ini tidak punya pemindai bawaan (misalnya Safari di iPhone). Pemindai cadangan dimuat saat Scan ditekan; bila belum terpasang, tandai manual dengan tombol status.</p>')+
+  '<details class="abhint"><summary>Cara pakai</summary><p class="note">Scan mencatat Hadir. Untuk siswa yang tidak masuk, ketuk Sakit, Izin, atau Alpa; ikon barcode membuka keterangan dan kartu barcode siswa. Ketuk angka di atas daftar untuk menyaring. Data tersimpan sebagai milik akun ini (admin melihat semua).</p></details>'+
   bar+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
 }
 
@@ -472,13 +483,13 @@ function abViewRekap(){
  var D=abRekapData(),k=AB.rk.rb;
  var kls=abPilihan().map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===k?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
  var rows=D.rec.map(function(o,i){
-  return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span></div><div class="row"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+(AB.rk.j==='h'?' hari':' sesi')+'</span></div><div class="note">Scan '+o.dari.s+' · Manual '+o.dari.m+(AB.rk.j==='h'?' · Selfie '+o.dari.f:'')+'</div></div>';
+  return '<div class="abrk"><div class="abrk-n"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+' · Scan '+o.dari.s+' · Manual '+o.dari.m+(AB.rk.j==='h'?' · Selfie '+o.dari.f:'')+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span><div class="abrk-c"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+(AB.rk.j==='h'?' hari':' sesi')+'</span></div></div>';
  }).join('');
- return '<div class="row sb"><h2>Rekap absensi</h2></div>'+
-  '<div class="card"><div class="abs-two"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
+ return abTab('rekap')+
+  '<div class="card"><h2 class="abs-sr">Rekap absensi</h2><div class="abs-two abs-rk"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
   '<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="'+(AB.rk.j==='h')+'">Kehadiran</button><button type="button" data-act="abrj" data-v="p" aria-pressed="'+(AB.rk.j==='p')+'">Praktik</button></div>'+
   '<div class="row"><span class="pill plain">'+D.sess.length+' sesi</span><span class="pill plain">'+D.L.length+' siswa</span><button type="button" class="btn small primary" data-act="abxls"'+(D.sess.length?'':' disabled')+'>Ekspor Excel</button></div></div>'+
-  (rows||'<div class="card"><p class="muted">Belum ada siswa di '+esc(abOp(k).nama)+'.</p></div>')+
+  (rows?'<div class="card abl">'+rows+'</div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(abOp(k).nama)+'.</p></div>')+
   (D.sess.length?'':'<p class="note">Belum ada sesi '+AB_J[AB.rk.j].toLowerCase()+' pada bulan ini.</p>');
 }
 function abXls(){
@@ -504,14 +515,16 @@ function abXls(){
   '.abst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.abst-b{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:9px 2px;font-weight:700;font-size:13px;min-height:40px}'+
   '.abst-b.on{color:var(--onc);border-color:transparent}.abst-b.on::before{content:"✓ "}.abst-b.on.ok{background:var(--ok)}.abst-b.on.warn{background:var(--warn)}.abst-b.on.plain{background:var(--abinfo)}.abst-b.on.bad{background:var(--bad)}'+
   ':root{--abinfo:#1D5FB8;--abinfo-bg:#E3EEFB}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--abinfo:#7DB2FF;--abinfo-bg:#12233D}}'+
-  '.abs-rt{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.abs-rt input[type=date]{font-size:15px;padding-left:10px;padding-right:6px}'+
-  '.abs-day{display:flex;align-items:center;justify-content:space-between;gap:8px}.abs-dl{flex:1;text-align:center;font-size:14px;font-weight:650;min-width:0}.abdn{flex:none;min-width:44px;min-height:40px;font-size:20px;line-height:1}'+
-  '.abs-sum{gap:10px}.abs-pr{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}.abs-pr i{display:block;height:100%}'+
-  '.abs-pr i.ok,.abdot.ok{background:var(--ok)}.abs-pr i.warn,.abdot.warn{background:var(--warn)}.abs-pr i.info,.abdot.info{background:var(--abinfo)}.abs-pr i.bad,.abdot.bad{background:var(--bad)}.abdot.none{background:transparent;box-shadow:inset 0 0 0 2px var(--muted)}'+
-  '.abf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.abf button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font-size:13px;font-weight:600}'+
-  '.abf button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.abdot{flex:none;width:9px;height:9px;border-radius:50%}'+
-  '.abs-bulk .btn{white-space:nowrap}'+
-  '.abl{padding:0;gap:0;overflow:hidden}.abrow{padding:10px 14px 12px;border-bottom:1px solid var(--line);box-shadow:inset 4px 0 0 transparent}.abrow:last-child{border-bottom:0}'+
+  '.abtab{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}'+
+  '.abtab button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:700;font-size:14px}.abtab button[aria-current]{background:var(--accent);color:var(--onc)}'+
+  '.abs-top{display:grid;gap:8px}body:has(.abtab) .jm-head .akd-ctx{display:none}.abs-r1{display:flex;gap:6px;align-items:center}.abs-r1 select{flex:1;min-width:0;min-height:44px}.abs-r1 .chips{flex:none;flex-wrap:nowrap;gap:4px}.abs-r1 .chips button{min-height:44px;padding-inline:10px}'+
+  '.abs-day{display:flex;align-items:center;justify-content:space-between;gap:8px}.abs-dl{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;text-align:center;font-size:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.abs-dl input{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;cursor:pointer}.abs-dl:focus-within{outline:2px solid var(--accent);outline-offset:1px}.abdn{flex:none;min-width:44px;min-height:44px;font-size:20px;line-height:1}'+
+  '.abf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.abf button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:2px 0;border:1px solid var(--line);border-bottom:3px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:11px;font-weight:600}.abf button b{font-size:16px;line-height:1.2}'+
+  '.abf button.ok{border-bottom-color:var(--ok)}.abf button.warn{border-bottom-color:var(--warn)}.abf button.info{border-bottom-color:var(--abinfo)}.abf button.bad{border-bottom-color:var(--bad)}'+
+  '.abf button[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}'+
+  '.ab-sf{margin:0 2px}.abs-bulk .btn{white-space:nowrap;min-height:44px}.abs-rk{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.abs-rk input{font-size:14px;padding-inline:8px 4px}.abs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'+
+  '.abrk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:start;padding:10px 14px;border-bottom:1px solid var(--line)}.abrk:last-child{border-bottom:0}.abrk-n b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.abrk-c{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}'+
+  '.abl{padding:0;gap:0;overflow:hidden}.abrow{padding:8px 12px 10px;border-bottom:1px solid var(--line);box-shadow:inset 4px 0 0 transparent}.abrow:last-child{border-bottom:0}'+
   '.abrow.st-ok{box-shadow:inset 4px 0 0 var(--ok)}.abrow.st-warn{box-shadow:inset 4px 0 0 var(--warn)}.abrow.st-info{box-shadow:inset 4px 0 0 var(--abinfo)}.abrow.st-bad{box-shadow:inset 4px 0 0 var(--bad)}'+
   '.abrow-h{display:flex;align-items:center;gap:8px}.abrow-n{flex:1;min-width:0}.abrow-n b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.abrow .abst{margin-top:6px}.abrow .abst-b{min-height:40px;padding:7px 2px}'+
   '.abkosong{padding:22px 14px;text-align:center;display:grid;gap:10px;justify-items:center}'+

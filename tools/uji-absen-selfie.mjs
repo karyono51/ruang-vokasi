@@ -184,7 +184,7 @@ T('daftar hadir harian: siswa yang sedang PKL berstatus PKL, bukan Belum absen',
 T('daftar hadir harian: yang lain tetap Belum absen',(th.match(/Belum absen/g)||[]).length===1,th);PKL.masa=null;
 sets=[SET(['s1'],true)];peran='guru';
 T('guru tidak mendapat kartu siswa di Beranda',!ctx.viewBeranda().includes('Kehadiran saya'),null);
-T('menu Absensi guru: kartu Absen selfie kelas di atas isi lama',ctx.viewAbsensi().startsWith('<div class="card">')&&ctx.viewAbsensi().includes('data-act="aks-staf"')&&ctx.viewAbsensi().endsWith('<div>ABSEN</div>'),null);
+T('menu Absensi: absen-selfie tidak lagi menumpuk kartu di atas isi (pintunya tab Selfie)',ctx.viewAbsensi()==='<div>ABSEN</div>',null);
 peran='siswa';
 T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-staf'),null);
 const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
