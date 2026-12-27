@@ -116,13 +116,13 @@ export const ATURAN: { judul: string; butir: string[] }[] = [
 ];
 
 /** Urutan gelombang migrasi. `modul` = nama di UKURAN, persennya dihitung otomatis; `status` dipakai bila tak bisa diukur. */
-export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: string; status?: 'Selesai' | 'Berjalan' | 'Belum'; modul?: string[] }[] = [
+export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: string; status?: 'Selesai' | 'Berjalan' | 'Belum'; modul?: string[]; berjalan?: boolean }[] = [
   { fokus: 'Baseline dan kontrak', prioritas: 'P0', status: 'Selesai', keluar: 'Sambungan global, data, dan peran terdata; tes awal lulus.' },
   { fokus: 'Fondasi aplikasi', prioritas: 'P0', status: 'Selesai', keluar: 'Lint, tes, dan build lulus. Komponen bersama dan router React-TS ada.' },
   { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Selesai', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
   { fokus: 'Modul yang sebagian React', prioritas: 'P1', modul: ['Akademik', 'Alumni', 'LKPD', 'Observasi'], keluar: 'Fitur dan data sama seperti sebelumnya.' },
   { fokus: 'PKL', prioritas: 'P1', modul: ['PKL'], keluar: 'Peta, absensi, jurnal, nilai, dan rekap lulus per peran.' },
-  { fokus: 'Modul belum React', prioritas: 'P1', status: 'Berjalan', modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },
+  { fokus: 'Modul belum React', prioritas: 'P1', berjalan: true, modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },
   { fokus: 'Pembersihan dan rilis', prioritas: 'P2', status: 'Belum', keluar: 'Kode lama dihapus setelah tak ada pemanggil; rollback siap.' },
 ];
 export const GERBANG = [

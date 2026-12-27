@@ -1,3 +1,6 @@
+## 27 Des 2026 (v120, gelombang 5): perbaikan tes menu migrasi
+- Penanda Berjalan gelombang 5 memakai `berjalan`, bukan `status` (v118 membuat tes `migrasi.test.tsx` gagal).
+
 ## 27 Des 2026 (v119, gelombang 5): uji isian PKL dipercepat
 - `uji-pkl-isiform.mjs` mengompilasi skrip sekali saja karena di CI lewat batas 120 detik. Batas waktunya di `uji-semua.mjs` jadi 300 detik. Jumlah kasus tetap; aplikasi tidak berubah.
 
