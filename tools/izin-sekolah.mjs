@@ -68,12 +68,17 @@ async function bimbing() {
   const buang = /label:(medina|darulfatwa|hubinmedina|hubindarulfatwa|pb[A-Za-z0-9]+)"/;
   console.log(TERAPKAN ? '== MENYETEL IZIN PKL PER PEMBIMBING ==' : CABUT ? '== KEMBALI KE IZIN SEKOLAH ==' : '== LAPORAN IZIN PER PEMBIMBING (hanya membaca) ==');
   let gagal = 0;
+  const takJelas = [];
   for (const col of ['pkl_catat', 'pkl_nilai']) {
     let ubah = 0, sama = 0, tanpa = 0, fallback = 0;
     for (const d of await semua(`/databases/${DB}/collections/${col}/documents`, 'documents')) {
       const p = parse(d), jenis = d.jenis;
       const sek = kode(d);
-      if (!sek || sek === 'ALL') { tanpa++; continue; }
+      if (!sek || sek === 'ALL') {
+        tanpa++;
+        takJelas.push(`${col} | ${d.$id} | ${jenis || '?'} | ${d.tanggal || p.tanggal || 'tanpa tanggal'} | siswa ${d.sid ? d.sid + (guruAkun.has(d.sid) ? ' (akun ada)' : ' (akun tidak ada)') : 'kosong'}`);
+        continue;
+      }
       let ids = [];
       const pkljenis = col === 'pkl_nilai' || jenis === 'absen' || jenis === 'jurnal' || jenis === 'koreksi';
       if (pkljenis) {
@@ -106,6 +111,7 @@ async function bimbing() {
   }
   console.log(`\nGuru pembimbing yang belum berlabel pembimbing (${belum.length}): jalankan node tools/label-sekolah.mjs --terapkan`);
   for (const b of belum) console.log('  - ' + b);
+  if (takJelas.length) { console.log(`\nDokumen tanpa sekolah jelas (${takJelas.length}):`); for (const b of takJelas) console.log('  - ' + b); }
   console.log(`Gagal: ${gagal}`);
   if (!TERAPKAN && !CABUT) console.log('Tidak ada yang diubah.');
   process.exit(gagal ? 1 : 0);

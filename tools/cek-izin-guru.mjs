@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
+import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +19,14 @@ const arg = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith(
 if (!arg.email) { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); arg.email = (await rl.question('Email login guru pembimbing: ')).trim(); rl.close(); }
 arg.email = String(arg.email).toLowerCase();
 let pw = process.env.CEK_SANDI || '';
-if (!pw) { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); pw = (await rl.question('Kata sandi akun ' + arg.email + ': ')).trim(); rl.close(); }
+if (!pw) {
+  /* sandi tidak ditampilkan saat diketik, supaya tidak ikut tersalin atau tertangkap layar */
+  let diam = false;
+  const keluar = new Writable({ write(c, e, ok) { if (!diam) process.stdout.write(c, e); ok(); } });
+  const rl = readline.createInterface({ input: process.stdin, output: keluar, terminal: !!process.stdin.isTTY });
+  const tanya = rl.question('Kata sandi akun ' + arg.email + ' (tidak ditampilkan): ');
+  diam = true; pw = (await tanya).trim(); rl.close(); process.stdout.write('\n');
+}
 
 const dasar = { 'X-Appwrite-Project': PROJECT, 'content-type': 'application/json' };
 const r0 = await fetch(ENDPOINT + '/account/sessions/email', { method: 'POST', headers: dasar, body: JSON.stringify({ email: arg.email, password: pw }) });
@@ -44,9 +52,17 @@ if (!arg.akun) {
   if (a) { arg.akun = a.$id; console.log('Akun: ' + (a.nama || arg.email)); }
   else console.log('Akun dengan email ini tidak ditemukan di daftar akun.');
 }
+/* admin membaca semua; hubin membaca semua siswa sekolahnya. Keduanya bukan kebocoran. */
+const label = (await api('/account').catch(() => ({}))).labels || [];
+const admin = label.includes('admin');
+const hubin = ['medina', 'darulfatwa'].filter((s) => label.includes('hubin' + s));
+const sekolah = (d) => { const v = String(d.sekolah || '').toUpperCase(); return v === 'DF' || /DARUL|FATWA/.test(v) ? 'darulfatwa' : /MEDINA|YAPINU/.test(v) ? 'medina' : ''; };
+const berhak = (d) => admin || hubin.includes(sekolah(d));
+if (admin) console.log('Akun ini ADMIN: boleh membaca semua, jadi bukan uji untuk guru.');
+if (hubin.length) console.log('Akun ini HUBIN (' + hubin.join(', ') + '): boleh membaca semua siswa sekolahnya.');
 const tugas = (await semua('pkl_tugas')).filter((d) => d.jenis === 'tugas').map((d) => ({ sid: d.sid, ...parse(d) })).filter((t) => t.status !== 'dibatalkan');
 const bimbing = new Set(arg.akun ? tugas.filter((t) => t.guruId === arg.akun).map((t) => t.sid) : []);
-if (arg.akun && !bimbing.size) console.log('PERHATIAN: akun ini tidak punya siswa bimbingan. Pakai akun guru pembimbing.');
+if (arg.akun && !bimbing.size && !admin && !hubin.length) console.log('PERHATIAN: akun ini tidak punya siswa bimbingan. Pakai akun guru pembimbing.');
 console.log(`== ${arg.email}: dokumen PKL yang TERBACA oleh akun ini ==`);
 let bocor = 0;
 for (const col of ['pkl_catat', 'pkl_nilai']) {
@@ -56,12 +72,14 @@ for (const col of ['pkl_catat', 'pkl_nilai']) {
   for (const d of docs) { jenis[d.jenis] = (jenis[d.jenis] || 0) + 1; if (d.sid) sid.set(d.sid, (sid.get(d.sid) || 0) + 1); }
   console.log(`  ${col}: ${docs.length} dokumen (${Object.entries(jenis).map(([k, v]) => k + ' ' + v).join(', ') || '-'}); siswa berbeda: ${sid.size}`);
   if (arg.akun) {
-    const luar = [...sid].filter(([s]) => !bimbing.has(s) && !docs.find((d) => d.sid === s && ['absenkelas', 'refleksi'].includes(d.jenis)));
-    const pkljenis = docs.filter((d) => d.sid && !bimbing.has(d.sid) && !['absenkelas', 'refleksi'].includes(d.jenis));
+    const luar = [...sid].filter(([s]) => !bimbing.has(s) && docs.some((d) => d.sid === s && !berhak(d)) && !docs.find((d) => d.sid === s && ['absenkelas', 'refleksi'].includes(d.jenis)));
+    const pkljenis = docs.filter((d) => d.sid && !bimbing.has(d.sid) && !berhak(d) && !['absenkelas', 'refleksi'].includes(d.jenis));
     bocor += pkljenis.length;
     console.log(`    di luar siswa bimbingan (tanpa absenkelas/refleksi): ${pkljenis.length} dokumen${luar.length ? ', siswa: ' + luar.slice(0, 8).map(([s]) => s).join(', ') : ''}`);
   }
 }
-if (arg.akun && bimbing.size) console.log(`\nSiswa bimbingan menurut penempatan: ${bimbing.size}. ${bocor ? 'KEBOCORAN: ' + bocor + ' dokumen PKL siswa lain terbaca. Jalankan izin-sekolah.mjs --pkl-bimbing --terapkan lalu periksa label akun.' : 'Tidak ada dokumen PKL siswa lain yang terbaca.'}`);
+if (admin) console.log('\nKebocoran tidak dihitung.');
+else if (hubin.length) console.log('\n' + (bocor ? 'KEBOCORAN: ' + bocor + ' dokumen PKL sekolah lain terbaca.' : 'Sesuai: tidak ada dokumen PKL di luar hak akun ini.'));
+else if (arg.akun && bimbing.size) console.log(`\nSiswa bimbingan menurut penempatan: ${bimbing.size}. ${bocor ? 'KEBOCORAN: ' + bocor + ' dokumen PKL siswa lain terbaca. Jalankan izin-sekolah.mjs --pkl-bimbing --terapkan lalu periksa label akun.' : 'Tidak ada dokumen PKL siswa lain yang terbaca.'}`);
 else console.log('\nKebocoran tidak dihitung.');
 process.exit(bocor ? 2 : 0);

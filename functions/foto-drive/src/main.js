@@ -3,10 +3,11 @@ import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, hapusDokArsipPkl, abs
 import { catat } from './catat.js';
 import { koreksi } from './koreksi.js';
 import { nilaiPkl } from './nilai.js';
+import { labelBimbing } from './label.js';
 import { bacaTautan } from './peta.js';
 import { laporanOrtu, laporanBulan, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
-   Runtime Node.js 18+. Execute access: Any (aksi 'laporan', 'bulan', dan 'laporan-foto' terbuka untuk tamu dengan token; semua aksi lain menolak bila tidak login). Scopes: users.read, documents.read.
+   Runtime Node.js 18+. Execute access: Any (aksi 'laporan', 'bulan', dan 'laporan-foto' terbuka untuk tamu dengan token; semua aksi lain menolak bila tidak login). Scopes: users.read, users.write, documents.read, documents.write.
    Variabel lingkungan (Settings > Environment variables), JANGAN ditaruh di repo atau js/config.js:
      GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN
      DB_ID            (opsional, bawaan: tbsm)
@@ -285,6 +286,7 @@ export default async ({ req, res, error }) => {
     }
     if (body.action === 'koreksi') return res.json(await koreksi(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
     if (body.action === 'pkl-nilai') return res.json(await nilaiPkl(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
+    if (body.action === 'label-pembimbing') return res.json(await labelBimbing(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
     if (body.action === 'catat') return res.json(await catat(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail, gfetch, accessToken }));
     if (body.action === 'upload') return res.json(await upload(callerId, body, req.headers['x-appwrite-key']));
     if (body.action === 'getsoal') return res.json(await getSoal(body));

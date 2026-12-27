@@ -1,3 +1,10 @@
+## 27 Des 2026 (v115, gelombang 2): label pembimbing otomatis
+- Saat penempatan disimpan, aksi `label-pembimbing` di `foto-drive` memasang label `pb<ID akun>` pada guru pembimbingnya. Deploy ulang `foto-drive` dan beri scope `users.write`.
+- Uji aksi `koreksi`, `peta`, `get`, `hapus-dok-arsip`; daftar kontrak di `docs/docs-KONTRAK-FUNGSI.md`.
+
+## 27 Des 2026 (v114, gelombang 2): alat cek izin
+- `cek-izin-guru.mjs` mengenali hubin dan menyembunyikan sandi; `izin-sekolah.mjs` mendaftar dokumen tanpa sekolah.
+
 ## 27 Des 2026 (v113, gelombang 2): nilai PKL lewat server
 - Nilai, kunjungan, dan kelengkapan disimpan lewat aksi `pkl-nilai` di `foto-drive`: izin langsung per guru pembimbing dan hubin, hak tulis diperiksa server. Deploy ulang `foto-drive`.
 - `appwrite.json`: `pkl_catat` dan `pkl_nilai` tidak lagi terbaca/terubah semua guru.

@@ -92,13 +92,30 @@ const simpanNilai = async (L: Lingkungan, col: string, id: string, data: Data) =
   }
 };
 
+/* penempatan tersimpan: minta server memasang label pembimbing. Tidak menahan atau menggagalkan simpan;
+   bila gagal dicoba lagi pada simpan berikutnya (cadangan: tools/label-sekolah.mjs). */
+const sudahLabel = new Set<string>();
+const labelGuru = (L: Lingkungan, col: string, data: Data) => {
+  if (col !== 'pkl_tugas' || data.jenis !== 'tugas' || !L.staf() || !L.server) return;
+  let id = '';
+  try { id = String((JSON.parse(String(data.payload || '{}')) as Data).guruId || ''); } catch { return; }
+  if (!id || sudahLabel.has(id)) return;
+  sudahLabel.add(id);
+  L.server({ action: 'label-pembimbing', guruIds: [id] }).catch((e: unknown) => {
+    sudahLabel.delete(id);
+    console.warn('Label pembimbing belum terpasang:', (e as Galat).message);
+  });
+};
+
 export async function repoBaru(L: Lingkungan, col: string, id: string, data: Data): Promise<void> {
   if (await simpanKoreksi(L, id, data) || await simpanNilai(L, col, id, data)) return;
   if (!await lewat(L, col, { action: 'catat', id, data })) await repoBuat(L, col, id, data);
+  labelGuru(L, col, data);
 }
 export async function repoUbah(L: Lingkungan, col: string, id: string, data: Data): Promise<void> {
   if (await simpanKoreksi(L, id, data) || await simpanNilai(L, col, id, data)) return;
   if (!await lewat(L, col, { action: 'catat', id, data })) await L.timpa(col, id, data);
+  labelGuru(L, col, data);
 }
 export async function repoHapus(L: Lingkungan, col: string, id: string): Promise<unknown> {
   return await lewat(L, col, { action: 'catat', id, hapus: 1 }) || await L.cloud.remove(col, id);

@@ -10,10 +10,12 @@ const dok = {
   pkl_catat: [{ $id: 'a', jenis: 'absen', sid: 's1' }, { $id: 'b', jenis: 'absenkelas', sid: 's2' }],
   pkl_nilai: [{ $id: 'n', jenis: 'nilai', sid: 's1' }],
 };
+let labels = ['guru'];
 const srv = http.createServer((req, res) => {
   res.setHeader('content-type', 'application/json');
   if (req.method === 'POST') { res.setHeader('set-cookie', 'a_session_p=abc; Path=/; HttpOnly'); res.end('{}'); return; }
   if (!/a_session_p=abc/.test(req.headers.cookie || '')) { res.statusCode = 401; res.end('{"message":"no"}'); return; }
+  if (req.url === '/account') { res.end(JSON.stringify({ labels })); return; }
   const c = req.url.split('?')[0].split('/')[4];
   res.end(JSON.stringify({ documents: dok[c] || [] }));
 });
@@ -26,5 +28,15 @@ dok.pkl_nilai.push({ $id: 'n2', jenis: 'nilai', sid: 's2' });
 r = await jalan('--akun=g1');
 assert.equal(r.kode, 2, 'kebocoran terdeteksi');
 assert.match(r.out, /KEBOCORAN: 1 dokumen/);
+/* hubin: siswa lain di sekolahnya bukan kebocoran; sekolah lain tetap kebocoran */
+labels = ['guru', 'hubindarulfatwa'];
+for (const d of [...dok.pkl_catat, ...dok.pkl_nilai]) d.sekolah = 'DF';
+r = await jalan('--akun=g1');
+assert.equal(r.kode, 0, r.out); assert.match(r.out, /HUBIN/); assert.match(r.out, /Sesuai/);
+dok.pkl_nilai.push({ $id: 'n3', jenis: 'nilai', sid: 's3', sekolah: 'MEDINA' });
+r = await jalan('--akun=g1');
+assert.equal(r.kode, 2, r.out); assert.match(r.out, /KEBOCORAN: 1 dokumen/);
+labels = ['admin'];
+r = await jalan('--akun=g1'); assert.equal(r.kode, 0, r.out); assert.match(r.out, /ADMIN/);
 srv.close();
 console.log('uji-cek-izin-guru: lolos');
