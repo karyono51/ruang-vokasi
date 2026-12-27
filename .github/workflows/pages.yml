@@ -11,7 +11,28 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  # Push yang mengubah sumber React ditangani "Bangun bundel React" (membangun bundel lalu memanggil workflow ini).
+  # Deploy dari push itu dilewati (abu-abu), agar tidak merah atau batal karena bundelnya masih lama.
+  gerbang:
+    runs-on: ubuntu-latest
+    outputs:
+      lanjut: ${{ steps.cek.outputs.lanjut }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: cek
+        env:
+          SEBELUM: ${{ github.event.before }}
+        run: |
+          lanjut=ya
+          if [ "$GITHUB_EVENT_NAME" = push ] && ubah=$(git diff --name-only "$SEBELUM" "$GITHUB_SHA" 2>/dev/null); then
+            if echo "$ubah" | grep -qE '^react/(src/|vite[^/]*\.ts$|package[^/]*\.json$)'; then lanjut=tidak; fi
+          fi
+          echo "lanjut=$lanjut" >> "$GITHUB_OUTPUT"
   react:
+    needs: gerbang
+    if: needs.gerbang.outputs.lanjut == 'ya'
     runs-on: ubuntu-latest
     defaults:
       run:

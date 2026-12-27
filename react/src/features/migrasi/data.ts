@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '27 Desember 2026';
-export const VERSI = 124;
+export const VERSI = 126;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 126: isian Sakit dari menu Absensi sampai rekap absen selfie diuji di Chromium 360 px; uji ini kini wajib lolos sebelum deploy. Belum dicoba di HP.',
   'Gelombang 2 (batas server dan data) ditandai Selesai (versi 116): izin per peran teruji, penolakan siswa dan guru bukan pembimbing lolos di Appwrite asli, pemulihan cadangan dicoba untuk beberapa dokumen. Aksi server lain baru diuji dengan server tiruan.',
   'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',

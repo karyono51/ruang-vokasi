@@ -1,3 +1,9 @@
+## 27 Des 2026 (v126, gelombang 5): uji peramban lembar absen selfie
+- `tools/uji-absen-selfie-peramban.py`: isian Sakit di menu Absensi masuk tabel harian dan rekap, kolom Nama terkunci (360 px). Dicatat di menu React-TS. Memuat perubahan v125.
+
+## 27 Des 2026 (v125, gelombang 5): alur deploy dirapikan, isian Absensi tidak disaring per sekolah
+- Push yang mengubah sumber React tidak lagi menjalankan deploy dengan bundel lama.
+
 ## 27 Des 2026 (v124, gelombang 5): isian Absensi masuk rekap selfie, kolom nama terkunci
 - Lembar Absen selfie kelas ikut menghitung isian guru di menu Absensi. Laporan orangtua (server) belum ikut.
 
