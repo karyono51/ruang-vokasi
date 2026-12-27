@@ -34,9 +34,10 @@ function dunia() {
   const zip = (ubah) => { tulis(sumber, ubah); git(sumber, 'add', '-A'); git(sumber, 'commit', '-qm', 'zip', '--allow-empty');
     git(sumber, 'archive', '--format=zip', '--prefix=tbsm/', '-o', path.join(unduhan, 'tbsm-terbaru.zip'), 'HEAD'); };
   const github = (ubah, pesan) => { git(bot, 'pull', '-q'); tulis(bot, ubah); git(bot, 'add', '-A'); git(bot, 'commit', '-qm', pesan); git(bot, 'push', '-q'); };
-  const up = () => jalan(hp, 'sh', 'up.sh', 'uji');
+  env.JEDA = '0'; delete env.TURUN;
+  const up = (...a) => jalan(hp, 'sh', 'up.sh', ...(a.length ? a : ['uji']));
   const diGitHub = (f) => git(remote, 'show', 'main:' + f);
-  return { T, hp, git, zip, github, up, diGitHub, remote };
+  return { T, hp, unduhan, git, zip, github, up, diGitHub, remote };
 }
 const BOT = { 'js/lkpd-react.js': 'bundel bot\n', 'index.html': 'versi bot\n', 'service-worker.js': 'cache bot\n' };
 const BARU = { 'js/lkpd-react.js': 'bundel 2\n', 'index.html': 'versi 2\n', 'service-worker.js': 'cache 2\n', 'js/app.js': 'app 2\n' };
@@ -60,5 +61,35 @@ const samaBaru = (d) => Object.entries(BARU).every(([f, isi]) => d.diGitHub(f) =
 { const d = dunia(); tulis(d.hp, BARU); d.git(d.hp, 'commit', '-qam', 'belum terkirim'); d.zip(BARU);
   const r = d.up(); cek(r.status === 0, 'belum terkirim: up.sh gagal\n' + r.stdout + r.stderr); cek(samaBaru(d), 'belum terkirim: tidak sampai ke GitHub');
   const r2 = d.up(); cek(r2.status === 0 && r2.stdout.includes('Tidak ada perubahan'), 'ulang: harus melapor tidak ada perubahan'); fs.rmSync(d.T, { recursive: true, force: true }); }
+
+const V = 'react/src/features/migrasi/data.ts';
+const versi = (n) => ({ [V]: 'export const VERSI = ' + n + ';\n' });
+const buang = (d) => fs.rmSync(d.T, { recursive: true, force: true });
+const kepala = (d) => d.git(d.remote, 'rev-parse', 'main');
+const bersih = (d) => d.git(d.hp, 'status', '--porcelain') === '';
+
+// 6. Zip lebih lama: ditolak, tidak ada yang berubah.
+{ const d = dunia(); d.zip({ ...BARU, ...versi(128) }); cek(d.up().status === 0, 'v128 gagal'); d.zip({ ...versi(127), 'js/app.js': 'lama\n' }); const s = kepala(d);
+  const r = d.up(); cek(r.status === 1 && r.stderr.includes('LEBIH LAMA'), 'turun versi: harus ditolak\n' + r.stdout + r.stderr); cek(kepala(d) === s && bersih(d), 'turun versi: ada yang berubah'); buang(d); }
+// 7. Zip rusak (unduhan terpotong): ditolak sebelum apa pun.
+{ const d = dunia(); d.zip(BARU); const f = path.join(d.unduhan, 'tbsm-terbaru.zip'); const isi = fs.readFileSync(f); fs.writeFileSync(f, isi.subarray(0, isi.length >> 1)); const s = kepala(d);
+  const r = d.up(); cek(r.status === 1 && r.stderr.includes('rusak'), 'zip rusak: harus ditolak\n' + r.stderr); cek(kepala(d) === s && bersih(d), 'zip rusak: ada yang berubah'); buang(d); }
+// 8. Pemeriksaan gagal: folder kembali seperti semula (berkas diubah, ditambah, dihapus), tanpa commit.
+{ const d = dunia(); tulis(d.hp, { 'catatan-hp.txt': 'milik HP\n' }); d.zip({ ...BARU, 'js/baru ada spasi.js': 'x\n', 'tools/periksa.mjs': 'process.exit(1);\n' }); const s = kepala(d);
+  const r = d.up(); cek(r.status !== 0 && r.stderr.includes('Sudah dikembalikan'), 'periksa gagal: harus mengembalikan\n' + r.stdout + r.stderr);
+  cek(kepala(d) === s && d.git(d.hp, 'rev-parse', 'HEAD') === s, 'periksa gagal: ada commit');
+  cek(d.git(d.hp, 'status', '--porcelain') === '?? catatan-hp.txt', 'periksa gagal: folder tidak kembali: ' + d.git(d.hp, 'status', '--porcelain'));
+  cek(!fs.existsSync(path.join(d.hp, 'js/baru ada spasi.js')), 'periksa gagal: berkas baru tertinggal'); buang(d); }
+// 9. Push ditolak sekali: dicoba lagi sendiri.
+{ const d = dunia(); d.zip(BARU); fs.writeFileSync(path.join(d.remote, 'hooks', 'pre-receive'), '#!/bin/sh\nif [ ! -e sudah ]; then touch sudah; exit 1; fi\n', { mode: 0o755 });
+  const r = d.up(); cek(r.status === 0 && r.stdout.includes('(2/3)'), 'push ulang gagal\n' + r.stdout + r.stderr); cek(samaBaru(d), 'push ulang: isi salah'); buang(d); }
+// 10. Bercabang: bundel yang hanya diubah bot tidak ditimpa bundel lama di HP.
+{ const d = dunia(); tulis(d.hp, { 'js/app.js': 'app hp\n' }); d.git(d.hp, 'commit', '-qam', 'belum terkirim'); d.github(BOT, 'Bangun bundel React (otomatis)'); d.zip({ 'js/app.js': 'app 2\n', 'js/lkpd-react.js': 'bundel bot\n', 'index.html': 'versi bot\n', 'service-worker.js': 'cache bot\n' });
+  d.git(d.T + '/sumber', 'archive', '--format=zip', '--prefix=tbsm/', '-o', path.join(d.unduhan, 'tbsm-terbaru.zip'), 'HEAD', '--', '.', ':!js/lkpd-react.js'); // zip asli tidak membawa bundel
+  const r = d.up(); cek(r.status === 0, 'bercabang bundel: gagal\n' + r.stdout + r.stderr); cek(d.diGitHub('js/lkpd-react.js') === 'bundel bot', 'bercabang: bundel bot tertimpa'); cek(d.diGitHub('js/app.js') === 'app 2', 'bercabang: isi zip tidak terkirim'); buang(d); }
+// 11. --cek tidak mengubah apa pun; pesan kosong memakai versi dan judul CHANGELOG.
+{ const d = dunia(); d.zip({ ...BARU, ...versi(128), 'CHANGELOG.md': '## 27 Des 2026 (v128, gelombang 5): up.sh lebih aman\n' }); const s = kepala(d);
+  const r = d.up('--cek'); cek(r.status === 0 && r.stdout.includes('zip v128') && kepala(d) === s && bersih(d), '--cek: ' + r.stdout + r.stderr);
+  const r2 = d.up(''); cek(r2.status === 0 && d.git(d.remote, 'log', '-1', '--format=%s', 'main') === 'v128 up.sh lebih aman', 'pesan otomatis\n' + r2.stdout + r2.stderr); buang(d); }
 
 console.log('uji-up: ' + lulus + ' pernyataan lolos.');

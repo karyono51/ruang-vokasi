@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '27 Desember 2026';
-export const VERSI = 127;
+export const VERSI = 128;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 128: up.sh menolak zip lama atau rusak, mengembalikan folder bila pemeriksaan gagal, dan mencoba push ulang. Belum dicoba di HP.',
   'Versi 127: anggota rombel dan rekap absen selfie memakai satu saringan (akun contoh dan sekolah lain tidak dihitung). Atur anggota bisa mengeluarkannya. Belum dicoba di HP.',
   'Versi 126: di HP aman. Azril sudah masuk rekap sejak versi 124.',
   'Versi 126: isian Sakit dari menu Absensi sampai rekap absen selfie diuji di Chromium 360 px; uji ini kini wajib lolos sebelum deploy. Belum dicoba di HP.',

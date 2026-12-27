@@ -1,3 +1,9 @@
+## 27 Des 2026 (v128, gelombang 5): up.sh lebih aman
+- Menolak zip rusak, salah susunan, atau lebih lama daripada yang terpasang (paksa versi lama: `TURUN=1`).
+- Bila pemeriksaan gagal, isi folder dikembalikan seperti semula. Push gagal dicoba ulang sampai 3 kali.
+- Bundel baru dari GitHub tidak lagi tertimpa saat HP dan GitHub sama-sama punya commit.
+- `sh up.sh --cek`, pesan commit otomatis, dan tautan Actions di akhir.
+
 ## 27 Des 2026 (v127, gelombang 5): satu saringan anggota rombel
 - Akun contoh dan akun sekolah lain tidak dihitung di rombel, rekap absen selfie, dan link orangtua baru.
 - Atur anggota menampilkan anggota tidak sesuai agar bisa dikeluarkan.
