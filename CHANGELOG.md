@@ -1,3 +1,6 @@
+## 27 Des 2026 (v121, gelombang 5): ukuran absen selfie dihitung
+- `ukur-migrasi.mjs` membaca `features/absen-selfie`. Zip tidak lagi membawa bundel hasil build.
+
 ## 27 Des 2026 (v120, gelombang 5): perbaikan tes menu migrasi
 - Penanda Berjalan gelombang 5 memakai `berjalan`, bukan `status` (v118 membuat tes `migrasi.test.tsx` gagal).
 
