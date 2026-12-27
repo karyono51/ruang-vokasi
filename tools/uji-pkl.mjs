@@ -518,8 +518,8 @@ const tugas = (o = {}) => ({ id: 'g1x', sid: 's1', nama: 'Ani', kelas: 'XII', te
   const P = (id) => K[id].$permissions.map((p) => p.replace(/\\"/g, '"'));
   T('appwrite.json: koleksi pkl, pkl_catat, pkl_nilai ada', !!K.pkl && !!K.pkl_catat && !!K.pkl_nilai);
   T('pkl: semua pengguna boleh baca, hanya guru/admin menulis', P('pkl').includes('read("users")') && !P('pkl').some((p) => /^(create|update|delete)\("users"\)/.test(p)) && P('pkl').includes('create("label:guru")'));
-  T('pkl_catat: siswa tidak membuat langsung; document security aktif; baca hanya guru/admin', K.pkl_catat.documentSecurity === true && !P('pkl_catat').includes('create("users")') && !P('pkl_catat').includes('read("users")') && P('pkl_catat').includes('read("label:guru")'));
-  T('pkl_nilai: tidak ada izin untuk siswa (users)', !P('pkl_nilai').some((p) => /"users"/.test(p)) && K.pkl_nilai.documentSecurity === false);
+  T('pkl_catat: siswa tidak membuat langsung; document security aktif; guru hanya lewat izin dokumen', K.pkl_catat.documentSecurity === true && !P('pkl_catat').includes('create("users")') && !P('pkl_catat').includes('read("users")') && P('pkl_catat').includes('read("label:admin")') && !P('pkl_catat').includes('read("label:guru")'));
+  T('pkl_nilai: tidak ada izin siswa; guru hanya lewat izin dokumen', !P('pkl_nilai').some((p) => /"users"/.test(p)) && K.pkl_nilai.documentSecurity === true && !P('pkl_nilai').includes('read("label:guru")'));
   const kol = (id) => K[id].attributes.map((a) => a.key).join();
   T('ketiga koleksi punya kolom jenis, sekolah, nama, ts, oleh, sid, tanggal, payload', ['pkl', 'pkl_catat', 'pkl_nilai'].every((id) => kol(id) === 'jenis,sekolah,nama,ts,oleh,sid,tanggal,payload'));
   T('indeks untuk kueri siswa (jenis, sid) ada', K.pkl.indexes.some((i) => i.attributes[0] === 'sid') && K.pkl.indexes.some((i) => i.attributes[0] === 'jenis') && K.pkl_catat.indexes.some((i) => i.attributes[0] === 'sid'));

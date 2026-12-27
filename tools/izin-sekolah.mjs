@@ -75,7 +75,7 @@ async function bimbing() {
       const sek = kode(d);
       if (!sek || sek === 'ALL') { tanpa++; continue; }
       let ids = [];
-      const pkljenis = col === 'pkl_nilai' || jenis === 'absen' || jenis === 'jurnal';
+      const pkljenis = col === 'pkl_nilai' || jenis === 'absen' || jenis === 'jurnal' || jenis === 'koreksi';
       if (pkljenis) {
         ids = [...(perSiswa.get(d.sid) || [])];
         if (jenis === 'kunjungan') ids = [...new Set([...(p.guruId ? [p.guruId] : []), ...(perTempat.get(p.tempatId) || [])])];

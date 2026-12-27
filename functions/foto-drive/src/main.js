@@ -2,6 +2,7 @@ import { aksiCadangan, buatCadangan, masihSegar } from './cadangan.js';
 import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, hapusDokArsipPkl, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { catat } from './catat.js';
 import { koreksi } from './koreksi.js';
+import { nilaiPkl } from './nilai.js';
 import { bacaTautan } from './peta.js';
 import { laporanOrtu, laporanBulan, laporanFoto } from './laporan.js';
 /* Appwrite Function "foto-drive": menyimpan foto bukti praktik ke Google Drive dan menampilkannya kembali.
@@ -283,6 +284,7 @@ export default async ({ req, res, error }) => {
       return res.json(await bacaTautan(body.url, Fail));
     }
     if (body.action === 'koreksi') return res.json(await koreksi(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
+    if (body.action === 'pkl-nilai') return res.json(await nilaiPkl(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail }));
     if (body.action === 'catat') return res.json(await catat(callerId, body, req.headers['x-appwrite-key'], { aw, kirim, Fail, gfetch, accessToken }));
     if (body.action === 'upload') return res.json(await upload(callerId, body, req.headers['x-appwrite-key']));
     if (body.action === 'getsoal') return res.json(await getSoal(body));

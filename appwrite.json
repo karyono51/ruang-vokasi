@@ -1694,11 +1694,8 @@
       "$permissions": [
         "create(\"label:guru\")",
         "create(\"label:admin\")",
-        "read(\"label:guru\")",
         "read(\"label:admin\")",
-        "update(\"label:guru\")",
         "update(\"label:admin\")",
-        "delete(\"label:guru\")",
         "delete(\"label:admin\")"
       ],
       "attributes": [
@@ -1801,15 +1798,12 @@
       "databaseId": "tbsm",
       "name": "pkl_nilai",
       "enabled": true,
-      "documentSecurity": false,
+      "documentSecurity": true,
       "$permissions": [
-        "read(\"label:guru\")",
         "read(\"label:admin\")",
         "create(\"label:guru\")",
         "create(\"label:admin\")",
-        "update(\"label:guru\")",
         "update(\"label:admin\")",
-        "delete(\"label:guru\")",
         "delete(\"label:admin\")"
       ],
       "attributes": [

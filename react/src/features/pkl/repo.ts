@@ -82,12 +82,22 @@ const simpanKoreksi = async (L: Lingkungan, id: string, data: Data) => {
   return true;
 };
 
+/* nilai, kunjungan, kelengkapan ditulis server agar izinnya langsung per pembimbing; false = Function lama, pakai jalur langsung */
+const simpanNilai = async (L: Lingkungan, col: string, id: string, data: Data) => {
+  if (col !== 'pkl_nilai' || !['nilai', 'kunjungan', 'cek'].includes(String(data.jenis)) || !L.staf() || !L.server) return false;
+  try { await L.server({ action: 'pkl-nilai', id, data }); return true; }
+  catch (e) {
+    if (/Aksi tidak dikenal|could not be found/.test((e as Galat).message || '')) return false;
+    throw e;
+  }
+};
+
 export async function repoBaru(L: Lingkungan, col: string, id: string, data: Data): Promise<void> {
-  if (await simpanKoreksi(L, id, data)) return;
+  if (await simpanKoreksi(L, id, data) || await simpanNilai(L, col, id, data)) return;
   if (!await lewat(L, col, { action: 'catat', id, data })) await repoBuat(L, col, id, data);
 }
 export async function repoUbah(L: Lingkungan, col: string, id: string, data: Data): Promise<void> {
-  if (await simpanKoreksi(L, id, data)) return;
+  if (await simpanKoreksi(L, id, data) || await simpanNilai(L, col, id, data)) return;
   if (!await lewat(L, col, { action: 'catat', id, data })) await L.timpa(col, id, data);
 }
 export async function repoHapus(L: Lingkungan, col: string, id: string): Promise<unknown> {

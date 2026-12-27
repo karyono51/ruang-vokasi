@@ -1,5 +1,6 @@
-/* Koreksi absen = satu dokumen pkl_catat. Dibaca staf (izin koleksi) dan siswa pemiliknya (izin dokumen).
+/* Koreksi absen = satu dokumen pkl_catat. Dibaca admin, pembimbing, hubin, dan siswa pemiliknya.
    Lewat server karena akun guru tidak boleh memasang izin untuk akun lain. */
+import { izinPkl } from './izin-pkl.js';
 export async function koreksi(callerId, body, key, h) {
   const { Fail } = h, auth = { 'X-Appwrite-Key': key || '' };
   const db = '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/';
@@ -18,8 +19,11 @@ export async function koreksi(callerId, body, key, h) {
   if (['DF', 'MEDINA'].includes(sek) && sek !== String(siswa.sekolah || '').toUpperCase()) throw new Fail('Siswa sekolah lain.', 403);
   const pengguna = ((await h.aw('/users?' + q({ method: 'equal', attribute: 'email', values: [String(siswa.email || '').toLowerCase()] }), auth)).users || [])[0];
   const data = { jenis: 'koreksi', sekolah: String(siswa.sekolah || d.sekolah || '').slice(0, 8), nama: String(siswa.nama || '').slice(0, 200), ts: Number(d.ts) || Date.now(), oleh: String(saya ? saya.$id : callerId).slice(0, 64), sid, tanggal, payload: JSON.stringify(p) };
-  /* siswa belum punya akun login: tetap tersimpan untuk staf */
-  const permissions = pengguna ? ['read("user:' + pengguna.$id + '")'] : [];
+  /* Koleksi pkl_catat terkunci: guru hanya membaca lewat izin dokumen. Beri pembimbing siswa ini dan hubin sekolahnya
+     (belum ada pembimbing: staf sekolah). Admin lewat izin koleksi; siswa membaca miliknya. */
+  const tugas = (await h.aw(db + 'pkl_tugas/documents?' + q({ method: 'equal', attribute: 'sid', values: [sid] }, { method: 'limit', values: [50] }), auth)).documents || [];
+  const guruIds = tugas.filter((t) => t.jenis === 'tugas').map((t) => { try { return JSON.parse(t.payload || '{}').guruId; } catch (e) { return ''; } }).filter(Boolean);
+  const permissions = izinPkl(data.sekolah, guruIds).concat(pengguna ? ['read("user:' + pengguna.$id + '")'] : []);
   try { await h.kirim('POST', db + 'pkl_catat/documents', auth, { documentId: id, data, permissions }); }
   catch (e) {
     if (!/409|already exists/i.test(e.message)) throw e;

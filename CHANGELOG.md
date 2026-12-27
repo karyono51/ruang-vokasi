@@ -1,3 +1,15 @@
+## 27 Des 2026 (v113, gelombang 2): nilai PKL lewat server
+- Nilai, kunjungan, dan kelengkapan disimpan lewat aksi `pkl-nilai` di `foto-drive`: izin langsung per guru pembimbing dan hubin, hak tulis diperiksa server. Deploy ulang `foto-drive`.
+- `appwrite.json`: `pkl_catat` dan `pkl_nilai` tidak lagi terbaca/terubah semua guru.
+- Belum diuji dengan Appwrite asli.
+
+## 27 Des 2026 (v112, gelombang 2): alat izin PKL
+- `izin-sekolah.mjs --pkl-bimbing`: koreksi absen dibatasi pembimbing dan hubin (sebelumnya akan jadi izin seluruh sekolah).
+
+## 27 Des 2026 (v111, gelombang 2): izin koreksi absen
+- Perbaikan v107: koreksi tidak terbaca guru non-admin. Kini berizin pembimbing, hubin, dan siswa pemiliknya.
+- Deploy ulang `foto-drive`.
+
 ## 27 Des 2026 (v110, gelombang 2): cek izin guru cukup email
 - `tools/cek-izin-guru.mjs` mencari ID akun sendiri.
 
