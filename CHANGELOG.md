@@ -1,3 +1,7 @@
+## 26 Des 2026 (v109): kartu Beranda siswa lebih hemat baca
+- Hanya tempat PKL milik siswa yang dibaca (sebelumnya semua tempat).
+- Koreksi absen hari ini ikut diambil.
+
 ## 26 Des 2026 (v108): tombol Pulihkan di daftar cadangan Drive
 - Tiap cadangan punya tombol Pulihkan: isi diambil dari Drive (aksi `cadangan-isi`), lalu pratinjau seperti biasa.
 

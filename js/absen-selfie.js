@@ -56,6 +56,16 @@ function aksGabung(k,docs,t0){
  var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
  PK.D[k]=neu.concat(PK.D[k].filter(function(x){return (!x.r||x.d||(t0&&(x.ts||0)>=t0-5000))&&!ada[x.id]}));
 }
+/* hanya tempat milik siswa yang dibaca: perbarui itu saja, tempat lain di salinan HP tidak dibuang */
+function aksTambah(k,docs){
+ var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
+ PK.D[k]=neu.concat(PK.D[k].filter(function(x){return !ada[x.id]}));
+}
+/* koreksi hari ini milik siswa; koreksi hari lain tetap */
+function aksGabungKoreksi(docs,sid,tgl,t0){
+ var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
+ PK.D.koreksi=neu.concat((PK.D.koreksi||[]).filter(function(x){return !ada[x.id]&&(x.sid!==sid||x.tanggal!==tgl||!x.r||x.d||(x.ts||0)>=t0-5000)}));
+}
 /* hanya jurnal hari ini milik siswa yang diganti; jurnal hari lain dan yang belum terkirim tetap */
 function aksGabungJurnal(docs,sid,tgl,t0){
  var neu=docs.map(pkParse),tunda={};PK.D.jurnal.forEach(function(x){if(!x.r||x.d)tunda[x.id]=1});
@@ -84,8 +94,8 @@ async function aksMuatSiswa(force){
    aksGabung('selfiekelas',a,t0);aksGabung('absenkelas',b.filter(function(d){return d.jenis==='absenkelas'}),t0);
    /* peralihan ke Selfie PKL: penempatan siswa, tempatnya, dan absen PKL hari ini (1-3 dokumen kecil) */
    try{
-    var tg=await Cloud.list('pkl_tugas',[Q.equal('sid',[me]),Q.equal('jenis',['tugas'])]),tm=await Cloud.list('pkl',[Q.equal('jenis',['tempat'])]),ap=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal']),Q.equal('tanggal',[pkToday()])]);
-    aksGabung('tugas',tg,t0);aksGabung('tempat',tm,t0);aksGabung('absen',ap.filter(function(d){return d.jenis==='absen'}),t0);
+    var tg=await Cloud.list('pkl_tugas',[Q.equal('sid',[me]),Q.equal('jenis',['tugas'])]),tid=tg.map(function(d){return pkParse(d).tempatId}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),tm=tid.length?await Cloud.list('pkl',[Q.equal('$id',tid)]):[],ap=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal','koreksi']),Q.equal('tanggal',[pkToday()])]);
+    aksGabung('tugas',tg,t0);aksTambah('tempat',tm);aksGabungKoreksi(ap.filter(function(d){return d.jenis==='koreksi'}),me,pkToday(),t0);aksGabung('absen',ap.filter(function(d){return d.jenis==='absen'}),t0);
     aksGabungJurnal(ap.filter(function(d){return d.jenis==='jurnal'}),me,pkToday(),t0);
    }catch(e){}
    pkSaveLocal();
