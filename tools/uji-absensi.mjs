@@ -24,6 +24,7 @@ vm.runInContext(fs.readFileSync(new URL('../js/core.js',import.meta.url),'utf8')
 vm.runInContext(fs.readFileSync(new URL('../js/akun-contoh.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/qr.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/absensi.js',import.meta.url),'utf8')+';this.__x={AB,abIsi,abUrai,abCek,abProses,abSet,abRec,abPay,abBaris,abDocId,abSiswa,abRekapData,abHitungSesi,viewAbsensi,abLembar,abViewRekap,abBuatDet,abMuat,abNative,abPilihan,abRbSiswa,abNamaRombel,abKunci,abInit,abGeser,abHariIndo}',ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),ctx);
 const X=ctx.__x; X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';
 const ids=l=>l.map(u=>u.id).join();
 
@@ -195,7 +196,6 @@ console.log('Absen selfie di Absensi');
 
 /* dua guru mengisi tanggal yang sama: Excel menghitung satu hari, yang terbaru menang */
 {
- vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),ctx);
  ctx.pkList=()=>[];ctx.can=()=>true;
  const isi=(id,guru,rows)=>({id,tipe:'absen',kelas:'X',kategori:'hadir',tanggal:'2027-02-02',pengamatId:id,guru,payload:JSON.stringify({rb:'rb1',rows})});
  ctx.S.observasi=[isi('a','Ani',{s1:{s:'H',t:1}}),isi('b','Budi',{s1:{s:'S',t:2},s2:{s:'H',t:2}})];
@@ -204,4 +204,11 @@ console.log('Absen selfie di Absensi');
  T('rekap dua guru: 1 hari, Andi Sakit 1 (bukan H+S), Budi 100%',D.sess.length===1&&D.sess[0].r.guru==='Ani/Budi'&&r('s1').c.S===1&&r('s1').c.H===0&&r('s2').pct===100,[D.sess,D.rec.map(o=>o.c)]);
  const E=ctx.PklInti.evaluasiHarian(ctx.S.observasi.map(o=>({tanggal:o.tanggal,baris:JSON.parse(o.payload).rows})),'2027-02-01',id=>({nama:id,kelas:'X'}));
  T('evaluasi mingguan dua guru: satu status per hari',E[0].S===1&&E[0].H===0&&E[1].H===1,E);
+ /* tiga sumber dalam satu data, termasuk evaluasi mingguan */
+ ctx.pkList=k=>k==='absenkelas'?[{sid:'s1',tanggal:'2027-02-02',tipe:'masuk',jam:'06:50'},{sid:'s2',tanggal:'2027-02-03',tipe:'masuk',jam:'06:55'}]:[];
+ const G=X.abRekapData(),g=id=>G.rec.filter(o=>o.u.id===id)[0];
+ T('satu data: isian guru diutamakan, selfie mengisi hari lain, sumber dihitung',G.sess.length===2&&g('s1').c.S===1&&g('s1').c.H===0&&g('s2').c.H===2&&g('s2').dari.m===1&&g('s2').dari.f===1,[G.sess,G.rec.map(o=>[o.c,o.dari])]);
+ vm.runInContext(fs.readFileSync(new URL('../js/arsip-absen.js',import.meta.url),'utf8').split('function arUji(')[0],ctx);
+ const M=ctx.arHitung('harian','2027-02-01');
+ T('evaluasi mingguan sama dengan rekap bulanan (selfie ikut)',M.length===2&&M.filter(x=>x.nama==='Budi')[0].H===2&&M.filter(x=>x.nama==='Andi')[0].S===1,M);
 }

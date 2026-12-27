@@ -13,3 +13,6 @@ Pemuatan malas tetap dipakai untuk modul yang memenuhi aturan `js/muat-malas.js`
 
 ## Bila nanti perlu lebih ringan
 Kandidat paling aman untuk dimuat malas (staf saja, sedikit dirujuk berkas lain): `cbt-staf.js`, `absen-selfie.js`, `observasi-editor.js`, `alumni.js`, `banksoal-io.js`. Tiap kandidat perlu stub pintu masuk dan uji khusus; jangan dilakukan sekaligus.
+
+## 27 Des 2026: anggaran JS 900 -> 910 KB
+Rekap absensi satu data (v131) menambah sekitar 1,5 KB gzip dan melewati batas lama. Anggaran dinaikkan ke 910 KB.

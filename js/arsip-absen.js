@@ -7,10 +7,19 @@ function arAkhir(s){return PklInti.tambahHari(s,6)}
 function arHitung(j,senin){
  if(j!=='harian')return PklInti.evaluasiPkl(pkList('absen'),senin,function(a){return {nama:pkNm(a),kelas:pkKl(a)}});
  var U={};(S.users||[]).forEach(function(u){U[u.id]=u});
+ var akhir=arAkhir(senin),sesi=arSesi(senin,U);
+ return PklInti.evaluasiHarian(sesi.map(function(s){return {tanggal:s.r.tanggal,baris:s.rows}}),senin,function(id){var u=U[id];return u&&{nama:u.nama,kelas:u.kelas||''}});
+}
+/* sama dengan rekap bulanan: manual, scan, dan selfie menjadi satu data per hari */
+function arSesi(senin,U){
  var akhir=arAkhir(senin),sesi=(typeof schObsList==='function'?schObsList(S.observasi||[]):S.observasi||[]).filter(function(r){
   var t=String(r.tanggal);return r.tipe==='absen'&&r.kategori==='hadir'&&t>=senin&&t<=akhir;
- }).map(function(r){return {tanggal:String(r.tanggal),baris:abPay(r).rows}});
- return PklInti.evaluasiHarian(sesi,senin,function(id){var u=U[id];return u&&{nama:u.nama,kelas:u.kelas||''}});
+ }).map(function(r){return {r:{tanggal:String(r.tanggal),guru:r.guru},rows:abPay(r).rows}});
+ var A=typeof PklInti!=='undefined'&&PklInti.absen;
+ if(!A||!A.satuData)return sesi;
+ var siswa=typeof abSiswaAll==='function'?abSiswaAll():[],ang={};siswa.forEach(function(u){ang[u.id]=1});
+ var selfie=pkList('absenkelas').filter(function(x){return ang[x.sid]&&x.tanggal>=senin&&x.tanggal<=akhir});
+ return A.satuData(sesi,selfie,function(id){return !!U[id]});
 }
 function arUji(m){return pkList('absen').filter(function(a){return a.uji&&a.tanggal>=m&&a.tanggal<=arAkhir(m)}).length}
 function arTgl(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
@@ -34,7 +43,8 @@ document.addEventListener('click',function(e){
   if(typeof XLSX==='undefined')return toast('Pustaka Excel belum termuat.');
   var wb=XLSX.utils.book_new(),A=[['Nama','Kelas','Hadir','Sakit','Izin'].concat(j==='harian'?['Alpa']:[])];
   L.forEach(function(x){A.push([x.nama,x.kelas,x.H,x.S,x.I].concat(j==='harian'?[x.A]:[]))});
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'Mingguan');XLSX.writeFile(wb,'Absensi-'+j+'-'+m+'.xlsx');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'Mingguan');
+  if(j==='harian'&&typeof abSheetData==='function'){var U={};(S.users||[]).forEach(function(u){U[u.id]=u});arDenganArsip(function(){var D=arSesi(m,U);XLSX.utils.book_append_sheet(wb,abSheetData(D,(S.users||[]).slice().sort(abUrut)),'Data')})}XLSX.writeFile(wb,'Absensi-'+j+'-'+m+'.xlsx');
   });
  }
  b.disabled=true;
@@ -64,12 +74,17 @@ if(typeof abRekapData==='function'){var _arRd=abRekapData;abRekapData=function()
 var _arHit=arHitung;arHitung=function(j,m){return j==='harian'?arDenganArsip(function(){return _arHit(j,m)}):_arHit(j,m)};
 if(typeof abViewRekap==='function'){var _arVr=abViewRekap;abViewRekap=function(){
  var h=_arVr();
+ /* arsip absen selfie ikut satu data rekap */
+ if(Cloud.on&&S.user&&typeof akaMuat==='function'&&AKA.st===0)akaMuat().then(function(){if(S.tab==='absensi'&&AB.tab==='rekap')render()});
  setTimeout(function(){arMuat(arSeninBulan(AB.rk.bulan)).then(function(){return arMuat([AR.m.harian])})},0);
  return '<div class="row"><button type="button" class="btn small" data-arsegar="1">Segarkan arsip</button></div>'+h;
 }}
 /* ekspor Excel harian: jangan diam-diam membuat berkas tanpa data arsip */
 function arSiapEkspor(minggu){
  if(!Cloud.on)return Promise.resolve(true);
+ var sf=minggu.length&&typeof AKA!=='undefined'?AKA.st:0;
+ if(minggu.length&&(sf===1||(typeof PK!=='undefined'&&PK.loading))){toast('Absen selfie masih dimuat, coba lagi sebentar.');return Promise.resolve(false)}
+ if(sf===3)return uiConfirm('Arsip selfie gagal dimuat, isi Excel bisa belum lengkap. Tetap ekspor?',{ok:'Ekspor'});
  if(minggu.some(function(w){return AR.st[w]===1})){toast('Arsip masih dimuat, coba lagi sebentar.');return Promise.resolve(false)}
  if(!minggu.some(function(w){return AR.st[w]===3}))return Promise.resolve(true);
  return uiConfirm('Arsip Drive gagal dimuat, isi Excel bisa belum lengkap. Tetap ekspor?',{ok:'Ekspor'});
@@ -102,7 +117,7 @@ function arHapus(m,mulai,t){
 }
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-arhapus],[data-arsegar]');if(!b)return;
- if(b.dataset.arsegar){AR.st={};AR.doc={};AR.pesan='';render();return}
+ if(b.dataset.arsegar){AR.st={};AR.doc={};AR.pesan='';if(typeof AKA!=='undefined')AKA.st=0;render();return}
  var m=b.dataset.arhapus;
  var sk=schKode(),sn=schNama();
  if(!sk)return toast('Pilih sekolah dulu.');

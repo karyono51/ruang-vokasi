@@ -1,3 +1,9 @@
+## 27 Des 2026 (v131, gelombang 5): rekap absensi satu data
+- Manual guru, scan barcode, dan absen selfie digabung: satu status per siswa per hari; isian guru diutamakan, antar guru yang terbaru menang, selfie mengisi yang kosong.
+- Evaluasi mingguan kini menghitung selfie, sama dengan rekap bulanan. Arsip selfie di Drive ikut dibaca.
+- Excel: sheet Data (sumber, jam, pengisi, catatan) dan jumlah per sumber di sheet Rekap.
+- Belum dicoba di HP.
+
 ## 27 Des 2026 (v130, gelombang 5): export Excel absensi
 - Rekap bulanan (layar dan Excel) Kehadiran: beberapa pengisi pada tanggal yang sama menjadi satu hari; isian terbaru menang. Sebelumnya terhitung ganda dan persen hadir salah. Praktik tetap per sesi.
 - Evaluasi mingguan harian memakai aturan yang sama (`react/src/features/absen-selfie/harian.ts`).

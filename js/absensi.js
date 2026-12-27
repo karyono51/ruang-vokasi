@@ -427,14 +427,28 @@ function viewAbsensi(){
 }
 
 /* ---- rekap ---- */
+function abSelfieRentang(a,z){
+ return (typeof pkList==='function'?pkList('absenkelas'):[]).filter(function(x){var t=String(x.tanggal);return t>=a&&t<=z});
+}
+/* sheet "Data": satu baris per siswa per hari beserta sumbernya */
+function abSheetData(sess,L){
+ var h=[['Tanggal','Nama','NIS/Username','Status','Sumber','Jam','Terlambat','Pengisi','Catatan']];
+ sess.forEach(function(s){L.forEach(function(u){var x=s.rows[u.id];if(!x||!AB_ST[x.s])return;
+  h.push([s.r.tanggal,u.nama,unAngka(u.username),AB_ST[x.s][0],x.m==='s'?'Scan barcode':x.m==='f'?'Absen selfie':'Manual guru',x.jam||(x.t?abJam(x.t):''),x.tl?'Ya':'',x.oleh!=null?x.oleh:(x.m==='f'?'':s.r.guru||''),x.c||''])})});
+ var w=XLSX.utils.aoa_to_sheet(h);w['!cols']=[{wch:12},{wch:30},{wch:16},{wch:8},{wch:14},{wch:7},{wch:10},{wch:20},{wch:30}];return w;
+}
 function abRekapData(){
  var k=AB.rk.rb,j=AB.rk.j,b=AB.rk.bulan,L=abSiswa(k),adm=can('observasi-semua'),kat=j==='p'?'praktik':'hadir';
- var S2=(typeof schObsList==='function'?schObsList(S.observasi||[]):(S.observasi||[])).filter(function(r){
-  return r.tipe==='absen'&&abKunci(r)===k&&r.kategori===kat&&String(r.tanggal).slice(0,7)===b&&(adm||r.pengamatId===S.user.id)}).sort(function(a,c){return String(a.tanggal).localeCompare(String(c.tanggal))});
- var sess=S2.map(function(r){return {r:r,rows:abPay(r).rows}});
- if(kat==='hadir'){
-  /* satu kolom per hari: antar guru yang terbaru menang (aturan di react/src/features/absen-selfie/harian.ts) */
-  var A=window.PklInti&&PklInti.absen;if(A&&A.satuPerHari)sess=A.satuPerHari(sess);
+ var semua=(typeof schObsList==='function'?schObsList(S.observasi||[]):(S.observasi||[])).filter(function(r){
+  return r.tipe==='absen'&&r.kategori===kat&&String(r.tanggal).slice(0,7)===b&&(adm||r.pengamatId===S.user.id)}).sort(function(a,c){return String(a.tanggal).localeCompare(String(c.tanggal))});
+ var jadi=function(r){return {r:r,rows:abPay(r).rows}},A=window.PklInti&&PklInti.absen,sess;
+ if(kat==='hadir'&&A&&A.satuData){
+  /* satu data dari manual, scan, dan selfie: aturannya di react/src/features/absen-selfie/harian.ts */
+  var ang={};L.forEach(function(u){ang[u.id]=1});
+  sess=A.satuData(semua.map(jadi),abSelfieRentang(b+'-01',b+'-31'),function(id){return !!ang[id]});
+ }else{
+  sess=semua.filter(function(r){return abKunci(r)===k}).map(jadi);
+  if(kat==='hadir'){
   /* tambahkan absen selfie: isi siswa yang belum punya status di sesi hari itu; hari yang hanya punya selfie menjadi sesi tambahan */
   var tg={};
   (typeof pkList==='function'?pkList('absenkelas'):[]).forEach(function(x){if(String(x.tanggal).slice(0,7)===b&&AB_RANK[x.tipe])tg[x.tanggal]=1});
@@ -445,10 +459,11 @@ function abRekapData(){
   });
   sess.sort(function(a,c){return String(a.r.tanggal).localeCompare(String(c.r.tanggal))});
  }
+ }
  var rec=L.map(function(u){
-  var c={H:0,S:0,I:0,A:0};
-  sess.forEach(function(s){var x=s.rows[u.id];if(x&&c[x.s]!=null)c[x.s]++});
-  var tot=sess.length;return {u:u,c:c,tot:tot,pct:tot?Math.round(c.H*100/tot):0};
+  var c={H:0,S:0,I:0,A:0},d={s:0,m:0,f:0};
+  sess.forEach(function(s){var x=s.rows[u.id];if(x&&c[x.s]!=null){c[x.s]++;d[x.m==='s'?'s':x.m==='f'?'f':'m']++}});
+  var tot=sess.length;return {u:u,c:c,dari:d,tot:tot,pct:tot?Math.round(c.H*100/tot):0};
  });
  return {L:L,sess:sess,rec:rec};
 }
@@ -457,7 +472,7 @@ function abViewRekap(){
  var D=abRekapData(),k=AB.rk.rb;
  var kls=abPilihan().map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===k?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
  var rows=D.rec.map(function(o,i){
-  return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span></div><div class="row"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+' sesi</span></div></div>';
+  return '<div class="card abr"><div class="row sb"><div class="grow"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span></div><div class="row"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+(AB.rk.j==='h'?' hari':' sesi')+'</span></div><div class="note">Scan '+o.dari.s+' · Manual '+o.dari.m+(AB.rk.j==='h'?' · Selfie '+o.dari.f:'')+'</div></div>';
  }).join('');
  return '<div class="row sb"><h2>Rekap absensi</h2></div>'+
   '<div class="card"><div class="abs-two"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
@@ -469,14 +484,14 @@ function abViewRekap(){
 function abXls(){
  if(!needX())return;
  var D=abRekapData(),k=AB.rk.rb,j=AB.rk.j;
- var a=[['No','Nama','NIS/Username','Hadir','Sakit','Izin','Alpa','Jumlah sesi','% Hadir']];
- D.rec.forEach(function(o,i){a.push([i+1,o.u.nama,unAngka(o.u.username),o.c.H,o.c.S,o.c.I,o.c.A,o.tot,o.tot?o.pct:''])});
+ var a=[['No','Nama','NIS/Username','Hadir','Sakit','Izin','Alpa',j==='h'?'Jumlah hari':'Jumlah sesi','% Hadir','Dari scan','Dari manual','Dari selfie']];
+ D.rec.forEach(function(o,i){a.push([i+1,o.u.nama,unAngka(o.u.username),o.c.H,o.c.S,o.c.I,o.c.A,o.tot,o.tot?o.pct:'',o.dari.s,o.dari.m,o.dari.f])});
  var h=[['No','Nama','NIS/Username']];
  D.sess.forEach(function(s){h[0].push(abTglIndo(s.r.tanggal)+' ('+String(s.r.guru||'').split(' ')[0]+')')});
  D.rec.forEach(function(o,i){var r=[i+1,o.u.nama,unAngka(o.u.username)];D.sess.forEach(function(s){var x=s.rows[o.u.id];r.push(x?x.s+(x.c?' - '+x.c:''):'')});h.push(r)});
  var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(a),w2=XLSX.utils.aoa_to_sheet(h);
- w1['!cols']=[{wch:5},{wch:30},{wch:16},{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9}];
- XLSX.utils.book_append_sheet(wb,w1,'Rekap');XLSX.utils.book_append_sheet(wb,w2,'Harian');
+ w1['!cols']=[{wch:5},{wch:30},{wch:16},{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9},{wch:10},{wch:12},{wch:12}];
+ XLSX.utils.book_append_sheet(wb,w1,'Rekap');XLSX.utils.book_append_sheet(wb,w2,'Harian');XLSX.utils.book_append_sheet(wb,abSheetData(D.sess,D.L),'Data');
  dl(wb,'Absensi_'+AB_J[j]+'_'+abOp(k).nama.replace(/[^A-Za-z0-9]+/g,'_')+'_'+AB.rk.bulan);
 }
 

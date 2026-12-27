@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '27 Desember 2026';
-export const VERSI = 130;
+export const VERSI = 131;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 131: rekap absensi satu data dari isian manual, scan barcode, dan absen selfie. Rekap bulanan, evaluasi mingguan, dan Excel memakai aturan yang sama; Excel punya sheet Data berisi sumber tiap status. Belum dicoba di HP.',
   'Versi 130: ekspor Excel absensi diperiksa. Dua guru pada tanggal yang sama kini dihitung satu hari (isian terbaru menang), di rekap bulanan dan evaluasi mingguan. Ekspor memberi tahu bila arsip belum lengkap. Belum dicoba di HP.',
   'Versi 129: laporan orangtua memakai aturan yang sama dengan rekap guru (isian Absensi ikut; antar guru yang terbaru menang). Perlu deploy ulang foto-drive. Belum dicoba di HP.',
   'Versi 127 di HP aman: X TSM-1 dan XI TSM masing-masing 30 siswa.',
