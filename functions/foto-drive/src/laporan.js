@@ -9,6 +9,7 @@
    Semua galat token (salah, dicabut, kedaluwarsa, jenis lain) memakai satu pesan agar token tidak bisa ditebak. */
 
 import { rentang, arsipSelfieMinggu } from './arsip.js';
+import { rekap as hitung, denganAbsensi } from './aturan-hadir.js';
 
 const ID_RE = /^[A-Za-z0-9_-]{10,100}$/;
 const TOKEN_RE = /^[a-z0-9]{20,48}$/;
@@ -43,7 +44,7 @@ async function bacaTautanDb(token, key, h, mati) {
   let p = {};
   try { p = JSON.parse(d.payload || '{}'); } catch (e) { throw mati(); }
   if (d.jenis !== 'tautan' || p.aktif === false || !p.exp || p.exp < Date.now() || !Array.isArray(p.ids) || !p.ids.length) throw mati();
-  return { rn: String(p.rn || ''), ortu: !!p.sid, ids: p.ids.map((x) => ({ id: String(x.id), nama: String(x.nama || '') })), exp: p.exp };
+  return { rn: String(p.rn || ''), rb: String(p.rb || ''), ortu: !!p.sid, ids: p.ids.map((x) => ({ id: String(x.id), nama: String(x.nama || '') })), exp: p.exp };
 }
 
 /* Catatan absenkelas siswa dalam cakupan untuk satu minggu (Appwrite). Memakai indeks tanggal bila ada; bila belum dibuat, menyaring di sini. */
@@ -90,23 +91,63 @@ export function seninDari(tgl) {
 }
 export const seninIni = () => seninDari(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
 
-/* Sama dengan aksRekap di js/absen-selfie.js: satu status per siswa per hari (masuk > izin > sakit), alpa = hari kelas tanpa status. */
+/* Aturan gabung dan rekap sama persis dengan layar guru (aturan-hadir.js dibangun dari React-TS). */
 /* libur(sid, tgl) (opsional): true bila siswa sedang PKL pada tanggal itu (absennya lewat Selfie PKL), hari itu tidak dihitung alpa. */
-export function rekap(ids, recs, libur) {
-  const rank = { masuk: 3, izin: 2, sakit: 1 }, st = {}, hari = new Set(), per = {};
-  ids.forEach((i) => { per[i] = { H: 0, T: 0, I: 0, S: 0, A: 0 }; });
-  recs.forEach((r) => {
-    if (!per[r.sid] || !rank[r.tipe]) return;
-    const k = r.sid + '|' + r.tanggal, c = st[k];
-    if (!c || rank[r.tipe] > rank[c.tipe] || (r.tipe === 'masuk' && c.tipe === 'masuk' && r.telat && !c.telat)) st[k] = { tipe: r.tipe, telat: !!r.telat };
-    if (r.tipe === 'masuk') hari.add(r.tanggal);
+export const rekap = (ids, recs, libur) => hitung(ids, recs, '', libur);
+
+/* Isian guru di menu Absensi (koleksi observasi, tipe absen, kategori hadir) untuk satu minggu. Cache 60 detik untuk menghemat pembacaan.
+   Atribut tanggal belum berindeks di sebagian proyek: bila server menolak (400), dibaca lewat indeks ts (waktu simpan) lalu disaring di sini. */
+const CACHE_GURU = new Map();
+export function bersihkanCacheGuru() { CACHE_GURU.clear(); }
+async function isianGuru(awal, akhir, key, h) {
+  const c = CACHE_GURU.get(awal);
+  if (c && Date.now() - c.t < TTL_TAUTAN) return c.v;
+  const hari = [];
+  for (let t = Date.parse(awal); t <= Date.parse(akhir); t += 86400000) hari.push(new Date(t).toISOString().slice(0, 10));
+  const cara = [
+    [{ method: 'equal', attribute: 'tipe', values: ['absen'] }, { method: 'equal', attribute: 'tanggal', values: hari }],
+    [{ method: 'greaterThanEqual', attribute: 'ts', values: [Date.parse(awal) - 31 * 86400000] }]
+  ];
+  let docs;
+  for (let n = 0; n < cara.length && !docs; n++) {
+    try {
+      const out = [];
+      let cursor = null, habis = false;
+      for (let hal = 0; hal < 40 && !habis; hal++) {
+        const q = new URLSearchParams();
+        cara[n].concat({ method: 'limit', values: [100] }, cursor ? [{ method: 'cursorAfter', values: [cursor] }] : []).forEach((x) => q.append('queries[]', JSON.stringify(x)));
+        const L = (await h.aw(DB() + 'observasi/documents?' + q, { 'X-Appwrite-Key': key || '' })).documents || [];
+        out.push(...L);
+        habis = L.length < 100;
+        if (!habis) cursor = L[L.length - 1].$id;
+      }
+      if (!habis) throw new Error('terlalu banyak sesi');
+      docs = out;
+    } catch (e) { if (n === cara.length - 1 || kode(e) !== 400) throw e; }
+  }
+  const v = [];
+  docs.forEach((d) => {
+    const tanggal = String(d.tanggal || '').slice(0, 10);
+    if (d.tipe !== 'absen' || d.kategori !== 'hadir' || tanggal < awal || tanggal > akhir) return;
+    let rows = {}; try { rows = JSON.parse(d.payload || '{}').rows || {}; } catch (e) { /* payload rusak */ }
+    for (const sid in rows) v.push({ sid, tanggal, s: rows[sid].s, t: Number(rows[sid].t) || 0 });
   });
-  Object.keys(st).forEach((k) => {
-    const sid = k.split('|')[0], c = st[k], p = per[sid];
-    if (c.tipe === 'masuk') { p.H++; if (c.telat) p.T++; } else if (c.tipe === 'izin') p.I++; else p.S++;
-  });
-  ids.forEach((i) => { let n = 0; hari.forEach((t) => { if ((libur && libur(i, t)) || st[i + '|' + t]) n++; }); per[i].A = hari.size - n; });
-  return { hari: hari.size, per };
+  if (CACHE_GURU.size >= 20) CACHE_GURU.delete(CACHE_GURU.keys().next().value);
+  CACHE_GURU.set(awal, { t: Date.now(), v });
+  return v;
+}
+
+/* Link per siswa: "hari kelas" harus dihitung dari seluruh kelas (daftar tersimpan lembar Absen selfie), sama dengan rekap guru.
+   Nama dan catatan teman sekelas tidak pernah dikirim. */
+async function anggotaKelas(rb, key, h) {
+  const q = new URLSearchParams();
+  [{ method: 'equal', attribute: 'jenis', values: ['selfiekelas'] }, { method: 'limit', values: [100] }].forEach((x) => q.append('queries[]', JSON.stringify(x)));
+  const L = (await h.aw(DB() + 'pkl/documents?' + q, { 'X-Appwrite-Key': key || '' })).documents || [];
+  for (const d of L) {
+    let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { continue; }
+    if (p.rb === rb && Array.isArray(p.ids)) return p.ids.map(String);
+  }
+  return [];
 }
 
 export async function laporanOrtu(body, key, h) {
@@ -145,25 +186,39 @@ async function masaPkl(ids, key, h) {
 
 async function laporanMinggu(tl, minggu, key, h) {
   const r = rentang(minggu);
-  const ids = tl.ids.map((x) => x.id), idx = {}, dalam = new Set(ids);
+  const ids = tl.ids.map((x) => x.id), idx = {};
   ids.forEach((id, n) => { idx[id] = n; });
+  let kelas = ids, lengkap = true;
+  if (tl.ortu && tl.rb) {
+    try { kelas = [...new Set(ids.concat(await anggotaKelas(tl.rb, key, h)))]; } catch (e) { lengkap = false; }
+  }
+  const dalam = new Set(kelas);
   /* minggu yang sudah diarsipkan dibaca dari Drive saja; Appwrite hanya dibaca untuk minggu yang belum punya arsip */
   const arsip = await arsipSelfieMinggu(minggu, h);
   const docs = arsip ? arsip.filter((d) => d.jenis === 'absenkelas' && dalam.has(d.sid) && String(d.tanggal || '').slice(0, 10) >= r[0] && String(d.tanggal || '').slice(0, 10) <= r[1])
-    : await daftarCatatan(ids, r[0], r[1], key, h);
-  const recs = docs.map((d) => {
+    : await daftarCatatan(kelas, r[0], r[1], key, h);
+  const selfie = docs.map((d) => {
     let p = {}; try { p = JSON.parse(d.payload || '{}'); } catch (e) { /* payload rusak */ }
-    return { i: d.$id, sid: d.sid, tanggal: d.tanggal, tipe: p.tipe, jam: p.jam || '', telat: !!p.telat, lokasi: p.lokasi, foto: !!(p.foto || p.fotoAda), cat: String(p.cat || '') };
+    return { i: d.$id, sid: d.sid, tanggal: String(d.tanggal || '').slice(0, 10), tipe: p.tipe, jam: p.jam || '', telat: !!p.telat, lokasi: p.lokasi, foto: !!(p.foto || p.fotoAda), cat: String(p.cat || '') };
   });
-  let libur; try { libur = await masaPkl(ids, key, h); } catch (e) { libur = undefined; }
-  const R = rekap(ids, recs, libur);
+  /* gagal membaca isian guru: laporan tetap keluar, tetapi ditandai belum lengkap */
+  let guru = [];
+  try { guru = (await isianGuru(r[0], r[1], key, h)).filter((x) => dalam.has(x.sid)); } catch (e) { lengkap = false; }
+  const recs = denganAbsensi(selfie, guru);
+  let libur; try { libur = await masaPkl(kelas, key, h); } catch (e) { libur = undefined; }
+  const R = rekap(kelas, recs, libur);
+  const tampil = recs.filter((x) => x.sid in idx && x.tipe in { masuk: 1, pulang: 1, izin: 1, sakit: 1, alpa: 1 });
   return {
-    ok: true, rn: tl.rn, minggu, sampai: r[1], sumber: arsip ? 'drive' : 'appwrite', ortu: tl.ortu, hari: R.hari, exp: tl.exp,
+    ok: true, rn: tl.rn, minggu, sampai: r[1], sumber: arsip ? 'drive' : 'appwrite', ortu: tl.ortu, hari: R.hari, exp: tl.exp, lengkap,
+    hariKelas: [...new Set(recs.filter((x) => x.tipe === 'masuk' || x.manual).map((x) => x.tanggal))].sort(),
+    /* [nomor siswa, tanggal] saat siswa sedang PKL tanpa catatan: hari itu tidak dihitung tanpa keterangan */
+    libur: libur ? ids.flatMap((id, n) => [...new Set(recs.filter((x) => x.tipe === 'masuk' || x.manual).map((x) => x.tanggal))].filter((t) => libur(id, t)).map((t) => [n, t])) : [],
     siswa: tl.ids.map((x) => ({ n: x.nama, ...R.per[x.id] })),
-    rec: recs.filter((x) => x.tipe in { masuk: 1, pulang: 1, izin: 1, sakit: 1 })
-      .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)) || String(a.jam).localeCompare(String(b.jam)))
+    rec: tampil.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)) || String(a.jam || '').localeCompare(String(b.jam || '')))
       .map((x) => {
-        const o = { i: x.i, s: idx[x.sid], tgl: x.tanggal, jam: x.jam, tipe: x.tipe, tl: x.telat ? 1 : 0, lok: x.lokasi === 'tidak' ? 'tidak' : '', f: x.foto ? 1 : 0 };
+        /* isian guru tidak punya foto atau jam; catatan guru tidak dikirim */
+        const o = { i: x.i || '', s: idx[x.sid], tgl: x.tanggal, jam: x.jam || '', tipe: x.tipe, tl: x.telat ? 1 : 0, lok: x.lokasi === 'tidak' ? 'tidak' : '', f: x.foto ? 1 : 0 };
+        if (x.manual) o.g = 1;
         if (tl.ortu && x.cat) o.cat = x.cat.slice(0, 300); // keterangan izin/sakit hanya untuk link per siswa
         return o;
       })

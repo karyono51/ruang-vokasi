@@ -21,6 +21,13 @@ describe('inti absen selfie', () => {
 });
 
 describe('isian menu Absensi', () => {
+  it('antar guru: koreksi terbaru menang, urutan kiriman tidak berpengaruh', () => {
+    const a = { sid: 'a', tanggal: '2026-12-27', s: 'H' as const, t: 10 }, b = { sid: 'a', tanggal: '2026-12-27', s: 'S' as const, t: 20 };
+    for (const isi of [[a, b], [b, a]]) expect(denganAbsensi([], isi)).toEqual([{ sid: 'a', tanggal: '2026-12-27', tipe: 'sakit', manual: true }]);
+  });
+  it('bulan kosong = semua catatan (laporan mingguan lintas bulan)', () => {
+    expect(rekap(['a'], [{ sid: 'a', tanggal: '2026-11-30', tipe: 'masuk' }, { sid: 'a', tanggal: '2026-12-01', tipe: 'masuk' }], '').per.a!.H).toBe(2);
+  });
   it('Sakit dari guru masuk rekap', () => {
     const r = rekap(['a'], denganAbsensi([], [{ sid: 'a', tanggal: '2026-12-27', s: 'S' }]), '2026-12');
     expect(r.per.a).toEqual({ H: 0, T: 0, I: 0, S: 1, A: 0 });

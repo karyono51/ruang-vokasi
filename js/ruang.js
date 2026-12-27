@@ -35,7 +35,7 @@ window.rgRombelList=function(f){
 window.rgDariRombel=function(f){
  var ok={};(f.rmb||[]).forEach(function(id){ok[id]=1});
  var ang={};(window.AKD&&AKD.D?AKD.D.kelas:[]).forEach(function(k){if(ok[k.id])(k.anggota||[]).forEach(function(id){ang[id]=1})});
- return rgUrut(S.users.filter(function(u){return ang[u.id]&&hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)}));
+ return rgUrut(S.users.filter(function(u){return ang[u.id]&&hasRole(u,'siswa')&&u.aktif!==false&&(typeof schAkunOk!=='function'||schAkunOk(u))&&akunTampil(u)}));
 };
 /* siswa terdaftar untuk sesi (kelas dan sekolah) */
 window.rgRoster=function(s){

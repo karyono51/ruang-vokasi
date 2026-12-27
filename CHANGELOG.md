@@ -1,3 +1,9 @@
+## 27 Des 2026 (v129, gelombang 5): satu aturan kehadiran untuk guru dan orangtua
+- Laporan orangtua ikut membaca isian menu Absensi. Aturannya satu berkas TypeScript, dibangun juga untuk fungsi `foto-drive`.
+- Antar guru, koreksi terbaru yang dipakai. Link per siswa menghitung hari kelas dari seluruh kelas.
+- Daftar peserta lewat pilihan rombel tidak memuat siswa sekolah lain.
+- **Deploy ulang fungsi `foto-drive`.** Data tidak dipindah.
+
 ## 27 Des 2026 (v128, gelombang 5): up.sh lebih aman
 - Menolak zip rusak, salah susunan, atau lebih lama daripada yang terpasang (paksa versi lama: `TURUN=1`).
 - Bila pemeriksaan gagal, isi folder dikembalikan seperti semula. Push gagal dicoba ulang sampai 3 kali.

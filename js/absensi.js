@@ -98,7 +98,7 @@ function abSelfiePakai(rows,L,t){
 /* isian Kehadiran dari semua sesi, dipakai lembar Absen selfie kelas */
 window.abManualHadir=function(){
  /* tidak disaring per sekolah: pemanggil sudah membatasi ke siswa rombel, dan guru dua sekolah jangan sampai hilang isiannya */
- var out=[];(S.observasi||[]).forEach(function(r){if(r.tipe!=='absen'||r.kategori!=='hadir')return;var rows=abPay(r).rows;for(var sid in rows)out.push({sid:sid,tanggal:String(r.tanggal),s:rows[sid].s})});
+ var out=[];(S.observasi||[]).forEach(function(r){if(r.tipe!=='absen'||r.kategori!=='hadir')return;var rows=abPay(r).rows;for(var sid in rows)out.push({sid:sid,tanggal:String(r.tanggal),s:rows[sid].s,t:rows[sid].t||0})});
  return out;
 };
 function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j==='h'?abSelfiePakai(rows,abSiswa(rb),t):rows}
