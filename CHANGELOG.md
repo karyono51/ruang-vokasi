@@ -1,3 +1,9 @@
+## 27 Des 2026 (v119, gelombang 5): uji isian PKL dipercepat
+- `uji-pkl-isiform.mjs` mengompilasi skrip sekali saja karena di CI lewat batas 120 detik. Batas waktunya di `uji-semua.mjs` jadi 300 detik. Jumlah kasus tetap; aplikasi tidak berubah.
+
+## 27 Des 2026 (v118, gelombang 5): absen selfie memakai aturan TypeScript
+- Gelombang 5 Berjalan (disetujui pemilik). `js/absen-selfie.js` memakai `PklInti.absen`; fungsi lama tetap sebagai cadangan.
+
 ## 27 Des 2026 (v117, gelombang 5): aturan absen selfie ke TypeScript
 - `react/src/features/absen-selfie/inti.ts` (tanggal, telat, rekap bulanan) dan tesnya. Belum dipakai aplikasi; `js/absen-selfie.js` tidak berubah.
 

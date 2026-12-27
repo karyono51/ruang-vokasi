@@ -18,6 +18,7 @@ export const CATATAN = [
   'Gelombang 2 (batas server dan data) ditandai Selesai (versi 116): izin per peran teruji, penolakan siswa dan guru bukan pembimbing lolos di Appwrite asli, pemulihan cadangan dicoba untuk beberapa dokumen. Aksi server lain baru diuji dengan server tiruan.',
   'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',
+  'Versi 118: Gelombang 5 dimulai dari Absen selfie. Aturan tanggal, telat, dan rekap kelas memakai React-TS. Belum dicoba di HP.',
   'Gelombang 0 (baseline dan kontrak) ditandai Selesai: sambungan global, data, dan peran terdata, tes awal lulus. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 105 (gelombang 2): alat pulihkan cadangan data (simulasi dulu, data yang ada tidak ditimpa). Teruji dengan server tiruan, belum dengan Appwrite asli. Gelombang 2 masih Berjalan.',
   'Versi 104 (gelombang 4): hari libur PKL diatur lewat kalender (satu hari atau beberapa hari, daftar libur, ketik manual tetap ada). Format data tidak berubah. Belum dicoba di HP.',
@@ -121,7 +122,7 @@ export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: 
   { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Selesai', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
   { fokus: 'Modul yang sebagian React', prioritas: 'P1', modul: ['Akademik', 'Alumni', 'LKPD', 'Observasi'], keluar: 'Fitur dan data sama seperti sebelumnya.' },
   { fokus: 'PKL', prioritas: 'P1', modul: ['PKL'], keluar: 'Peta, absensi, jurnal, nilai, dan rekap lulus per peran.' },
-  { fokus: 'Modul belum React', prioritas: 'P1', modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },
+  { fokus: 'Modul belum React', prioritas: 'P1', status: 'Berjalan', modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },
   { fokus: 'Pembersihan dan rilis', prioritas: 'P2', status: 'Belum', keluar: 'Kode lama dihapus setelah tak ada pemanggil; rollback siap.' },
 ];
 export const GERBANG = [

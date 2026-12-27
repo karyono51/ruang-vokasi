@@ -82,7 +82,7 @@ function Rencana() {
     {GELOMBANG.map((g, i) => {
       const isi = UKURAN.filter(u => g.modul?.includes(u.nama));
       const n = isi.length ? persen(isi.reduce((a, u) => a + u.ts, 0), isi.reduce((a, u) => a + u.js, 0)) : null;
-      return <Kartu key={g.fokus} judul={`${i}. ${g.fokus}`} aksi={<Pill nada={g.status === 'Selesai' || n === 100 ? 'ok' : g.status === 'Belum' || n === 0 ? 'plain' : 'warn'}>{n === null ? g.status : `${n}% TS`}</Pill>}>
+      return <Kartu key={g.fokus} judul={`${i}. ${g.fokus}`} aksi={<Pill nada={g.status === 'Selesai' || n === 100 ? 'ok' : g.status === 'Belum' || (n === 0 && g.status !== 'Berjalan') ? 'plain' : 'warn'}>{n === null ? g.status : g.status === 'Berjalan' ? `Berjalan · ${n}% TS` : `${n}% TS`}</Pill>}>
         <div className="note">{g.prioritas}{g.modul && g.modul.length > 1 ? ' · ' + g.modul.join(', ') : ''}. Lulus bila: {g.keluar}</div>
       </Kartu>;
     })}

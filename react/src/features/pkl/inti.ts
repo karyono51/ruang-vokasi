@@ -93,3 +93,6 @@ export * as bagian3 from './bagian3';
 export * as layarAbsen from './layarAbsen';
 export * as isiForm from './isiForm';
 export * as muatData from './muatData';
+
+/** Aturan absen selfie kelas (gelombang 5), dipakai js/absen-selfie.js lewat PklInti.absen. */
+export * as absen from '../absen-selfie/inti';

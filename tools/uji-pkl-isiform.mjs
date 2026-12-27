@@ -10,6 +10,9 @@ const baru = fungsi('pkKolom') + fungsi('pkNilaiTeks')
   + potong('function pkDrafData(){', 'function pkDrafKartu(){')
   + potong('function pkDrafLanjut(){', 'function pkAbsenBuka(){') + potong("document.addEventListener('input'", "document.addEventListener('toggle'")
   + potong("document.addEventListener('change'", '/* ---- Menu, tab');
+/* skrip dikompilasi sekali per versi, bukan di tiap kasus, agar tidak lewat batas waktu di CI */
+const cache = new Map();
+const skrip = (kode) => cache.get(kode) || cache.set(kode, new vm.Script(inti + kode)).get(kode);
 let biji = 5;
 const acak = (L) => L[(biji = (biji * 48271) % 2147483647) % L.length];
 function jalan(kode, k) {
@@ -26,7 +29,7 @@ function jalan(kode, k) {
     pkSuratUnggah: () => log.push(['surat']), pkSetSimpan: (p) => log.push(['set', p]), pkCompress: (b, cb) => cb(k.hasil), pklFotoTerima: () => log.push(['terima']),
     toast: (m) => log.push(['toast', m]), isLihat: () => false, pkCekToggle: (...a) => log.push(['cek', ...a]),
   });
-  vm.runInContext(inti + kode, c);
+  skrip(kode).runInContext(c);
   const atribut = k.atribut ? { 'data-ket': k.atribut } : {};
   const t = { dataset: { ...k.dataset }, value: k.value, tagName: k.tag, files: ['berkas'], selectedIndex: 0,
     options: [{ getAttribute: (n) => atribut[n] }], parentNode: { querySelector: () => ket } };

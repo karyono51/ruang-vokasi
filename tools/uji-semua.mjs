@@ -29,7 +29,7 @@ function jalankan(f) {
     const p = spawn(f.endsWith('.py') ? 'python3' : process.execPath, [path.join('tools', f)], { cwd: root });
     let keluar = '';
     p.stdout.on('data', (d) => (keluar += d)); p.stderr.on('data', (d) => (keluar += d));
-    const batas = f.endsWith('.py') ? BATAS_PY_MS : BATAS_MS;
+    const batas = f.endsWith('.py') || f === 'uji-pkl-isiform.mjs' ? BATAS_PY_MS : BATAS_MS; /* isiform: 20000 kasus, sekitar 60 dtk bila jalan sendiri */
     const mati = setTimeout(() => { keluar += '\n(dihentikan: lewat ' + batas / 1000 + ' detik)'; p.kill('SIGKILL'); }, batas);
     p.on('close', (kode) => { clearTimeout(mati); ok({ f, kode, keluar, ms: Date.now() - t0 }); });
   });
