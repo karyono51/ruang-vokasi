@@ -5,8 +5,8 @@ Semua aksi selain `laporan`, `bulan`, `laporan-foto` menolak tanpa login (`uji-k
 
 | Aksi | Uji tiruan | Asli |
 |---|---|---|
-| pkl-nilai | `uji-pkl-nilai-server` | Berhasil: ya. Penolakan: siswa ya, guru bukan pembimbing belum |
-| koreksi | `uji-kontrak-aksi` | Berhasil: ya. Penolakan: siswa ya, guru bukan pembimbing belum |
+| pkl-nilai | `uji-pkl-nilai-server` | Berhasil: ya. Penolakan siswa dan guru bukan pembimbing: ya |
+| koreksi | `uji-kontrak-aksi` | Berhasil: ya. Penolakan siswa dan guru bukan pembimbing: ya |
 | absen selfie (`upload`, `catat`) | `uji-gambar`, `uji-pkl`, `uji-pkl-catat` | Berhasil: ya. Penolakan: belum |
 | cadangan-pulihkan, cadangan-isi | `uji-kontrak-aksi` | Sebagian: beberapa dokumen |
 | label-pembimbing (baru) | `uji-kontrak-aksi` | Penolakan siswa: ya. Berhasil: belum tercatat |
@@ -20,6 +20,5 @@ Semua aksi selain `laporan`, `bulan`, `laporan-foto` menolak tanpa login (`uji-k
 
 ## Perlu dicoba di server asli
 1. `label-pembimbing`: tempatkan satu siswa pada guru yang belum berlabel, lalu `node tools/label-sekolah.mjs` tidak lagi mencantumkan guru itu.
-2. Guru bukan pembimbing pada `pkl-nilai` dan `koreksi`: `node tools/cek-penolakan-asli.mjs` dengan akun guru (setelah v116 di-deploy).
 
 Penolakan terhadap siswa lolos di server asli (27 Des 2026): `pkl-nilai`, `koreksi`, `label-pembimbing`, `cadangan-info`, `hapus-dok-arsip`, `peta`.

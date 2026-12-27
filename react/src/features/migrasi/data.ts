@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
-export const TANGGAL = '26 Desember 2026';
-export const VERSI = 105;
+export const TANGGAL = '27 Desember 2026';
+export const VERSI = 116;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Gelombang 2 (batas server dan data) ditandai Selesai (versi 116): izin per peran teruji, penolakan siswa dan guru bukan pembimbing lolos di Appwrite asli, pemulihan cadangan dicoba untuk beberapa dokumen. Aksi server lain baru diuji dengan server tiruan.',
   'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',
   'Gelombang 0 (baseline dan kontrak) ditandai Selesai: sambungan global, data, dan peran terdata, tes awal lulus. Kode fitur tidak berubah. Belum dicoba di HP.',
@@ -117,7 +118,7 @@ export const ATURAN: { judul: string; butir: string[] }[] = [
 export const GELOMBANG: { fokus: string; prioritas: 'P0' | 'P1' | 'P2'; keluar: string; status?: 'Selesai' | 'Berjalan' | 'Belum'; modul?: string[] }[] = [
   { fokus: 'Baseline dan kontrak', prioritas: 'P0', status: 'Selesai', keluar: 'Sambungan global, data, dan peran terdata; tes awal lulus.' },
   { fokus: 'Fondasi aplikasi', prioritas: 'P0', status: 'Selesai', keluar: 'Lint, tes, dan build lulus. Komponen bersama dan router React-TS ada.' },
-  { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Berjalan', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
+  { fokus: 'Batas server dan data', prioritas: 'P0', status: 'Selesai', keluar: 'Izin per peran dan kontrak fungsi teruji; cadangan teruji.' },
   { fokus: 'Modul yang sebagian React', prioritas: 'P1', modul: ['Akademik', 'Alumni', 'LKPD', 'Observasi'], keluar: 'Fitur dan data sama seperti sebelumnya.' },
   { fokus: 'PKL', prioritas: 'P1', modul: ['PKL'], keluar: 'Peta, absensi, jurnal, nilai, dan rekap lulus per peran.' },
   { fokus: 'Modul belum React', prioritas: 'P1', modul: ['Bank soal', 'CBT', 'Absen selfie'], keluar: 'Alur penting diuji per peran dan per sekolah.' },
