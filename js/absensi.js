@@ -95,6 +95,12 @@ function abSelfiePakai(rows,L,t){
  L.forEach(function(u){var f=sf[u.id];if(out[u.id]||!f)return;out[u.id]={s:f.tipe==='masuk'?'H':f.tipe==='izin'?'I':'S',m:'f',jam:f.jam,tl:f.tl};if(f.c)out[u.id].c=f.c});
  return out;
 }
+/* isian Kehadiran dari semua sesi, dipakai lembar Absen selfie kelas */
+window.abManualHadir=function(){
+ var out=[],L=S.observasi||[];if(typeof schObsList==='function')L=schObsList(L);
+ L.forEach(function(r){if(r.tipe!=='absen'||r.kategori!=='hadir')return;var rows=abPay(r).rows;for(var sid in rows)out.push({sid:sid,tanggal:String(r.tanggal),s:rows[sid].s})});
+ return out;
+};
 function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j==='h'?abSelfiePakai(rows,abSiswa(rb),t):rows}
 /* muat catatan selfie tanggal terpilih dari server (maks sekali per menit per tanggal; tombol Segarkan memaksa) */
 var AB_SF={k:'',t:0,busy:0,rk:0}; /* rk = waktu terakhir pkLoad dari rekap */

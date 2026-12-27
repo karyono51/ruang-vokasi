@@ -1,3 +1,6 @@
+## 27 Des 2026 (v124, gelombang 5): isian Absensi masuk rekap selfie, kolom nama terkunci
+- Lembar Absen selfie kelas ikut menghitung isian guru di menu Absensi. Laporan orangtua (server) belum ikut.
+
 ## 27 Des 2026 (v123, gelombang 5): data absen selfie, tahap 1
 - Penggabungan catatan dan ID tetap memakai TypeScript. Fungsi lama tetap sebagai cadangan.
 

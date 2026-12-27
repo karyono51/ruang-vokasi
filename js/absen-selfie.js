@@ -10,7 +10,7 @@ if(typeof PK==='undefined'||typeof PKC==='undefined'||typeof pkPut!=='function')
 PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
-var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
+var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={alpa:'Alpa',masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:'',hariN:null,hariErr:''};
 var AKG={keep:{},sibuk:false,hasil:''};/* alat rapikan catatan ganda (admin), lihat aksKelompokGanda */
 
@@ -278,10 +278,16 @@ function aksInfo(id){var u=pkUser(id);return {nis:pkNisSiswa(u),nama:u?u.nama:'(
 function aksIdsRekap(ids){return ids.filter(function(id){var u=pkUser(id);return !u||akunTampil(u)})}
 function aksUrutNis(ids){return ids.slice().sort(function(a,b){return pkBandingNis(aksInfo(a),aksInfo(b))})}
 /* daftar hadir kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
+/* isian guru di menu Absensi ikut dihitung (aturan di React-TS) */
+function aksDenganAbsensi(recs,ids){
+ var A=window.PklInti&&PklInti.absen;
+ if(!A||!A.denganAbsensi||typeof window.abManualHadir!=='function')return recs;
+ return A.denganAbsensi(recs,window.abManualHadir().filter(function(x){return ids.indexOf(x.sid)>-1}));
+}
 function aksTabelHari(urut,hr,tgl){
  return '<div class="aks-tab"><table><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Status</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody>'+urut.map(function(id,i){
   var I=aksInfo(id),A=hr.filter(function(x){return x.sid===id}),pick=function(tp){return A.filter(function(x){return x.tipe===tp})[0]||null},m=pick('masuk'),p=pick('pulang'),iz=pick('izin'),sk=pick('sakit'),
-   st=iz?'Izin':sk?'Sakit':m?(m.telat?'Terlambat':'Hadir'):(tgl&&pkMasaPkl(id,tgl))?'PKL':'Belum absen';
+   st=pick('alpa')?'Alpa':iz?'Izin':sk?'Sakit':m?(m.telat?'Terlambat':'Hadir'):(tgl&&pkMasaPkl(id,tgl))?'PKL':'Belum absen';
   return '<tr><td>'+(i+1)+'</td><td>'+esc(I.nis||'-')+'</td><td>'+esc(I.nama)+'</td><td>'+esc(I.kelas)+'</td><td>'+st+'</td><td>'+(m?esc(m.jam||'-'):'-')+'</td><td>'+(p?esc(p.jam||'-'):'-')+'</td></tr>'}).join('')+'</tbody></table></div>'}
 /* ---------- Arsip mingguan ke Drive (pola sama dengan arsip PKL, js/arsip-absen.js) ----------
    Appwrite hanya perlu menyimpan minggu terbaru: minggu yang sudah selesai diarsipkan ke Drive sebagai JSON (dibaca ulang dan dicocokkan),
@@ -453,7 +459,7 @@ function aksFormSinkron(rb,s){
 function aksFormUbah(){AKS.dirty=1}
 function aksIdsRombel(rb){try{return abSiswa(rb).map(function(u){return u.id})}catch(e){return []}}
 /* jam dan tanggal absen berasal dari HP siswa. Bandingkan dengan waktu terima server ($createdAt, WIB): beda tanggal atau jam >15 menit diberi tanda untuk guru (HP offline saat absen atau jam HP diubah) */
-function aksTandaWaktu(a){
+function aksTandaWaktu(a){if(a.manual)return '';
  if(!a||!a.dibuat||a.uji)return '';
  var t=Date.parse(a.dibuat);if(isNaN(t))return '';
  var w=new Date(t+7*3600000).toISOString(),tg=w.slice(0,10),jm=w.slice(11,16);
@@ -597,7 +603,7 @@ function aksRenderStaf(){
  var asli=aksIdsRekap(s.ids||[]),angg=aksIdsRekap((op&&op.ids)||[]);
  /* siswa contoh: tampil hanya untuk admin, dihitung terpisah agar absen uji tidak menambah hari kelas (alpa) siswa asli */
  var semua=(s.ids||[]).concat((op&&op.ids)||[]),contoh=actRole()==='admin'?semua.filter(function(id,i){return semua.indexOf(id)===i&&!aksIdsRekap([id]).length}):[];
- var ids=asli.concat(contoh),recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),R=aksRekap(asli,recs.filter(function(x){return asli.indexOf(x.sid)>-1}),AKS.bulan,pkMasaPkl);
+ var ids=asli.concat(contoh),asliRecs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),recs=aksDenganAbsensi(asliRecs,ids),R=aksRekap(asli,recs.filter(function(x){return asli.indexOf(x.sid)>-1}),AKS.bulan,pkMasaPkl);
  if(contoh.length)Object.assign(R.per,aksRekap(contoh,recs.filter(function(x){return contoh.indexOf(x.sid)>-1}),AKS.bulan,pkMasaPkl).per);
  /* peringatan bila daftar siswa tersimpan tidak sama dengan anggota rombel, atau ada absen hari ini dari siswa rombel ini yang tidak ada di daftar (hasilnya tidak muncul di rekap) */
  var baru=angg.filter(function(i){return asli.indexOf(i)<0}).length,keluar=asli.filter(function(i){return angg.indexOf(i)<0}).length;
@@ -629,7 +635,7 @@ function aksRenderStaf(){
  h+=bln;
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
- h+=aksKartuGanda(recs);
+ h+=aksKartuGanda(asliRecs);
  h+=aksKartuArsip();
  h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
   '<div class="aks-two"><label class="f">Berlaku<select data-aksf="durasi">'+[30,90,180].map(function(d){return '<option value="'+d+'"'+(AKS.durasi===d?' selected':'')+'>'+d+' hari</option>'}).join('')+'</select></label>'+

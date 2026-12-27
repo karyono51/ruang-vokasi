@@ -1,6 +1,6 @@
 // Aturan murni absen selfie kelas (gelombang 5), salinan perilaku js/absen-selfie.js.
-export type TipeAbsen = 'masuk' | 'pulang' | 'izin' | 'sakit';
-export type CatatanAbsen = { sid: string; tanggal: string; tipe: TipeAbsen; telat?: boolean };
+export type TipeAbsen = 'masuk' | 'pulang' | 'izin' | 'sakit' | 'alpa';
+export type CatatanAbsen = { sid: string; tanggal: string; tipe: TipeAbsen; telat?: boolean; manual?: boolean };
 export type Hitungan = { H: number; T: number; I: number; S: number; A: number };
 
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -29,11 +29,13 @@ export function rekap(ids: string[], recs: CatatanAbsen[], bulan: string, libur?
   const hari = new Set<string>();
   for (const r of recs) {
     const nilai = PERINGKAT[r.tipe];
-    if (!per[r.sid] || String(r.tanggal).slice(0, 7) !== bulan || !nilai) continue;
+    if (!per[r.sid] || String(r.tanggal).slice(0, 7) !== bulan) continue;
+    if (r.manual) hari.add(r.tanggal); // hari yang diabsen guru tetap hari kelas, termasuk Alpa
+    if (!nilai) continue;
     const k = `${r.sid}|${r.tanggal}`, c = status.get(k);
     if (!c || nilai > PERINGKAT[c.tipe]! || (r.tipe === 'masuk' && c.tipe === 'masuk' && r.telat && !c.telat))
       status.set(k, { sid: r.sid, tipe: r.tipe, telat: !!r.telat });
-    if (r.tipe === 'masuk') hari.add(r.tanggal);
+    if (r.tipe === 'masuk' || r.manual) hari.add(r.tanggal);
   }
   status.forEach((c) => {
     const p = per[c.sid]!;
@@ -87,4 +89,26 @@ export function gabungJurnal<T extends Dok>(lama: T[], baru: T[], sid: string, t
 export function idTetap(sid?: string, tgl?: string, tipe?: string): string | null {
   const c = ({ masuk: 'm', pulang: 'p', izin: 'i', sakit: 's' } as Record<string, string>)[tipe as string], x = String(sid || '');
   return c && /^[A-Za-z0-9_-]{1,25}$/.test(x) && /^\d{4}-\d{2}-\d{2}$/.test(String(tgl)) ? `k_${String(tgl).replace(/-/g, '')}${c}${x}` : null;
+}
+
+export type IsianGuru = { sid: string; tanggal: string; s: 'H' | 'I' | 'S' | 'A' };
+const URUT = { H: 4, I: 3, S: 2, A: 1 } as const;
+const JADI = { H: 'masuk', I: 'izin', S: 'sakit', A: 'alpa' } as const;
+/** Gabung isian menu Absensi ke catatan selfie. Isian guru diutamakan; selfie masuk tetap dipakai bila guru mengisi Hadir. */
+export function denganAbsensi(recs: CatatanAbsen[], isian: IsianGuru[]): CatatanAbsen[] {
+  const guru = new Map<string, IsianGuru>();
+  for (const x of isian) {
+    const k = `${x.sid}|${x.tanggal}`, c = guru.get(k);
+    if (URUT[x.s] && (!c || URUT[x.s] > URUT[c.s])) guru.set(k, x);
+  }
+  const masuk = new Set<string>();
+  const out = recs.filter((r) => {
+    const k = `${r.sid}|${r.tanggal}`, g = guru.get(k);
+    if (!g || r.tipe === 'pulang') return true;
+    const tetap = g.s === 'H' && r.tipe === 'masuk';
+    if (tetap) masuk.add(k);
+    return tetap;
+  });
+  guru.forEach((g, k) => { if (!masuk.has(k)) out.push({ sid: g.sid, tanggal: g.tanggal, tipe: JADI[g.s], manual: true }); });
+  return out;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normal, rekap, tanggalRamah, telat } from './inti';
+import { denganAbsensi, normal, rekap, tanggalRamah, telat } from './inti';
 
 describe('inti absen selfie', () => {
   it('tanggal, nama, telat', () => {
@@ -17,5 +17,12 @@ describe('inti absen selfie', () => {
     expect(r.per.a).toEqual({ H: 1, T: 1, I: 0, S: 0, A: 0 });
     expect(r.per.b!.A).toBe(1);
     expect(r.per.c!.A).toBe(0);
+  });
+});
+
+describe('isian menu Absensi', () => {
+  it('Sakit dari guru masuk rekap', () => {
+    const r = rekap(['a'], denganAbsensi([], [{ sid: 'a', tanggal: '2026-12-27', s: 'S' }]), '2026-12');
+    expect(r.per.a).toEqual({ H: 0, T: 0, I: 0, S: 1, A: 0 });
   });
 });
