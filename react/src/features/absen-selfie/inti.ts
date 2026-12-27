@@ -46,3 +46,13 @@ export function rekap(ids: string[], recs: CatatanAbsen[], bulan: string, libur?
   }
   return { hari: hari.size, per };
 }
+
+export const ymd = (d: Date): string => `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
+const geser = (t: string, n: number): Date => { const d = new Date(`${t}T00:00:00`); d.setDate(d.getDate() + n); return d; };
+/** Senin pada minggu tanggal t; lalu = minggu sebelumnya. */
+export function senin(t: string, lalu?: boolean): string {
+  const d = geser(t, lalu ? -7 : 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return ymd(d);
+}
+export const akhirMinggu = (m: string): string => ymd(geser(m, 6));

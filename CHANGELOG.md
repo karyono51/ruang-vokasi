@@ -1,3 +1,7 @@
+## 27 Des 2026 (v122, gelombang 5): target Absen selfie 100%
+- Kartu target di tab Progres; hitungan minggu pindah ke TypeScript.
+- `bangun-bundel.yml` jalan otomatis saat sumber React berubah.
+
 ## 27 Des 2026 (v121, gelombang 5): ukuran absen selfie dihitung
 - `ukur-migrasi.mjs` membaca `features/absen-selfie`. Zip tidak lagi membawa bundel hasil build.
 

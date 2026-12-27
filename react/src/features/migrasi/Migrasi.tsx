@@ -20,9 +20,16 @@ const Bilah = ({ nilai, label }: { nilai: number; label: string }) =>
 function Progres() {
   const pkl = UKURAN.find(x => x.nama === 'PKL')!;
   const nilai = persen(pkl.ts, pkl.js);
+  const absen = UKURAN.find(x => x.nama === 'Absen selfie')!;
+  const porsi = persen(absen.ts, absen.js);
   const sisa = RENCANA.filter(r => TAHAP_PKL[r.kunci] > 0);
   const lanjut = sisa[0];
   return <div className="stack">
+    <Kartu judul="Target: Absen selfie 100% React-TS" aksi={<Pill nada={absen.js ? 'warn' : 'ok'}>{`v${VERSI}`}</Pill>}>
+      <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{porsi}%</div>
+      <Bilah nilai={porsi} label="Porsi TypeScript Absen selfie" />
+      <div className="note">Sisa {kb(absen.js)} JavaScript (absen selfie dan menu Absensi).</div>
+    </Kartu>
     <Kartu judul="Target: PKL 100% React-TS" aksi={<Pill nada={pkl.js ? 'warn' : 'ok'}>{`v${VERSI}`}</Pill>}>
       <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{nilai}%</div>
       <Bilah nilai={nilai} label="Porsi TypeScript PKL" />

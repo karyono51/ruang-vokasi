@@ -4,6 +4,9 @@ name: Bangun bundel React
 # Perlu karena bundel hasil build ikut disimpan di repo (js/*-react.js) dan tidak bisa dibangun di HP tanpa npm.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['react/src/**', 'react/vite*.ts', 'react/package*.json']
 permissions:
   contents: write
   actions: write
