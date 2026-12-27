@@ -39,7 +39,7 @@ const data: I.Data = {
 const okSekolah = (dibuka: string) => (o: { sekolah?: unknown }): boolean => { const s = String(o.sekolah || '').toUpperCase(); return !dibuka || !SEK[s] || s === dibuka; };
 const buat = (peran: string, sebagai = 'g1', dibuka = '') => {
   const L = lama({
-    S: { tab: 'akd-guru', user: { id: sebagai, role: peran }, users }, hasRole, unAngka, akunTampil: () => true, actRole: () => peran,
+    S: { tab: 'akd-guru', user: { id: sebagai, role: peran }, users }, hasRole, unAngka, akunTampil: () => true, akunHitung: () => true, actRole: () => peran,
     SCH_LIST: { DF: { pendek: 'Darul Fatwa' }, MEDINA: { pendek: 'Medina' } }, can: () => true,
     schAkunOk: okSekolah(dibuka),
   });

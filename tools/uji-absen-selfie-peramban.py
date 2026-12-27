@@ -18,7 +18,8 @@ def T(n,c,info=''):
 SET="""()=>{const nm=['ALGOFARI RUSTANDI','MUHAMMAD AZRIL IRHAM','MUHAMMAD PASHA PUTRA DARMAWAN','ALIF CAHAYA ABDUL RAZZAQ','Siswa'];
  const sis=nm.map((n,i)=>({id:'s'+i,nama:n,username:['26271035','26271055','26271056','26271040','siswa'][i],role:'siswa',peran:['siswa'],kelas:'X',sekolah:'MEDINA',aktif:true}));
  const g={id:'g1',nama:'Guru Uji',username:'guru',role:'guru',peran:['guru'],sekolah:'MEDINA',aktif:true};
- S.user=g;S.users=[g,...sis];const ids=sis.map(u=>u.id);
+ S.user=g;S.users=[g,...sis];sis.push({id:'x1',nama:'Siswa XdF',username:'25262524',role:'siswa',peran:['siswa'],kelas:'X',sekolah:'DF',aktif:true});S.users=[g,...sis];const ids=sis.map(u=>u.id);
+ AKD.D.kelas=[{id:'r1',nama:'X TSM-1',tingkat:'X',sekolah:'MEDINA',anggota:ids.slice(),aktif:true}];
  window.abPilihan=()=>[{key:'r1',nama:'X TSM-1',ids:ids,kelas:'X'}];
  pkLoad=async()=>{};PK.loaded=true;PK.D.selfiekelas=[{id:'sk1',rb:'r1',rn:'X TSM-1',ids:ids,aktif:true,jamMasuk:'07:00',sekolah:'MEDINA'}];
  PK.D.absenkelas=[{id:'a1',sid:'s0',tanggal:'2026-12-27',tipe:'masuk',jam:'13:51',telat:true,rb:'r1',sekolah:'MEDINA'},{id:'a2',sid:'s3',tanggal:'2026-12-26',tipe:'masuk',jam:'06:50',rb:'r1',sekolah:'MEDINA'}];
@@ -46,6 +47,24 @@ with sync_playwright() as p:
     T('kolom Nama terkunci dan rata kiri',len(k)==2 and all(x==[True,0,'left'] for x in k),k)
     T('halaman tidak melebar',pg.evaluate("document.documentElement.scrollWidth")<=360)
     T('tanpa galat',not galat,galat[:2])
+    UJI="""([peran,saklar])=>{S.user.peran=[peran];S.user.role=peran;S.act=peran;localStorage.setItem('tbsm-contoh-tampil',saklar);
+      const k=AKD.D.kelas[0];AKSX.renderStaf();const d=document.createElement('div');d.innerHTML=akAnggotaHtml('r1');
+      return {rombel:akSiswaRombel(k).map(u=>u.nama),luar:[...d.querySelectorAll('.ak-ang')].map(e=>e.textContent).filter(t=>t.includes('Siswa')),
+       selfie:[...document.querySelectorAll('.aks-tab tbody tr')].map(r=>r.cells[2].textContent),peringatan:document.querySelector('.aks-body').textContent.includes('Perlu diperiksa')}}"""
+    for peran in ('guru','admin'):
+        for saklar in ('0','1'):
+            o=pg.evaluate(UJI,[peran,saklar]);n=peran+' saklar '+saklar
+            T(n+': rombel 4 siswa asli',len(o['rombel'])==4 and not any(x.startswith('Siswa') for x in o['rombel']),o)
+            T(n+': akun sekolah lain tidak di lembar selfie','Siswa XdF' not in o['selfie'],o)
+            T(n+': contoh sekolah sendiri hanya bila admin menyalakan saklar',('Siswa' in o['selfie'])==(peran=='admin' and saklar=='1'),o)
+            T(n+': kedua akun contoh tampil di Atur anggota',len(o['luar'])==2,o)
+            T(n+': tanpa peringatan beda daftar',not o['peringatan'],o)
+    # admin mengeluarkan akun sekolah lain lewat layar
+    pg.evaluate("()=>{window.akPut=async()=>{};AKSX.state.ov&&AKSX.state.ov.remove();S.tab='akademik';AKD.loaded=true;AKD.mem='r1';AKD.memSel=null;const d=document.createElement('div');d.id='uji';d.innerHTML=akAnggotaHtml('r1');document.body.prepend(d)}")
+    pg.click('#uji input[data-akm=x1]');pg.click('#uji [data-akd=ang-simpan]');pg.wait_for_timeout(500)
+    a=pg.evaluate('AKD.D.kelas[0].anggota')
+    T('Simpan anggota mengeluarkan Siswa XdF saja','x1' not in a and len(a)==5,a)
+    T('tanpa galat di akhir',not galat,galat[:2])
     b.close()
 print('absen selfie peramban: %d gagal'%len(gagal))
 sys.exit(1 if gagal else 0)

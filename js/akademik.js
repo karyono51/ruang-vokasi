@@ -419,9 +419,18 @@ function akUrutNis(a,b){
  if(x!==y)return x.length-y.length||(x<y?-1:1);
  return String(a.nama).localeCompare(String(b.nama),'id');
 }
+/* satu saringan anggota rombel: alasan sebuah akun TIDAK dihitung ('' = sah). Berlaku untuk semua peran, tidak tergantung saklar akun contoh. */
+function akTolakAnggota(u,k){
+ if(!u)return 'akun tidak ditemukan';
+ if(!hasRole(u,'siswa'))return 'bukan akun siswa';
+ if(u.aktif===false)return 'akun nonaktif';
+ if(!akunHitung(u))return 'akun contoh';
+ var s=String(u.sekolah||'').toUpperCase();
+ return k.sekolah&&SCH_LIST[s]&&s!==k.sekolah?'siswa '+akSekLabel(s):'';
+}
 function akSiswaRombel(k){
  var peta={};S.users.forEach(function(u){peta[u.id]=u});
- return (k.anggota||[]).map(function(id){return peta[id]}).filter(function(u){return u&&hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)})
+ return (k.anggota||[]).map(function(id){return peta[id]}).filter(function(u){return !akTolakAnggota(u,k)})
   .sort(akUrutNis);
 }
 function viewAkdSiswa(){
@@ -446,11 +455,16 @@ function viewAkdSiswa(){
 function akAnggotaHtml(id){
  var k=akById('kelas',id);if(!k)return '';
  var ed=akEdit(),pet=akAnggotaPeta(),cur=AKD.memSel||(k.anggota||[]);
- var sw=S.users.filter(function(u){return hasRole(u,'siswa')&&u.aktif!==false&&akunTampil(u)&&u.kelas===k.tingkat&&(!k.sekolah||!SCH_LIST[String(u.sekolah||'').toUpperCase()]||String(u.sekolah).toUpperCase()===k.sekolah)}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
+ var sw=S.users.filter(function(u){return !akTolakAnggota(u,k)&&u.kelas===k.tingkat}).sort(function(a,b){return String(a.nama).localeCompare(String(b.nama),'id')});
  var h='<div class="card"><div class="row sb"><b>'+(ed?'Atur anggota':'Anggota')+' · '+esc(k.nama)+'</b>'+akBtn('ang-tutup',null,'Tutup')+'</div><p class="note">Siswa kelas '+esc(k.tingkat)+' '+(k.sekolah?'di '+esc(akSekLabel(k.sekolah)):'')+'. Siswa yang sudah masuk rombel lain tidak bisa dipilih.</p>';
  if(ed)h+='<div class="row">'+akBtn('ang-semua',null,'Pilih semua yang belum punya rombel')+'</div>';
  h+=sw.length?sw.map(function(u){var lain=pet[u.id]&&pet[u.id]!==k.id,on=cur.indexOf(u.id)>-1;
   return '<label class="ak-ang'+(lain?' lain':'')+'"><input type="checkbox" data-akm="'+esc(u.id)+'"'+(on?' checked':'')+((lain||!ed)?' disabled':'')+'><span>'+esc(u.nama)+(lain?' <small class="note">('+esc((akById('kelas',pet[u.id])||{}).nama||'rombel lain')+')</small>':'')+'</span></label>'}).join(''):'<p class="muted">Tidak ada siswa yang sesuai.</p>';
+ /* anggota tersimpan yang tidak ada di daftar di atas tetap ditampilkan, supaya bisa dikeluarkan */
+ var ada={},peta={};sw.forEach(function(u){ada[u.id]=1});S.users.forEach(function(u){peta[u.id]=u});
+ var luar=(k.anggota||[]).filter(function(x,i,a){return !ada[x]&&a.indexOf(x)===i});
+ if(luar.length)h+='<p class="note"><b>Anggota tidak sesuai ('+luar.length+')</b>. '+(ed?'Hilangkan centang lalu Simpan untuk mengeluarkan.':'Admin dapat mengeluarkannya.')+'</p>'+luar.map(function(x){var u=peta[x];
+  return '<label class="ak-ang"><input type="checkbox" data-akm="'+esc(x)+'"'+(cur.indexOf(x)>-1?' checked':'')+(ed?'':' disabled')+'><span>'+esc(u?u.nama:x)+' <small class="note">('+esc(akTolakAnggota(u,k)||'kelas '+(u.kelas||'-'))+')</small></span></label>'}).join('');
  if(ed)h+='<div class="row">'+akBtn('ang-simpan',id,'Simpan anggota','primary')+'</div>';
  return h+'</div>';
 }

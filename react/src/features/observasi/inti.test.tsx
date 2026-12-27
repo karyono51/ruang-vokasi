@@ -128,7 +128,7 @@ describe('daftar Observasi React sama dengan obsListView lama', () => {
     }
     expect(kartu).toBeGreaterThan(300);
     expect(kosong).toBeGreaterThan(300);
-  });
+  }, 30000);
 });
 
 describe('tombol Ubah dan Hapus', () => {

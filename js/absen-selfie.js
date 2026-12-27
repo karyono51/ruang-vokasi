@@ -275,7 +275,9 @@ function aksSetRb(rb){return pkList('selfiekelas').filter(function(x){return x.r
 function aksNamaSiswa(id){var u=pkUser(id);return u?u.nama:'(akun dihapus)'}
 /* NIS, nama, kelas untuk kolom awal rekap (No, NIS, Nama Lengkap, Kelas); akun contoh "Siswa" tidak ikut rekap */
 function aksInfo(id){var u=pkUser(id);return {nis:pkNisSiswa(u),nama:u?u.nama:'(akun dihapus)',kelas:(u&&u.kelas)||''}}
-function aksIdsRekap(ids){return ids.filter(function(id){var u=pkUser(id);return !u||akunTampil(u)})}
+function aksSesekolah(u){return typeof schAkunOk!=='function'||schAkunOk(u)}
+/* sama dengan saringan rombel: akun contoh dan akun sekolah lain tidak dihitung, di peran apa pun */
+function aksIdsRekap(ids){return ids.filter(function(id){var u=pkUser(id);return !u||(akunHitung(u)&&aksSesekolah(u))})}
 function aksUrutNis(ids){return ids.slice().sort(function(a,b){return pkBandingNis(aksInfo(a),aksInfo(b))})}
 /* daftar hadir kelas pada tanggal terpilih: semua siswa, termasuk yang belum absen */
 /* isian guru di menu Absensi ikut dihitung (aturan di React-TS) */
@@ -602,7 +604,7 @@ function aksRenderStaf(){
  h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
  var asli=aksIdsRekap(s.ids||[]),angg=aksIdsRekap((op&&op.ids)||[]);
  /* siswa contoh: tampil hanya untuk admin, dihitung terpisah agar absen uji tidak menambah hari kelas (alpa) siswa asli */
- var semua=(s.ids||[]).concat((op&&op.ids)||[]),contoh=actRole()==='admin'?semua.filter(function(id,i){return semua.indexOf(id)===i&&!aksIdsRekap([id]).length}):[];
+ var semua=(s.ids||[]).concat((op&&op.ids)||[]),contoh=actRole()==='admin'&&akunContohTampilOn()?semua.filter(function(id,i){var u=pkUser(id);return semua.indexOf(id)===i&&!!u&&!akunHitung(u)&&aksSesekolah(u)}):[];
  var ids=asli.concat(contoh),asliRecs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),recs=aksDenganAbsensi(asliRecs,ids),R=aksRekap(asli,recs.filter(function(x){return asli.indexOf(x.sid)>-1}),AKS.bulan,pkMasaPkl);
  if(contoh.length)Object.assign(R.per,aksRekap(contoh,recs.filter(function(x){return contoh.indexOf(x.sid)>-1}),AKS.bulan,pkMasaPkl).per);
  /* peringatan bila daftar siswa tersimpan tidak sama dengan anggota rombel, atau ada absen hari ini dari siswa rombel ini yang tidak ada di daftar (hasilnya tidak muncul di rekap) */
@@ -747,7 +749,7 @@ async function aksBuatLink(sid){
  var rb=aksRbAktif(),s=aksSetRb(rb);if(!s)return;
  if(sid&&(s.ids||[]).indexOf(sid)<0)return;
  var tok=aksToken(),now=Date.now(),exp=now+AKS.durasi*86400000;
- var p={rb:rb,rn:s.rn,sid:sid||'',exp:exp,aktif:true,ids:(sid?[sid]:s.ids).map(function(i){return {id:i,nama:aksNamaSiswa(i)}}),jamMasuk:s.jamMasuk||''};
+ var p={rb:rb,rn:s.rn,sid:sid||'',exp:exp,aktif:true,ids:(sid?[sid]:aksIdsRekap(s.ids||[])).map(function(i){return {id:i,nama:aksNamaSiswa(i)}}),jamMasuk:s.jamMasuk||''};
  try{
   await pkBuat('pkl_nilai',tok,{jenis:'tautan',sekolah:String(s.sekolah||'').slice(0,8),nama:String(s.rn||'').slice(0,200),ts:now,oleh:String(S.user.id).slice(0,64),sid:sid||'',tanggal:ymd(now),payload:JSON.stringify(p)});
   if(Cloud.lcBersih)Cloud.lcBersih();

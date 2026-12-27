@@ -1,3 +1,7 @@
+## 27 Des 2026 (v127, gelombang 5): satu saringan anggota rombel
+- Akun contoh dan akun sekolah lain tidak dihitung di rombel, rekap absen selfie, dan link orangtua baru.
+- Atur anggota menampilkan anggota tidak sesuai agar bisa dikeluarkan.
+
 ## 27 Des 2026 (v126, gelombang 5): uji peramban lembar absen selfie
 - `tools/uji-absen-selfie-peramban.py`: isian Sakit di menu Absensi masuk tabel harian dan rekap, kolom Nama terkunci (360 px). Dicatat di menu React-TS. Memuat perubahan v125.
 
