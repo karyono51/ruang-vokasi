@@ -1,3 +1,7 @@
+## 27 Des 2026 (v133): sinkron label dirinci per sekolah
+- Hasil Sinkron label login tampil per sekolah, dengan nama akun yang belum punya login atau gagal.
+- Diuji di Chromium dengan data tiruan. Belum dicoba di HP.
+
 ## 27 Des 2026 (v132, gelombang 5): menu Absensi lebih ringkas
 - Satu baris tab: Isi absen, Rekap, Selfie. Kartu "Absen selfie kelas" dan tombol "Rekap dan Excel" diganti tab.
 - Isi absen: rombel, jenis, dan tanggal diringkas; enam penyaring satu baris; siswa pertama tampil utuh pada layar 360×740. "Sisanya Hadir/Alpa" dan "Segarkan" pindah ke bawah daftar.

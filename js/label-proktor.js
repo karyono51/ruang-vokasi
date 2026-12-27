@@ -20,10 +20,11 @@
  }
  /* items: [{email, peran}] -> ringkasan {diubah, sama, belum, gagal, daftarGagal} */
  async function kirim(items){
-  var r={diubah:0,sama:0,belum:0,gagal:0,gagalList:[]};
+  var r={diubah:0,sama:0,belum:0,gagal:0,gagalList:[],hasil:[]};
   for(var i=0;i<items.length;i+=200){
    var hs=await panggil(items.slice(i,i+200));
    hs.forEach(function(h){
+    r.hasil.push(h);
     if(h.status==='diubah')r.diubah++;else if(h.status==='sudah-sama')r.sama++;else if(h.status==='belum-ada-login')r.belum++;
     else{r.gagal++;r.gagalList.push(h.email+' ('+h.status+(h.pesan?': '+h.pesan:'')+')')}
    });
@@ -34,7 +35,28 @@
   var t=[];if(r.diubah)t.push(r.diubah+' diubah');if(r.sama)t.push(r.sama+' sudah sesuai');if(r.belum)t.push(r.belum+' belum punya akun login');if(r.gagal)t.push(r.gagal+' gagal');
   return t.join(', ')||'tidak ada akun';
  }
- window.labelProktor={kelola:peranKelola,kirim:kirim,ringkas:ringkas};
+ /* Rincian per sekolah (menurut kolom sekolah di daftar akun), lengkap dengan nama yang belum punya login atau gagal. */
+ function perSekolah(hasil,users){
+  var akun={},grup={MEDINA:[],DF:[],ALL:[],'':[]};
+  var judul={MEDINA:'Medina',DF:'Darul Fatwa',ALL:'Semua sekolah','':'Sekolah belum diisi'};
+  (users||[]).forEach(function(u){if(u.email)akun[String(u.email).trim().toLowerCase()]=u});
+  hasil.forEach(function(h){
+   var u=akun[String(h.email).toLowerCase()]||{},k=String(u.sekolah||'').trim().toUpperCase();
+   if(typeof schNorm==='function'&&k)k=schNorm(k);
+   (grup[k]||grup['']).push({h:h,nama:u.nama||h.email});
+  });
+  return ['MEDINA','DF','ALL',''].filter(function(k){return grup[k].length}).map(function(k){
+   var g=grup[k];
+   function nama(s){return g.filter(function(x){return s(x.h.status)}).map(function(x){return x.nama})}
+   var ubah=nama(function(s){return s==='diubah'}).length,sama=nama(function(s){return s==='sudah-sama'}).length;
+   var belum=nama(function(s){return s==='belum-ada-login'}),gagal=nama(function(s){return s!=='diubah'&&s!=='sudah-sama'&&s!=='belum-ada-login'});
+   var t=[];if(ubah)t.push(ubah+' diubah');if(sama)t.push(sama+' sudah sesuai');
+   if(belum.length)t.push(belum.length+' belum punya akun login ('+belum.join('; ')+')');
+   if(gagal.length)t.push(gagal.length+' gagal ('+gagal.join('; ')+')');
+   return judul[k]+': '+t.join(', ')+'.';
+  }).join('\n');
+ }
+ window.labelProktor={kelola:peranKelola,kirim:kirim,ringkas:ringkas,perSekolah:perSekolah};
 
  /* Simpan akun -> sinkron label akun itu (admin, mode awan, ada email). */
  if(typeof window.saveAkun==='function'){
@@ -72,7 +94,7 @@
   var ok=await uiConfirm('Samakan label login '+items.length+' akun aktif dengan perannya? Akun yang peran admin, guru, atau proktornya dicabut akan kehilangan label itu di Appwrite.',{title:'Sinkron label login',ok:'Sinkronkan'});
   if(!ok)return;
   sibuk=true;b.disabled=true;
-  try{var r=await kirim(items);A.msg={ok:!r.gagal,m:'Sinkron label selesai: '+ringkas(r)+'.'+(r.gagalList.length?' Gagal: '+r.gagalList.slice(0,5).join('; ')+(r.gagalList.length>5?' dan lainnya.':''):'')};toast('Sinkron label selesai')}
+  try{var r=await kirim(items);A.msg={ok:!r.gagal,m:'Sinkron label selesai.\n'+perSekolah(r.hasil,S.users)+(r.gagalList.length?'\nRincian gagal: '+r.gagalList.slice(0,5).join('; ')+(r.gagalList.length>5?' dan lainnya.':''):'')};toast('Sinkron label selesai')}
   catch(x){A.msg={ok:false,m:'Sinkron label gagal: '+((x&&x.message)||x)}}
   sibuk=false;render();
  });

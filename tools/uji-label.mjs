@@ -34,6 +34,8 @@ calls=[]; ctx.A.msg={ok:true,m:'Akun Q disimpan.'}; await ctx.saveAkun({email:''
 T('tanpa email: tidak memanggil server',calls.length===0,calls);
 balas=new Error('jaringan'); ctx.A.msg={ok:true,m:'Akun R.'}; await ctx.saveAkun({email:'r@x.id',peranAll:['guru']});
 T('gagal jaringan: akun tetap tersimpan, pesan peringatan',ctx.A.msg.ok===false&&/belum disesuaikan/.test(ctx.A.msg.m),ctx.A.msg);
+const rinci=ctx.labelProktor.perSekolah([{email:'a@x.id',status:'sudah-sama'},{email:'b@x.id',status:'belum-ada-login'},{email:'c@x.id',status:'diubah'}],[{email:'A@x.id',sekolah:'MEDINA',nama:'A'},{email:'b@x.id',sekolah:'DF',nama:'Darma'},{email:'c@x.id',nama:'C'}]);
+T('rincian per sekolah dengan nama',rinci==='Medina: 1 sudah sesuai.\nDarul Fatwa: 1 belum punya akun login (Darma).\nSekolah belum diisi: 1 diubah.',rinci);
 /* ---- server: ekstrak logika setlabel lewat modul asli dengan Appwrite tiruan ---- */
 const src=fs.readFileSync(new URL('../functions/akun-admin/src/main.js',import.meta.url),'utf8');
 T('server memuat aksi setlabel admin-only (sesudah pemeriksaan admin)',src.indexOf("body.action === 'setlabel'")>src.indexOf("includes('admin')) return res.json")&&src.includes('updateLabels'),0);
