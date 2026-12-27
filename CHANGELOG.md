@@ -1,3 +1,10 @@
+## 27 Des 2026 (v116, gelombang 2): ditandai Selesai dengan catatan
+- Penolakan untuk siswa lolos di server asli (6 aksi, `tools/cek-penolakan-asli.mjs`).
+- Belum di server asli: penolakan guru bukan pembimbing, sebagian aksi `foto-drive`. Kode fitur tidak berubah.
+
+## 27 Des 2026 (v116, gelombang 2): hak tulis koreksi absen
+- Koreksi hanya bisa disimpan admin, hubin sekolah, atau pembimbing siswa (sebelumnya semua guru satu sekolah). Deploy ulang `foto-drive`.
+
 ## 27 Des 2026 (v115, gelombang 2): label pembimbing otomatis
 - Saat penempatan disimpan, aksi `label-pembimbing` di `foto-drive` memasang label `pb<ID akun>` pada guru pembimbingnya. Deploy ulang `foto-drive` dan beri scope `users.write`.
 - Uji aksi `koreksi`, `peta`, `get`, `hapus-dok-arsip`; daftar kontrak di `docs/docs-KONTRAK-FUNGSI.md`.

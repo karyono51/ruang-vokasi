@@ -53,6 +53,9 @@ const izin = tulis[0]?.body.permissions || [];
 ok(r.c === 200 && izin.includes('read("label:pbag1")') && izin.includes('read("user:s1")'), 'koreksi: pembimbing dan siswa pemilik membaca');
 r = await panggil('s1', K); ok(r.c === 403 && !tulis.length, 'koreksi: siswa ditolak');
 akun.as1.sekolah = 'MEDINA'; r = await panggil('g1', K); ok(r.c === 403 && !tulis.length, 'koreksi: sekolah lain ditolak'); akun.as1.sekolah = 'DF';
+users.g2 = { email: 'g2@x.id', labels: ['guru', 'darulfatwa'] }; akun.ag2 = { email: 'g2@x.id', peran: 'guru', sekolah: 'DF' };
+r = await panggil('g2', K); ok(r.c === 403 && !tulis.length, 'koreksi: guru bukan pembimbing ditolak');
+users.g2.labels.push('hubindarulfatwa'); r = await panggil('g2', K); ok(r.c === 200, 'koreksi: hubin sekolah boleh');
 
 /* peta */
 const P = { action: 'peta', url: 'https://contoh.com/x' };
