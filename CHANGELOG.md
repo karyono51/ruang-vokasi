@@ -1,3 +1,6 @@
+## 28 Des 2026 (v150): migrasi, saringan Isi absen
+- Saringan dan tombol Sisanya Hadir/Alpa digambar React-TS. Tampilan tetap.
+
 ## 28 Des 2026 (v149): format rekap absensi, Isi absen React
 - Rekap dan Excel: No, NIS, Nama Lengkap, Kelas; urut NIS; akun contoh tidak ikut.
 - Daftar siswa di Isi absen digambar React-TS.

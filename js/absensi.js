@@ -480,11 +480,15 @@ function viewAbsensi(){
   var k=f[0],jml=k==='all'?n:c[k];
   return '<button type="button" data-act="abf" data-v="'+k+'" class="'+(k==='all'?'':abKelasSt(k==='B'?'':k))+'" aria-pressed="'+(AB.f===k)+'"><b class="mono">'+jml+'</b><span>'+f[1]+'</span></button>';
  }).join('');
- var ring=n?'<div class="abf" role="group" aria-label="Saring daftar">'+chipF+'</div>':'';
+ var ring=n?'<div class="abf" id="ab-saring" role="group" aria-label="Saring daftar">'+chipF+'</div>':'';
  var sf=n&&AB.j==='h'?'<div class="note ab-sf">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'';
- var massal=n&&c.B?'<div class="row abs-bulk"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'';
+ var massal=n&&c.B?'<div class="row abs-bulk" id="ab-massal"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'';
  var bar=n?'<div class="abbar" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+(n-c.P)+'</b> sudah dicatat'+(c.P?' · '+c.P+' PKL':'')+'</span><span class="pill '+(c.B?'plain':'ok')+'">'+(c.B?'Belum '+c.B:'Lengkap')+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
  if(baris.length&&typeof muatMalas==='function'){var d={baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)};setTimeout(function(){abReact('isi','ab-isi',d)},0)}
+ if(n&&typeof muatMalas==='function'){
+  var ds={chip:AB_FIL.map(function(f){var k=f[0];return {k:k,jml:k==='all'?n:c[k],label:f[1],nada:k==='all'?'':abKelasSt(k==='B'?'':k),aktif:AB.f===k}})},dm={belum:c.B};
+  setTimeout(function(){abReact('saring','ab-saring',ds);if(dm.belum)abReact('massal','ab-massal',dm)},0);
+ }
  return abTab('isi')+
   '<div class="abs-top">'+
   '<div class="abs-r1"><select data-ab="rombel" aria-label="Rombel">'+kls+'</select><div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="'+(AB.j==='h')+'">Kehadiran</button>'+(abHubin()?'':'<button type="button" data-act="abjenis" data-v="p" aria-pressed="'+(AB.j==='p')+'">Praktik</button>')+'</div></div>'+
@@ -541,12 +545,12 @@ function abRekapData(){
 }
 /* Daftar Isi absen dan Rekap digambar React-TS (js/absensi-react.js); HTML lama tetap isi awal dan cadangan bila modul gagal dimuat.
    Elemen dicari ulang setelah modul siap, sehingga layar yang sudah berganti tidak ditimpa. */
-var abReactUrut=0;
+var abReactUrut={};
 function abNis(u){return (typeof akNis==='function'&&akNis(u))||String(unAngka(u.username))}
 function abReact(metode,id,d){
- var urut=++abReactUrut;
+ var urut=abReactUrut[id]=(abReactUrut[id]||0)+1;
  muatMalas('js/absensi-react.js').then(function(){
-  var el=document.getElementById(id);if(!el||!window.AbsensiReact||urut!==abReactUrut)return;
+  var el=document.getElementById(id);if(!el||!window.AbsensiReact||urut!==abReactUrut[id])return;
   window.AbsensiReact[metode](el,d);
  },function(){});
 }
