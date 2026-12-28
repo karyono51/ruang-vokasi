@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '28 Desember 2026';
-export const VERSI = 152;
+export const VERSI = 153;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,34 +15,35 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 152: bilah scan di bawah Isi absen (hitungan, Scan kamera, Scan dari galeri) digambar React-TS. Belum dicoba di HP.',
+  'Versi 153: kontrol Rekap digambar React-TS. HTML cadangan lama dihapus untuk bagian yang sudah aman di HP. Belum dicoba di HP.',
+  'Versi 152: bilah scan di bawah Isi absen (hitungan, Scan kamera, Scan dari galeri) digambar React-TS. Di HP aman.',
   'Versi 151: rombel, Kehadiran/Praktik, tanggal, dan kegiatan praktik di Isi absen digambar React-TS. Di HP aman.',
   'Versi 150: saringan dan tombol Sisanya Hadir/Alpa di Isi absen digambar React-TS. Di HP aman.',
   'Versi 149: di HP aman.',
-  'Versi 149: daftar siswa di Isi absen digambar React-TS. Rekap dan Excel berurutan No, NIS, Nama Lengkap, Kelas tanpa akun contoh. Belum dicoba di HP.',
-  'Versi 148: daftar siswa di tab Rekap menu Absensi digambar React-TS. Isi absen belum. Belum dicoba di HP.',
-  'Versi 134: absen kelas (Kehadiran dan selfie kelas) untuk wali kelas dan admin. Hubin membuka Absensi khusus siswa yang PKL; absen PKL terhitung bagi Hubin dan admin. Bagi wali kelas siswa PKL hanya ditandai PKL. Guru pembimbing tetap melihat bimbingannya di menu PKL. Belum dicoba di HP.',
-  'Versi 142: arsip ke Drive dan hapus Appwrite disatukan di menu Backup dan arsip. Laporan orangtua membaca absensi guru minggu lama dari Drive. Belum dicoba di HP.',
-  'Versi 141: admin, wali kelas, dan Hubin melihat isian absen sesuai haknya; sesi yang dihapus ikut hilang di perangkat lain. Isian lewat cara lama diabaikan mulai 11 Januari 2027. Belum dicoba di HP.',
-  'Versi 140: Isi absen menampilkan isian Kehadiran pengisi lain (terbaru menang), sama dengan Rekap. Belum dicoba di HP.',
-  'Versi 139: absen disimpan dan dihapus lewat server ke koleksi terkunci. Data lama masih dibaca; penguncian penuh menunggu batas tanggal. Belum dicoba di HP.',
-  'Versi 138: laporan orangtua, absen siswa, dan cadangan ikut membaca koleksi absen terkunci. Berlaku setelah fungsi foto-drive di-deploy ulang.',
-  'Versi 137: kartu acuan target diganti ke Absensi Selfie.  server punya aksi hapus sesi absen (belum dipakai aplikasi). Sebelum absensi dialihkan, laporan orangtua dan arsip harus ikut membaca koleksi baru.',
-  'Versi 136: penguncian absen tahap 1, server punya pemeriksa hak isi absen (belum dipakai aplikasi). Tabel Selfie di HP kecil tidak lagi menampilkan kolom NIS supaya Status terlihat. Belum dicoba di HP.',
-  'Versi 135: gelombang 5, aturan hitung menu Absensi (wali kelas, Hubin, PKL, rekap per siswa) ke TypeScript. Tampilan dan data tidak berubah. Belum dicoba di HP.',
-  'Versi 132: menu Absensi ditata ulang untuk guru di HP. Tab Isi absen, Rekap, dan Selfie; nama siswa tampil di layar pertama; Rekap menampilkan Excel dan siswa lebih dulu. Selfie dan link orangtua dibaca ulang paling cepat 5 menit sekali. Diuji di Chromium dengan data contoh, belum dicoba di HP.',
-  'Versi 131: rekap absensi satu data dari isian manual, scan barcode, dan absen selfie. Rekap bulanan, evaluasi mingguan, dan Excel memakai aturan yang sama; Excel punya sheet Data berisi sumber tiap status. Belum dicoba di HP.',
-  'Versi 130: ekspor Excel absensi diperiksa. Dua guru pada tanggal yang sama kini dihitung satu hari (isian terbaru menang), di rekap bulanan dan evaluasi mingguan. Ekspor memberi tahu bila arsip belum lengkap. Belum dicoba di HP.',
-  'Versi 129: laporan orangtua memakai aturan yang sama dengan rekap guru (isian Absensi ikut; antar guru yang terbaru menang). Perlu deploy ulang foto-drive. Belum dicoba di HP.',
+  'Versi 149: daftar siswa di Isi absen digambar React-TS. Rekap dan Excel berurutan No, NIS, Nama Lengkap, Kelas tanpa akun contoh. Di HP aman.',
+  'Versi 148: daftar siswa di tab Rekap menu Absensi digambar React-TS. Isi absen belum. Di HP aman.',
+  'Versi 134: absen kelas (Kehadiran dan selfie kelas) untuk wali kelas dan admin. Hubin membuka Absensi khusus siswa yang PKL; absen PKL terhitung bagi Hubin dan admin. Bagi wali kelas siswa PKL hanya ditandai PKL. Guru pembimbing tetap melihat bimbingannya di menu PKL. Di HP aman.',
+  'Versi 142: arsip ke Drive dan hapus Appwrite disatukan di menu Backup dan arsip. Laporan orangtua membaca absensi guru minggu lama dari Drive. Di HP aman.',
+  'Versi 141: admin, wali kelas, dan Hubin melihat isian absen sesuai haknya; sesi yang dihapus ikut hilang di perangkat lain. Isian lewat cara lama diabaikan mulai 11 Januari 2027. Di HP aman.',
+  'Versi 140: Isi absen menampilkan isian Kehadiran pengisi lain (terbaru menang), sama dengan Rekap. Di HP aman.',
+  'Versi 139: absen disimpan dan dihapus lewat server ke koleksi terkunci. Data lama masih dibaca; penguncian penuh menunggu batas tanggal. Di HP aman.',
+  'Versi 138: laporan orangtua, absen siswa, dan cadangan ikut membaca koleksi absen terkunci. Berlaku setelah fungsi foto-drive di-deploy ulang. Di HP aman.',
+  'Versi 137: kartu acuan target diganti ke Absensi Selfie.  server punya aksi hapus sesi absen (belum dipakai aplikasi). Sebelum absensi dialihkan, laporan orangtua dan arsip harus ikut membaca koleksi baru. Di HP aman.',
+  'Versi 136: penguncian absen tahap 1, server punya pemeriksa hak isi absen (belum dipakai aplikasi). Tabel Selfie di HP kecil tidak lagi menampilkan kolom NIS supaya Status terlihat. Di HP aman.',
+  'Versi 135: gelombang 5, aturan hitung menu Absensi (wali kelas, Hubin, PKL, rekap per siswa) ke TypeScript. Tampilan dan data tidak berubah. Di HP aman.',
+  'Versi 132: menu Absensi ditata ulang untuk guru di HP. Tab Isi absen, Rekap, dan Selfie; nama siswa tampil di layar pertama; Rekap menampilkan Excel dan siswa lebih dulu. Selfie dan link orangtua dibaca ulang paling cepat 5 menit sekali. Diuji di Chromium dengan data contoh, di HP aman.',
+  'Versi 131: rekap absensi satu data dari isian manual, scan barcode, dan absen selfie. Rekap bulanan, evaluasi mingguan, dan Excel memakai aturan yang sama; Excel punya sheet Data berisi sumber tiap status. Di HP aman.',
+  'Versi 130: ekspor Excel absensi diperiksa. Dua guru pada tanggal yang sama kini dihitung satu hari (isian terbaru menang), di rekap bulanan dan evaluasi mingguan. Ekspor memberi tahu bila arsip belum lengkap. Di HP aman.',
+  'Versi 129: laporan orangtua memakai aturan yang sama dengan rekap guru (isian Absensi ikut; antar guru yang terbaru menang). Perlu deploy ulang foto-drive. Di HP aman.',
   'Versi 127 di HP aman: X TSM-1 dan XI TSM masing-masing 30 siswa.',
   'Versi 128: up.sh menolak zip lama atau rusak, mengembalikan folder bila pemeriksaan gagal, dan mencoba push ulang. Belum dicoba di HP.',
-  'Versi 127: anggota rombel dan rekap absen selfie memakai satu saringan (akun contoh dan sekolah lain tidak dihitung). Atur anggota bisa mengeluarkannya. Belum dicoba di HP.',
+  'Versi 127: anggota rombel dan rekap absen selfie memakai satu saringan (akun contoh dan sekolah lain tidak dihitung). Atur anggota bisa mengeluarkannya. Di HP aman.',
   'Versi 126: di HP aman. Azril sudah masuk rekap sejak versi 124.',
-  'Versi 126: isian Sakit dari menu Absensi sampai rekap absen selfie diuji di Chromium 360 px; uji ini kini wajib lolos sebelum deploy. Belum dicoba di HP.',
+  'Versi 126: isian Sakit dari menu Absensi sampai rekap absen selfie diuji di Chromium 360 px; uji ini kini wajib lolos sebelum deploy. Di HP aman.',
   'Gelombang 2 (batas server dan data) ditandai Selesai (versi 116): izin per peran teruji, penolakan siswa dan guru bukan pembimbing lolos di Appwrite asli, pemulihan cadangan dicoba untuk beberapa dokumen. Aksi server lain baru diuji dengan server tiruan.',
   'Gelombang 1 (fondasi aplikasi) ditandai Selesai: lint, tes, dan build lulus, komponen bersama dan router React-TS ada. Router sudah diuji di HP dan aman.',
   'Router React-TS (tahap 1) menggantikan rute.js: alamat menu, judul tab, dan pindah lewat alamat. Gelombang 1 belum ditandai Selesai sampai diuji di HP.',
-  'Versi 118: Gelombang 5 dimulai dari Absen selfie. Aturan tanggal, telat, dan rekap kelas memakai React-TS. Belum dicoba di HP.',
+  'Versi 118: Gelombang 5 dimulai dari Absen selfie. Aturan tanggal, telat, dan rekap kelas memakai React-TS. Di HP aman.',
   'Gelombang 0 (baseline dan kontrak) ditandai Selesai: sambungan global, data, dan peran terdata, tes awal lulus. Kode fitur tidak berubah. Belum dicoba di HP.',
   'Versi 105 (gelombang 2): alat pulihkan cadangan data (simulasi dulu, data yang ada tidak ditimpa). Teruji dengan server tiruan, belum dengan Appwrite asli. Gelombang 2 masih Berjalan.',
   'Versi 104 (gelombang 4): hari libur PKL diatur lewat kalender (satu hari atau beberapa hari, daftar libur, ketik manual tetap ada). Format data tidak berubah. Belum dicoba di HP.',

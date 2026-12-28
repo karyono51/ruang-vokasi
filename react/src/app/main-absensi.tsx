@@ -1,16 +1,23 @@
+import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { pasang } from './pasang';
 import Atas, { type DataAtas } from '../features/absensi/Atas';
 import Bilah, { type DataBilah } from '../features/absensi/Bilah';
 import Isi, { type DataIsi } from '../features/absensi/Isi';
 import { Massal, Saring, type DataSaring } from '../features/absensi/Saring';
+import RekapAtas, { type DataRekapAtas } from '../features/absensi/RekapAtas';
 import Rekap, { type Baris } from '../features/absensi/Rekap';
 
 // Bundel Absensi: dimuat malas oleh js/absensi.js saat tab Isi absen atau Rekap dibuka. Hitungan tetap dari js/absensi.js.
+// Digambar serentak (flushSync): tanpa HTML cadangan, daftar yang terlambat muncul membuat gulir melompat ke atas.
+const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi));
+
 (window as unknown as { AbsensiReact: object }).AbsensiReact = {
-  atas: (el: Element, d: DataAtas) => pasang(el, <Atas {...d} />),
-  bilah: (el: Element, d: DataBilah) => pasang(el, <Bilah {...d} />),
-  isi: (el: Element, d: DataIsi) => pasang(el, <Isi {...d} />),
-  saring: (el: Element, d: DataSaring) => pasang(el, <Saring {...d} />),
-  massal: (el: Element, d: { belum: number }) => pasang(el, <Massal {...d} />),
-  rekap: (el: Element, d: { baris: Baris[]; hadir: boolean }) => pasang(el, <Rekap {...d} />),
+  atas: (el: Element, d: DataAtas) => tampil(el, <Atas {...d} />),
+  bilah: (el: Element, d: DataBilah) => tampil(el, <Bilah {...d} />),
+  rekapAtas: (el: Element, d: DataRekapAtas) => tampil(el, <RekapAtas {...d} />),
+  isi: (el: Element, d: DataIsi) => tampil(el, <Isi {...d} />),
+  saring: (el: Element, d: DataSaring) => tampil(el, <Saring {...d} />),
+  massal: (el: Element, d: { belum: number }) => tampil(el, <Massal {...d} />),
+  rekap: (el: Element, d: { baris: Baris[]; hadir: boolean }) => tampil(el, <Rekap {...d} />),
 };

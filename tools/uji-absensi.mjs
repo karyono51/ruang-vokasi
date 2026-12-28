@@ -25,7 +25,17 @@ vm.runInContext(fs.readFileSync(new URL('../js/akun-contoh.js',import.meta.url),
 vm.runInContext(fs.readFileSync(new URL('../js/qr.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/absensi.js',import.meta.url),'utf8')+';this.__x={AB,abIsi,abUrai,abCek,abProses,abSet,abRec,abPay,abBaris,abDocId,abSiswa,abRekapData,abHitungSesi,viewAbsensi,abLembar,abViewRekap,abBuatDet,abMuat,abNative,abPilihan,abRbSiswa,abNamaRombel,abKunci,abInit,abGeser,abHariIndo}',ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),ctx);
-const X=ctx.__x; X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';
+/* Bagian yang digambar React-TS: di sini data yang dikirim ke komponen ditulis ulang sebagai teks. Gambar aslinya diuji di uji-absensi-peramban.py. */
+let kirim={};ctx.abReact=(metode,id,d)=>{kirim[metode]=d};
+const tulis={
+ atas:d=>d.rombel.map(o=>`<option value="${o.k}">${o.nama}</option>`).join('')+'data-ab="rombel"'+(d.praktik?'data-v="p"':'')+d.hari+(d.scan?'data-act="abscan"':''),
+ isi:d=>d.baris.map(o=>`<div st-${o.nada}>${o.no}. ${o.nama} ${o.info}<i data-act="abkode"></i>${d.status.map(()=>'<i data-act="abst"></i>').join('')}</div>`).join(''),
+ saring:d=>d.chip.map(()=>'<i data-act="abf"></i>').join(''),
+ bilah:d=>`<div class="abbar"><b class="mono">${d.sudah} / ${d.wajib}</b> sudah dicatat${d.pkl?' · '+d.pkl+' PKL':''} ${d.belum?'Belum '+d.belum:'Lengkap'}<i data-act="abscan"></i><i id="abfile"></i></div>`,
+ massal:d=>`<i data-act="abhadir">Sisanya Hadir (${d.belum})</i><i data-act="abalpa"></i>`
+};
+const teks=()=>Object.entries(kirim).map(([k,d])=>tulis[k]?tulis[k](d):'').join('');
+const X=Object.assign({},ctx.__x,{viewAbsensi:()=>{kirim={};const h=ctx.__x.viewAbsensi();return h+teks()}}); X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';
 const ids=l=>l.map(u=>u.id).join();
 
 /* barcode */

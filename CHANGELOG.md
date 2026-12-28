@@ -1,3 +1,7 @@
+## 28 Des 2026 (v153): migrasi, kontrol Rekap; HTML cadangan dihapus
+- Rombel, bulan, jenis, dan Ekspor Excel di Rekap digambar React-TS.
+- Daftar Isi absen dan Rekap, saringan, tombol massal, bagian atas, dan bilah scan tidak lagi punya HTML cadangan. Bila modul gagal dimuat, muncul tombol Coba lagi.
+
 ## 28 Des 2026 (v152): migrasi, bilah scan
 - Hitungan, Scan kamera, dan Scan dari galeri di bawah Isi absen digambar React-TS. Tampilan tetap.
 
