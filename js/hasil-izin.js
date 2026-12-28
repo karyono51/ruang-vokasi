@@ -36,11 +36,12 @@
 
  /* staf: pemetaan sid -> daftar ID login, hanya yang emailnya cocok dengan akun.
     Hemat kuota baca: daftar uid_map disimpan di perangkat (tbsm-izin) dan hanya dokumen yang berubah sejak pembacaan terakhir yang diambil. */
- var IZ_K='tbsm-izin',IZ_PENUH=3*86400000,IZ_MUNDUR=15000;
- function izBaca(){try{var j=JSON.parse(localStorage.getItem(IZ_K)||'null');if(j&&S.user&&j.u===S.user.id&&j.db===CFG.DB&&Array.isArray(j.raw))return j}catch(e){}return null}
- function izTulis(j){try{localStorage.setItem(IZ_K,JSON.stringify(j))}catch(e){}}
+ var IZ_K0='tbsm-izin',IZ_PENUH=3*86400000,IZ_MUNDUR=15000;
+ function izKunci(){return IZ_K0+'.'+(S.user&&S.user.id)}
+ function izBaca(){try{var j=JSON.parse(localStorage.getItem(izKunci())||localStorage.getItem(IZ_K0)||'null');if(j&&S.user&&j.u===S.user.id&&j.db===CFG.DB&&Array.isArray(j.raw))return j}catch(e){}return null}
+ function izTulis(j){try{localStorage.setItem(izKunci(),JSON.stringify(j))}catch(e){}}
  function izMax(docs,prev){var m=prev?Date.parse(prev):0;docs.forEach(function(d){var t=Date.parse(d.$updatedAt);if(t>m)m=t});return m?new Date(m).toISOString():null}
- function izSejak(iso){return Appwrite.Query.greaterThan('$updatedAt',new Date(Date.parse(iso)-IZ_MUNDUR).toISOString())}
+ function izSejak(iso,st){return Appwrite.Query.greaterThan('$updatedAt',incSejak(st,iso,IZ_MUNDUR))}
  function izPeta(raw){
   var em={};(S.users||[]).forEach(function(u){em[u.id]=emailOf(u)});
   var m={};raw.forEach(function(d){if(em[d.sid]&&em[d.sid]===String(d.email||'').toLowerCase())(m[d.sid]=m[d.sid]||[]).push(d.id)});
@@ -51,22 +52,23 @@
   var st=izBaca(),raw,sejak=null,baru=[];
   if(!penuh&&st&&st.ms&&Date.now()-st.full<IZ_PENUH){
    try{
-    var d=await Cloud.list('uid_map',[izSejak(st.ms)]);
+    var d=await Cloud.list('uid_map',[izSejak(st.ms,st.tm)]);
     raw=st.raw.slice();
     d.forEach(function(x){var o={id:x.$id,sid:x.sid,email:x.email},k=raw.findIndex(function(y){return y.id===o.id});
      if(k<0){raw.push(o);baru.push(o.sid)}else{if(raw[k].sid!==o.sid||String(raw[k].email||'')!==String(o.email||''))baru.push(o.sid);raw[k]=o}});
     sejak=izMax(d,st.ms);
-    return {raw:raw,ms:sejak,baru:baru,penuh:false,full:st.full,hs:st.hs}
+    return {raw:raw,ms:sejak,baru:baru,penuh:false,full:st.full,hs:st.hs,tm:Object.assign({s:sejak},incTanda(st.tm,sejak))}
    }catch(e){}
   }
   var all=await Cloud.list('uid_map');
   raw=all.map(function(x){return {id:x.$id,sid:x.sid,email:x.email}});
-  return {raw:raw,ms:izMax(all,null),baru:[],penuh:true,full:Date.now(),hs:null}}
+  var mm=izMax(all,null);
+  return {raw:raw,ms:mm,baru:[],penuh:true,full:Date.now(),hs:null,tm:Object.assign({s:mm},incTanda(null,mm))}}
  async function loadMap(force){
   if(map&&!force&&Date.now()-mapTs<60000)return map;
   var r=await bacaUid(false),st=izBaca()||{};
   /* siswa yang pemetaannya baru muncul dicatat di bk, dan diurus beriIzin (hasil lama mereka perlu izin) */
-  izTulis(Object.assign({},st,{u:S.user.id,db:CFG.DB,raw:r.raw,ms:r.ms,full:r.full,bk:(st.bk||[]).concat(r.baru)}));
+  izTulis(Object.assign({},st,{u:S.user.id,db:CFG.DB,raw:r.raw,ms:r.ms,tm:r.tm,full:r.full,bk:(st.bk||[]).concat(r.baru)}));
   map=izPeta(r.raw);mapTs=Date.now();return map}
 
  async function izinHasil(o){
@@ -101,7 +103,7 @@
    var penuhHasil=!prev||!prev.hs||Date.now()-(prev.hfull||0)>IZ_PENUH;
    if(!penuhHasil){
     try{
-     docs=await Cloud.list('hasil',[izSejak(prev.hs)]);
+     docs=await Cloud.list('hasil',[izSejak(prev.hs,prev.th)]);
      var sids=((prev.bk||[]).concat(u.baru)).filter(function(x,i,a){return x&&a.indexOf(x)===i});
      for(var k=0;k<sids.length;k+=50){var lama=await Cloud.list('hasil',[Appwrite.Query.equal('sid',sids.slice(k,k+50))]);docs=docs.concat(lama)}
      hs=izMax(docs,prev.hs)
@@ -112,7 +114,7 @@
    for(var i=0;i<docs.length;i++){var d=docs[i];if(seen[d.$id])continue;seen[d.$id]=1;n+=await beriIzinDoc(d,m)}
    /* waktu ubah dokumen yang baru kita beri izin ikut dihitung, supaya putaran berikutnya tidak membacanya lagi sebagai "berubah" */
    hs=izMax(upd,hs);
-   izTulis({u:S.user.id,db:CFG.DB,raw:u.raw,ms:u.ms,full:u.full,hs:hs,hfull:penuhHasil?Date.now():prev.hfull,bk:[]});
+   izTulis({u:S.user.id,db:CFG.DB,raw:u.raw,ms:u.ms,tm:u.tm,full:u.full,hs:hs,th:Object.assign({s:hs},incTanda(prev&&prev.th,hs)),hfull:penuhHasil?Date.now():prev.hfull,bk:[]});
    lastGrant=Date.now();
   }catch(e){}
   granting=false;return n}

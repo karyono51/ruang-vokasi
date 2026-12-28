@@ -1,3 +1,8 @@
+## 28 Des 2026 (v143): hemat bacaan saat masuk
+- Data yang diubah serentak tidak lagi terbaca ulang tiap masuk.
+- Keluar menyimpan salinan per akun (maks. 3 akun, 7 hari); masuk lagi hanya membaca yang berubah.
+- Penghapusan dideteksi dengan hitungan server, sehingga baca penuh berkala jadi 7 hari.
+
 ## 28 Des 2026 (v142): pusat arsip
 - Menu Backup dan arsip: cek minggu lama, arsipkan, hapus (selfie, PKL, absensi guru termasuk `absen_kelas`).
 - Laporan orangtua membaca absensi guru minggu lama dari Drive; `baca-arsip` mengikuti hak wali dan Hubin.

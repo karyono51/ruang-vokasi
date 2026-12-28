@@ -159,7 +159,8 @@ async function doLogout(){
  stopTimer();
  SESI++; /* batalkan pemuatan data yang sedang berjalan agar tidak memulihkan akun lama */
  var tak=false;
- if(Cloud.on){try{await Cloud.logoutTuntas()}catch(e){tak=true}dropSnap();OB.mode='list';OB.d=null;OB.view=null}else localStorage.removeItem(SES);
+ if(Cloud.on&&S.user)saveSnap();
+ if(Cloud.on){try{await Cloud.logoutTuntas()}catch(e){tak=true}incArsipkan();dropSnap();OB.mode='list';OB.d=null;OB.view=null}else localStorage.removeItem(SES);
  bersihSesi();
  A.edit=null;A.imp=null;A.impn=null;A.err='';resetV();render();
  if(tak)toast('Keluar dari server belum tuntas. Muat ulang halaman sebelum masuk dengan akun lain.');

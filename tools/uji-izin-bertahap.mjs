@@ -29,6 +29,8 @@ const ctx = {
   addEventListener() {},
 };
 ctx.window = ctx; vm.createContext(ctx);
+/* pembantu penanda waktu ada di core.js */
+vm.runInContext('var INC_TENANG=60000;' + fs.readFileSync(path.join(root, 'js/core.js'), 'utf8').split('\n').filter((l) => /^function inc(Sejak|Tanda)\(/.test(l)).join('\n'), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'js/hasil-izin.js'), 'utf8'), ctx, { filename: 'hasil-izin.js' });
 const beri = ctx.window.hasilBeriIzin; ok('hasilBeriIzin tersedia', typeof beri === 'function');
 

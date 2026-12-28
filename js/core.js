@@ -73,7 +73,22 @@ async function loadLKPDModuleDocs(cloud){try{return (await cloud.list('lkpd_modu
    lalu menggabungkannya ke salinan di perangkat (snapshot tbsm-snap, atau data yang sedang dipakai saat Segarkan).
    Pembacaan penuh diulang bila: belum ada salinan, sudah melewati INC_PENUH (supaya dokumen yang dihapus di perangkat lain ikut hilang),
    dipaksa (window.TBSM_PENUH=true), atau pembacaan bertahap gagal. Dokumen lokal yang belum terkirim (r kosong atau d=1) tidak ditimpa. */
-var INC_V=1,INC_MUNDUR=15000,INC_PENUH={staf:12*3600000,siswa:24*3600000};
+var INC_V=1,INC_MUNDUR=15000,INC_PENUH={staf:7*86400000,siswa:7*86400000},INC_TENANG=60000,INC_PENUH_OBS={staf:12*3600000,siswa:24*3600000},INC_SIMPAN=7*86400000,INC_SLOT='tbsm-arsip-snap.';
+/* Batas bawah "berubah sejak". st.s = $updatedAt terbaru yang sudah dilihat, st.a = waktu perangkat saat pertama melihatnya, st.t = waktu pembacaan terakhir.
+   Bila pembacaan terakhir terjadi >= 1 menit setelah st.s pertama terlihat, semua tulisan bercap <= st.s sudah pasti terbaca, jadi tanpa mundur.
+   Tanpa ini, data yang diubah serentak (selisih < 15 detik) terbaca ulang seluruhnya pada setiap masuk dan Segarkan. */
+function incSejak(st,s,mundur){return new Date(Date.parse(s)-(st&&st.a&&st.t-st.a>=INC_TENANG?0:mundur)).toISOString()}
+function incTanda(st,s){var t=Date.now();return {a:st&&st.s===s&&st.a?st.a:t,t:t}}
+/* Jumlah dokumen di server (1 bacaan), untuk mendeteksi penghapusan di perangkat lain. null = tidak bisa diperiksa. */
+async function incHitung(cloud,col,extra){
+ try{var r=await cloud.db.listDocuments(CFG.DB,col,[Appwrite.Query.limit(1)].concat(extra||[]));return typeof r.total==='number'&&r.total<5000?r.total:null}catch(e){return null}}
+/* Saat Keluar, salinan dipindah ke slot milik akun itu (paling banyak 3 akun, 7 hari), dipakai lagi hanya setelah akun yang sama berhasil masuk. */
+function incArsipkan(){
+ try{var raw=localStorage.getItem('tbsm-snap'),s=JSON.parse(raw||'null');if(!s||!s.user)return;
+  var ks=Object.keys(localStorage).filter(function(k){return k.indexOf(INC_SLOT)===0&&k!==INC_SLOT+s.user.id}),
+   umur=function(k){try{return JSON.parse(localStorage.getItem(k)).ts||0}catch(e){return 0}};
+  ks.sort(function(a,b){return umur(b)-umur(a)}).forEach(function(k,i){if(i>=2||Date.now()-umur(k)>INC_SIMPAN)localStorage.removeItem(k)});
+  localStorage.setItem(INC_SLOT+s.user.id,raw)}catch(e){}}
 function incIso(t){return new Date(t).toISOString()}
 function incMax(docs,prev){var m=prev?Date.parse(prev):0;docs.forEach(function(d){var t=Date.parse(d.$updatedAt);if(t>m)m=t});return m?incIso(m):null}
 function incGabung(arr,items){var idx={};arr.forEach(function(o,i){idx[o.id]=i});
@@ -84,24 +99,32 @@ function incBase(p,sc,mem){
  var s=null;incAlasanDasar='';
  if(mem)s={user:S.user,users:S.users,results:S.results,lkpd:S.lkpd,lkpdModules:S.lkpdModules,observasi:S.observasi,inc:S.inc};
  else{try{s=JSON.parse(localStorage.getItem('tbsm-snap')||'null')}catch(e){s=null}
-  try{var ht=+localStorage.getItem('tbsm-hapus-ts')||0;if(s&&ht&&!(s.ts>ht))s=null}catch(e){}}
+  if(!s||!s.user||s.user.id!==p.id){try{var x=JSON.parse(localStorage.getItem(INC_SLOT+p.id)||'null');if(x&&Date.now()-x.ts<INC_SIMPAN)s=x}catch(e){}}}
  var c=s&&s.inc;
  if(!s||!s.user||s.user.id!==p.id||!c||c.v!==INC_V||c.sc!==sc||c.uid!==p.id||c.db!==CFG.DB){incAlasanDasar=!s?(mem?'tidak ada data di layar':'tidak ada salinan di perangkat (atau dibuang setelah penghapusan)'):(!c?'salinan belum punya penanda bertahap':'penanda bertahap tidak cocok dengan akun/versi'); return null}
- return {s:s,c:c.c||{},lim:INC_PENUH[sc]}}
+ var ht=0;try{ht=+localStorage.getItem('tbsm-hapus-ts')||0}catch(e){}
+ return {s:s,c:c.c||{},lim:INC_PENUH[sc],limObs:INC_PENUH_OBS[sc],hapus:!mem&&ht>0&&!(s.ts>ht)}}
 async function incMuat(cloud,col,extra,map,base,arr,kunci){
  var st=base&&arr&&base.c[kunci],alasan='';
+ /* observasi gabungan dua koleksi (kunci-absen.js), jadi tidak bisa dicocokkan dengan hitungan server: batas berkala tetap pendek */
+ var obs=kunci==='obs',lim=base&&(obs?base.limObs:base.lim),ulang=!!(obs&&base&&base.hapus);
  if(!base)alasan=incAlasanDasar||'dipaksa penuh';
  else if(!arr)alasan='salinan koleksi ini kosong di perangkat';
  else if(!(st&&st.s&&st.f))alasan='belum ada penanda baca terakhir koleksi ini';
- else if(!(Date.now()-st.f<base.lim))alasan='melewati batas '+Math.round(base.lim/3600000)+' jam (pembacaan penuh berkala)';
- if(st&&st.s&&st.f&&Date.now()-st.f<base.lim){
+ else if(ulang)alasan='ada data dihapus di perangkat ini';
+ else if(!(Date.now()-st.f<lim))alasan='melewati batas '+Math.round(lim/3600000)+' jam (pembacaan penuh berkala)';
+ if(st&&st.s&&st.f&&!ulang&&Date.now()-st.f<lim){
   try{
-   var d=await cloud.list(col,[Appwrite.Query.greaterThan('$updatedAt',incIso(Date.parse(st.s)-INC_MUNDUR))].concat(extra||[]));
-   return {arr:incGabung(arr.slice(),d.map(map)),st:{s:incMax(d,st.s),f:st.f},n:d.length,inc:true,alasan:''}
+   var d=await cloud.list(col,[Appwrite.Query.greaterThan('$updatedAt',incSejak(st,st.s,INC_MUNDUR))].concat(extra||[]));
+   var gab=incGabung(arr.slice(),d.map(map)),jml=obs?null:await incHitung(cloud,col,extra),s2=incMax(d,st.s);
+   /* tidak bisa dihitung padahal perangkat ini baru menghapus: aman baca penuh */
+   if(jml===null?obs||!base.hapus:jml===gab.filter(function(o){return o.r&&!o.bad}).length)
+    return {arr:gab,st:Object.assign({s:s2,f:st.f},incTanda(st,s2)),n:d.length,inc:true,alasan:''};
+   alasan='jumlah data di server berbeda (ada yang dihapus)';
   }catch(e){alasan='baca bertahap gagal';console.warn('Baca bertahap gagal ('+col+'), memuat penuh:',e)}
  }
- var all=await cloud.list(col,extra||[]);
- return {arr:all.map(map),st:{s:incMax(all,null),f:Date.now()},n:all.length,inc:false,alasan:alasan||'baca penuh'}}
+ var mulai=Date.now(),all=await cloud.list(col,extra||[]),sm=incMax(all,null)||incIso(mulai-600000); /* koleksi kosong tetap diberi penanda */
+ return {arr:all.map(map),st:Object.assign({s:sm,f:Date.now()},incTanda(null,sm)),n:all.length,inc:false,alasan:alasan||'baca penuh'}}
 /* koleksi yang boleh belum ada/terbaca (observasi, modul LKPD): galat menghasilkan daftar kosong dan tidak dicatat sebagai pembacaan penuh */
 async function incMuatAman(cloud,col,extra,map,base,arr,kunci){
  try{return await incMuat(cloud,col,extra,map,base,arr,kunci)}
