@@ -56,3 +56,4 @@
 .aks-ov .aks-lnk,.aks-tab .link{min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
 .aks-ov .btn:disabled,.aks-ov .chips button:disabled{opacity:.55;cursor:default}
 .aks-tabw{padding:10px 16px 0}
+@media(max-width:420px){.aks-tab th:nth-child(2),.aks-tab td:nth-child(2){display:none}}

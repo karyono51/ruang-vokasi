@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '27 Desember 2026';
-export const VERSI = 135;
+export const VERSI = 136;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -16,6 +16,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
   'Versi 134: absen kelas (Kehadiran dan selfie kelas) untuk wali kelas dan admin. Hubin membuka Absensi khusus siswa yang PKL; absen PKL terhitung bagi Hubin dan admin. Bagi wali kelas siswa PKL hanya ditandai PKL. Guru pembimbing tetap melihat bimbingannya di menu PKL. Belum dicoba di HP.',
+  'Versi 136: penguncian absen tahap 1, server punya pemeriksa hak isi absen (belum dipakai aplikasi). Tabel Selfie di HP kecil tidak lagi menampilkan kolom NIS supaya Status terlihat. Belum dicoba di HP.',
   'Versi 135: gelombang 5, aturan hitung menu Absensi (wali kelas, Hubin, PKL, rekap per siswa) ke TypeScript. Tampilan dan data tidak berubah. Belum dicoba di HP.',
   'Versi 132: menu Absensi ditata ulang untuk guru di HP. Tab Isi absen, Rekap, dan Selfie; nama siswa tampil di layar pertama; Rekap menampilkan Excel dan siswa lebih dulu. Selfie dan link orangtua dibaca ulang paling cepat 5 menit sekali. Diuji di Chromium dengan data contoh, belum dicoba di HP.',
   'Versi 131: rekap absensi satu data dari isian manual, scan barcode, dan absen selfie. Rekap bulanan, evaluasi mingguan, dan Excel memakai aturan yang sama; Excel punya sheet Data berisi sumber tiap status. Belum dicoba di HP.',

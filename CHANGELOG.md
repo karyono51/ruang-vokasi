@@ -1,3 +1,7 @@
+## 28 Des 2026 (v136, gelombang 5): penguncian absen tahap 1
+- Function `akun-admin` mendapat aksi `absenSimpan`. Aplikasi belum memakainya; absensi berjalan seperti biasa.
+- Tabel Selfie di layar sempit: kolom NIS disembunyikan (Excel tetap lengkap).
+
 ## 28 Des 2026 (v135, gelombang 5): aturan Absensi ke TypeScript
 - Saringan rombel per peran, hitungan hari, dan rekap per siswa pindah ke `react/src/features/absen-selfie/rekap.ts`. Tampilan dan data tidak berubah. Belum dicoba di HP.
 
