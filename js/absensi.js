@@ -37,7 +37,7 @@ function abPilihan(){
    Ini saringan layar; izin dokumen di server tidak berubah. */
 function abPeran(){return typeof actRole==='function'?actRole():''}
 /* selain admin dan Hubin, absen kelas mengikuti wali kelas */
-function abGuru(){var r=abPeran();return !!r&&r!=='admin'&&r!=='hubin'&&r!=='siswa'}
+function abGuru(){return PklInti.absen.ikutWali(abPeran())}
 /* Hubin: hanya siswa yang sedang PKL, hanya Kehadiran */
 function abHubin(){return abPeran()==='hubin'}
 /* catatan PKL (hadir, izin, sakit) dibaca admin dan Hubin; guru pembimbing melihatnya di menu PKL */
@@ -57,9 +57,7 @@ function abCatatanSelfie(){
  if(abLihatPkl())L=L.concat(pkList('absen').filter(function(x){return abPkl(x.sid,String(x.tanggal))}));
  return L;
 }
-function abPilihanJ(j){var L=abPilihan();
- if(abHubin())return j==='p'?[]:L.filter(function(o){return !o.ids||o.ids.some(abPklKonteks)});
- if(!abGuru()||j==='p')return L;var me=(S.user&&S.user.id)||'';return L.filter(function(o){return !!o.wali&&o.wali===me})}
+function abPilihanJ(j){return PklInti.absen.rombelBoleh(abPilihan(),abPeran(),(S.user&&S.user.id)||'',j,abPklKonteks)}
 function abPunyaWali(){return !abGuru()||abPilihanJ('h').length>0}
 function abBolehRb(rb,j){if(abHubin())return j==='h';return !abGuru()||j==='p'||abPilihanJ('h').some(function(o){return o.key===rb})}
 /* siswa yang boleh direkap kehadiran kelasnya oleh akun ini */
@@ -417,9 +415,7 @@ async function abGaleri(files){
 
 /* ---- tampilan ---- */
 function abHitungSesi(R,L,t){
- var c={H:0,S:0,I:0,A:0,B:0,P:0};
- L.forEach(function(u){var x=R[u.id];if(x&&c[x.s]!=null)c[x.s]++;else if(t&&abTanda(u.id,t))c.P++;else c.B++});
- return c;
+ return PklInti.absen.hitungSesi(R,L.map(function(u){return u.id}),function(id){return !!t&&abTanda(id,t)});
 }
 function abLembar(){
  var s=AB.sheet;if(!s)return '';
@@ -524,10 +520,8 @@ function abRekapData(){
  }
  }
  var rec=L.map(function(u){
-  var c={H:0,S:0,I:0,A:0},d={s:0,m:0,f:0};
-  sess.forEach(function(s){var x=s.rows[u.id];if(x&&c[x.s]!=null){c[x.s]++;d[x.m==='s'?'s':x.m==='f'?'f':'m']++}});
-  /* hari PKL tanpa status tidak ikut pembagi persen */
-  var tot=sess.filter(function(s){return s.rows[u.id]||(abHubin()?abPkl(u.id,s.r.tanggal):!(kat==='hadir'&&abTanda(u.id,s.r.tanggal)))}).length;return {u:u,c:c,dari:d,pkl:sess.length-tot,tot:tot,pct:tot?Math.round(c.H*100/tot):0};
+  /* hari PKL tanpa status tidak ikut pembagi persen; bagi Hubin justru hanya hari PKL */
+  var o=PklInti.absen.rekapSiswa(u.id,sess,function(t){return abHubin()?abPkl(u.id,t):!(kat==='hadir'&&abTanda(u.id,t))});o.u=u;return o;
  });
  return {L:L,sess:sess,rec:rec};
 }

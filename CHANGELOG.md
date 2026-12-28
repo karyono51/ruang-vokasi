@@ -1,3 +1,6 @@
+## 28 Des 2026 (v135, gelombang 5): aturan Absensi ke TypeScript
+- Saringan rombel per peran, hitungan hari, dan rekap per siswa pindah ke `react/src/features/absen-selfie/rekap.ts`. Tampilan dan data tidak berubah. Belum dicoba di HP.
+
 ## 27 Des 2026 (v134, gelombang 5): absen kelas untuk wali kelas dan Hubin
 - Kehadiran, rekapnya, dan selfie kelas: guru hanya kelas walinya (Akademik, Kelas); admin semua. Praktik tetap untuk semua guru.
 - Hubin: menu Absensi baru, hanya siswa yang sedang PKL, hanya Kehadiran.
