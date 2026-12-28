@@ -17,9 +17,9 @@ function arSesi(senin,U){
  }).map(function(r){return {r:{tanggal:String(r.tanggal),guru:r.guru},rows:abPay(r).rows}});
  var A=typeof PklInti!=='undefined'&&PklInti.absen;
  if(!A||!A.satuData)return sesi;
- var siswa=typeof abSiswaAll==='function'?abSiswaAll():[],ang={};siswa.forEach(function(u){ang[u.id]=1});
+ var siswa=typeof abSiswaKelas==='function'?abSiswaKelas():typeof abSiswaAll==='function'?abSiswaAll():[],ang={};siswa.forEach(function(u){ang[u.id]=1});
  var selfie=pkList('absenkelas').filter(function(x){return ang[x.sid]&&x.tanggal>=senin&&x.tanggal<=akhir});
- return A.satuData(sesi,selfie,function(id){return !!U[id]});
+ return A.satuData(sesi,selfie,function(id){return !!U[id]&&(typeof abGuru!=='function'||!abGuru()||!!ang[id])});
 }
 function arUji(m){return pkList('absen').filter(function(a){return a.uji&&a.tanggal>=m&&a.tanggal<=arAkhir(m)}).length}
 function arTgl(s){var d=new Date(s+'T00:00:00');return isNaN(d.getTime())?String(s):d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}
@@ -31,7 +31,7 @@ function arKartu(j){
   '<div class="row"><button type="button" class="btn small primary" data-arxls="'+j+'">Ekspor Excel minggu</button>'+
   (S.role==='admin'&&Cloud.on?'<button type="button" class="btn small" data-arkirim="'+j+'">Arsipkan ke Drive</button>'+(j==='pkl'?'<button type="button" class="btn small danger" data-arpklhapus="'+m+'">Hapus dari Appwrite</button>':'')+(j==='harian'?'<button type="button" class="btn small danger" data-arhapus="'+m+'">Hapus dari Appwrite</button>':''):'')+'</div></div>';
 }
-if(typeof abViewRekap==='function'){var _arAb=abViewRekap;abViewRekap=function(){return _arAb()+arKartu('harian')}}
+if(typeof abViewRekap==='function'){var _arAb=abViewRekap;abViewRekap=function(){return _arAb()+(typeof abPunyaWali!=='function'||abPunyaWali()&&!abHubin()?arKartu('harian'):'')}}
 if(typeof pkTabRekap==='function'){var _arPk=pkTabRekap;pkTabRekap=function(){return arKartu('pkl')+_arPk()}}
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.ar&&t.value){AR.m[t.dataset.ar]=arSenin(t.value);render()}});
 document.addEventListener('click',function(e){

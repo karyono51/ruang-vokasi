@@ -41,6 +41,12 @@ Tanpa koleksi atau atribut Appwrite baru. Sesi disimpan di koleksi `observasi` (
 - `tools/pasang-jsqr.sh` memasang pemindai cadangan iPhone.
 - Uji: `node tools/uji-absensi.mjs`.
 
+## Siapa boleh apa (v133)
+- **Absen kelas** (Kehadiran, rekapnya, selfie kelas): wali kelas untuk kelasnya, dan admin. **Praktik**: semua guru.
+- **Hubin** (v134): Kehadiran khusus siswa yang sedang PKL; absen PKL terhitung (juga bagi admin).
+- **PKL**: guru pembimbing hanya siswa bimbingannya (menu PKL). Bagi wali kelas, siswa PKL hanya ditandai PKL.
+- Aturan wali diterapkan di layar; izin server untuk koleksi `observasi` dan `pkl_catat` tidak berubah.
+
 ## Tampilan daftar sesi (guru/admin)
 - **Tab** (v132): Isi absen, Rekap, Selfie. Selfie membuka lembar Absen selfie kelas.
 - **Hemat baca** (v132): catatan selfie per tanggal dan daftar link orangtua dibaca ulang paling cepat 5 menit sekali; **Segarkan** memaksa baca.

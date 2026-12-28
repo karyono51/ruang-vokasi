@@ -55,7 +55,7 @@ if(window.PklInti&&PklInti.absen&&PklInti.absen.gabung){(function(A){
  aksGabungJurnal=function(docs,sid,tgl,t0){PK.D.jurnal=A.gabungJurnal(PK.D.jurnal,docs.map(pkParse),sid,tgl,t0)};
  aksId=function(sid,tgl,tipe){return A.idTetap(sid,tgl,tipe)||uid()};
 })(PklInti.absen)}
-window.AKSX={boleh:aksStafBoleh,tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
+window.AKSX={boleh:aksStafBoleh,muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:aksTabelHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -116,6 +116,13 @@ async function aksMuatSiswa(force){
   var sig=JSON.stringify([!!aksSetSiswa(),!!pkSedangPkl(S.user.id),pkList('absenkelas').filter(function(x){return x.sid===S.user.id}).length,pkList('absen').filter(function(x){return x.sid===S.user.id&&x.tanggal===pkToday()}).length,typeof pkPerluJurnal==='function'&&!!pkPerluJurnal(S.user.id)]);
   if(sig!==AKS.sig){AKS.sig=sig;if(!AKS.ov&&typeof render==='function')try{render()}catch(e){}}
  }
+}
+/* penempatan PKL (siapa sedang PKL) untuk menu Absensi; salinan HP dimuat dulu agar tidak tertimpa kosong */
+async function aksMuatTugas(){
+ if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined')return false;
+ if(!AKS.local){AKS.local=1;pkLoadLocal()}
+ var t0=Date.now(),d=await Cloud.list('pkl_tugas',[Appwrite.Query.equal('jenis',['tugas'])]);
+ aksGabung('tugas',d,t0);pkSaveLocal();return true;
 }
 /* jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30): muat ulang tiap 2 menit; di luar itu tiap 10 menit */
 function aksJeda(){var j=pkJam();return AKS_PADAT.some(function(w){return j>=w[0]&&j<=w[1]})?AKS_JEDA_PADAT:AKS_JEDA}
@@ -267,9 +274,10 @@ function aksKirim(){
 }
 
 /* ---------- lembar guru/admin ---------- */
-function aksStafBoleh(){return !!S.user&&(actRole()==='admin'||actRole()==='guru')}
+/* absen selfie kelas: admin, atau guru yang menjadi wali kelas */
+function aksStafBoleh(){return !!S.user&&(actRole()==='admin'||(actRole()==='guru'&&(typeof abPunyaWali!=='function'||abPunyaWali())))}
 function aksOpsRombel(){
- try{return abPilihan().filter(function(o){return o.ids})}catch(e){return []}
+ try{return (typeof abPilihanJ==='function'?abPilihanJ('h'):abPilihan()).filter(function(o){return o.ids})}catch(e){return []}
 }
 function aksSetRb(rb){return pkList('selfiekelas').filter(function(x){return x.rb===rb})[0]||null}
 function aksNamaSiswa(id){var u=pkUser(id);return u?u.nama:'(akun dihapus)'}

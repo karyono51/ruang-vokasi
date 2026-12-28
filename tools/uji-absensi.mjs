@@ -4,10 +4,10 @@ const T=(n,c,i)=>{console.log((c?'  ok   ':'  GAGAL ')+n+(c?'':' '+JSON.stringif
 let saves=0;const noop=()=>{};
 const siswa=(id,nama,kelas,extra)=>Object.assign({id,nama,kelas,username:'26'+id,peran:'siswa',aktif:true},extra||{});
 let ROMBEL=[
- {id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',anggota:['s1','s2']},
- {id:'rb2',nama:'X TBSM 2',tingkat:'X',aktif:true,tahunId:'t1',anggota:['s6']},
+ {id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',waliId:'g1',anggota:['s1','s2']},
+ {id:'rb2',nama:'X TBSM 2',tingkat:'X',aktif:true,tahunId:'t1',waliId:'g1',anggota:['s6']},
  {id:'rb3',nama:'XI TBSM 1 (lama)',tingkat:'XI',aktif:true,tahunId:'t0',anggota:['s3']},
- {id:'rb4',nama:'XII Nonaktif',tingkat:'XII',aktif:false,tahunId:'t1',anggota:['s7']}];
+ {id:'rb4',nama:'XII Nonaktif',tingkat:'XII',aktif:false,tahunId:'t1',waliId:'g1',anggota:['s7']}];
 const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,parseInt,unescape,encodeURIComponent,setTimeout,clearTimeout,
  document:{addEventListener:noop,createElement:()=>({style:{},appendChild:noop}),head:{appendChild:noop},getElementById:()=>null,querySelector:()=>null,body:{appendChild:noop}},
  navigator:{},ICO:{chev:''},KLS:['X','XI','XII'],
@@ -104,6 +104,17 @@ T('rekap tampil dengan pilihan rombel',/Rekap absensi/.test(X.abViewRekap())&&/d
 ctx.window.AKSX={boleh:()=>true};
 T('tab bagian: Isi absen, Rekap, Selfie; tab aktif ditandai',/data-act="abback" aria-current="page"/.test(X.viewAbsensi())&&/data-act="abrekap" aria-current="page"/.test(X.abViewRekap())&&/data-act="aks-staf"/.test(X.viewAbsensi()),0);
 ctx.window.AKSX={boleh:()=>false};T('tanpa hak selfie: tab Selfie tidak ada',!/aks-staf/.test(X.viewAbsensi()+X.abViewRekap()),0);delete ctx.window.AKSX;
+/* wali kelas dan PKL */
+{const simpan=ctx.actRole,w=ROMBEL.map(k=>k.waliId),rb=X.AB.rb,tgl=X.AB.tgl;ctx.actRole=()=>'guru';
+ROMBEL.forEach(k=>{k.waliId='guruLain'});X.AB.j='h';X.AB.rk.j='h';
+T('guru bukan wali: Kehadiran tertutup, rekap tertutup, simpan ditolak',/khusus wali kelas/.test(X.viewAbsensi())&&!/data-act="abst"/.test(X.viewAbsensi())&&/khusus wali kelas/.test(X.abViewRekap())&&X.abSet('rb1','2026-11-27','h','s1','H')===false,0);
+X.AB.j='p';X.abInit();T('guru bukan wali: Praktik tetap terbuka',/data-act="abst"/.test(X.viewAbsensi()),0);
+ROMBEL[0].waliId='g1';X.AB.j='h';X.abInit();T('guru wali: hanya kelasnya',X.AB.rb==='rb1'&&/data-act="abst"/.test(X.viewAbsensi())&&!/value="rb2"/.test(X.viewAbsensi())&&X.abSet('rb2','2026-11-27','h','s1','H')===false,X.AB.rb);
+ctx.pkMasaPkl=()=>true;X.AB.tgl='2027-03-01';let h=X.viewAbsensi();
+T('siswa PKL ditandai, tidak dihitung Belum, tanpa aksi massal',/sedang PKL/.test(h)&&/0 \/ 0<\/b> sudah dicatat · 2 PKL/.test(h)&&!/data-act="abalpa"/.test(h),h.match(/abbar-t.{0,120}/)?.[0]);
+ctx.actRole=()=>'hubin';ctx.pkMasaPkl=sid=>sid==='s2';X.AB.j='h';X.abInit();
+T('Hubin: hanya siswa PKL, tanpa Praktik',X.abSiswa('rb1').map(u=>u.id).join()==='s2'&&!/data-v="p"/.test(X.viewAbsensi())&&X.abSet('rb1','2027-03-01','h','s1','H')===false&&X.abSet('rb1','2027-03-01','p','s2','H')===false,X.abSiswa('rb1').map(u=>u.id));
+delete ctx.pkMasaPkl;ROMBEL.forEach((k,i)=>{k.waliId=w[i]});ctx.actRole=simpan;X.AB.rb=rb;X.AB.tgl=tgl;}
 T('obsTipe: absen bukan observasi guru',ctx.obsTipe({tipe:'absen'})==='absen'&&ctx.obsTipe({tipe:'siswa'})==='siswa'&&ctx.obsTipe({tipe:'guru'})==='guru',0);
 T('tab absensi terdaftar',ctx.NAVTABS.indexOf('absensi')>-1&&ctx.NAVPERM.absensi==='observasi',0);
 const ak=ctx.viewAkun();
@@ -116,13 +127,13 @@ ROMBEL=[];
 const op2=X.abPilihan();
 T('tanpa rombel: pilihan jatuh ke Kelas X, XI, XII',op2.map(o=>o.key).join()==='kX,kXI,kXII'&&op2[0].nama==='Kelas X',op2.map(o=>o.key));
 T('tanpa rombel: roster = siswa aktif tingkat itu',ids(X.abSiswa('kX'))==='s1,s2,s5,s6'||ids(X.abSiswa('kX')).split(',').sort().join()==='s1,s2,s5,s6',ids(X.abSiswa('kX')));
-X.AB.rb='kX';X.abInit();
+ctx.actRole=()=>'admin';X.AB.rb='kX';X.abInit();
 const h2=X.abProses(X.abIsi(ctx.S.users[4]));
-T('tanpa rombel: scan siswa tingkat X tercatat',h2.ok&&X.abBaris('kX','2026-11-26','h').s5.s==='H'&&X.abRec('kX','2026-11-26','h').kelas==='X',h2);
-ROMBEL=[{id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',anggota:['s1','s2']}];X.AB.rb='';X.abInit();
+T('tanpa rombel: scan siswa tingkat X tercatat (admin)',h2.ok&&X.abBaris('kX','2026-11-26','h').s5.s==='H'&&X.abRec('kX','2026-11-26','h').kelas==='X',h2);
+ROMBEL=[{id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',waliId:'g1',anggota:['s1','s2']}];X.AB.rb='';X.abInit();
 T('pilihan yang hilang diganti rombel pertama',X.AB.rb==='rb1',X.AB.rb);
 /* payload 45 siswa muat */
-ROMBEL=[{id:'rbBesar',nama:'XII TBSM 1',tingkat:'XII',aktif:true,tahunId:'t1',anggota:[]}];
+ROMBEL=[{id:'rbBesar',nama:'XII TBSM 1',tingkat:'XII',aktif:true,tahunId:'t1',waliId:'g1',anggota:[]}];
 const big=[];for(let i=0;i<45;i++){const u=siswa('a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f'+i,'Siswa '+i,'XII');big.push(u);ROMBEL[0].anggota.push(u.id)}
 ctx.S.users=ctx.S.users.concat(big);big.forEach(u=>X.abSet('rbBesar','2026-11-26','h',u.id,'H',{m:'s',c:'catatan lumayan panjang untuk uji ukuran'}));
 T('45 siswa ber-ID 36 karakter muat di payload (<20000)',X.abRec('rbBesar','2026-11-26','h').payload.length<20000,X.abRec('rbBesar','2026-11-26','h').payload.length);
@@ -142,7 +153,7 @@ T('jsQR tidak menemukan kode: daftar kosong',(await det.detect({width:100,height
 T('abMuat langsung benar bila jsQR sudah ada',(await X.abMuat())===true,0);
 
 /* tampilan daftar: ringkasan, penyaring, hari, aksi massal */
-ROMBEL=[{id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',anggota:['s1','s2','s5']}];
+ROMBEL=[{id:'rb1',nama:'X TBSM 1',tingkat:'X',aktif:true,tahunId:'t1',waliId:'g1',anggota:['s1','s2','s5']}];
 ctx.S.users=[siswa('s1','Andi','X'),siswa('s2','Budi','X'),siswa('s5','Eko','X')];ctx.S.observasi=[];
 X.AB.rb='rb1';X.AB.tgl='2026-12-02';X.AB.j='h';X.AB.f='all';X.AB.tab='sesi';X.abInit();
 X.abSet('rb1','2026-12-02','h','s1','H',{m:'m'});X.abSet('rb1','2026-12-02','h','s2','I',{m:'m'});

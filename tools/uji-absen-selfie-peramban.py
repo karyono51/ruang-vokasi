@@ -19,8 +19,8 @@ SET="""()=>{const nm=['ALGOFARI RUSTANDI','MUHAMMAD AZRIL IRHAM','MUHAMMAD PASHA
  const sis=nm.map((n,i)=>({id:'s'+i,nama:n,username:['26271035','26271055','26271056','26271040','siswa'][i],role:'siswa',peran:['siswa'],kelas:'X',sekolah:'MEDINA',aktif:true}));
  const g={id:'g1',nama:'Guru Uji',username:'guru',role:'guru',peran:['guru'],sekolah:'MEDINA',aktif:true};
  S.user=g;S.users=[g,...sis];sis.push({id:'x1',nama:'Siswa XdF',username:'25262524',role:'siswa',peran:['siswa'],kelas:'X',sekolah:'DF',aktif:true});S.users=[g,...sis];const ids=sis.map(u=>u.id);
- AKD.D.kelas=[{id:'r1',nama:'X TSM-1',tingkat:'X',sekolah:'MEDINA',anggota:ids.slice(),aktif:true}];
- window.abPilihan=()=>[{key:'r1',nama:'X TSM-1',ids:ids,kelas:'X'}];
+ AKD.D.kelas=[{id:'r1',nama:'X TSM-1',tingkat:'X',sekolah:'MEDINA',anggota:ids.slice(),aktif:true,waliId:'g1'}];
+ window.abPilihan=()=>[{key:'r1',nama:'X TSM-1',ids:ids,kelas:'X',wali:'g1'}];
  pkLoad=async()=>{};PK.loaded=true;PK.D.selfiekelas=[{id:'sk1',rb:'r1',rn:'X TSM-1',ids:ids,aktif:true,jamMasuk:'07:00',sekolah:'MEDINA'}];
  PK.D.absenkelas=[{id:'a1',sid:'s0',tanggal:'2026-12-27',tipe:'masuk',jam:'13:51',telat:true,rb:'r1',sekolah:'MEDINA'},{id:'a2',sid:'s3',tanggal:'2026-12-26',tipe:'masuk',jam:'06:50',rb:'r1',sekolah:'MEDINA'}];
  S.observasi=[];S.tab='absensi';V.mode='list';render()}"""

@@ -1,3 +1,10 @@
+## 27 Des 2026 (v134, gelombang 5): absen kelas untuk wali kelas dan Hubin
+- Kehadiran, rekapnya, dan selfie kelas: guru hanya kelas walinya (Akademik, Kelas); admin semua. Praktik tetap untuk semua guru.
+- Hubin: menu Absensi baru, hanya siswa yang sedang PKL, hanya Kehadiran.
+- Absen PKL (hadir, izin, sakit, sesudah koreksi) terhitung di Kehadiran bagi Hubin dan admin. Bagi wali kelas siswa PKL ditandai PKL: tidak ikut Sisanya Hadir/Alpa dan tidak mengurangi persen.
+- Guru pembimbing hanya siswa bimbingannya (menu PKL, tidak berubah).
+- Saringan di layar; izin dokumen server tidak diubah. Belum dicoba di HP.
+
 ## 27 Des 2026 (v133): sinkron label dirinci per sekolah
 - Hasil Sinkron label login tampil per sekolah, dengan nama akun yang belum punya login atau gagal.
 - Diuji di Chromium dengan data tiruan. Belum dicoba di HP.
