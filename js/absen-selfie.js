@@ -632,20 +632,26 @@ function aksRenderStaf(){
  /* link ortu yang masih berlaku: di baris siswa muncul Salin dan WA, tanpa perlu menggulir ke bagian Link report */
  var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});
  /* rekap */
+ var rk=urut.map(function(id){var p=R.per[id],lk=Lk.filter(function(x){return x.sid===id})[0],I=aksInfo(id);return {id:String(id),nis:String(I.nis||'-'),nama:String(I.nama),kelas:String(I.kelas),H:p.H,T:p.T,I:p.I,S:p.S,A:p.A,link:lk?String(lk.id):''}});
  var bln='<div class="card"><div class="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" value="'+esc(AKS.bulan)+'" aria-label="Bulan"></div><div class="note">'+R.hari+' hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>'+
-  '<div class="aks-tab"><table><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th></th></tr></thead><tbody>'+
-  urut.map(function(id,i){var p=R.per[id],lk=Lk.filter(function(x){return x.sid===id})[0],I=aksInfo(id);return '<tr><td>'+(i+1)+'</td><td>'+esc(I.nis||'-')+'</td><td>'+esc(I.nama)+'</td><td>'+esc(I.kelas)+'</td><td>'+p.H+'</td><td>'+p.T+'</td><td>'+p.I+'</td><td>'+p.S+'</td><td>'+p.A+'</td><td>'+(lk?'<button type="button" class="link" data-act="aks-salin" data-v="'+esc(lk.id)+'">Salin</button> <button type="button" class="link" data-act="aks-wa" data-v="'+esc(lk.id)+'">WA</button>':'<button type="button" class="link" data-act="aks-link" data-v="'+esc(id)+'" title="Buat link ortu" aria-label="Buat link ortu untuk '+esc(aksNamaSiswa(id))+'">Link</button>')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  '<div class="aks-tab" id="aks-rk"><table><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th></th></tr></thead><tbody>'+
+  rk.map(function(o,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(o.nis)+'</td><td>'+esc(o.nama)+'</td><td>'+esc(o.kelas)+'</td><td>'+o.H+'</td><td>'+o.T+'</td><td>'+o.I+'</td><td>'+o.S+'</td><td>'+o.A+'</td><td>'+(o.link?'<button type="button" class="link" data-act="aks-salin" data-v="'+esc(o.link)+'">Salin</button> <button type="button" class="link" data-act="aks-wa" data-v="'+esc(o.link)+'">WA</button>':'<button type="button" class="link" data-act="aks-link" data-v="'+esc(o.id)+'" title="Buat link ortu" aria-label="Buat link ortu untuk '+esc(o.nama)+'">Link</button>')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
  /* harian: hanya siswa yang sudah absen; yang belum cukup satu baris nama */
  var hr=recs.filter(function(x){return x.tanggal===AKS.tgl});
- var baris=function(id){
-   var A=hr.filter(function(x){return x.sid===id}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))});
-   var tw=A.map(aksTandaWaktu).filter(Boolean)[0]||'',nT={};
-   return '<div class="aks-row"><div class="grow"><b>'+esc(aksNamaSiswa(id))+'</b><div class="note">'+A.map(function(a){var dg=(a.tipe==='masuk'||a.tipe==='pulang')&&((nT[a.tipe]=(nT[a.tipe]||0)+1)>1);return esc(AKS_TIPE[a.tipe]||a.tipe)+' '+esc(a.jam||'')+(dg?' (ganda)':'')+(a.telat?' (terlambat)':'')+(a.lokasi==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+esc(a.cat):'')}).join(' · ')+'</div>'+tw+'</div>'+
-    A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){var src=pkFotoSrc(a);return '<img class="aks-th" data-aksimg="'+esc(a.id)+'" data-act="aks-zoom" data-v="'+esc(a.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(id))+'">'}).join('')+'</div>'};
+ var siswaHari=function(id){
+   var A=hr.filter(function(x){return x.sid===id}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))}),nT={};
+   return {id:String(id),nama:String(aksNamaSiswa(id)),tanda:A.map(aksTandaWaktu).filter(Boolean)[0]||'',
+    info:A.map(function(a){var dg=(a.tipe==='masuk'||a.tipe==='pulang')&&((nT[a.tipe]=(nT[a.tipe]||0)+1)>1);return (AKS_TIPE[a.tipe]||a.tipe)+' '+(a.jam||'')+(dg?' (ganda)':'')+(a.telat?' (terlambat)':'')+(a.lokasi==='tidak'?' (di luar lokasi)':'')+(a.cat?' · '+a.cat:'')}).join(' · '),
+    foto:A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){return {id:String(a.id),src:pkFotoSrc(a)||''}})};
+ };
+ var baris=function(o){
+   return '<div class="aks-row"><div class="grow"><b>'+esc(o.nama)+'</b><div class="note">'+esc(o.info)+'</div>'+o.tanda+'</div>'+
+    o.foto.map(function(f){return '<img class="aks-th" data-aksimg="'+esc(f.id)+'" data-act="aks-zoom" data-v="'+esc(f.id)+'" '+(f.src?'src="'+f.src+'" ':'')+'alt="Selfie '+esc(o.nama)+'">'}).join('')+'</div>'};
  var cek=urut.filter(function(id){return hr.some(function(x){return x.sid===id&&aksTandaWaktu(x)})}).length;
  var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),pklH=urut.filter(function(id){return sdh.indexOf(id)<0&&pkMasaPkl(id,AKS.tgl)}),blm=urut.filter(function(id){return sdh.indexOf(id)<0&&pklH.indexOf(id)<0});
+ var hd=sdh.map(siswaHari);
  h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+(urut.length-pklH.length)+' siswa sudah absen.'+(pklH.length?' '+pklH.length+' siswa sedang PKL (absen lewat Selfie PKL).':'')+(contoh.length?' Termasuk siswa contoh (hanya terlihat oleh admin).':'')+(cek?' <b class="aks-err">'+cek+' perlu dicek (jam/tanggal tidak cocok dengan server).</b>':'')+'</div>'+aksTabelHari(urut,hr,AKS.tgl)+
-  sdh.map(baris).join('')+
+  '<div id="aks-hr" style="display:contents">'+hd.map(baris).join('')+'</div>'+
   (blm.length?'<button type="button" class="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded="'+(AKS.buka.belum?'true':'false')+'"><span>Belum absen ('+blm.length+')</span><span class="aks-ch" aria-hidden="true">'+(AKS.buka.belum?'▴':'▾')+'</span></button>'+(AKS.buka.belum?'<div class="note aks-lb">'+blm.map(function(id){return esc(aksNamaSiswa(id))}).join(', ')+'</div>':''):'')+'</div>';
  h+=bln;
  /* link report */
@@ -661,8 +667,14 @@ function aksRenderStaf(){
     '<div class="aks-act"><button type="button" class="btn small" data-act="aks-salin" data-v="'+esc(x.id)+'">Salin</button><button type="button" class="btn small" data-act="aks-wa" data-v="'+esc(x.id)+'">WhatsApp</button>'+(x.sid?'':'<button type=\"button\" class=\"btn small\" data-act=\"aks-grup\" data-v=\"'+esc(x.id)+'\">Bagikan ke grup</button>')+'<button type="button" class="btn small" data-act="aks-cabut" data-v="'+esc(x.id)+'">Cabut</button></div></div>'}).join(''):
    '<p class="muted">'+(Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.')+'</p>'),!!AKS.msg);
  h+='</div>';
- o.innerHTML=h;o.scrollTop=sc;
+ o.innerHTML=h;
+ /* daftar siswa harian dan rekap digambar React-TS; HTML di atas tetap isi awal dan cadangan */
+ var R2=typeof abReact==='function'&&typeof muatMalas==='function';
+ if(R2){abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abAntre.splice(0).forEach(function(f){f()})}
+ o.scrollTop=sc;
  AKS.tries=0;aksIsiFoto();
+ /* modul yang baru selesai dimuat menggambar ulang foto, jadi isi lagi */
+ if(R2&&!window.AbsensiReact)muatMalas('js/absensi-react.js').then(aksIsiFoto,function(){});
 }
 /* selfie dari Drive diambil bertahap oleh pkFotoSrc; isi gambar yang sudah tiba tanpa merender ulang seluruh lembar */
 function aksIsiFoto(){

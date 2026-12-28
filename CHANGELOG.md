@@ -1,3 +1,6 @@
+## 28 Des 2026 (v155): migrasi, daftar siswa tab Selfie
+- Daftar siswa harian dan tabel rekap bulanan digambar React-TS. Tampilan tetap; HTML lama tetap cadangan.
+
 ## 28 Des 2026 (v154): migrasi, lembar Keterangan siswa
 - Lembar Keterangan (barcode, tanggal, jenis, status, catatan) digambar React-TS. Tampilan tetap.
 - HTML cadangan kontrol Rekap dihapus.

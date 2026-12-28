@@ -47,6 +47,13 @@ with sync_playwright() as p:
     pg.click('[data-act=abrj][data-v=p]');w();T('rekap: jenis Praktik',ev('AB.rk.j')=='p' and pg.get_attribute('[data-act=abrj][data-v=p]','aria-pressed')=='true')
     pg.fill('[data-ab=rbulan]','2026-11');w();T('rekap: pilih bulan',ev('AB.rk.bulan')=='2026-11' and pg.input_value('[data-ab=rbulan]')=='2026-11')
     T('rekap: tanpa sesi, Ekspor mati',pg.is_disabled('[data-act=abxls]'))
+    ev("AB.tab='sesi';AB.j='h';PK.D.selfiekelas=[{id:'sk1',rb:'k1',rn:'X TSM 1',ids:['s1','s3','s4'],aktif:true,jamMasuk:'07:00',radius:150,sekolah:'MEDINA'}];PK.D.absenkelas=[{id:'c1',sid:'s1',rb:'k1',tanggal:pkToday(),tipe:'masuk',jam:'06:50',cat:'<b>x</b>',fotoAda:1,sekolah:'MEDINA'}];S.tab='absensi';render()");w()
+    pg.click('[data-act=aks-staf]');pg.wait_for_timeout(1200)
+    react=lambda i:ev("i=>{const e=document.getElementById(i);return !!e&&Object.keys(e).some(k=>k.startsWith('__react'))}",i)
+    T('selfie: daftar harian dan rekap digambar React',react('aks-hr') and react('aks-rk') and n('#aks-hr .aks-row')==1 and n('#aks-rk tbody tr')==3,[react('aks-hr'),react('aks-rk'),n('#aks-hr .aks-row'),n('#aks-rk tbody tr')])
+    T('selfie: catatan siswa tampil sebagai teks, foto ada',n('#aks-hr .note b')==0 and '<b>x</b>' in pg.inner_text('#aks-hr') and n('#aks-hr img.aks-th')==1)
+    T('selfie: markup sama dengan cadangan lama',ev("""()=>{const bentuk=id=>[...document.getElementById(id).querySelectorAll('*')].map(x=>x.tagName+[...x.attributes].map(a=>a.name+'='+a.value).sort()+(x.children.length?'':x.textContent.trim()));
+      const a=['aks-hr','aks-rk'].map(bentuk),r=window.AbsensiReact;window.AbsensiReact={selfieHarian(){},selfieRekap(){}};document.querySelector('[data-act=aks-lipat][data-v=set]').click();const b=['aks-hr','aks-rk'].map(bentuk);window.AbsensiReact=r;return JSON.stringify(a)===JSON.stringify(b)}"""))
     T('tanpa galat',not g,g[:3]);ctx.close()
     ctx=konteks(b,False);ctx.route('**/js/absensi-react.js*',lambda r:r.abort());g=[];pg=buka(ctx,g);ke_absensi(pg)
     T('modul gagal: muncul tombol Coba lagi',pg.locator('#ab-isi [data-act=abulang]').count()==1)
