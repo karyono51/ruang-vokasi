@@ -1,3 +1,8 @@
+## 28 Des 2026 (v161): migrasi, Perlu diperiksa di tab Selfie
+- Peringatan "Perlu diperiksa" digambar React-TS.
+- v160 aman di HP; cadangan HTML Pengaturan dihapus.
+- Belum dicoba di HP.
+
 ## 28 Des 2026 (v160): migrasi, Pengaturan tab Selfie
 - Kartu Pengaturan digambar React-TS. HTML lama masih cadangan.
 - v159 aman di HP; cadangan HTML kepala kartu dari v158 dihapus.

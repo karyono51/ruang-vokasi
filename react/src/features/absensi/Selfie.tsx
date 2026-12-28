@@ -108,6 +108,21 @@ export function SelfieKepalaBulan({ bulan, hari }: { bulan: string; hari: number
   );
 }
 
+export type DataPeriksa = { tersimpan: number; anggota: number; baru: number; keluar: number; luar: string[]; jumlahLuar: number };
+
+export function SelfiePeriksa({ tersimpan, anggota, baru, keluar, luar, jumlahLuar }: DataPeriksa) {
+  const beda = baru > 0 || keluar > 0;
+  if (!beda && !jumlahLuar) return null;
+  return (
+    <div className="card">
+      <b className="aks-err">Perlu diperiksa</b>
+      {beda && <div className="note">Daftar siswa tersimpan ({tersimpan}) berbeda dari anggota rombel saat ini ({anggota}): {baru} siswa baru, {keluar} tidak lagi di rombel.</div>}
+      {jumlahLuar > 0 && <div className="note">{jumlahLuar} siswa absen pada tanggal ini tetapi tidak ada di daftar sehingga tidak terhitung: {luar.join(', ')}{jumlahLuar > 6 ? ', dll.' : ''}.</div>}
+      <button type="button" className="btn small" data-act="aks-simpan">Perbarui daftar siswa</button>
+    </div>
+  );
+}
+
 export type DataAtur = {
   rombel: { key: string; nama: string }[]; rb: string; jamMasuk: string; radius: string; lat: string; lng: string;
   tolak: 'tandai' | 'tolak'; pesan: string; jumlah: number; ada: boolean; aktif: boolean;

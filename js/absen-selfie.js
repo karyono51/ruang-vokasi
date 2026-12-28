@@ -604,18 +604,8 @@ function aksRenderStaf(){
  var h='<div class="aks-bar"><b>Absen selfie kelas</b><span class="aks-bt"><button type="button" class="btn small" data-act="aks-segar"'+(AKS.segarBusy?' disabled':'')+'>'+(AKS.segarBusy?'Memuat…':'Segarkan')+'</button><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></span></div>'+(typeof abTab==='function'&&S.tab==='absensi'?'<div class="aks-tabw">'+abTab('selfie')+'</div>':'')+'<div class="aks-body"><div class="note" role="status">'+esc(aksInfoSegar())+'</div>';
  if(!ops.length){o.innerHTML=h+'<div class="card"><p class="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div></div>';return}
  /* pengaturan */
- var pgIsi='<label class="f">Rombel<select data-aksf="rb">'+ops.map(function(x){return '<option value="'+esc(x.key)+'"'+(x.key===rb?' selected':'')+'>'+esc(x.nama)+'</option>'}).join('')+'</select></label>'+
-  '<div class="aks-two"><label class="f">Batas jam masuk<input type="time" data-aksf="jamMasuk" value="'+esc(F.jamMasuk)+'"></label>'+
-  '<label class="f">Radius (m)<input type="number" min="30" max="1000" data-aksf="radius" value="'+esc(F.radius)+'"></label></div>'+
-  '<div class="aks-two"><label class="f">Lintang sekolah<input data-aksf="lat" inputmode="decimal" value="'+esc(F.lat)+'" placeholder="-6.9175"></label>'+
-  '<label class="f">Bujur sekolah<input data-aksf="lng" inputmode="decimal" value="'+esc(F.lng)+'" placeholder="107.6191"></label></div>'+
-  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="aks-peta">Pilih di peta</button><button type="button" class="btn small" data-act="aks-lokasi">Pakai lokasi saya sebagai titik sekolah</button>'+(String(F.lat).trim()!==''||String(F.lng).trim()!==''?'<button type="button" class="btn small" data-act="aks-lokhapus">Hapus titik</button>':'')+'</div>'+
-  '<div class="note" data-aks-lokmsg>'+esc(AKS.lokMsg||'Ketuk Pilih di peta untuk menandai sekolah, atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.')+'</div>'+
-  '<label class="f">Absen di luar zona<select data-aksf="tolak"><option value="tandai"'+(F.tolak==='tandai'?' selected':'')+'>Terima, tandai "Di luar lokasi"</option><option value="tolak"'+(F.tolak==='tolak'?' selected':'')+'>Tolak (siswa tidak bisa mengirim)</option></select></label>'+
-  '<div class="note">Zona hanya dicek bila titik sekolah diisi. Batas jam masuk menandai absen masuk setelahnya sebagai terlambat. Menyimpan juga memperbarui daftar siswa dari anggota rombel saat ini ('+(op?op.ids.length:0)+' siswa).</div>'+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-simpan">'+(s?'Simpan pengaturan':'Aktifkan untuk rombel ini')+'</button>'+(s?'<button type="button" class="btn" data-act="aks-nonaktif">'+(s.aktif===false?'Aktifkan lagi':'Nonaktifkan')+'</button>':'')+'</div>';
  var PG={rombel:ops.map(function(x){return {key:String(x.key),nama:String(x.nama)}}),rb:String(rb),jamMasuk:String(F.jamMasuk||''),radius:String(F.radius),lat:String(F.lat),lng:String(F.lng),tolak:F.tolak==='tolak'?'tolak':'tandai',pesan:AKS.lokMsg||'',jumlah:op?op.ids.length:0,ada:!!s,aktif:!s||s.aktif!==false};
- pgIsi='<div id="aks-pg" style="display:contents">'+pgIsi+'</div>';
+ var pgIsi='<div id="aks-pg" style="display:contents"></div>';
  if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;abReact('selfieAtur','aks-pg',PG);abAntre.splice(0).forEach(function(f){f()});o.scrollTop=sc;return}
  h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
  var asli=aksIdsRekap(s.ids||[]),angg=aksIdsRekap((op&&op.ids)||[]);
@@ -627,10 +617,8 @@ function aksRenderStaf(){
  var baru=angg.filter(function(i){return asli.indexOf(i)<0}).length,keluar=asli.filter(function(i){return angg.indexOf(i)<0}).length;
  var luar={};pkList('absenkelas').forEach(function(x){if(x.rb===rb&&x.tanggal===AKS.tgl&&ids.indexOf(x.sid)<0&&aksIdsRekap([x.sid]).length)luar[x.sid]=x.nama||x.sid});
  var nl=Object.keys(luar).length;
- if(baru||keluar||nl){h+='<div class="card"><b class="aks-err">Perlu diperiksa</b>'+
-  (baru||keluar?'<div class="note">Daftar siswa tersimpan ('+asli.length+') berbeda dari anggota rombel saat ini ('+angg.length+'): '+baru+' siswa baru, '+keluar+' tidak lagi di rombel.</div>':'')+
-  (nl?'<div class="note">'+nl+' siswa absen pada tanggal ini tetapi tidak ada di daftar sehingga tidak terhitung: '+Object.keys(luar).slice(0,6).map(function(k){return esc(luar[k])}).join(', ')+(nl>6?', dll.':'')+'.</div>':'')+
-  '<button type="button" class="btn small" data-act="aks-simpan">Perbarui daftar siswa</button></div>'}
+ var PR={tersimpan:asli.length,anggota:angg.length,baru:baru,keluar:keluar,luar:Object.keys(luar).slice(0,6).map(function(k){return String(luar[k])}),jumlahLuar:nl};
+ h+='<div id="aks-pr" style="display:contents"></div>';
  var urut=aksUrutNis(ids);
  /* link ortu yang masih berlaku: di baris siswa muncul Salin dan WA, tanpa perlu menggulir ke bagian Link report */
  var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});
@@ -663,8 +651,8 @@ function aksRenderStaf(){
  h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div id="aks-lk" style="display:contents"></div>',!!AKS.msg);
  h+='</div>';
  o.innerHTML=h;
- /* tabel, daftar siswa, dan link report digambar React-TS; hanya Pengaturan yang masih punya HTML cadangan */
- abReact('selfieAtur','aks-pg',PG);abReact('selfieKepalaHari','aks-kh',{tgl:AKS.tgl,sudah:sdh.length,wajib:urut.length-pklH.length,pkl:pklH.length,contoh:contoh.length>0,cek:cek});abReact('selfieBelum','aks-bl',{nama:blm.map(function(id){return String(aksNamaSiswa(id))}),buka:!!AKS.buka.belum});abReact('selfieKepalaBulan','aks-kb',{bulan:AKS.bulan,hari:R.hari});abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abReact('selfieLink','aks-lk',LK);abAntre.splice(0).forEach(function(f){f()});
+ /* isi lembar (pengaturan, peringatan, tabel, daftar siswa, link report) digambar React-TS */
+ abReact('selfieAtur','aks-pg',PG);abReact('selfiePeriksa','aks-pr',PR);abReact('selfieKepalaHari','aks-kh',{tgl:AKS.tgl,sudah:sdh.length,wajib:urut.length-pklH.length,pkl:pklH.length,contoh:contoh.length>0,cek:cek});abReact('selfieBelum','aks-bl',{nama:blm.map(function(id){return String(aksNamaSiswa(id))}),buka:!!AKS.buka.belum});abReact('selfieKepalaBulan','aks-kb',{bulan:AKS.bulan,hari:R.hari});abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abReact('selfieLink','aks-lk',LK);abAntre.splice(0).forEach(function(f){f()});
  o.scrollTop=sc;
  AKS.tries=0;aksIsiFoto();
  /* modul yang baru selesai dimuat menggambar ulang foto, jadi isi lagi */

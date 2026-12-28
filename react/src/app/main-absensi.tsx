@@ -7,7 +7,7 @@ import Isi, { type DataIsi } from '../features/absensi/Isi';
 import { Massal, Saring, type DataSaring } from '../features/absensi/Saring';
 import RekapAtas, { type DataRekapAtas } from '../features/absensi/RekapAtas';
 import Lembar, { type DataLembar } from '../features/absensi/Lembar';
-import { SelfieHarian, SelfieLink, type DataLink, SelfieAtur, type DataAtur, SelfieKepalaHari, type DataKepalaHari, SelfieBelum, SelfieKepalaBulan, SelfieRekap, SelfieStatus, type StatusHari, type SiswaHarian, type SiswaRekap } from '../features/absensi/Selfie';
+import { SelfieHarian, SelfieLink, type DataLink, SelfieAtur, SelfiePeriksa, type DataAtur, DataPeriksa, SelfieKepalaHari, type DataKepalaHari, SelfieBelum, SelfieKepalaBulan, SelfieRekap, SelfieStatus, type StatusHari, type SiswaHarian, type SiswaRekap } from '../features/absensi/Selfie';
 import Rekap, { type Baris } from '../features/absensi/Rekap';
 
 // Bundel Absensi: dimuat malas oleh js/absensi.js saat tab Isi absen, Rekap, Selfie, atau lembar Keterangan dibuka. Hitungan tetap dari js/absensi.js.
@@ -26,6 +26,7 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   selfieKepalaHari: (el: Element, d: DataKepalaHari) => tampil(el, <SelfieKepalaHari {...d} />),
   selfieBelum: (el: Element, d: { nama: string[]; buka: boolean }) => tampil(el, <SelfieBelum {...d} />),
   selfieKepalaBulan: (el: Element, d: { bulan: string; hari: number }) => tampil(el, <SelfieKepalaBulan {...d} />),
+  selfiePeriksa: (el: Element, d: DataPeriksa) => tampil(el, <SelfiePeriksa {...d} />),
   selfieAtur: (el: Element, d: DataAtur) => tampil(el, <SelfieAtur {...d} />),
   isi: (el: Element, d: DataIsi) => tampil(el, <Isi {...d} />),
   saring: (el: Element, d: DataSaring) => tampil(el, <Saring {...d} />),
