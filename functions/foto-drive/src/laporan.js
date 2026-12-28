@@ -99,7 +99,7 @@ export const rekap = (ids, recs, libur) => hitung(ids, recs, '', libur);
    Atribut tanggal belum berindeks di sebagian proyek: bila server menolak (400), dibaca lewat indeks ts (waktu simpan) lalu disaring di sini. */
 const CACHE_GURU = new Map();
 export function bersihkanCacheGuru() { CACHE_GURU.clear(); }
-async function isianGuru(awal, akhir, key, h) {
+export async function isianGuru(awal, akhir, key, h) {
   const c = CACHE_GURU.get(awal);
   if (c && Date.now() - c.t < TTL_TAUTAN) return c.v;
   const hari = [];
@@ -112,16 +112,19 @@ async function isianGuru(awal, akhir, key, h) {
   for (let n = 0; n < cara.length && !docs; n++) {
     try {
       const out = [];
+      /* absen_kelas = koleksi terkunci; boleh belum dibuat */
+      for (const col of ['observasi', 'absen_kelas']) {
       let cursor = null, habis = false;
       for (let hal = 0; hal < 40 && !habis; hal++) {
         const q = new URLSearchParams();
         cara[n].concat({ method: 'limit', values: [100] }, cursor ? [{ method: 'cursorAfter', values: [cursor] }] : []).forEach((x) => q.append('queries[]', JSON.stringify(x)));
-        const L = (await h.aw(DB() + 'observasi/documents?' + q, { 'X-Appwrite-Key': key || '' })).documents || [];
+        const L = (await h.aw(DB() + col + '/documents?' + q, { 'X-Appwrite-Key': key || '' }).catch((e) => { if (col === 'absen_kelas' && /\(404\): Collection/.test(e.message)) return {}; throw e; })).documents || [];
         out.push(...L);
         habis = L.length < 100;
         if (!habis) cursor = L[L.length - 1].$id;
       }
       if (!habis) throw new Error('terlalu banyak sesi');
+      }
       docs = out;
     } catch (e) { if (n === cara.length - 1 || kode(e) !== 400) throw e; }
   }

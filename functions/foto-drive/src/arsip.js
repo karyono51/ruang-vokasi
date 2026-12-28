@@ -333,13 +333,16 @@ export async function absenSaya(callerId, body, key, h) {
   const peta = new Map(), tok = await h.accessToken();
   ((await cariArsip(r[0], tok, await h.folderId(tok), h)) || []).forEach((d) => peta.set(d.$id, d));
   /* ts = waktu ubah terakhir (berindeks), jadi sesi minggu ini pasti ber-ts sesudah Senin dikurangi satu hari */
+  for (const col of ['observasi', 'absen_kelas']) {
   let after = null;
   for (;;) {
-    const L = await daftar('observasi', [{ method: 'greaterThanEqual', attribute: 'ts', values: [Date.parse(r[0] + 'T00:00:00Z') - 86400000] },
-      { method: 'limit', values: [100] }, ...(after ? [{ method: 'cursorAfter', values: [after] }] : [])]);
+    const L = await daftar(col, [{ method: 'greaterThanEqual', attribute: 'ts', values: [Date.parse(r[0] + 'T00:00:00Z') - 86400000] },
+      { method: 'limit', values: [100] }, ...(after ? [{ method: 'cursorAfter', values: [after] }] : [])])
+      .catch((e) => { if (col === 'absen_kelas' && /\(404\): Collection/.test(e.message)) return []; throw e; });
     L.forEach((d) => { if (d.tipe === 'absen' && d.tanggal >= r[0] && d.tanggal <= r[1]) peta.set(d.$id, gabung(peta.get(d.$id), d)); });
     if (L.length < 100) break;
     after = L[L.length - 1].$id;
+  }
   }
   const sesi = [];
   peta.forEach((d) => {

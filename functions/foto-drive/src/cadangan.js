@@ -1,5 +1,5 @@
 /* Cadangan data (Appwrite + Neon): mingguan lewat cron, atau manual dari menu Backup. Hanya admin lintas sekolah. */
-export const KOLEKSI = ['akun','hasil','lkpd','lkpd_modules','lkpd_bukti','observasi','banksoal','soal_sesi','soal_hasil','uid_map','soal_run','soal_kunci','audit','akademik','akademik_sdm','alumni','pkl','pkl_tugas','pkl_catat','pkl_nilai'];
+export const KOLEKSI = ['akun','hasil','lkpd','lkpd_modules','lkpd_bukti','observasi','absen_kelas','banksoal','soal_sesi','soal_hasil','uid_map','soal_run','soal_kunci','audit','akademik','akademik_sdm','alumni','pkl','pkl_tugas','pkl_catat','pkl_nilai'];
 export const TABEL_NEON = ['soal_run','soal_hasil','soal_kunci','modul_ajar'];
 const DB = () => encodeURIComponent(process.env.DB_ID || 'tbsm');
 const NAMA = /^cadangan-tbsm_\d{4}-\d{2}-\d{2}(_TIDAK-LENGKAP)?\.json$/;
@@ -46,7 +46,7 @@ export async function buatCadangan(key, h, sekarang = Date.now()) {
   const daftar = [...KOLEKSI.map((n) => ['appwrite', n]), ...(neonAda() ? TABEL_NEON.map((n) => ['neon', n]) : [])];
   for (const [s, n] of daftar) {
     try { data[s][n] = await semua(s === 'neon' ? 'neon' : 'aw', n, key, h); jumlah[s + ':' + n] = data[s][n].length; }
-    catch (e) { gagal.push(s + ':' + n + ' (' + String(e.message).slice(0, 80) + ')'); }
+    catch (e) { if (n === 'absen_kelas' && /\(404\): Collection/.test(e.message)) { data[s][n] = []; jumlah[s + ':' + n] = 0; continue; } gagal.push(s + ':' + n + ' (' + String(e.message).slice(0, 80) + ')'); }
   }
   const nama = 'cadangan-tbsm_' + new Date(sekarang + 7 * 3600e3).toISOString().slice(0, 10) + (gagal.length ? '_TIDAK-LENGKAP' : '') + '.json';
   const isi = JSON.stringify({ v: 1, dibuat: new Date(sekarang).toISOString(), neonDisertakan: neonAda(), jumlah, gagal, data });

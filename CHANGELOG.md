@@ -1,3 +1,6 @@
+## 28 Des 2026 (v138, gelombang 5): foto-drive membaca absen terkunci
+- Laporan orangtua, "absen saya", dan cadangan ikut membaca `absen_kelas`; aman bila koleksinya belum ada. **Deploy ulang `foto-drive`.** Arsip otomatis belum memindahkan koleksi ini.
+
 ## 28 Des 2026 (v137, gelombang 5): aksi hapus absen di server
 - `akun-admin` mendapat aksi `absenHapus` (admin semua, pengisi hanya sesinya sendiri). Belum dipakai aplikasi; absensi berjalan seperti biasa.
 

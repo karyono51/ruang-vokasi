@@ -52,6 +52,7 @@ const aw = async (p, hd = {}) => {
   if (p.startsWith('/users')) return { labels: st.labels, email: st.email };
   if (p.includes('/collections/akun/documents?')) return { documents: st.akun };
   if (p.includes('/collections/akademik/documents?')) { if (st.kelasGalat) throw new Error('Appwrite menolak permintaan (500): galat'); return { documents: st.kelas }; }
+  if (/\/collections\/absen_kelas\//.test(p)) throw new Error('Appwrite menolak permintaan (404): Collection with the requested ID could not be found.');
   const m = /\/collections\/(observasi|pkl_catat)\/documents\?/.exec(p);
   if (m) return daftarDok(m[1], new URL('http://x' + p).searchParams);
   const id = idDok(p);
