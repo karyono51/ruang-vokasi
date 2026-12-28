@@ -1,3 +1,6 @@
+## 28 Des 2026 (v139, gelombang 5): absen lewat koleksi terkunci
+- `js/kunci-absen.js`: simpan, baca, antrean offline, dan hapus sesi absen lewat `akun-admin` dan `absen_kelas`. Data lama di `observasi` masih dibaca.
+
 ## 28 Des 2026 (v138, gelombang 5): foto-drive membaca absen terkunci
 - Laporan orangtua, "absen saya", dan cadangan ikut membaca `absen_kelas`; aman bila koleksinya belum ada. **Deploy ulang `foto-drive`.** Arsip otomatis belum memindahkan koleksi ini.
 
