@@ -1,3 +1,8 @@
+## 28 Des 2026 (v159): perbaikan tab Selfie dan laporan orangtua
+- Muat ulang tidak lagi mengembalikan Rekap atau Selfie ke Isi absen.
+- Laporan orangtua, Harian: siswa yang tidak masuk tampil dengan status (Izin, Sakit, PKL, Tanpa keterangan, atau Belum absen untuk hari ini), aturannya sama dengan mingguan.
+- v158 aman di HP. Belum dicoba di HP.
+
 ## 28 Des 2026 (v158): migrasi, kepala kartu tab Selfie
 - Tanggal dan ringkasan Selfie harian, daftar Belum absen, serta bulan Rekap bulanan digambar React-TS. HTML lama masih cadangan.
 - v157 aman di HP, jadi HTML cadangan link report dihapus.

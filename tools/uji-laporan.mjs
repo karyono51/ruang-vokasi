@@ -1,4 +1,4 @@
-/* Uji halaman laporan orangtua (laporan.html): mode Harian (hanya siswa yang masuk), Mingguan, dan Bulanan.
+/* Uji halaman laporan orangtua (laporan.html): mode Harian (yang masuk, lalu yang tidak masuk beserta statusnya), Mingguan, dan Bulanan.
    Server tiruan: satu fungsi 'laporan' per minggu, sama seperti functions/foto-drive/src/laporan.js. */
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -48,17 +48,17 @@ console.log('Laporan: harian');
   const { X, app } = boot('kelas'); await tunggu(X);
   let h = app.innerHTML;
   T('default harian, tanggal hari ini (Kamis, 3 Desember 2026)', X.ST.mode === 'hari' && h.includes('Kamis, 3 Desember 2026'), X.ST.tgl);
-  T('hanya siswa yang masuk: A dan C tampil, B tidak', h.includes('SISWA A') && h.includes('SISWA C') && !h.includes('SISWA B'), null);
+  T('yang masuk tampil dulu; B yang belum absen hari ini tampil "Belum absen"', h.indexOf('SISWA C') < h.indexOf('SISWA B') && h.includes('Belum absen'), null);
   T('ringkasan 2 dari 3 siswa masuk, 1 terlambat', h.includes('2 dari 3') && /<b>1<\/b><span>terlambat/.test(h), null);
   T('urut jam masuk: A (06.45) sebelum C (07.20); C ditandai terlambat', h.indexOf('SISWA A') < h.indexOf('SISWA C') && h.includes('Terlambat 07:20') && h.includes('Masuk 06:45'), null);
   T('tombol berikutnya nonaktif pada hari ini', /id="nx"[^>]*disabled/.test(h), null);
   T('tab Harian aktif, ada tab Mingguan dan Bulanan', /data-mode="hari" class="on"/.test(h) && h.includes('Mingguan') && h.includes('Bulanan'), null);
   X.ST.tgl = '2026-12-01'; await X.muat(); h = app.innerHTML;
-  T('1 Des: A dan B masuk, C tidak', h.includes('SISWA A') && h.includes('SISWA B') && !h.includes('SISWA C') && h.includes('2 dari 3'), null);
+  T('1 Des: A dan B masuk, C tidak', h.includes('SISWA A') && h.includes('SISWA B') && h.indexOf('SISWA C') > h.indexOf('SISWA B') && h.includes('Tanpa keterangan') && h.includes('2 dari 3'), null);
   T('1 Des: pulang tidak ada, tidak ada chip Pulang', !h.includes('Pulang '), null);
   X.ST.tgl = '2026-11-30'; await X.muat(); h = app.innerHTML;
   T('harian ringkas: satu baris per siswa (jam masuk di kanan, pulang di bawah nama), tanpa kumpulan chip terpisah', !/class="chips"/.test(h) && /class="ss">Pulang 14:05/.test(h), null);
-  T('30 Nov: A masuk dan pulang 14.05, B terlambat; C (hanya izin) tidak tampil', h.includes('Pulang 14:05') && h.includes('Terlambat 07:10') && !h.includes('SISWA C'), null);
+  T('30 Nov: A masuk dan pulang 14.05, B terlambat; C tampil berstatus Izin', h.includes('Pulang 14:05') && h.includes('Terlambat 07:10') && h.indexOf('SISWA C') > h.indexOf('SISWA B') && />Izin</.test(h), null);
   X.ST.tgl = '2026-12-02'; await X.muat(); h = app.innerHTML;
   T('hari tanpa siswa masuk: pesan kosong, tanpa daftar', h.includes('Belum ada siswa yang masuk pada tanggal ini.') && !h.includes('SISWA'), null);
   T('pindah tanggal dalam minggu yang sama tidak memanggil server lagi (hanya 1 panggilan untuk minggu berjalan)', panggilan.filter((p) => p.minggu === '2026-11-30').length === 1, panggilan.length);

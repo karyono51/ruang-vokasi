@@ -178,7 +178,17 @@ function gambar(){
  app.querySelectorAll('.th[data-i]').forEach(function(im){im.onclick=function(){zoom(im.dataset.i)}});
  antre();
 }
-/* harian: hanya siswa yang masuk hari itu, urut jam masuk */
+/* status siswa yang tidak punya catatan masuk; aturannya sama dengan rekap mingguan/bulanan (izin > sakit; alpa = hari kelas tanpa status, kecuali PKL) */
+var NAMA_ST={I:'Izin',S:'Sakit',P:'PKL',A:'Tanpa keterangan',B:'Belum absen'},KLS_ST={I:'i',S:'s',P:'',A:'a',B:''};
+function statusTanpaMasuk(R,i){
+ var punya=function(t){return R.some(function(r){return r.tipe===t})};
+ if(punya('izin'))return 'I';if(punya('sakit'))return 'S';
+ if((ST.data.libur||[]).some(function(x){return x[0]===i&&x[1]===ST.tgl}))return 'P';
+ if(punya('alpa'))return 'A';
+ var hariKelas=(ST.data.hariKelas||[]).indexOf(ST.tgl)>-1||ST.recs.some(function(r){return r.tipe==='masuk'||r.g});
+ return !hariKelas?'':ST.tgl===tglSkrg()?'B':'A';
+}
+/* harian: yang masuk urut jam masuk, lalu yang tidak masuk beserta statusnya */
 function kartuHari(){
  var D=ST.data,per={};
  ST.recs.forEach(function(r){(per[r.s]=per[r.s]||[]).push(r)});
@@ -189,18 +199,27 @@ function kartuHari(){
  var h;
  if(ST.ortu){
   var m=ada.length?jm(ada[0]):null,pl=ada.length?per[ada[0]].filter(function(r){return r.tipe==='pulang'}).sort(function(a,b){return String(b.jam).localeCompare(String(a.jam))})[0]:null;
-  h='<div class="stat"><div><b>'+(m&&m.jam?esc(m.jam):m?'Hadir':'–')+'</b><span>jam masuk'+(m&&m.tl?' (terlambat)':m&&m.g&&!m.jam?' (dicatat guru)':'')+'</span></div><div><b>'+(pl?esc(pl.jam):'–')+'</b><span>jam pulang</span></div></div></div>';
+  var so=m?'':statusTanpaMasuk(ST.recs.filter(function(r){return r.s===0}),0);
+  h='<div class="stat"><div><b>'+(m&&m.jam?esc(m.jam):m?'Hadir':so?NAMA_ST[so]:'–')+'</b><span>'+(so?'status':'jam masuk'+(m&&m.tl?' (terlambat)':m&&m.g&&!m.jam?' (dicatat guru)':''))+'</span></div><div><b>'+(pl?esc(pl.jam):'–')+'</b><span>jam pulang</span></div></div></div>';
  }else{
   h='<div class="stat"><div><b>'+ada.length+' dari '+D.siswa.length+'</b><span>siswa masuk</span></div><div><b>'+tl+'</b><span>terlambat</span></div></div></div>';
  }
  h+='<div class="card">';
  var lain=ST.ortu?ST.recs.filter(function(r){return r.tipe==='izin'||r.tipe==='sakit'||r.tipe==='alpa'})[0]:null;
  if(!ada.length&&lain)return h+'<p class="msg">Tercatat: '+esc(TIPE[lain.tipe])+(lain.g?' (dicatat guru)':'')+(lain.cat?' · '+esc(lain.cat):'')+'</p></div>';
- if(!ada.length)return h+'<p class="msg">'+(ST.ortu?'Belum ada catatan masuk pada tanggal ini.':'Belum ada siswa yang masuk pada tanggal ini.')+'</p></div>';
- return h+ada.map(function(i){
+ var lain2=ST.ortu?[]:D.siswa.map(function(x,i){return {i:i,n:x.n,R:ST.recs.filter(function(r){return r.s===i})}}).filter(function(o){return ada.indexOf(o.i)<0});
+ lain2.forEach(function(o){o.st=statusTanpaMasuk(o.R,o.i)});
+ lain2=lain2.filter(function(o){return o.st});
+ if(!ada.length&&!lain2.length)return h+'<p class="msg">'+(ST.ortu?'Belum ada catatan masuk pada tanggal ini.':'Belum ada siswa yang masuk pada tanggal ini.')+'</p></div>';
+ h+=ada.map(function(i){
   var m=jm(i),pl=per[i].filter(function(r){return r.tipe==='pulang'}).sort(function(a,b){return String(b.jam).localeCompare(String(a.jam))})[0];
   return '<div class="sw"><button class="nm" data-i="'+i+'" aria-expanded="'+(!!ST.open[i])+'"><span class="n">'+esc(D.siswa[i].n)+(pl?'<small class="ss">Pulang '+esc(pl.jam)+'</small>':'')+(m.lok==='tidak'?'<small class="ss t">Di luar lokasi</small>':'')+'</span><span class="p"><b class="'+(m.tl?'t':'h')+'">'+(m.tl?'Terlambat ':m.jam?'Masuk ':'Hadir')+esc(m.jam)+'</b> '+(ST.open[i]?'▴':'▾')+'</span></button>'+
-   (ST.open[i]?rinci(i,ST.recs.filter(function(r){return r.tipe==='masuk'||r.tipe==='pulang'}),'Belum ada catatan.'):'')+'</div>'}).join('')+'</div>';
+   (ST.open[i]?rinci(i,ST.recs.filter(function(r){return r.tipe==='masuk'||r.tipe==='pulang'}),'Belum ada catatan.'):'')+'</div>'}).join('');
+ h+=lain2.sort(function(a,b){return 'ISAPB'.indexOf(a.st)-'ISAPB'.indexOf(b.st)||a.n.localeCompare(b.n,'id')}).map(function(o){
+  var ada2=o.R.length>0;
+  return '<div class="sw"><button class="nm" data-i="'+o.i+'" aria-expanded="'+(!!ST.open[o.i])+'"><span class="n">'+esc(o.n)+'</span><span class="p"><b class="'+KLS_ST[o.st]+'">'+NAMA_ST[o.st]+'</b>'+(ada2?' '+(ST.open[o.i]?'▴':'▾'):'')+'</span></button>'+
+   (ST.open[o.i]&&ada2?rinci(o.i,ST.recs,'Belum ada catatan.'):'')+'</div>'}).join('');
+ return h+'</div>';
 }
 /* mingguan dan bulanan: semua siswa, ringkasan H/T/I/S/A */
 function kartuDaftar(V){

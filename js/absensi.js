@@ -435,6 +435,16 @@ function abParse(t){var p=String(t).split('-');if(p.length!==3)return null;var d
 function abHariIndo(t){var d=abParse(t);if(!d)return String(t||'');return AB_HARI[d.getDay()]+', '+abTglIndo(t)+(t===ymd(Date.now())?' · hari ini':'')}
 function abGeser(t,n){var d=abParse(t);if(!d)return t;return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime())}
 function abKelasSt(k){return k==='H'?'ok':k==='S'?'warn':k==='I'?'info':k==='A'?'bad':'none'}
+/* bagian Absensi yang terbuka (Isi absen, Rekap, Selfie) bertahan saat halaman dimuat ulang */
+var AB_AWAL=null;
+try{if(JSON.parse(localStorage.getItem('tbsm-nav')||'{}').tab==='absensi')AB_AWAL=JSON.parse(sessionStorage.getItem('tbsm-abtab')||'null')}catch(e){}
+function abIngat(t){try{sessionStorage.setItem('tbsm-abtab',JSON.stringify({u:S.user.id,t:t}))}catch(e){}}
+function abPulihkan(){
+ var a=AB_AWAL;if(!a||!S.user)return;AB_AWAL=null;
+ if(a.u!==S.user.id)return;
+ if(a.t==='rekap')AB.tab='rekap';
+ else if(a.t==='selfie')setTimeout(function(){if(S.tab==='absensi'&&window.AKSX&&AKSX.boleh())AKSX.buka()},0);
+}
 /* satu baris tab untuk tiga bagian menu; Selfie hanya untuk guru dan admin (aksStafBoleh dari absen-selfie.js) */
 function abTab(aktif){
  var t=[['isi','abback','Isi absen'],['rekap','abrekap','Rekap']];
@@ -442,7 +452,7 @@ function abTab(aktif){
  return '<nav class="abtab" aria-label="Bagian Absensi">'+t.map(function(x){return '<button type="button" data-act="'+x[1]+'"'+(x[0]===aktif?' aria-current="page"':'')+'>'+x[2]+'</button>'}).join('')+'</nav>';
 }
 function viewAbsensi(){
- abInit();
+ abInit();abPulihkan();
  if(AB.tab==='rekap')return abViewRekap();
  if(AB.j==='h'&&!abPunyaWali())return abTab('isi')+'<div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="true">Kehadiran</button><button type="button" data-act="abjenis" data-v="p" aria-pressed="false">Praktik</button></div>'+abTanpaWali();
  if(AB.j==='h'){setTimeout(abMuatSelfie,0);setTimeout(abMuatPkl,0)}
@@ -621,8 +631,8 @@ document.addEventListener('click',async function(e){
   kh.forEach(function(u){abSet(AB.rb,AB.tgl,AB.j,u.id,'H',{m:'m'})});render();toast(kh.length+' siswa ditandai Hadir');return;
  }
  if(a==='abrj'){AB.rk.j=v;render();return}
- if(a==='abrekap'){AB.tab='rekap';render();window.scrollTo(0,0);return}
- if(a==='abback'){AB.tab='sesi';render();return}
+ if(a==='abrekap'){AB.tab='rekap';abIngat('rekap');render();window.scrollTo(0,0);return}
+ if(a==='abback'){AB.tab='sesi';abIngat('sesi');render();return}
  if(a==='abscan'){abKamera();return}
  if(a==='abxls'){abXls();return}
  if(a==='ablogx'){AB.log=[];render();return}
