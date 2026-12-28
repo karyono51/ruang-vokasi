@@ -119,20 +119,30 @@ var BS_FULL_MS_STAF=6*3600*1000,BS_FULL_MS_SISWA=24*3600*1000;
 function bsFullMs(k){if(k==='sesi')return 30*60*1000;return (typeof isStaff==='function'&&isStaff())?BS_FULL_MS_STAF:BS_FULL_MS_SISWA}
 function bsIncSkew(){try{return window.Jam&&Jam.now?Jam.now():Date.now()}catch(e){return Date.now()}}
 function bsIncMax(docs,dasar){var m=dasar||'';(docs||[]).forEach(function(d){if(d.$updatedAt&&d.$updatedAt>m)m=d.$updatedAt});return m}
-function bsIncMundur(iso){var t=Date.parse(iso);return isNaN(t)?iso:new Date(t-10000).toISOString()}
 async function bsBacaInc(k,extra){
  var col=BSC[k],key='tbsm.inc.'+k+'.'+S.user.id,st=null,Q=Appwrite.Query;
  try{st=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  var punya=(BS.D[k]||[]).some(function(x){return x.r&&!x.d});
- if(st&&st.since&&punya&&Date.now()-st.full<bsFullMs(k)){
+ /* bank soal staf: penghapusan dicek dengan hitungan server (1 bacaan), jadi baca penuh berkala cukup 7 hari */
+ var cek=k==='soal'&&typeof isStaff==='function'&&isStaff(),umur=st?Date.now()-st.full:0;
+ if(st&&st.since&&punya&&umur<(cek?7*86400000:bsFullMs(k))){
   try{
-   var d=await Cloud.list(col,[Q.greaterThan('$updatedAt',bsIncMundur(st.since))].concat(extra||[]));
-   try{localStorage.setItem(key,JSON.stringify({since:bsIncMax(d,st.since),full:st.full}))}catch(e){}
-   return {full:false,docs:d};
+   var d=await Cloud.list(col,[Q.greaterThan('$updatedAt',incSejak(st,st.since,10000))].concat(extra||[]));
+   var s2=bsIncMax(d,st.since),cocok=true;
+   if(cek){
+    var ada={};BS.D[k].forEach(function(x){if(x.r)ada[x.id]=1});d.forEach(function(x){ada[x.$id]=1});
+    var jml=await incHitung(Cloud,col,extra);
+    cocok=jml===null?umur<bsFullMs(k):jml===Object.keys(ada).length;
+   }
+   if(cocok){
+    try{localStorage.setItem(key,JSON.stringify(Object.assign({since:s2,s:s2,full:st.full},incTanda(st,s2))))}catch(e){}
+    return {full:false,docs:d};
+   }
   }catch(e){}
  }
  var all=await Cloud.list(col,extra||[]);
- try{localStorage.setItem(key,JSON.stringify({since:bsIncMax(all,new Date(bsIncSkew()).toISOString()),full:Date.now()}))}catch(e){}
+ var sm=bsIncMax(all,new Date(bsIncSkew()).toISOString());
+ try{localStorage.setItem(key,JSON.stringify(Object.assign({since:sm,s:sm,full:Date.now()},incTanda(null,sm))))}catch(e){}
  return {full:true,docs:all};
 }
 /* ---------- Akses latihan (dibuka guru) ---------- */

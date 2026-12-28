@@ -96,13 +96,15 @@ export async function absenBaca({ res, body, caller, db, DB, Query }) {
       after = L[L.length - 1].$id;
     }
   };
-  const rombel = new Set(guru ? (await semua('akademik', [Query.equal('jenis', ['kelas'])])).filter((k) => isi(k).waliId === akun.$id).map((k) => k.$id) : []);
-  const tugas = hubin ? (await semua('pkl_tugas', [Query.equal('jenis', ['tugas'])])).map((x) => ({ ...isi(x), sid: x.sid })) : [];
-
   const q = [Query.limit(50)], sejak = String(body.sejak || ''), after = String(body.lanjut || '');
   if (/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/.test(sejak)) q.push(Query.greaterThan('$updatedAt', sejak));
   if (after) q.push(Query.cursorAfter(after));
   const L = (await db.listDocuments(DB, 'absen_kelas', q)).documents;
+  /* rombel dan penempatan PKL hanya dibaca bila ada Kehadiran isian orang lain di halaman ini (hemat database reads) */
+  const lain = L.some((d) => d.pengamatId !== akun.$id && d.kategori === 'hadir');
+  const rombel = new Set(guru && lain ? (await semua('akademik', [Query.equal('jenis', ['kelas'])])).filter((k) => isi(k).waliId === akun.$id).map((k) => k.$id) : []);
+  const tugas = hubin && lain ? (await semua('pkl_tugas', [Query.equal('jenis', ['tugas'])])).map((x) => ({ ...isi(x), sid: x.sid })) : [];
+
   const docs = [];
   for (const d of L) {
     const p = isi(d);
