@@ -536,10 +536,18 @@ function abRekapData(){
  });
  return {L:L,sess:sess,rec:rec};
 }
+/* Daftar Rekap digambar React-TS (js/absensi-react.js); HTML di abViewRekap() tetap isi awal dan cadangan bila modul gagal dimuat. */
+function abReactRekap(){
+ muatMalas('js/absensi-react.js').then(function(){
+  var el=document.getElementById('ab-rk');if(!el||!window.AbsensiReact)return;
+  window.AbsensiReact.rekap(el,{hadir:AB.rk.j==='h',baris:abRekapData().rec.map(function(o){return {nama:String(o.u.nama),nis:String(unAngka(o.u.username)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
+ },function(){});
+}
 function abViewRekap(){
  if(typeof pkLoad==='function'&&Date.now()-AB_SF.rk>60000){AB_SF.rk=Date.now();try{pkLoad().then(function(){if(S.tab==='absensi'&&AB.tab==='rekap')render()})}catch(e){}}
  if(AB.rk.j==='h'){if(!abPunyaWali())return abTab('rekap')+'<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="true">Kehadiran</button><button type="button" data-act="abrj" data-v="p" aria-pressed="false">Praktik</button></div>'+abTanpaWali();setTimeout(abMuatPkl,0)}
  var D=abRekapData(),k=AB.rk.rb;
+ if(typeof muatMalas==='function')setTimeout(abReactRekap,0);
  var kls=abPilihanJ(AB.rk.j).map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===k?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
  var rows=D.rec.map(function(o,i){
   return '<div class="abrk"><div class="abrk-n"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+' · Scan '+o.dari.s+' · Manual '+o.dari.m+(AB.rk.j==='h'?' · Selfie '+o.dari.f:'')+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span><div class="abrk-c"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+(AB.rk.j==='h'?' hari':' sesi')+(o.pkl?' · '+o.pkl+' hari PKL':'')+'</span></div></div>';
@@ -548,7 +556,7 @@ function abViewRekap(){
   '<div class="card"><h2 class="abs-sr">Rekap absensi</h2><div class="abs-two abs-rk"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
   '<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="'+(AB.rk.j==='h')+'">Kehadiran</button>'+(abHubin()?'':'<button type="button" data-act="abrj" data-v="p" aria-pressed="'+(AB.rk.j==='p')+'">Praktik</button>')+'</div>'+
   '<div class="row"><span class="pill plain">'+D.sess.length+' sesi</span><span class="pill plain">'+D.L.length+' siswa</span><button type="button" class="btn small primary" data-act="abxls"'+(D.sess.length?'':' disabled')+'>Ekspor Excel</button></div></div>'+
-  (rows?'<div class="card abl">'+rows+'</div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(abOp(k).nama)+'.</p></div>')+
+  (rows?'<div class="card abl" id="ab-rk">'+rows+'</div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(abOp(k).nama)+'.</p></div>')+
   (D.sess.length?'':'<p class="note">Belum ada sesi '+AB_J[AB.rk.j].toLowerCase()+' pada bulan ini.</p>');
 }
 function abXls(){

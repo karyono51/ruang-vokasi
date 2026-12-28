@@ -1,3 +1,6 @@
+## 28 Des 2026 (v148): migrasi, Rekap absensi
+- Daftar siswa di tab Rekap digambar React-TS (`js/absensi-react.js`). Tampilan dan hitungan tetap.
+
 ## 28 Des 2026 (v147): PKL tidak dibaca penuh tiap hari
 - Staf: sekali sehari cukup cocokkan jumlah data (4 bacaan); baca penuh hanya bila berbeda atau sudah 7 hari.
 
