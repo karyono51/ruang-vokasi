@@ -1,12 +1,5 @@
-/* absensi.js: absensi kehadiran dan absensi praktik lewat barcode (QR).
-   Siswa: kartu barcode pribadi (menu "Barcode saya" dan kartu di beranda siswa), dapat disimpan sebagai gambar.
-   Guru/admin: menu Absensi (rombel, tanggal, jenis Kehadiran atau Praktik), scan kamera, scan dari galeri,
-   status Hadir/Sakit/Izin/Alpa per siswa, ikon barcode di tiap siswa untuk keterangan, rekap per bulan dan Excel.
-   Admin juga mendapat ikon barcode di daftar Akun (baris siswa).
-   Penyimpanan: koleksi `observasi` yang sama (S.observasi) dengan tipe = 'absen', satu dokumen per guru, rombel, tanggal, dan jenis;
-   isi (payload) memuat status semua siswa pada sesi itu. Jadi tidak ada koleksi atau atribut Appwrite baru, dan sinkron,
-   antrean offline, serta hak akses (admin semua, guru miliknya) ikut berlaku. Pemindai memakai BarcodeDetector bawaan peramban
-   (Chrome Android); QR dibuat sendiri oleh qr.js. Lihat docs-ABSENSI.md. */
+/* absensi.js: absensi kehadiran dan praktik lewat barcode (QR). Sesi disimpan di S.observasi (tipe "absen", satu dokumen per guru, rombel, tanggal, jenis).
+   Rincian: docs/docs-ABSENSI.md. */
 var AB={rb:'',tgl:'',j:'h',ket:'',f:'all',tab:'sesi',sheet:null,log:[],rk:{bulan:'',rb:'',j:'h'},_last:{},_t:null,_ak:0};
 var AB_ST={H:['Hadir','ok'],S:['Sakit','warn'],I:['Izin','plain'],A:['Alpa','bad']};
 var AB_J={h:'Kehadiran',p:'Praktik'};
@@ -484,8 +477,9 @@ function viewAbsensi(){
  var ring=n?'<div class="abf" id="ab-saring" role="group" aria-label="Saring daftar">'+chipF+'</div>':'';
  var sf=n&&AB.j==='h'?'<div class="note ab-sf">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'';
  var massal=n&&c.B?'<div class="row abs-bulk" id="ab-massal"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'';
- var bar=n?'<div class="abbar" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+(n-c.P)+'</b> sudah dicatat'+(c.P?' · '+c.P+' PKL':'')+'</span><span class="pill '+(c.B?'plain':'ok')+'">'+(c.B?'Belum '+c.B:'Lengkap')+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
+ var bar=n?'<div class="abbar" id="ab-bilah" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+(n-c.P)+'</b> sudah dicatat'+(c.P?' · '+c.P+' PKL':'')+'</span><span class="pill '+(c.B?'plain':'ok')+'">'+(c.B?'Belum '+c.B:'Lengkap')+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
  if(typeof muatMalas==='function'){var da={rombel:opsi.map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(AB.rb),jenis:AB.j,praktik:!abHubin(),tgl:AB.tgl,hari:abHariIndo(AB.tgl),ket:ketIsi,scan:!n,ikon:svg(ICO.barcode,20)};setTimeout(function(){abReact('atas','ab-atas',da)},0)}
+ if(n&&typeof muatMalas==='function'){var db={sudah:done,wajib:n-c.P,pkl:c.P,belum:c.B};setTimeout(function(){abReact('bilah','ab-bilah',db)},0)}
  if(baris.length&&typeof muatMalas==='function'){var d={baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)};setTimeout(function(){abReact('isi','ab-isi',d)},0)}
  if(n&&typeof muatMalas==='function'){
   var ds={chip:AB_FIL.map(function(f){var k=f[0];return {k:k,jml:k==='all'?n:c[k],label:f[1],nada:k==='all'?'':abKelasSt(k==='B'?'':k),aktif:AB.f===k}})},dm={belum:c.B};

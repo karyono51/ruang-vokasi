@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '28 Desember 2026';
-export const VERSI = 151;
+export const VERSI = 152;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,7 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 151: rombel, Kehadiran/Praktik, tanggal, dan kegiatan praktik di Isi absen digambar React-TS. Belum dicoba di HP.',
+  'Versi 152: bilah scan di bawah Isi absen (hitungan, Scan kamera, Scan dari galeri) digambar React-TS. Belum dicoba di HP.',
+  'Versi 151: rombel, Kehadiran/Praktik, tanggal, dan kegiatan praktik di Isi absen digambar React-TS. Di HP aman.',
   'Versi 150: saringan dan tombol Sisanya Hadir/Alpa di Isi absen digambar React-TS. Di HP aman.',
   'Versi 149: di HP aman.',
   'Versi 149: daftar siswa di Isi absen digambar React-TS. Rekap dan Excel berurutan No, NIS, Nama Lengkap, Kelas tanpa akun contoh. Belum dicoba di HP.',

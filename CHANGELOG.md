@@ -1,3 +1,6 @@
+## 28 Des 2026 (v152): migrasi, bilah scan
+- Hitungan, Scan kamera, dan Scan dari galeri di bawah Isi absen digambar React-TS. Tampilan tetap.
+
 ## 28 Des 2026 (v151): migrasi, bagian atas Isi absen
 - Rombel, Kehadiran/Praktik, tanggal, dan kegiatan praktik digambar React-TS. Tampilan tetap.
 
