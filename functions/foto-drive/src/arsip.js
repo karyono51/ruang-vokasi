@@ -317,6 +317,8 @@ export async function hapusArsip(callerId, body, auth, key, h) {
 }
 
 /* Kehadiran milik pemanggil saja. Identitas dari sesi login (email -> dokumen akun); isian dari aplikasi tidak dipercaya. */
+/* sama dengan BATAS di js/kunci-absen.js */
+const BATAS_LAMA = Date.parse('2027-01-10T17:00:00Z');
 export async function absenSaya(callerId, body, key, h) {
   const r = rentang(String(body.minggu || ''));
   if (!r) throw new h.Fail('Tanggal Senin tidak valid.', 400);
@@ -339,7 +341,9 @@ export async function absenSaya(callerId, body, key, h) {
     const L = await daftar(col, [{ method: 'greaterThanEqual', attribute: 'ts', values: [Date.parse(r[0] + 'T00:00:00Z') - 86400000] },
       { method: 'limit', values: [100] }, ...(after ? [{ method: 'cursorAfter', values: [after] }] : [])])
       .catch((e) => { if (col === 'absen_kelas' && /\(404\): Collection/.test(e.message)) return []; throw e; });
-    L.forEach((d) => { if (d.tipe === 'absen' && d.tanggal >= r[0] && d.tanggal <= r[1]) peta.set(d.$id, gabung(peta.get(d.$id), d)); });
+    L.forEach((d) => { if (d.tipe !== 'absen' || d.tanggal < r[0] || d.tanggal > r[1] || (col === 'observasi' && Date.parse(d.$createdAt) >= BATAS_LAMA)) return;
+      /* koleksi terkunci menggantikan, termasuk penanda hapus */
+      peta.set(d.$id, col === 'absen_kelas' ? d : gabung(peta.get(d.$id), d)); });
     if (L.length < 100) break;
     after = L[L.length - 1].$id;
   }

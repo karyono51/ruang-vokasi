@@ -510,7 +510,7 @@ function abSheetData(sess,L){
 function abRekapData(){
  var k=AB.rk.rb,j=AB.rk.j,b=AB.rk.bulan,L=abSiswa(k),adm=can('observasi-semua'),kat=j==='p'?'praktik':'hadir';
  var semua=(typeof schObsList==='function'?schObsList(S.observasi||[]):(S.observasi||[])).filter(function(r){
-  return r.tipe==='absen'&&r.kategori===kat&&String(r.tanggal).slice(0,7)===b&&(adm||r.pengamatId===S.user.id)}).sort(function(a,c){return String(a.tanggal).localeCompare(String(c.tanggal))});
+  return r.tipe==='absen'&&r.kategori===kat&&String(r.tanggal).slice(0,7)===b&&(adm||r.pengamatId===S.user.id||(kat==='hadir'&&abBolehRb(k,'h')))&&Object.keys(abPay(r).rows).length>0}).sort(function(a,c){return String(a.tanggal).localeCompare(String(c.tanggal))});
  var jadi=function(r){return {r:r,rows:abPay(r).rows}},A=window.PklInti&&PklInti.absen,sess;
  if(kat==='hadir'&&A&&A.satuData){
   /* satu data dari manual, scan, dan selfie: aturannya di react/src/features/absen-selfie/harian.ts */

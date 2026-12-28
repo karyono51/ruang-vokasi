@@ -1,5 +1,5 @@
 /* Uji aksi absenSimpan dengan basis data tiruan. */
-import { absenSimpan, absenHapus } from '../functions/akun-admin/src/absen.js';
+import { absenSimpan, absenHapus, absenBaca } from '../functions/akun-admin/src/absen.js';
 let gagal = 0; const T = (n, c) => { console.log((c ? '  ok   ' : '  GAGAL ') + n); if (!c) gagal++; };
 const akun = { 'w@x.id': { $id: 'w', nama: 'Wali', peran: 'guru' }, 'g@x.id': { $id: 'g', nama: 'Guru', peran: 'guru' }, 'h@x.id': { $id: 'h', nama: 'Hubin', peran: 'guru,hubin' } };
 const simpan = {};
@@ -12,7 +12,7 @@ const db = {
     throw Object.assign(new Error('tidak ada'), { code: 404 });
   },
   createDocument: async (_, col, id, data) => { if (simpan[id]) throw Object.assign(new Error('ada'), { code: 409 }); simpan[id] = data; },
-  updateDocument: async (_, col, id, data) => { simpan[id] = data; }
+  updateDocument: async (_, col, id, data) => { simpan[id] = { ...simpan[id], ...data }; }
 };
 const Query = { equal: (a, b) => [a, b], limit: (n) => n };
 const kirim = async (mail, sid, kategori = 'hadir', id = 'd1') => (await absenSimpan({ res: { json: (o, s) => s || 200 }, db, DB: 'x', Query, callerId: 'u', caller: { email: mail, labels: ['guru'] },
@@ -30,6 +30,24 @@ db.deleteDocument = async (_, c, id) => { delete simpan[id]; };
 db.getDocument = ((asli) => async (d, col, id) => { if (col === 'absen_kelas' && !simpan[id]) throw Object.assign(new Error('x'), { code: 404, type: 'document_not_found' }); return asli(d, col, id); })(db.getDocument);
 const hapus = async (mail, id) => absenHapus({ res: { json: (o, s) => s || 200 }, db, DB: 'x', Query, caller: { email: mail, labels: [] }, body: { id } });
 T('hapus sesi pengisi lain ditolak', await hapus('g@x.id', 'd1') === 403 && !!simpan.d1);
-T('hapus sesi sendiri', await hapus('w@x.id', 'd1') === 200 && !simpan.d1);
+T('hapus sesi sendiri', await hapus('w@x.id', 'd1') === 200 && !Object.keys(JSON.parse(simpan.d1.payload).rows).length);
 T('hapus sesi yang sudah tidak ada', await hapus('w@x.id', 'd1') === 200);
+/* baca sesuai hak dan penanda hapus */
+const rows = { s1: { s: 'H' }, s2: { s: 'S' } };
+const gudang = [{ $id: 'x', pengamatId: 'lain', kategori: 'hadir', tanggal: '2027-01-12', payload: JSON.stringify({ rb: 'r1', rows }) },
+  { $id: 'y', pengamatId: 'g', kategori: 'praktik', tanggal: '2027-01-12', payload: JSON.stringify({ rb: 'r1', rows }) }];
+const db2 = { listDocuments: async (_, col, q) => col === 'akun' ? { documents: [akun[q[0][1][0]]].filter(Boolean) }
+  : { documents: col === 'absen_kelas' ? gudang : col === 'akademik' ? [{ $id: 'r1', payload: JSON.stringify({ waliId: 'w' }) }]
+  : [{ sid: 's2', payload: JSON.stringify({ status: 'aktif', mulai: '2026-12-01', selesai: '2027-04-30' }) }] } };
+const Q2 = { equal: (a, b) => [a, b], limit: (n) => n, greaterThan: (a, b) => b, cursorAfter: (a) => a };
+const baca = async (mail, labels = []) => (await absenBaca({ res: { json: (o) => o }, db: db2, DB: 'x', Query: Q2, caller: { email: mail, labels }, body: {} })).docs;
+T('wali membaca Kehadiran rombelnya', (await baca('w@x.id')).map((d) => d.$id).join() === 'x');
+T('guru lain hanya isiannya sendiri', (await baca('g@x.id')).map((d) => d.$id).join() === 'y');
+const hb = await baca('h@x.id');
+T('Hubin hanya siswa PKL', hb.length === 1 && Object.keys(JSON.parse(hb[0].payload).rows).join() === 's2');
+T('akun tak terdaftar tidak membaca', (await baca('z@x.id')) === undefined);
+let tanda; db.updateDocument = async (_, c, id, data) => { tanda = data; };
+db.getDocument = async (_, c, id) => ({ pengamatId: 'w', payload: JSON.stringify({ rb: 'r1', rows }) });
+await hapus('w@x.id', 'd9');
+T('hapus meninggalkan penanda kosong', tanda && JSON.parse(tanda.payload).rb === 'r1' && !Object.keys(JSON.parse(tanda.payload).rows).length);
 process.exit(gagal ? 1 : 0);

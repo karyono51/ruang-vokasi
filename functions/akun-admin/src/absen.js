@@ -57,10 +57,61 @@ export async function absenHapus({ res, body, caller, db, DB, Query }) {
   const akun = mail && (await db.listDocuments(DB, 'akun', [Query.equal('email', [mail]), Query.limit(1)])).documents[0];
   if (!akun || akun.aktif === false) return tolak(res, 'Akun tidak terdaftar atau nonaktif.', 403);
   const admin = String(akun.peran || '').toLowerCase().split(/[,\s]+/).includes('admin') && (caller.labels || []).includes('admin');
-  let lama;
-  try { lama = await db.getDocument(DB, 'absen_kelas', id); }
-  catch (e) { if (e && e.code === 404 && e.type === 'document_not_found') return res.json({ ok: true }); throw e; }
+  let lama, warisan = false;
+  const ambil = async (col) => {
+    try { return await db.getDocument(DB, col, id); }
+    catch (e) { if (e && e.code === 404 && e.type === 'document_not_found') return null; throw e; }
+  };
+  lama = await ambil('absen_kelas');
+  if (!lama) { const o = await ambil('observasi'); if (o && o.tipe === 'absen') { lama = o; warisan = true; } }
+  if (!lama) return res.json({ ok: true });
   if (!admin && lama.pengamatId !== akun.$id) return tolak(res, 'Sesi ini milik pengisi lain.', 403);
-  await db.deleteDocument(DB, 'absen_kelas', id);
+  /* penanda hapus: dokumen disimpan tanpa isian, supaya perangkat lain (baca bertahap) ikut mengosongkannya */
+  const data = { ts: Date.now(), skor: 0, payload: JSON.stringify({ ...isi(lama), rows: {} }) };
+  if (!warisan) await db.updateDocument(DB, 'absen_kelas', id, data);
+  else {
+    for (const k of ['tipe', 'kategori', 'tanggal', 'mapel', 'kelas', 'guruId', 'pengamatId', 'guru', 'pengamat']) data[k] = lama[k];
+    await db.createDocument(DB, 'absen_kelas', id, data, (lama.$permissions || []).filter((x) => x.startsWith('read(')));
+  }
   return res.json({ ok: true });
+}
+
+/* Aksi "absenBaca": isian absen_kelas yang menjadi hak pemanggil, per halaman.
+   Admin membaca langsung lewat izin koleksi. Pengisi: sesinya sendiri. Wali: Kehadiran rombelnya. Hubin: Kehadiran siswa PKL saja. */
+export async function absenBaca({ res, body, caller, db, DB, Query }) {
+  const mail = String(caller.email || '').trim().toLowerCase();
+  const akun = mail && (await db.listDocuments(DB, 'akun', [Query.equal('email', [mail]), Query.limit(1)])).documents[0];
+  if (!akun || akun.aktif === false) return tolak(res, 'Akun tidak terdaftar atau nonaktif.', 403);
+  const peran = String(akun.peran || '').toLowerCase().split(/[,\s]+/);
+  if (peran.includes('admin') && (caller.labels || []).includes('admin')) return res.json({ ok: true, docs: [], lanjut: null });
+  const guru = peran.includes('guru'), hubin = peran.includes('hubin');
+  if (!guru && !hubin) return res.json({ ok: true, docs: [], lanjut: null });
+
+  const semua = async (col, qs) => {
+    const out = [];
+    for (let after = null; ;) {
+      const L = (await db.listDocuments(DB, col, [...qs, Query.limit(500), ...(after ? [Query.cursorAfter(after)] : [])])).documents;
+      out.push(...L);
+      if (L.length < 500) return out;
+      after = L[L.length - 1].$id;
+    }
+  };
+  const rombel = new Set(guru ? (await semua('akademik', [Query.equal('jenis', ['kelas'])])).filter((k) => isi(k).waliId === akun.$id).map((k) => k.$id) : []);
+  const tugas = hubin ? (await semua('pkl_tugas', [Query.equal('jenis', ['tugas'])])).map((x) => ({ ...isi(x), sid: x.sid })) : [];
+
+  const q = [Query.limit(50)], sejak = String(body.sejak || ''), after = String(body.lanjut || '');
+  if (/^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:\d{2})$/.test(sejak)) q.push(Query.greaterThan('$updatedAt', sejak));
+  if (after) q.push(Query.cursorAfter(after));
+  const L = (await db.listDocuments(DB, 'absen_kelas', q)).documents;
+  const docs = [];
+  for (const d of L) {
+    const p = isi(d);
+    if (d.pengamatId === akun.$id || (d.kategori === 'hadir' && rombel.has(String(p.rb || '')))) { docs.push(d); continue; }
+    if (!hubin || d.kategori !== 'hadir') continue;
+    const rows = {};
+    for (const s in p.rows || {}) if (tugas.some((x) => x.sid === s && sedangPkl(x, d.tanggal))) rows[s] = p.rows[s];
+    /* sesi tanpa siswa PKL tetap dikirim kosong bila sudah dihapus */
+    if (Object.keys(rows).length || !Object.keys(p.rows || {}).length) docs.push({ ...d, payload: JSON.stringify({ ...p, rows }) });
+  }
+  return res.json({ ok: true, docs, lanjut: L.length === 50 ? L[L.length - 1].$id : null });
 }

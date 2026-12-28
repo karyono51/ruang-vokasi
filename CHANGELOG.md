@@ -1,3 +1,9 @@
+## 28 Des 2026 (v141, gelombang 5): absen sesuai hak
+- `akun-admin` aksi `absenBaca`: wali membaca Kehadiran rombelnya, Hubin siswa PKL, pengisi sesinya sendiri.
+- Hapus sesi meninggalkan penanda kosong di `absen_kelas`, jadi ikut hilang di perangkat lain.
+- Absen di `observasi` yang dibuat mulai 11 Januari 2027 diabaikan.
+- **Deploy ulang `akun-admin` dan `foto-drive`.** Arsip otomatis belum memindahkan `absen_kelas`.
+
 ## 28 Des 2026 (v140, gelombang 5): Isi absen memuat isian pengisi lain
 - Admin melihat isian guru di Isi absen, dengan nama pengisi. Isian terbaru menang.
 

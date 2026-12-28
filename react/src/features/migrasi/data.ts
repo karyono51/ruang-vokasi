@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
-export const TANGGAL = '27 Desember 2026';
-export const VERSI = 140;
+export const TANGGAL = '28 Desember 2026';
+export const VERSI = 141;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -16,6 +16,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
   'Versi 134: absen kelas (Kehadiran dan selfie kelas) untuk wali kelas dan admin. Hubin membuka Absensi khusus siswa yang PKL; absen PKL terhitung bagi Hubin dan admin. Bagi wali kelas siswa PKL hanya ditandai PKL. Guru pembimbing tetap melihat bimbingannya di menu PKL. Belum dicoba di HP.',
+  'Versi 141: admin, wali kelas, dan Hubin melihat isian absen sesuai haknya; sesi yang dihapus ikut hilang di perangkat lain. Isian lewat cara lama diabaikan mulai 11 Januari 2027. Belum dicoba di HP.',
   'Versi 140: Isi absen menampilkan isian Kehadiran pengisi lain (terbaru menang), sama dengan Rekap. Belum dicoba di HP.',
   'Versi 139: absen disimpan dan dihapus lewat server ke koleksi terkunci. Data lama masih dibaca; penguncian penuh menunggu batas tanggal. Belum dicoba di HP.',
   'Versi 138: laporan orangtua, absen siswa, dan cadangan ikut membaca koleksi absen terkunci. Berlaku setelah fungsi foto-drive di-deploy ulang.',

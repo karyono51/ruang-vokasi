@@ -5,7 +5,7 @@ import { Client, Users, Databases, ID, Query } from 'node-appwrite';
 import { cbtHandle, CBT_AKSI } from './cbt.js';   /* salinan functions/cbt/src/main.js, dibuat oleh tools/gabung-cbt.mjs (paket gratis: maks 2 fungsi) */
 import { maHandle, MA_AKSI } from './modul-ajar.js';   /* modul ajar guru di Neon; berkas mandiri, tidak ikut tertimpa gabung-cbt */
 import { nilaiSimpan } from './nilai.js';
-import { absenSimpan, absenHapus } from './absen.js';
+import { absenSimpan, absenHapus, absenBaca } from './absen.js';
 
 export default async ({ req, res, error }) => {
   try {
@@ -39,6 +39,11 @@ export default async ({ req, res, error }) => {
     if (body.action === 'absenSimpan') {
       if (tolakVerif) return res.json({ ok: false, error: 'Email akun belum terverifikasi. Hubungi admin.' }, 403);
       return await absenSimpan({ res, body, callerId, caller, db: new Databases(client), DB: process.env.DB_ID || 'tbsm', Query });
+    }
+
+    if (body.action === 'absenBaca') {
+      if (tolakVerif) return res.json({ ok: false, error: 'Email akun belum terverifikasi. Hubungi admin.' }, 403);
+      return await absenBaca({ res, body, caller, db: new Databases(client), DB: process.env.DB_ID || 'tbsm', Query });
     }
 
     if (body.action === 'absenHapus') {

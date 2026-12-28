@@ -119,13 +119,13 @@ export async function isianGuru(awal, akhir, key, h) {
         const q = new URLSearchParams();
         cara[n].concat({ method: 'limit', values: [100] }, cursor ? [{ method: 'cursorAfter', values: [cursor] }] : []).forEach((x) => q.append('queries[]', JSON.stringify(x)));
         const L = (await h.aw(DB() + col + '/documents?' + q, { 'X-Appwrite-Key': key || '' }).catch((e) => { if (col === 'absen_kelas' && /\(404\): Collection/.test(e.message)) return {}; throw e; })).documents || [];
-        out.push(...L);
+        out.push(...L.filter((d) => col === 'absen_kelas' || !(Date.parse(d.$createdAt) >= Date.parse('2027-01-10T17:00:00Z'))));
         habis = L.length < 100;
         if (!habis) cursor = L[L.length - 1].$id;
       }
       if (!habis) throw new Error('terlalu banyak sesi');
       }
-      docs = out;
+      docs = [...new Map(out.map((d, i) => [d.$id || i, d])).values()];
     } catch (e) { if (n === cara.length - 1 || kode(e) !== 400) throw e; }
   }
   const v = [];
