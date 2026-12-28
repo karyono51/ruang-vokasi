@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '28 Desember 2026';
-export const VERSI = 161;
+export const VERSI = 162;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 162: uji peramban disesuaikan setelah HTML cadangan Pengaturan dihapus; v161 tertahan di uji itu dan belum terpasang. Belum dicoba di HP.',
   'Versi 161: peringatan "Perlu diperiksa" di tab Selfie digambar React-TS dan HTML cadangan Pengaturan dihapus. Belum dicoba di HP.',
   'Versi 160: kartu Pengaturan di tab Selfie digambar React-TS (HTML lama masih menjadi cadangan). HTML cadangan kepala kartu harian, Belum absen, dan kepala rekap dihapus. Di HP aman.',
   'Versi 159: bagian Absensi yang terbuka (Rekap atau Selfie) bertahan saat dimuat ulang. Laporan orangtua harian kini juga menampilkan Izin, Sakit, PKL, dan Tanpa keterangan. Di HP aman.',

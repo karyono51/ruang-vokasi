@@ -60,11 +60,11 @@ with sync_playwright() as p:
     ev("AKSX.state.buka={belum:true};AKSX.renderStaf()");w()
     T('selfie: kepala kartu dan belum absen digambar React',react('aks-kh') and react('aks-bl') and react('aks-kb') and n('#aks-bl .aks-lb')==1 and n('#aks-kh [data-aksf=tgl]')==1 and n('#aks-kb [data-aksf=bulan]')==1)
     T('selfie: kepala kartu berisi ringkasan',ev("['aks-kh','aks-bl','aks-kb'].map(i=>document.getElementById(i).textContent).join('|')").count('siswa')>=1 and 'Belum absen' in pg.inner_text('#aks-bl'))
-    # Pengaturan: React dibandingkan dengan HTML cadangan, lalu isian dibaca kembali
+    # Pengaturan: isi diperiksa, lalu isian dibaca kembali
     ev("AKSX.state.buka={set:true,belum:true};AKSX.renderStaf()");w()
     T('selfie: pengaturan digambar React',react('aks-pg') and n('#aks-pg [data-aksf]')==6,n('#aks-pg [data-aksf]'))
-    T('selfie: pengaturan sama dengan cadangan lama',ev("""()=>{const bentuk=()=>{const e=document.getElementById('aks-pg');return e.textContent+[...e.querySelectorAll('input,select')].map(x=>x.value).join()+[...e.querySelectorAll('[data-act]')].map(b=>b.dataset.act).join()};
-      const a=bentuk(),r=window.AbsensiReact,o={};Object.keys(r).forEach(k=>o[k]=()=>{});window.AbsensiReact=o;AKSX.renderStaf();const b=bentuk();window.AbsensiReact=r;AKSX.renderStaf();return a===b&&a.includes('Simpan pengaturan')}"""));w()
+    T('selfie: pengaturan berisi nilai tersimpan dan tombol',pg.input_value('#aks-pg [data-aksf=jamMasuk]')=='07:00' and pg.input_value('#aks-pg [data-aksf=radius]')=='150' and n('#aks-pg [data-act=aks-simpan]')==1 and n('#aks-pg [data-act=aks-nonaktif]')==1 and n('#aks-pg [data-act=aks-peta]')==1 and 'Simpan pengaturan' in pg.inner_text('#aks-pg'))
+    T('selfie: Perlu diperiksa digambar React',react('aks-pr') and 'berbeda dari anggota rombel' in pg.inner_text('#aks-pr') and n('#aks-pr [data-act=aks-simpan]')==1)
     pg.fill('#aks-pg [data-aksf=radius]','200');pg.press('#aks-pg [data-aksf=radius]','Tab');w();ev("AKSX.renderStaf()");w()
     T('selfie: isian pengaturan bertahan saat digambar ulang',pg.input_value('#aks-pg [data-aksf=radius]')=='200')
     pg.fill('#aks-pg [data-aksf=lat]','-6.9175, 107.6191');w()

@@ -1,3 +1,8 @@
+## 28 Des 2026 (v162): perbaikan uji peramban
+- v161 gagal di uji peramban (masih membandingkan dengan cadangan HTML yang sudah dihapus) sehingga tidak ter-deploy.
+- Uji diganti memeriksa isi Pengaturan dan "Perlu diperiksa".
+- Belum dicoba di HP.
+
 ## 28 Des 2026 (v161): migrasi, Perlu diperiksa di tab Selfie
 - Peringatan "Perlu diperiksa" digambar React-TS.
 - v160 aman di HP; cadangan HTML Pengaturan dihapus.
