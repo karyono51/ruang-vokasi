@@ -1,3 +1,8 @@
+## 28 Des 2026 (v158): migrasi, kepala kartu tab Selfie
+- Tanggal dan ringkasan Selfie harian, daftar Belum absen, serta bulan Rekap bulanan digambar React-TS. HTML lama masih cadangan.
+- v157 aman di HP, jadi HTML cadangan link report dihapus.
+- Belum dicoba di HP.
+
 ## 28 Des 2026 (v157): migrasi, Link report orangtua
 - Kartu Link report orangtua/wali di tab Selfie digambar React-TS. Tampilan dan tombol tetap; HTML lama masih cadangan.
 - v156 aman di HP, jadi HTML cadangan tabel status harian dihapus.

@@ -56,8 +56,15 @@ with sync_playwright() as p:
     # link report: React dibandingkan dengan HTML cadangan
     ev("""()=>{AKSX.state.tautan=[{id:'t1',rb:'k1',sid:'s1',ts:2,exp:Date.now()+86400000},{id:'t2',rb:'k1',rn:'X TSM 1',sid:'',ts:1,exp:1}];AKSX.state.buka={link:true};AKSX.renderStaf()}""");w()
     T('selfie: link report digambar React',react('aks-lk') and n('#aks-lk .aks-row')==2 and n('#aks-lk [data-act=aks-grup]')==1 and n('#aks-lk [data-aksf=durasi]')==1,n('#aks-lk .aks-row'))
-    T('selfie: link report sama dengan cadangan lama',ev("""()=>{const bentuk=()=>{const e=document.getElementById('aks-lk');return e.textContent+[...e.querySelectorAll('[data-act]')].map(b=>b.dataset.act+':'+b.dataset.v).join()};
-      const a=bentuk(),r=window.AbsensiReact;window.AbsensiReact={selfieStatus(){},selfieHarian(){},selfieRekap(){},selfieLink(){}};AKSX.renderStaf();const b=bentuk();window.AbsensiReact=r;return a===b&&a.includes('kedaluwarsa')}"""))
+    # kepala kartu harian, belum absen, dan kepala rekap: React dibandingkan dengan HTML cadangan
+    ev("AKSX.state.buka={belum:true};AKSX.renderStaf()");w()
+    T('selfie: kepala kartu dan belum absen digambar React',react('aks-kh') and react('aks-bl') and react('aks-kb') and n('#aks-bl .aks-lb')==1 and n('#aks-kh [data-aksf=tgl]')==1 and n('#aks-kb [data-aksf=bulan]')==1)
+    T('selfie: kepala kartu sama dengan cadangan lama',ev("""()=>{const bentuk=()=>['aks-kh','aks-bl','aks-kb'].map(i=>{const e=document.getElementById(i);return e.textContent+[...e.querySelectorAll('input')].map(x=>x.value).join()}).join('|');
+      const a=bentuk(),r=window.AbsensiReact,o={};Object.keys(r).forEach(k=>o[k]=()=>{});window.AbsensiReact=o;AKSX.renderStaf();const b=bentuk();window.AbsensiReact=r;AKSX.renderStaf();return a===b&&a.includes('Belum absen')}"""));w()
+    pg.fill('#aks-kb [data-aksf=bulan]','2026-11');w();T('selfie: pilih bulan',ev('AKSX.state.bulan')=='2026-11' and pg.input_value('#aks-kb [data-aksf=bulan]')=='2026-11')
+    pg.fill('#aks-kh [data-aksf=tgl]','2026-11-05');w();T('selfie: pilih tanggal',ev('AKSX.state.tgl')=='2026-11-05' and pg.input_value('#aks-kh [data-aksf=tgl]')=='2026-11-05')
+    pg.click('#aks-bl [data-act=aks-lipat]');w();T('selfie: daftar belum absen tertutup',n('#aks-bl .aks-lb')==0)
+    ev("AKSX.state.buka={link:true};AKSX.renderStaf()");w()
     pg.select_option('#aks-lk [data-aksf=durasi]','90');w();T('selfie: masa berlaku tersimpan',ev('AKSX.state.durasi')==90)
     T('tanpa galat',not g,g[:3]);ctx.close()
     ctx=konteks(b,False);ctx.route('**/js/absensi-react.js*',lambda r:r.abort());g=[];pg=buka(ctx,g);ke_absensi(pg)

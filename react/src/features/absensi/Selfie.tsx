@@ -70,3 +70,40 @@ export function SelfieLink({ durasi, pesan, kosong, baris }: DataLink) {
     </>
   );
 }
+
+export type DataKepalaHari = { tgl: string; sudah: number; wajib: number; pkl: number; contoh: boolean; cek: number };
+
+export function SelfieKepalaHari({ tgl, sudah, wajib, pkl, contoh, cek }: DataKepalaHari) {
+  return (
+    <>
+      <div className="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" defaultValue={tgl} aria-label="Tanggal" /></div>
+      <div className="note">
+        {sudah} dari {wajib} siswa sudah absen.
+        {pkl > 0 && ` ${pkl} siswa sedang PKL (absen lewat Selfie PKL).`}
+        {contoh && ' Termasuk siswa contoh (hanya terlihat oleh admin).'}
+        {cek > 0 && <> <b className="aks-err">{cek} perlu dicek (jam/tanggal tidak cocok dengan server).</b></>}
+      </div>
+    </>
+  );
+}
+
+export function SelfieBelum({ nama, buka }: { nama: string[]; buka: boolean }) {
+  if (!nama.length) return null;
+  return (
+    <>
+      <button type="button" className="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded={buka}>
+        <span>Belum absen ({nama.length})</span><span className="aks-ch" aria-hidden="true">{buka ? '▴' : '▾'}</span>
+      </button>
+      {buka && <div className="note aks-lb">{nama.join(', ')}</div>}
+    </>
+  );
+}
+
+export function SelfieKepalaBulan({ bulan, hari }: { bulan: string; hari: number }) {
+  return (
+    <>
+      <div className="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" defaultValue={bulan} aria-label="Bulan" /></div>
+      <div className="note">{hari} hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>
+    </>
+  );
+}

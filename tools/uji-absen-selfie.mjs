@@ -231,7 +231,7 @@ console.log('Bagikan link kelas ke grup WhatsApp');
 X.state.tautan=[{id:t1,rb:'rb1',rn:'X TSM 1',sid:''}];
 const pg=X.pesanGrup(t1);
 T('pesan grup memuat nama rombel dan link laporan, menyebut seluruh siswa',pg.includes('kelas X TSM 1')&&pg.includes('laporan.html?t='+t1)&&/seluruh siswa/.test(pg),pg);
-T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/\(x\.sid\?'':'<button[^\n]*aks-grup/.test(src),null);
+T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/x\.kelas && tombol\('aks-grup'/.test(fs.readFileSync(new URL('../react/src/features/absensi/Selfie.tsx',import.meta.url),'utf8')),null);
 T('aksi grup: konfirmasi privasi (dialog dalam aplikasi) dan dijaga peran guru',/if\(a==='aks-grup'\)\{\n  if\(typeof uiOk==='function'\)\{if\(!uiOk\('aksgrup'/.test(src)&&src.indexOf("if(a==='aks-grup')")>src.indexOf("if(!aksStafBoleh())return;"),null);
 
 console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap dibuka)');
@@ -450,10 +450,10 @@ console.log('Lembar guru ringkas');
 {
  const ov={innerHTML:'',scrollTop:0,querySelectorAll:()=>[],querySelector:()=>null,setAttribute:()=>{},remove:()=>{}};
  /* bagian React-TS: data yang dikirim ke komponen ditambahkan sebagai teks; gambar aslinya diuji di uji-absensi-peramban.py */
- const tulis={selfieStatus:d=>'<th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th>'+d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''), selfieLink:()=>'',
+ const tulis={selfieStatus:d=>'<th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th>'+d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''), selfieLink:()=>'Buat link kelas', selfieKepalaHari:()=>'', selfieBelum:()=>'', selfieKepalaBulan:()=>'',
   selfieHarian:d=>d.baris.map(o=>o.nama+' '+o.info+o.tanda).join(''),
   selfieRekap:d=>d.baris.map(o=>o.link?`<i data-act="aks-salin" data-v="${o.link}"></i><i data-act="aks-wa" data-v="${o.link}"></i>`:`<i data-act="aks-link" data-v="${o.id}"></i>`).join('')};
- ctx.abAntre=[];ctx.abReact=(metode,id,d)=>ctx.abAntre.push(()=>{ov.innerHTML+=tulis[metode](d)});ctx.muatMalas=()=>Promise.resolve();
+ ctx.abAntre=[];ctx.abReact=(metode,id,d)=>ctx.abAntre.push(()=>{if(ov.innerHTML.includes('id="'+id+'"'))ov.innerHTML+=tulis[metode](d)});ctx.muatMalas=()=>Promise.resolve();
  X.state.ov=null;X.state.rb='';ctx.document.createElement=()=>ov;ctx.document.body={contains:()=>true,appendChild:()=>{}};
  ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});ctx.Cloud={on:false};
  const setAsli=sets.splice(0,sets.length,{id:'s1',rb:'XTSM1',ids:['a','b','c'],aktif:true,jamMasuk:'07:00',radius:50});
