@@ -29,3 +29,16 @@ export function SelfieRekap({ baris }: { baris: SiswaRekap[] }) {
     </table>
   );
 }
+
+export type StatusHari = { id: string; nis: string; nama: string; kelas: string; status: string; masuk: string; pulang: string };
+
+export function SelfieStatus({ baris }: { baris: StatusHari[] }) {
+  return (
+    <table>
+      <thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Status</th><th>Masuk</th><th>Pulang</th></tr></thead>
+      <tbody>{baris.map((o, i) => (
+        <tr key={o.id}><td>{i + 1}</td><td>{o.nis}</td><td>{o.nama}</td><td>{o.kelas}</td><td>{o.status}</td><td>{o.masuk}</td><td>{o.pulang}</td></tr>
+      ))}</tbody>
+    </table>
+  );
+}

@@ -1,3 +1,7 @@
+## 28 Des 2026 (v156): migrasi, tabel status harian Selfie
+- Tabel status harian digambar React-TS.
+- HTML cadangan daftar siswa harian dan rekap bulanan dihapus. Bila modul gagal dimuat, muncul tombol Coba lagi.
+
 ## 28 Des 2026 (v155): migrasi, daftar siswa tab Selfie
 - Daftar siswa harian dan tabel rekap bulanan digambar React-TS. Tampilan tetap; HTML lama tetap cadangan.
 

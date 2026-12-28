@@ -449,6 +449,11 @@ console.log('Hemat kuota baca (siswa)');
 console.log('Lembar guru ringkas');
 {
  const ov={innerHTML:'',scrollTop:0,querySelectorAll:()=>[],querySelector:()=>null,setAttribute:()=>{},remove:()=>{}};
+ /* bagian React-TS: data yang dikirim ke komponen ditambahkan sebagai teks; gambar aslinya diuji di uji-absensi-peramban.py */
+ const tulis={selfieStatus:()=>'',
+  selfieHarian:d=>d.baris.map(o=>o.nama+' '+o.info+o.tanda).join(''),
+  selfieRekap:d=>d.baris.map(o=>o.link?`<i data-act="aks-salin" data-v="${o.link}"></i><i data-act="aks-wa" data-v="${o.link}"></i>`:`<i data-act="aks-link" data-v="${o.id}"></i>`).join('')};
+ ctx.abAntre=[];ctx.abReact=(metode,id,d)=>ctx.abAntre.push(()=>{ov.innerHTML+=tulis[metode](d)});ctx.muatMalas=()=>Promise.resolve();
  X.state.ov=null;X.state.rb='';ctx.document.createElement=()=>ov;ctx.document.body={contains:()=>true,appendChild:()=>{}};
  ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});ctx.Cloud={on:false};
  const setAsli=sets.splice(0,sets.length,{id:'s1',rb:'XTSM1',ids:['a','b','c'],aktif:true,jamMasuk:'07:00',radius:50});
@@ -467,7 +472,7 @@ console.log('Lembar guru ringkas');
  /* kelas utuh: kolom awal No, NIS, Nama Lengkap, Kelas; semua siswa tampil (juga yang belum absen); akun contoh Siswa XII tidak ikut; urut NIS */
  ctx.pkUser=id=>({a:{nama:'Citra',kelas:'XII',nis:'2402'},b:{nama:'Budi',kelas:'XII',nis:'2401'},c:{nama:'Siswa XII',kelas:'XII',nis:'2526.2526'},d:{nama:'Dedi',kelas:'XII',nis:''}})[id];
  sets[0].ids=['a','b','c','d'];ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c','d']}];X.renderStaf();h=ov.innerHTML;
- T('rekap dan daftar hadir: kolom awal No, NIS, Nama Lengkap, Kelas',(h.match(/<th>No<\/th><th>NIS<\/th><th>Nama Lengkap<\/th><th>Kelas<\/th>/g)||[]).length===2,null);
+ T('daftar hadir: kolom awal No, NIS, Nama Lengkap, Kelas (rekap React diperiksa di uji-absensi-peramban.py)',/<th>No<\/th><th>NIS<\/th><th>Nama Lengkap<\/th><th>Kelas<\/th>/.test(h),null);
  T('akun Siswa XII tidak ikut rekap',!/Siswa XII/.test(h)&&!/2526\.2526/.test(h),null);
  const nm=[...h.matchAll(/<tr><td>\d+<\/td><td>([^<]*)<\/td><td>(Budi|Citra|Dedi)<\/td>/g)].map(m=>m[2]);
  T('urut NIS (2401 Budi, 2402 Citra, tanpa NIS Dedi di bawah)',nm.slice(0,3).join()==='Budi,Citra,Dedi',nm);
