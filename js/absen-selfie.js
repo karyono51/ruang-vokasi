@@ -614,7 +614,9 @@ function aksRenderStaf(){
   '<label class="f">Absen di luar zona<select data-aksf="tolak"><option value="tandai"'+(F.tolak==='tandai'?' selected':'')+'>Terima, tandai "Di luar lokasi"</option><option value="tolak"'+(F.tolak==='tolak'?' selected':'')+'>Tolak (siswa tidak bisa mengirim)</option></select></label>'+
   '<div class="note">Zona hanya dicek bila titik sekolah diisi. Batas jam masuk menandai absen masuk setelahnya sebagai terlambat. Menyimpan juga memperbarui daftar siswa dari anggota rombel saat ini ('+(op?op.ids.length:0)+' siswa).</div>'+
   '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-simpan">'+(s?'Simpan pengaturan':'Aktifkan untuk rombel ini')+'</button>'+(s?'<button type="button" class="btn" data-act="aks-nonaktif">'+(s.aktif===false?'Aktifkan lagi':'Nonaktifkan')+'</button>':'')+'</div>';
- if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;o.scrollTop=sc;return}
+ var PG={rombel:ops.map(function(x){return {key:String(x.key),nama:String(x.nama)}}),rb:String(rb),jamMasuk:String(F.jamMasuk||''),radius:String(F.radius),lat:String(F.lat),lng:String(F.lng),tolak:F.tolak==='tolak'?'tolak':'tandai',pesan:AKS.lokMsg||'',jumlah:op?op.ids.length:0,ada:!!s,aktif:!s||s.aktif!==false};
+ pgIsi='<div id="aks-pg" style="display:contents">'+pgIsi+'</div>';
+ if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;abReact('selfieAtur','aks-pg',PG);abAntre.splice(0).forEach(function(f){f()});o.scrollTop=sc;return}
  h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
  var asli=aksIdsRekap(s.ids||[]),angg=aksIdsRekap((op&&op.ids)||[]);
  /* siswa contoh: tampil hanya untuk admin, dihitung terpisah agar absen uji tidak menambah hari kelas (alpa) siswa asli */
@@ -634,7 +636,7 @@ function aksRenderStaf(){
  var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});
  /* rekap */
  var rk=urut.map(function(id){var p=R.per[id],lk=Lk.filter(function(x){return x.sid===id})[0],I=aksInfo(id);return {id:String(id),nis:String(I.nis||'-'),nama:String(I.nama),kelas:String(I.kelas),H:p.H,T:p.T,I:p.I,S:p.S,A:p.A,link:lk?String(lk.id):''}});
- var bln='<div class="card"><div id="aks-kb" style="display:contents"><div class="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" value="'+esc(AKS.bulan)+'" aria-label="Bulan"></div><div class="note">'+R.hari+' hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>'+'</div>'+
+ var bln='<div class="card"><div id="aks-kb" style="display:contents">'+'</div>'+
   '<div class="aks-tab" id="aks-rk"></div></div>';
  /* harian: hanya siswa yang sudah absen; yang belum cukup satu baris nama */
  var hr=recs.filter(function(x){return x.tanggal===AKS.tgl});
@@ -647,10 +649,9 @@ function aksRenderStaf(){
  var cek=urut.filter(function(id){return hr.some(function(x){return x.sid===id&&aksTandaWaktu(x)})}).length;
  var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),pklH=urut.filter(function(id){return sdh.indexOf(id)<0&&pkMasaPkl(id,AKS.tgl)}),blm=urut.filter(function(id){return sdh.indexOf(id)<0&&pklH.indexOf(id)<0});
  var hd=sdh.map(siswaHari),sh=aksStatusHari(urut,hr,AKS.tgl);
- h+='<div class="card"><div id="aks-kh" style="display:contents"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+(urut.length-pklH.length)+' siswa sudah absen.'+(pklH.length?' '+pklH.length+' siswa sedang PKL (absen lewat Selfie PKL).':'')+(contoh.length?' Termasuk siswa contoh (hanya terlihat oleh admin).':'')+(cek?' <b class="aks-err">'+cek+' perlu dicek (jam/tanggal tidak cocok dengan server).</b>':'')+'</div>'+'</div>'+'<div class="aks-tab" id="aks-st"></div>'+
+ h+='<div class="card"><div id="aks-kh" style="display:contents">'+'</div>'+'<div class="aks-tab" id="aks-st"></div>'+
   '<div id="aks-hr" style="display:contents"></div>'+
-  '<div id="aks-bl" style="display:contents">'+
-  (blm.length?'<button type="button" class="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded="'+(AKS.buka.belum?'true':'false')+'"><span>Belum absen ('+blm.length+')</span><span class="aks-ch" aria-hidden="true">'+(AKS.buka.belum?'▴':'▾')+'</span></button>'+(AKS.buka.belum?'<div class="note aks-lb">'+blm.map(function(id){return esc(aksNamaSiswa(id))}).join(', ')+'</div>':''):'')+'</div>'+'</div>';
+  '<div id="aks-bl" style="display:contents">'+'</div>'+'</div>';
  h+=bln;
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
@@ -662,8 +663,8 @@ function aksRenderStaf(){
  h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div id="aks-lk" style="display:contents"></div>',!!AKS.msg);
  h+='</div>';
  o.innerHTML=h;
- /* tabel, daftar siswa, dan link report digambar React-TS; kepala kartu harian, belum absen, dan kepala rekap masih punya HTML cadangan */
- abReact('selfieKepalaHari','aks-kh',{tgl:AKS.tgl,sudah:sdh.length,wajib:urut.length-pklH.length,pkl:pklH.length,contoh:contoh.length>0,cek:cek});abReact('selfieBelum','aks-bl',{nama:blm.map(function(id){return String(aksNamaSiswa(id))}),buka:!!AKS.buka.belum});abReact('selfieKepalaBulan','aks-kb',{bulan:AKS.bulan,hari:R.hari});abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abReact('selfieLink','aks-lk',LK);abAntre.splice(0).forEach(function(f){f()});
+ /* tabel, daftar siswa, dan link report digambar React-TS; hanya Pengaturan yang masih punya HTML cadangan */
+ abReact('selfieAtur','aks-pg',PG);abReact('selfieKepalaHari','aks-kh',{tgl:AKS.tgl,sudah:sdh.length,wajib:urut.length-pklH.length,pkl:pklH.length,contoh:contoh.length>0,cek:cek});abReact('selfieBelum','aks-bl',{nama:blm.map(function(id){return String(aksNamaSiswa(id))}),buka:!!AKS.buka.belum});abReact('selfieKepalaBulan','aks-kb',{bulan:AKS.bulan,hari:R.hari});abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abReact('selfieLink','aks-lk',LK);abAntre.splice(0).forEach(function(f){f()});
  o.scrollTop=sc;
  AKS.tries=0;aksIsiFoto();
  /* modul yang baru selesai dimuat menggambar ulang foto, jadi isi lagi */

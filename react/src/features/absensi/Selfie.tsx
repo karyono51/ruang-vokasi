@@ -107,3 +107,40 @@ export function SelfieKepalaBulan({ bulan, hari }: { bulan: string; hari: number
     </>
   );
 }
+
+export type DataAtur = {
+  rombel: { key: string; nama: string }[]; rb: string; jamMasuk: string; radius: string; lat: string; lng: string;
+  tolak: 'tandai' | 'tolak'; pesan: string; jumlah: number; ada: boolean; aktif: boolean;
+};
+
+// Nilai diisi sekali (defaultValue): perubahan dibaca js/absen-selfie.js lewat data-aksf.
+export function SelfieAtur({ rombel, rb, jamMasuk, radius, lat, lng, tolak, pesan, jumlah, ada, aktif }: DataAtur) {
+  const tombol = (aksi: string, label: string, kelas = 'btn small') => <button type="button" className={kelas} data-act={aksi}>{label}</button>;
+  return (
+    <>
+      <label className="f">Rombel<select data-aksf="rb" defaultValue={rb}>{rombel.map(x => <option key={x.key} value={x.key}>{x.nama}</option>)}</select></label>
+      <div className="aks-two">
+        <label className="f">Batas jam masuk<input type="time" data-aksf="jamMasuk" defaultValue={jamMasuk} /></label>
+        <label className="f">Radius (m)<input type="number" min={30} max={1000} data-aksf="radius" defaultValue={radius} /></label>
+      </div>
+      <div className="aks-two">
+        <label className="f">Lintang sekolah<input data-aksf="lat" inputMode="decimal" defaultValue={lat} placeholder="-6.9175" /></label>
+        <label className="f">Bujur sekolah<input data-aksf="lng" inputMode="decimal" defaultValue={lng} placeholder="107.6191" /></label>
+      </div>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        {tombol('aks-peta', 'Pilih di peta')}
+        {tombol('aks-lokasi', 'Pakai lokasi saya sebagai titik sekolah')}
+        {(lat.trim() !== '' || lng.trim() !== '') && tombol('aks-lokhapus', 'Hapus titik')}
+      </div>
+      <div className="note" data-aks-lokmsg="">{pesan || 'Ketuk Pilih di peta untuk menandai sekolah, atau tempel koordinat dari Google Maps (mis. -6.9175, 107.6191) ke kolom Lintang.'}</div>
+      <label className="f">Absen di luar zona
+        <select data-aksf="tolak" defaultValue={tolak}><option value="tandai">Terima, tandai &quot;Di luar lokasi&quot;</option><option value="tolak">Tolak (siswa tidak bisa mengirim)</option></select>
+      </label>
+      <div className="note">Zona hanya dicek bila titik sekolah diisi. Batas jam masuk menandai absen masuk setelahnya sebagai terlambat. Menyimpan juga memperbarui daftar siswa dari anggota rombel saat ini ({jumlah} siswa).</div>
+      <div className="aks-two">
+        {tombol('aks-simpan', ada ? 'Simpan pengaturan' : 'Aktifkan untuk rombel ini', 'btn primary')}
+        {ada && tombol('aks-nonaktif', aktif ? 'Nonaktifkan' : 'Aktifkan lagi', 'btn')}
+      </div>
+    </>
+  );
+}

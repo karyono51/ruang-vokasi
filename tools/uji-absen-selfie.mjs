@@ -450,7 +450,7 @@ console.log('Lembar guru ringkas');
 {
  const ov={innerHTML:'',scrollTop:0,querySelectorAll:()=>[],querySelector:()=>null,setAttribute:()=>{},remove:()=>{}};
  /* bagian React-TS: data yang dikirim ke komponen ditambahkan sebagai teks; gambar aslinya diuji di uji-absensi-peramban.py */
- const tulis={selfieStatus:d=>'<th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th>'+d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''), selfieLink:()=>'Buat link kelas', selfieKepalaHari:()=>'', selfieBelum:()=>'', selfieKepalaBulan:()=>'',
+ const tulis={selfieStatus:d=>'<th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th>'+d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''), selfieLink:()=>'Buat link kelas', selfieAtur:()=>'', selfieKepalaHari:d=>d.sudah+' dari '+d.wajib+' siswa sudah absen.'+(d.cek?' '+d.cek+' perlu dicek':''), selfieBelum:d=>d.nama.length?'Belum absen ('+d.nama.length+')'+(d.buka?d.nama.join(', '):''):'', selfieKepalaBulan:d=>d.hari+' hari kelas',
   selfieHarian:d=>d.baris.map(o=>o.nama+' '+o.info+o.tanda).join(''),
   selfieRekap:d=>d.baris.map(o=>o.link?`<i data-act="aks-salin" data-v="${o.link}"></i><i data-act="aks-wa" data-v="${o.link}"></i>`:`<i data-act="aks-link" data-v="${o.id}"></i>`).join('')};
  ctx.abAntre=[];ctx.abReact=(metode,id,d)=>ctx.abAntre.push(()=>{if(ov.innerHTML.includes('id="'+id+'"'))ov.innerHTML+=tulis[metode](d)});ctx.muatMalas=()=>Promise.resolve();

@@ -59,8 +59,16 @@ with sync_playwright() as p:
     # kepala kartu harian, belum absen, dan kepala rekap: React dibandingkan dengan HTML cadangan
     ev("AKSX.state.buka={belum:true};AKSX.renderStaf()");w()
     T('selfie: kepala kartu dan belum absen digambar React',react('aks-kh') and react('aks-bl') and react('aks-kb') and n('#aks-bl .aks-lb')==1 and n('#aks-kh [data-aksf=tgl]')==1 and n('#aks-kb [data-aksf=bulan]')==1)
-    T('selfie: kepala kartu sama dengan cadangan lama',ev("""()=>{const bentuk=()=>['aks-kh','aks-bl','aks-kb'].map(i=>{const e=document.getElementById(i);return e.textContent+[...e.querySelectorAll('input')].map(x=>x.value).join()}).join('|');
-      const a=bentuk(),r=window.AbsensiReact,o={};Object.keys(r).forEach(k=>o[k]=()=>{});window.AbsensiReact=o;AKSX.renderStaf();const b=bentuk();window.AbsensiReact=r;AKSX.renderStaf();return a===b&&a.includes('Belum absen')}"""));w()
+    T('selfie: kepala kartu berisi ringkasan',ev("['aks-kh','aks-bl','aks-kb'].map(i=>document.getElementById(i).textContent).join('|')").count('siswa')>=1 and 'Belum absen' in pg.inner_text('#aks-bl'))
+    # Pengaturan: React dibandingkan dengan HTML cadangan, lalu isian dibaca kembali
+    ev("AKSX.state.buka={set:true,belum:true};AKSX.renderStaf()");w()
+    T('selfie: pengaturan digambar React',react('aks-pg') and n('#aks-pg [data-aksf]')==6,n('#aks-pg [data-aksf]'))
+    T('selfie: pengaturan sama dengan cadangan lama',ev("""()=>{const bentuk=()=>{const e=document.getElementById('aks-pg');return e.textContent+[...e.querySelectorAll('input,select')].map(x=>x.value).join()+[...e.querySelectorAll('[data-act]')].map(b=>b.dataset.act).join()};
+      const a=bentuk(),r=window.AbsensiReact,o={};Object.keys(r).forEach(k=>o[k]=()=>{});window.AbsensiReact=o;AKSX.renderStaf();const b=bentuk();window.AbsensiReact=r;AKSX.renderStaf();return a===b&&a.includes('Simpan pengaturan')}"""));w()
+    pg.fill('#aks-pg [data-aksf=radius]','200');pg.press('#aks-pg [data-aksf=radius]','Tab');w();ev("AKSX.renderStaf()");w()
+    T('selfie: isian pengaturan bertahan saat digambar ulang',pg.input_value('#aks-pg [data-aksf=radius]')=='200')
+    pg.fill('#aks-pg [data-aksf=lat]','-6.9175, 107.6191');w()
+    T('selfie: tempel koordinat dipecah',pg.input_value('#aks-pg [data-aksf=lat]')=='-6.9175' and pg.input_value('#aks-pg [data-aksf=lng]')=='107.6191' and n('#aks-pg [data-act=aks-lokhapus]')==1)
     pg.fill('#aks-kb [data-aksf=bulan]','2026-11');w();T('selfie: pilih bulan',ev('AKSX.state.bulan')=='2026-11' and pg.input_value('#aks-kb [data-aksf=bulan]')=='2026-11')
     pg.fill('#aks-kh [data-aksf=tgl]','2026-11-05');w();T('selfie: pilih tanggal',ev('AKSX.state.tgl')=='2026-11-05' and pg.input_value('#aks-kh [data-aksf=tgl]')=='2026-11-05')
     pg.click('#aks-bl [data-act=aks-lipat]');w();T('selfie: daftar belum absen tertutup',n('#aks-bl .aks-lb')==0)
