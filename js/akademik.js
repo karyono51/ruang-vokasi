@@ -24,7 +24,19 @@ function akSekLabel(v){return SCH_LIST[akSek(v)]?SCH_LIST[akSek(v)].pendek:'Semu
 /* ---------- Penyimpanan ---------- */
 function akLoadLocal(){try{var j=JSON.parse(localStorage.getItem(AKK)||'null');if(j)Object.keys(AKD.D).forEach(function(k){AKD.D[k]=j[k]||[]})}catch(e){}}
 function akSaveLocal(){try{localStorage.setItem(AKK,JSON.stringify(AKD.D))}catch(e){}}
+/* Saat Keluar, salinan dan antrean belum terkirim disimpan per akun (7 hari). Data guru (akademik_sdm) tidak ikut disimpan. */
+var AKARS='tbsm-arsip-akd.',AKARS_UMUR=7*86400000;
+function akArsip(){
+ try{if(!S.user)return;var u=S.user.id,d=JSON.parse(localStorage.getItem(AKK)||'null'),q=localStorage.getItem(AKQ),m=localStorage.getItem('tbsm.inc.ak.akademik.'+u);
+  Object.keys(localStorage).filter(function(k){return k.indexOf(AKARS)===0}).forEach(function(k){var x=null;try{x=JSON.parse(localStorage.getItem(k))}catch(e){}if(!x||(!x.q&&Date.now()-x.ts>AKARS_UMUR))localStorage.removeItem(k)});
+  if(!d)return;d.guru=[];localStorage.setItem(AKARS+u,JSON.stringify({ts:Date.now(),d:d,q:q,m:m}))}catch(e){}}
+function akPulih(){
+ try{if(!S.user||localStorage.getItem(AKK))return;var u=S.user.id,x=JSON.parse(localStorage.getItem(AKARS+u)||'null');if(!x)return;
+  /* antrean belum terkirim selalu dipulihkan; salinan lama tanpa antrean dibuang */
+  if(x.q||Date.now()-x.ts<AKARS_UMUR){localStorage.setItem(AKK,JSON.stringify(x.d));if(x.q)localStorage.setItem(AKQ,x.q);if(x.m)localStorage.setItem('tbsm.inc.ak.akademik.'+u,x.m)}
+  localStorage.removeItem(AKARS+u)}catch(e){}}
 function akClear(){
+ akArsip();
  try{localStorage.removeItem(AKK);localStorage.removeItem(AKQ);Object.keys(localStorage).filter(function(k){return k.indexOf('tbsm.inc.ak.')===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
  AKD.D={tahun:[],kelas:[],mapel:[],tugas:[],guru:[]};AKD.loaded=false;AKD.seeded=false;AKD.form=null;AKD.mem=null;AKD.memSel=null;AKD.tg=null;AKD.tgf={};AKD.rep=null;
  AKD.q='';AKD.fl='ALL';AKD.lf='ALL';AKD.lq='';AKD.tf='ALL';AKD.sk='';AKD.gopen={};AKD.err=[];
@@ -78,26 +90,36 @@ var AK_FULL_MS=6*3600*1000;
 /* mundur 2 detik dari $updatedAt terbaru (cap waktu server, bukan jam perangkat): menjaga dokumen yang tertulis hampir bersamaan; yang terbaca ulang hanya dokumen dalam 2 detik terakhir */
 function akIncIso(iso){var t=Date.parse(iso);return isNaN(t)?iso:new Date(t-2000).toISOString()}
 function akIncMax(docs,dasar){var m=dasar||'';(docs||[]).forEach(function(d){if(d.$updatedAt&&d.$updatedAt>m)m=d.$updatedAt});return m}
+function akTanda(st,s,full){return Object.assign({since:s,s:s,full:full},typeof incTanda==='function'?incTanda(st,s):{})}
 async function akBacaInc(col,kinds){
  var key='tbsm.inc.ak.'+col+'.'+S.user.id,st=null;
  try{st=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  var punya=kinds.some(function(k){return (AKD.D[k]||[]).some(function(x){return x.r&&!x.d})});
- if(st&&st.since&&punya&&Date.now()-st.full<AK_FULL_MS){
+ /* akademik: penghapusan dicek dengan hitungan server, jadi baca penuh berkala cukup 7 hari */
+ var hitung=col==='akademik'&&typeof incHitung==='function',umur=st?Date.now()-st.full:0;
+ if(st&&st.since&&punya&&umur<(hitung?7*86400000:AK_FULL_MS)){
   try{
-   var d=await akRepoDaftar(col,akIncIso(st.since));
-   try{localStorage.setItem(key,JSON.stringify({since:akIncMax(d,st.since),full:st.full}))}catch(e){}
-   return {full:false,docs:d};
+   var d=await akRepoDaftar(col,typeof incSejak==='function'?incSejak(st,st.since,2000):akIncIso(st.since)),s2=akIncMax(d,st.since),cocok=true;
+   if(hitung){
+    var ada={};kinds.forEach(function(k){(AKD.D[k]||[]).forEach(function(x){if(x.r)ada[x.id]=1})});d.forEach(function(x){ada[x.$id]=1});
+    var jml=await incHitung(Cloud,col);
+    cocok=jml===null?umur<AK_FULL_MS:jml===Object.keys(ada).length;
+   }
+   if(cocok){
+    try{localStorage.setItem(key,JSON.stringify(akTanda(st,s2,st.full)))}catch(e){}
+    return {full:false,docs:d};
+   }
   }catch(e){}
  }
  var all=await akRepoDaftar(col);
- try{localStorage.setItem(key,JSON.stringify({since:akIncMax(all,''),full:Date.now()}))}catch(e){}
+ try{localStorage.setItem(key,JSON.stringify(akTanda(null,akIncMax(all,''),Date.now())))}catch(e){}
  return {full:true,docs:all};
 }
 async function akLoad(){
  if(AKD.loading||!S.user||!isStaff())return;
  AKD.loading=true;AKD.err=[];
  try{
-  if(!AKD.loaded)akLoadLocal();
+  if(!AKD.loaded){if(typeof akPulih==='function')akPulih();akLoadLocal()}
   if(Cloud.on&&navigator.onLine===false)AKD.err.push('Offline: memakai salinan terakhir di perangkat.');
   else if(Cloud.on){
    await akFlushQ();

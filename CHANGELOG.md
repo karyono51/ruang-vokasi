@@ -1,3 +1,7 @@
+## 28 Des 2026 (v145): akademik tidak dibaca ulang tiap masuk
+- Keluar menyimpan salinan akademik per akun (tanpa data guru); masuk lagi hanya membaca yang berubah.
+- Perubahan akademik yang belum terkirim tidak lagi hilang saat Keluar.
+
 ## 28 Des 2026 (v144): hemat bacaan lanjutan
 - `absenBaca` membaca rombel dan penempatan PKL hanya bila ada Kehadiran isian orang lain. **Deploy ulang `akun-admin`.**
 - Bank soal staf: data serentak tidak terbaca ulang, penghapusan dicek dengan hitungan server, baca penuh berkala 7 hari.
