@@ -1,7 +1,7 @@
 // Aturan muat dan hapus data PKL (padanan pkLoad/pkDel di js/pkl.js). Tanpa DOM, database, dan data global.
 
 export type Baris = { id?: unknown; r?: number; d?: number; [k: string]: unknown };
-export type Tanda = { u?: unknown; db?: unknown; full: number; pt?: number; s: Record<string, string>; a?: Record<string, number>; t?: number };
+export type Tanda = { u?: unknown; db?: unknown; full: number; pt?: number; s: Record<string, string>; a?: Record<string, number>; t?: number; off?: Record<string, number>; cek?: number };
 
 /** Staf boleh hanya membaca dokumen yang berubah bila salinan di HP masih sah. */
 export function bolehInkremental(inc: Tanda | null, saya: unknown, db: unknown, kini: number, batas: number,
@@ -63,6 +63,18 @@ export function waktuTanda(lama: Tanda | null, s: Record<string, string>, terbar
     else if (terbaru[c] === s[c]) a[c] = kini;
   });
   return a;
+}
+
+/** Selisih jumlah dokumen server dengan catatan terkirim di HP, per koleksi. null = salah satu tidak bisa dihitung. */
+export async function selisih(data: Record<string, Baris[] | undefined>, koleksi: Record<string, string>, semua: string[],
+  hitung: (col: string) => Promise<number | null>): Promise<Record<string, number> | null> {
+  const out: Record<string, number> = {};
+  for (const c of semua) {
+    const total = await hitung(c);
+    if (total === null) return null;
+    out[c] = total - Object.keys(data).filter(k => koleksi[k] === c).reduce((n, k) => n + data[k]!.filter(o => o.r).length, 0);
+  }
+  return out;
 }
 
 /** Hapus dari HP dulu; bila server menolak atau offline, kembalikan ke daftar yang sedang berlaku. */

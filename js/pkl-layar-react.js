@@ -1449,6 +1449,9 @@
       urai: pkParse,
       periksa: pkPeriksa,
       simpan: pkSaveLocal,
+      hitung: typeof incHitung === "function" ? function(c) {
+        return incHitung(Cloud, c);
+      } : void 0,
       selesai: function() {
         if (typeof pkCatatBimbingan === "function") pkCatatBimbingan();
         if (S.tab === "pkl") render();

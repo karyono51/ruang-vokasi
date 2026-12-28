@@ -1,5 +1,5 @@
 /* Muat dan salinan perangkat data PKL. Padanan pkLoad, pkSaveLocal, pkLoadLocal, dan pkPeriksa di js/pkl.js; database dan penyimpanan disuntik. */
-import { bolehInkremental, gabung, sejakTenang, tandaBaru, waktuTanda } from './muat';
+import { bolehInkremental, gabung, sejakTenang, selisih, tandaBaru, waktuTanda } from './muat';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Data = any;
@@ -30,9 +30,12 @@ export type Alat = {
   inc(): Data; tulisInc(o: Data): void; hapusInc(): void; db: unknown; penuh: number; koleksi: Record<string, string>; semua: string[];
   kueri(staf: boolean, saya: string, sejak: Data): [string, unknown][]; daftar(col: string, q: unknown): Promise<Data[]>; urai(d: Data): Data;
   periksa(rows: Data): void; simpan(): void; selesai(): void;
+  /** Jumlah dokumen koleksi di server (1 bacaan). Bila ada, penghapusan dicek dengan hitungan dan baca penuh jadi 7 hari. */
+  hitung?(col: string): Promise<number | null>;
 };
 
-export async function muat(A: Alat) {
+export async function muat(A: Alat, paksaPenuh = false): Promise<void> {
+  let ulang = false;
   const PK = A.PK;
   if (PK.loading || !A.saya()) return;
   PK.loading = true; PK.err = [];
@@ -42,7 +45,7 @@ export async function muat(A: Alat) {
       await A.kuras();
       const me = A.saya() as string, staf = A.staf();
       /* staf: setelah pembacaan penuh, tiap muat hanya dokumen yang berubah ($updatedAt) yang dibaca; penuh lagi tiap A.penuh (dokumen yang dihapus di perangkat lain ikut hilang) */
-      const inc = staf ? A.inc() : null, incOn = bolehInkremental(inc, me, A.db, Date.now(), A.penuh, PK.D);
+      const inc = staf && !paksaPenuh ? A.inc() : null, incOn = bolehInkremental(inc, me, A.db, Date.now(), inc?.off && A.hitung ? 7 * A.penuh : A.penuh, PK.D);
       /* muat akun bukan staf mengganti salinan bersama dengan data miliknya saja: staf berikutnya di HP ini harus muat penuh */
       if (!staf) A.hapusInc();
       const jobs = A.kueri(staf, me, incOn ? sejakTenang(inc) : null);
@@ -67,9 +70,17 @@ export async function muat(A: Alat) {
       if (staf && ['pkl', 'pkl_tugas', 'pkl_catat', 'pkl_nilai'].every((c) => ok[c] === true)) {
         const s = tandaBaru(incOn ? inc.s : {}, mx, A.semua, new Date().toISOString());
         const kini = Date.now();
-        A.tulisInc({ u: me, db: A.db, s, a: waktuTanda(incOn ? inc : null, s, mx, kini), t: kini, full: incOn ? inc.full : Date.now(), pt: PK.D.tugas.length + PK.D.tempat.length });
+        let off = incOn ? inc.off : undefined, cek = incOn ? inc.cek : undefined;
+        /* sekali per A.penuh: cocokkan jumlah (1 bacaan per koleksi); hanya bila beda, baca penuh */
+        if (A.hitung && (!incOn || (off && kini - (cek || inc.full) >= A.penuh))) {
+          const s2 = await selisih(PK.D, A.koleksi, A.semua, c => A.hitung!(c));
+          if (incOn && (!s2 || A.semua.some(c => s2[c] !== off![c]))) ulang = true;
+          else { off = s2 || undefined; cek = kini; }
+        }
+        if (!ulang) A.tulisInc({ u: me, db: A.db, s, a: waktuTanda(incOn ? inc : null, s, mx, kini), t: kini, full: incOn ? inc.full : Date.now(), pt: PK.D.tugas.length + PK.D.tempat.length, ...(off ? { off, cek } : {}) });
       }
       A.simpan();
     } else if (A.cloud()) PK.err.push('Offline: memakai salinan terakhir di perangkat.');
-  } finally { PK.loading = false; PK.loaded = true; A.selesai(); }
+  } finally { PK.loading = false; PK.loaded = true; if (!ulang) A.selesai(); }
+  if (ulang) return muat(A, true);
 }

@@ -1,3 +1,6 @@
+## 28 Des 2026 (v147): PKL tidak dibaca penuh tiap hari
+- Staf: sekali sehari cukup cocokkan jumlah data (4 bacaan); baca penuh hanya bila berbeda atau sudah 7 hari.
+
 ## 28 Des 2026 (v146): penempatan PKL tidak terbaca ulang
 - Data PKL yang disimpan serentak tidak lagi ditarik ulang tiap muat (staf).
 - Menu Absensi guru hanya membaca penempatan yang berubah, plus 1 hitungan untuk mendeteksi penghapusan.

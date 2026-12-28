@@ -54,6 +54,7 @@ export function pkAlur(): Dok{
 /* Antrean hanya dikirim oleh pemilik catatan. Catatan lama tanpa pm: guru tidak mengirim catatan siswa (kecuali koreksi kr_ buatan staf). */
 export function pkBukanMilik(o?: Dok): Dok{return PklInti.antrean.bukanMilik(o,S.user&&S.user.id,actRole())}
 export function pkFlush(): Promise<any>{return PklInti.alur.kuras(pkAlur())}
+declare const incHitung: undefined | ((cloud: unknown, col: unknown) => Promise<number | null>);
 export const PK_PENUH=24*3600000;
 export const PK_INC='tbsm-pkl-inc3';
 export function pkIncBaca(): Dok{try{return JSON.parse(localStorage.getItem(PK_INC)||'null')}catch{return null}}
@@ -69,6 +70,7 @@ export function pkLoad(): Dok{
  return PklInti.muatData.muat({PK:PK,saya:function(){return S.user&&S.user.id},cloud:function(){return Cloud.on},siap:function(){return Cloud.on&&Cloud.db&&navigator.onLine!==false},
   lokal:pkLoadLocal,kuras:pkFlush,staf:function(){return isStaff()},inc:pkIncBaca,tulisInc:pkIncTulis,hapusInc:function(){try{localStorage.removeItem(PK_INC)}catch{}},db:CFG.DB,penuh:PK_PENUH,koleksi:PKC,semua:PK_KOLEKSI,
   kueri:function(a?: Dok,b?: Dok,c?: Dok){return pkRepoKueri(a,b,c)},daftar:function(c?: Dok,q?: Dok){return pkRepoDaftar(c,q)},urai:pkParse,periksa:pkPeriksa,simpan:pkSaveLocal,
+  hitung:typeof incHitung==='function'?function(c?: Dok){return incHitung(Cloud,c)}:undefined,
   selesai:function(){if(typeof pkCatatBimbingan==='function')pkCatatBimbingan();if(S.tab==='pkl')render()}});
 }
 /* Koreksi absen disalin ringkas ke koleksi pkl supaya siswa ikut melihatnya (pkl_nilai hanya untuk staf). */
