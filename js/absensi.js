@@ -461,7 +461,8 @@ function viewAbsensi(){
  var pt=AB.j==='h'?AB.tgl:'',diPkl=function(u){return !!pt&&abTanda(u.id,pt)};
  var L=abSiswa(AB.rb),R=abBaris(AB.rb,AB.tgl,AB.j),c=abHitungSesi(R,L,pt),op=abOp(AB.rb),n=L.length,done=n-c.B-c.P;
  if(!AB_FIL.some(function(f){return f[0]===AB.f}))AB.f='all';
- var kls=abPilihanJ(AB.j).map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===AB.rb?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
+ var opsi=abPilihanJ(AB.j),kls=opsi.map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===AB.rb?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
+ var ketIsi=AB.j==='p'?String(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket):'';
  var log=AB.log.length?'<div class="card ab-log"><div class="row sb"><b>Hasil pindai terakhir</b><button type="button" class="btn small" data-act="ablogx">Tutup</button></div><ul class="plain">'+AB.log.slice(0,6).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+(x.ok?(x.dup?'• ':'✓ '):'✗ ')+esc(x.msg)+'</li>'}).join('')+'</ul></div>':'';
  var nSf=L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length;
  var tampil=function(u){var x=R[u.id];if(AB.f==='all')return true;if(AB.f==='B')return !(x&&AB_ST[x.s])&&!diPkl(u);return !!x&&x.s===AB.f};
@@ -475,7 +476,7 @@ function viewAbsensi(){
   return '<div class="abr abrow st-'+abKelasSt(st)+'"><div class="abrow-h"><div class="abrow-n"><b>'+(i+1)+'. '+esc(u.nama)+'</b><div class="note">'+esc(info)+'</div></div><button type="button" class="btn small abico" data-act="abkode" data-v="'+esc(u.id)+'" aria-label="Barcode dan keterangan '+esc(u.nama)+'">'+svg(ICO.barcode,20)+'</button></div><div class="abst" role="group" aria-label="Status '+esc(u.nama)+'">'+b+'</div></div>';
  }).join('');
  if(L.length&&!rows)rows='<div class="abkosong"><p class="muted">Tidak ada siswa dengan status ini.</p><button type="button" class="btn small" data-act="abf" data-v="all">Tampilkan semua</button></div>';
- var ket=AB.j==='p'?'<label class="f">Kegiatan praktik<input data-ab="ket" maxlength="100" value="'+esc(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket)+'" placeholder="Contoh: Praktik mikrometer"></label>':'';
+ var ket=AB.j==='p'?'<label class="f">Kegiatan praktik<input data-ab="ket" maxlength="100" value="'+esc(ketIsi)+'" placeholder="Contoh: Praktik mikrometer"></label>':'';
  var chipF=AB_FIL.map(function(f){
   var k=f[0],jml=k==='all'?n:c[k];
   return '<button type="button" data-act="abf" data-v="'+k+'" class="'+(k==='all'?'':abKelasSt(k==='B'?'':k))+'" aria-pressed="'+(AB.f===k)+'"><b class="mono">'+jml+'</b><span>'+f[1]+'</span></button>';
@@ -484,13 +485,14 @@ function viewAbsensi(){
  var sf=n&&AB.j==='h'?'<div class="note ab-sf">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'';
  var massal=n&&c.B?'<div class="row abs-bulk" id="ab-massal"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'';
  var bar=n?'<div class="abbar" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+(n-c.P)+'</b> sudah dicatat'+(c.P?' · '+c.P+' PKL':'')+'</span><span class="pill '+(c.B?'plain':'ok')+'">'+(c.B?'Belum '+c.B:'Lengkap')+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
+ if(typeof muatMalas==='function'){var da={rombel:opsi.map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(AB.rb),jenis:AB.j,praktik:!abHubin(),tgl:AB.tgl,hari:abHariIndo(AB.tgl),ket:ketIsi,scan:!n,ikon:svg(ICO.barcode,20)};setTimeout(function(){abReact('atas','ab-atas',da)},0)}
  if(baris.length&&typeof muatMalas==='function'){var d={baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)};setTimeout(function(){abReact('isi','ab-isi',d)},0)}
  if(n&&typeof muatMalas==='function'){
   var ds={chip:AB_FIL.map(function(f){var k=f[0];return {k:k,jml:k==='all'?n:c[k],label:f[1],nada:k==='all'?'':abKelasSt(k==='B'?'':k),aktif:AB.f===k}})},dm={belum:c.B};
   setTimeout(function(){abReact('saring','ab-saring',ds);if(dm.belum)abReact('massal','ab-massal',dm)},0);
  }
  return abTab('isi')+
-  '<div class="abs-top">'+
+  '<div class="abs-top" id="ab-atas">'+
   '<div class="abs-r1"><select data-ab="rombel" aria-label="Rombel">'+kls+'</select><div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="'+(AB.j==='h')+'">Kehadiran</button>'+(abHubin()?'':'<button type="button" data-act="abjenis" data-v="p" aria-pressed="'+(AB.j==='p')+'">Praktik</button>')+'</div></div>'+
   '<div class="abs-day"><button type="button" class="btn small abdn" data-act="abhari" data-v="-1" aria-label="Hari sebelumnya">‹</button><label class="abs-dl"><b>'+esc(abHariIndo(AB.tgl))+'</b><input type="date" data-ab="tgl" aria-label="Pilih tanggal" value="'+esc(AB.tgl)+'"></label><button type="button" class="btn small abdn" data-act="abhari" data-v="1" aria-label="Hari berikutnya">›</button></div>'+ket+
   (!n?'<button type="button" class="btn primary" data-act="abscan" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px">'+svg(ICO.barcode,20)+'Scan barcode siswa</button>':'')+
@@ -543,7 +545,7 @@ function abRekapData(){
  });
  return {L:L,sess:sess,rec:rec};
 }
-/* Daftar Isi absen dan Rekap digambar React-TS (js/absensi-react.js); HTML lama tetap isi awal dan cadangan bila modul gagal dimuat.
+/* Bagian atas dan daftar Isi absen serta Rekap digambar React-TS (js/absensi-react.js); HTML lama tetap isi awal dan cadangan bila modul gagal dimuat.
    Elemen dicari ulang setelah modul siap, sehingga layar yang sudah berganti tidak ditimpa. */
 var abReactUrut={};
 function abNis(u){return (typeof akNis==='function'&&akNis(u))||String(unAngka(u.username))}

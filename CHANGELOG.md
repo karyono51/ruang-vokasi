@@ -1,3 +1,6 @@
+## 28 Des 2026 (v151): migrasi, bagian atas Isi absen
+- Rombel, Kehadiran/Praktik, tanggal, dan kegiatan praktik digambar React-TS. Tampilan tetap.
+
 ## 28 Des 2026 (v150): migrasi, saringan Isi absen
 - Saringan dan tombol Sisanya Hadir/Alpa digambar React-TS. Tampilan tetap.
 
