@@ -465,12 +465,14 @@ function viewAbsensi(){
  var log=AB.log.length?'<div class="card ab-log"><div class="row sb"><b>Hasil pindai terakhir</b><button type="button" class="btn small" data-act="ablogx">Tutup</button></div><ul class="plain">'+AB.log.slice(0,6).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+(x.ok?(x.dup?'• ':'✓ '):'✗ ')+esc(x.msg)+'</li>'}).join('')+'</ul></div>':'';
  var nSf=L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length;
  var tampil=function(u){var x=R[u.id];if(AB.f==='all')return true;if(AB.f==='B')return !(x&&AB_ST[x.s])&&!diPkl(u);return !!x&&x.s===AB.f};
+ var baris=[];
  var rows=L.map(function(u,i){
   if(!tampil(u))return '';
   var x=R[u.id],st=x?x.s:null;
-  var info=esc(unAngka(u.username))+(x?(x.m==='f'?' · selfie '+esc(x.jam)+(x.tl?' · terlambat':''):' · '+abJam(x.t)+(x.m==='s'?' · scan':'')+(x.oleh?' · oleh '+esc(x.oleh):'')):'')+(x&&x.c?' · '+esc(x.c):'')+(!x&&diPkl(u)?' · sedang PKL':'');
+  var info=String(unAngka(u.username))+(x?(x.m==='f'?' · selfie '+x.jam+(x.tl?' · terlambat':''):' · '+abJam(x.t)+(x.m==='s'?' · scan':'')+(x.oleh?' · oleh '+x.oleh:'')):'')+(x&&x.c?' · '+x.c:'')+(!x&&diPkl(u)?' · sedang PKL':'');
+  baris.push({id:String(u.id),no:i+1,nama:String(u.nama),info:info,st:st||'',nada:abKelasSt(st)});
   var b=Object.keys(AB_ST).map(function(k){return '<button type="button" class="abst-b'+(st===k?' on '+AB_ST[k][1]:'')+'" data-act="abst" data-v="'+esc(u.id)+'|'+k+'" aria-pressed="'+(st===k)+'" aria-label="'+AB_ST[k][0]+' untuk '+esc(u.nama)+'">'+AB_ST[k][0]+'</button>'}).join('');
-  return '<div class="abr abrow st-'+abKelasSt(st)+'"><div class="abrow-h"><div class="abrow-n"><b>'+(i+1)+'. '+esc(u.nama)+'</b><div class="note">'+info+'</div></div><button type="button" class="btn small abico" data-act="abkode" data-v="'+esc(u.id)+'" aria-label="Barcode dan keterangan '+esc(u.nama)+'">'+svg(ICO.barcode,20)+'</button></div><div class="abst" role="group" aria-label="Status '+esc(u.nama)+'">'+b+'</div></div>';
+  return '<div class="abr abrow st-'+abKelasSt(st)+'"><div class="abrow-h"><div class="abrow-n"><b>'+(i+1)+'. '+esc(u.nama)+'</b><div class="note">'+esc(info)+'</div></div><button type="button" class="btn small abico" data-act="abkode" data-v="'+esc(u.id)+'" aria-label="Barcode dan keterangan '+esc(u.nama)+'">'+svg(ICO.barcode,20)+'</button></div><div class="abst" role="group" aria-label="Status '+esc(u.nama)+'">'+b+'</div></div>';
  }).join('');
  if(L.length&&!rows)rows='<div class="abkosong"><p class="muted">Tidak ada siswa dengan status ini.</p><button type="button" class="btn small" data-act="abf" data-v="all">Tampilkan semua</button></div>';
  var ket=AB.j==='p'?'<label class="f">Kegiatan praktik<input data-ab="ket" maxlength="100" value="'+esc(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket)+'" placeholder="Contoh: Praktik mikrometer"></label>':'';
@@ -482,13 +484,14 @@ function viewAbsensi(){
  var sf=n&&AB.j==='h'?'<div class="note ab-sf">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'';
  var massal=n&&c.B?'<div class="row abs-bulk"><button type="button" class="btn small grow" data-act="abhadir">Sisanya Hadir ('+c.B+')</button><button type="button" class="btn small grow" data-act="abalpa">Sisanya Alpa ('+c.B+')</button></div>':'';
  var bar=n?'<div class="abbar" role="region" aria-label="Pindai kehadiran"><div class="abbar-t"><span><b class="mono">'+done+' / '+(n-c.P)+'</b> sudah dicatat'+(c.P?' · '+c.P+' PKL':'')+'</span><span class="pill '+(c.B?'plain':'ok')+'">'+(c.B?'Belum '+c.B:'Lengkap')+'</span></div><div class="abbar-in"><button type="button" class="btn primary grow" data-act="abscan">Scan kamera</button><label class="btn grow filebtn" style="text-align:center">Scan dari galeri<input id="abfile" type="file" accept="image/*" multiple hidden></label></div></div>':'';
+ if(baris.length&&typeof muatMalas==='function'){var d={baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)};setTimeout(function(){abReact('isi','ab-isi',d)},0)}
  return abTab('isi')+
   '<div class="abs-top">'+
   '<div class="abs-r1"><select data-ab="rombel" aria-label="Rombel">'+kls+'</select><div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="'+(AB.j==='h')+'">Kehadiran</button>'+(abHubin()?'':'<button type="button" data-act="abjenis" data-v="p" aria-pressed="'+(AB.j==='p')+'">Praktik</button>')+'</div></div>'+
   '<div class="abs-day"><button type="button" class="btn small abdn" data-act="abhari" data-v="-1" aria-label="Hari sebelumnya">‹</button><label class="abs-dl"><b>'+esc(abHariIndo(AB.tgl))+'</b><input type="date" data-ab="tgl" aria-label="Pilih tanggal" value="'+esc(AB.tgl)+'"></label><button type="button" class="btn small abdn" data-act="abhari" data-v="1" aria-label="Hari berikutnya">›</button></div>'+ket+
   (!n?'<button type="button" class="btn primary" data-act="abscan" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px">'+svg(ICO.barcode,20)+'Scan barcode siswa</button>':'')+
   '</div>'+ring+log+
-  (L.length?'<div class="card abl">'+rows+'</div>':abHubin()?'<div class="card"><p class="muted">Tidak ada siswa PKL pada tanggal ini.</p></div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik, atau scan barcode siswa untuk pindah ke rombelnya.</p></div>')+
+  (L.length?'<div class="card abl"'+(baris.length?' id="ab-isi"':'')+'>'+rows+'</div>':abHubin()?'<div class="card"><p class="muted">Tidak ada siswa PKL pada tanggal ini.</p></div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik, atau scan barcode siswa untuk pindah ke rombelnya.</p></div>')+
   sf+massal+
   (L.length&&abRec(AB.rb,AB.tgl,AB.j)?'<div class="row"><button type="button" class="btn danger" data-act="abhapus">Hapus sesi</button></div>':'')+
   (abNative()?'':'<p class="note">Peramban ini tidak punya pemindai bawaan (misalnya Safari di iPhone). Pemindai cadangan dimuat saat Scan ditekan; bila belum terpasang, tandai manual dengan tombol status.</p>')+
@@ -508,7 +511,7 @@ function abSheetData(sess,L){
  var w=XLSX.utils.aoa_to_sheet(h);w['!cols']=[{wch:12},{wch:30},{wch:16},{wch:8},{wch:14},{wch:7},{wch:10},{wch:20},{wch:30}];return w;
 }
 function abRekapData(){
- var k=AB.rk.rb,j=AB.rk.j,b=AB.rk.bulan,L=abSiswa(k),adm=can('observasi-semua'),kat=j==='p'?'praktik':'hadir';
+ var k=AB.rk.rb,j=AB.rk.j,b=AB.rk.bulan,L=abSiswa(k).filter(function(u){return typeof akunHitung!=='function'||akunHitung(u)}),adm=can('observasi-semua'),kat=j==='p'?'praktik':'hadir';
  var semua=(typeof schObsList==='function'?schObsList(S.observasi||[]):(S.observasi||[])).filter(function(r){
   return r.tipe==='absen'&&r.kategori===kat&&String(r.tanggal).slice(0,7)===b&&(adm||r.pengamatId===S.user.id||(kat==='hadir'&&abBolehRb(k,'h')))&&Object.keys(abPay(r).rows).length>0}).sort(function(a,c){return String(a.tanggal).localeCompare(String(c.tanggal))});
  var jadi=function(r){return {r:r,rows:abPay(r).rows}},A=window.PklInti&&PklInti.absen,sess;
@@ -536,12 +539,19 @@ function abRekapData(){
  });
  return {L:L,sess:sess,rec:rec};
 }
-/* Daftar Rekap digambar React-TS (js/absensi-react.js); HTML di abViewRekap() tetap isi awal dan cadangan bila modul gagal dimuat. */
-function abReactRekap(){
+/* Daftar Isi absen dan Rekap digambar React-TS (js/absensi-react.js); HTML lama tetap isi awal dan cadangan bila modul gagal dimuat.
+   Elemen dicari ulang setelah modul siap, sehingga layar yang sudah berganti tidak ditimpa. */
+var abReactUrut=0;
+function abNis(u){return (typeof akNis==='function'&&akNis(u))||String(unAngka(u.username))}
+function abReact(metode,id,d){
+ var urut=++abReactUrut;
  muatMalas('js/absensi-react.js').then(function(){
-  var el=document.getElementById('ab-rk');if(!el||!window.AbsensiReact)return;
-  window.AbsensiReact.rekap(el,{hadir:AB.rk.j==='h',baris:abRekapData().rec.map(function(o){return {nama:String(o.u.nama),nis:String(unAngka(o.u.username)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
+  var el=document.getElementById(id);if(!el||!window.AbsensiReact||urut!==abReactUrut)return;
+  window.AbsensiReact[metode](el,d);
  },function(){});
+}
+function abReactRekap(){
+ abReact('rekap','ab-rk',{hadir:AB.rk.j==='h',baris:abRekapData().rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
 }
 function abViewRekap(){
  if(typeof pkLoad==='function'&&Date.now()-AB_SF.rk>60000){AB_SF.rk=Date.now();try{pkLoad().then(function(){if(S.tab==='absensi'&&AB.tab==='rekap')render()})}catch(e){}}
@@ -550,7 +560,7 @@ function abViewRekap(){
  if(typeof muatMalas==='function')setTimeout(abReactRekap,0);
  var kls=abPilihanJ(AB.rk.j).map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===k?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
  var rows=D.rec.map(function(o,i){
-  return '<div class="abrk"><div class="abrk-n"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(unAngka(o.u.username))+' · Scan '+o.dari.s+' · Manual '+o.dari.m+(AB.rk.j==='h'?' · Selfie '+o.dari.f:'')+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span><div class="abrk-c"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+(AB.rk.j==='h'?' hari':' sesi')+(o.pkl?' · '+o.pkl+' hari PKL':'')+'</span></div></div>';
+  return '<div class="abrk"><div class="abrk-n"><b>'+(i+1)+'. '+esc(o.u.nama)+'</b><div class="note">'+esc(abNis(o.u))+' · '+esc(abRombelNama(o.u))+' · Scan '+o.dari.s+' · Manual '+o.dari.m+(AB.rk.j==='h'?' · Selfie '+o.dari.f:'')+'</div></div><span class="pill '+(o.tot&&o.pct>=75?'ok':o.tot?'warn':'plain')+'">'+(o.tot?o.pct+'%':'-')+'</span><div class="abrk-c"><span class="pill ok">H '+o.c.H+'</span><span class="pill warn">S '+o.c.S+'</span><span class="pill plain">I '+o.c.I+'</span><span class="pill bad">A '+o.c.A+'</span><span class="note">dari '+o.tot+(AB.rk.j==='h'?' hari':' sesi')+(o.pkl?' · '+o.pkl+' hari PKL':'')+'</span></div></div>';
  }).join('');
  return abTab('rekap')+
   '<div class="card"><h2 class="abs-sr">Rekap absensi</h2><div class="abs-two abs-rk"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
@@ -562,13 +572,13 @@ function abViewRekap(){
 function abXls(){
  if(!needX())return;
  var D=abRekapData(),k=AB.rk.rb,j=AB.rk.j;
- var a=[['No','Nama','NIS/Username','Hadir','Sakit','Izin','Alpa',j==='h'?'Jumlah hari':'Jumlah sesi','% Hadir','Dari scan','Dari manual','Dari selfie']];
- D.rec.forEach(function(o,i){a.push([i+1,o.u.nama,unAngka(o.u.username),o.c.H,o.c.S,o.c.I,o.c.A,o.tot,o.tot?o.pct:'',o.dari.s,o.dari.m,o.dari.f])});
- var h=[['No','Nama','NIS/Username']];
+ var a=[['No','NIS','Nama Lengkap','Kelas','Hadir','Sakit','Izin','Alpa',j==='h'?'Jumlah hari':'Jumlah sesi','% Hadir','Dari scan','Dari manual','Dari selfie']];
+ D.rec.forEach(function(o,i){a.push([i+1,abNis(o.u),o.u.nama,abRombelNama(o.u),o.c.H,o.c.S,o.c.I,o.c.A,o.tot,o.tot?o.pct:'',o.dari.s,o.dari.m,o.dari.f])});
+ var h=[['No','NIS','Nama Lengkap','Kelas']];
  D.sess.forEach(function(s){h[0].push(abTglIndo(s.r.tanggal)+' ('+String(s.r.guru||'').split(' ')[0]+')')});
- D.rec.forEach(function(o,i){var r=[i+1,o.u.nama,unAngka(o.u.username)];D.sess.forEach(function(s){var x=s.rows[o.u.id];r.push(x?x.s+(x.c?' - '+x.c:''):(j==='h'&&abTanda(o.u.id,s.r.tanggal)?'PKL':''))});h.push(r)});
+ D.rec.forEach(function(o,i){var r=[i+1,abNis(o.u),o.u.nama,abRombelNama(o.u)];D.sess.forEach(function(s){var x=s.rows[o.u.id];r.push(x?x.s+(x.c?' - '+x.c:''):(j==='h'&&abTanda(o.u.id,s.r.tanggal)?'PKL':''))});h.push(r)});
  var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(a),w2=XLSX.utils.aoa_to_sheet(h);
- w1['!cols']=[{wch:5},{wch:30},{wch:16},{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9},{wch:10},{wch:12},{wch:12}];
+ w1['!cols']=[{wch:5},{wch:16},{wch:30},{wch:14},{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9},{wch:10},{wch:12},{wch:12}];
  XLSX.utils.book_append_sheet(wb,w1,'Rekap');XLSX.utils.book_append_sheet(wb,w2,'Harian');XLSX.utils.book_append_sheet(wb,abSheetData(D.sess,D.L),'Data');
  dl(wb,'Absensi_'+AB_J[j]+'_'+abOp(k).nama.replace(/[^A-Za-z0-9]+/g,'_')+'_'+AB.rk.bulan);
 }
