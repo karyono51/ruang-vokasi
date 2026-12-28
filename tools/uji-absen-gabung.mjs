@@ -1,0 +1,11 @@
+import fs from 'node:fs'; import vm from 'node:vm';
+let gagal = 0; const T = (n, c) => { console.log((c ? '  ok   ' : '  GAGAL ') + n); if (!c) gagal++; };
+const src = fs.readFileSync(new URL('../js/absensi.js', import.meta.url), 'utf8');
+const fn = src.slice(src.indexOf('function abGabungGuru'), src.indexOf('function abBaris'));
+const rec = (id, t, s) => ({ tipe: 'absen', kategori: 'hadir', tanggal: '2026-12-28', pengamatId: id, guru: id, rows: { a: { s, t } } });
+const x = { S: { user: { id: 'adm' }, observasi: [rec('g1', 5, 'I'), rec('g2', 9, 'S')] }, abPay: (r) => r, Object };
+vm.runInNewContext(fn, x);
+T('isian guru terlihat, terbaru menang', x.abGabungGuru({}, '2026-12-28').a.s === 'S');
+T('isian sendiri yang lebih baru menang', x.abGabungGuru({ a: { s: 'H', t: 10 } }, '2026-12-28').a.s === 'H');
+T('tanggal lain tidak ikut', !x.abGabungGuru({}, '2026-12-29').a);
+process.exit(gagal ? 1 : 0);

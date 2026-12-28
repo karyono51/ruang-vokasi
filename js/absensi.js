@@ -146,7 +146,18 @@ window.abManualHadir=function(){
  var out=[];(S.observasi||[]).forEach(function(r){if(r.tipe!=='absen'||r.kategori!=='hadir')return;var rows=abPay(r).rows;for(var sid in rows)out.push({sid:sid,tanggal:String(r.tanggal),s:rows[sid].s,t:rows[sid].t||0})});
  return out;
 };
-function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j==='h'?abSelfiePakai(rows,abSiswa(rb),t):rows}
+/* Kehadiran: satu status per siswa per hari dari semua pengisi yang terbaca akun ini (sama dengan Rekap); isian terbaru menang.
+   Isian akun lain diberi "oleh" dan tidak disalin ke sesi sendiri. */
+function abGabungGuru(own,t){
+ var out=Object.assign({},own),id=(S.user&&S.user.id)||'';
+ (S.observasi||[]).forEach(function(r){
+  if(r.tipe!=='absen'||r.kategori!=='hadir'||String(r.tanggal)!==t||r.pengamatId===id)return;
+  var rows=abPay(r).rows;
+  for(var sid in rows)if(!out[sid]||(rows[sid].t||0)>(out[sid].t||0))out[sid]=Object.assign({oleh:r.guru||''},rows[sid]);
+ });
+ return out;
+}
+function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j==='h'?abSelfiePakai(abGabungGuru(rows,t),abSiswa(rb),t):rows}
 /* muat catatan selfie tanggal terpilih dari server (maks sekali per menit per tanggal; tombol Segarkan memaksa) */
 var AB_SF={w:{},busy:0,rk:0}; /* rk = waktu terakhir pkLoad dari rekap */
 function abMuatSelfie(paksa){
@@ -457,7 +468,7 @@ function viewAbsensi(){
  var rows=L.map(function(u,i){
   if(!tampil(u))return '';
   var x=R[u.id],st=x?x.s:null;
-  var info=esc(unAngka(u.username))+(x?(x.m==='f'?' · selfie '+esc(x.jam)+(x.tl?' · terlambat':''):' · '+abJam(x.t)+(x.m==='s'?' · scan':'')):'')+(x&&x.c?' · '+esc(x.c):'')+(!x&&diPkl(u)?' · sedang PKL':'');
+  var info=esc(unAngka(u.username))+(x?(x.m==='f'?' · selfie '+esc(x.jam)+(x.tl?' · terlambat':''):' · '+abJam(x.t)+(x.m==='s'?' · scan':'')+(x.oleh?' · oleh '+esc(x.oleh):'')):'')+(x&&x.c?' · '+esc(x.c):'')+(!x&&diPkl(u)?' · sedang PKL':'');
   var b=Object.keys(AB_ST).map(function(k){return '<button type="button" class="abst-b'+(st===k?' on '+AB_ST[k][1]:'')+'" data-act="abst" data-v="'+esc(u.id)+'|'+k+'" aria-pressed="'+(st===k)+'" aria-label="'+AB_ST[k][0]+' untuk '+esc(u.nama)+'">'+AB_ST[k][0]+'</button>'}).join('');
   return '<div class="abr abrow st-'+abKelasSt(st)+'"><div class="abrow-h"><div class="abrow-n"><b>'+(i+1)+'. '+esc(u.nama)+'</b><div class="note">'+info+'</div></div><button type="button" class="btn small abico" data-act="abkode" data-v="'+esc(u.id)+'" aria-label="Barcode dan keterangan '+esc(u.nama)+'">'+svg(ICO.barcode,20)+'</button></div><div class="abst" role="group" aria-label="Status '+esc(u.nama)+'">'+b+'</div></div>';
  }).join('');
@@ -619,6 +630,7 @@ document.addEventListener('click',async function(e){
  if(a==='ablogx'){AB.log=[];render();return}
  if(a==='abst'){
   var p=String(v).split('|'),sid=p[0],st=p[1],cur=abBaris(AB.rb,AB.tgl,AB.j)[sid];
+  if(cur&&cur.oleh&&cur.s===st){toast('Diisi oleh '+cur.oleh+'. Pilih status lain untuk mengoreksi.');return}
   abSet(AB.rb,AB.tgl,AB.j,sid,(cur&&cur.s===st)?null:st,{m:'m'});render();return;
  }
  if(a==='abkode'){

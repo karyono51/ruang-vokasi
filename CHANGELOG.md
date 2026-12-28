@@ -1,3 +1,6 @@
+## 28 Des 2026 (v140, gelombang 5): Isi absen memuat isian pengisi lain
+- Admin melihat isian guru di Isi absen, dengan nama pengisi. Isian terbaru menang.
+
 ## 28 Des 2026 (v139, gelombang 5): absen lewat koleksi terkunci
 - `js/kunci-absen.js`: simpan, baca, antrean offline, dan hapus sesi absen lewat `akun-admin` dan `absen_kelas`. Data lama di `observasi` masih dibaca.
 
