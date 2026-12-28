@@ -1,3 +1,8 @@
+## 28 Des 2026 (v142): pusat arsip
+- Menu Backup dan arsip: cek minggu lama, arsipkan, hapus (selfie, PKL, absensi guru termasuk `absen_kelas`).
+- Laporan orangtua membaca absensi guru minggu lama dari Drive; `baca-arsip` mengikuti hak wali dan Hubin.
+- **Deploy ulang `foto-drive`.**
+
 ## 28 Des 2026 (v141, gelombang 5): absen sesuai hak
 - `akun-admin` aksi `absenBaca`: wali membaca Kehadiran rombelnya, Hubin siswa PKL, pengisi sesinya sendiri.
 - Hapus sesi meninggalkan penanda kosong di `absen_kelas`, jadi ikut hilang di perangkat lain.

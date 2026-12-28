@@ -85,11 +85,54 @@ function viewPulihkan(dis){
  if(c.H.length)h+='<label class="note">Ketik PULIHKAN untuk konfirmasi<br><input type="text" data-bkk autocomplete="off" autocapitalize="characters"'+dis+'></label><button type="button" class="btn small primary" data-bk="pulih"'+(n&&!dis?'':' disabled')+'>Pulihkan terpilih ('+n+')</button>';
  return h+'</div>';
 }
+/* Pusat arsip: Appwrite cukup menyimpan minggu berjalan; minggu lama diarsipkan ke Drive lalu dihapus. */
+var PA={L:null,pesan:''};
+var PA_NAMA={harian:'Absensi guru',pkl:'Absen PKL',selfie:'Selfie kelas'};
+function paTulis(p){PA.pesan=p;if(S.tab==='cadangan')render()}
+async function paCek(){
+ var sk=schKode();if(!sk)throw new Error('Pilih sekolah dulu.');
+ PA.L=(await ldCall({action:'arsip-daftar',sekolah:sk})).daftar;PA.sk=sk;
+}
+async function paProses(hapus){
+ var sk=PA.sk;if(sk!==schKode())throw new Error('Sekolah berganti. Cek ulang dulu.');
+ var n=0,d=0,sisa=0,buang={};
+ for(var i=0;i<PA.L.length;i++){
+  var x=PA.L[i],ket=PA_NAMA[x.jenis]+' '+x.minggu+' ('+(i+1)+'/'+PA.L.length+')';
+  paTulis('Mengarsipkan '+ket+'…');
+  n+=(await ldCall({action:'arsip-absen',jenis:x.jenis,minggu:x.minggu,sekolah:sk})).jumlah||0;
+  if(!hapus)continue;
+  var mulai=0;
+  while(mulai!=null){
+   paTulis('Menghapus '+ket+'…');
+   var r=await ldCall({action:'hapus-arsip',jenis:x.jenis,minggu:x.minggu,mulai:mulai,sekolah:sk});
+   r.ids.forEach(function(k){buang[k]=1});d+=r.ids.length;sisa+=(r.berubah||0)+(r.gagal||0);mulai=r.lanjut;
+   if(r.tertahan)await new Promise(function(ok){setTimeout(ok,r.tunggu)});
+  }
+ }
+ if(hapus){
+  var tetap=function(y){return !(buang[y.id]&&!y.d)};
+  S.observasi=(S.observasi||[]).filter(tetap);save();
+  if(typeof PK!=='undefined'){PK.D.absen=(PK.D.absen||[]).filter(tetap);PK.D.absenkelas=(PK.D.absenkelas||[]).filter(tetap);pkSaveLocal()}
+  if(typeof AR!=='undefined'){AR.st={};AR.doc={}}
+  if(typeof ARP!=='undefined')ARP.st=0;
+  if(typeof AKA!=='undefined')AKA.st=0;
+  try{localStorage.setItem('tbsm-hapus-ts',String(Date.now()))}catch(e){}
+  await paCek();
+ }
+ paTulis('Selesai: '+n+' dokumen diarsipkan'+(hapus?', '+d+' dihapus dari Appwrite'+(sisa?', '+sisa+' belum terhapus (ulangi sekali lagi)':''):'')+'.');
+}
+function viewPusat(dis){
+ var L=PA.L&&PA.sk===schKode()?PA.L:null,tb=function(a,t,k){return '<button type="button" class="btn small'+(k||'')+'" data-bk="'+a+'"'+dis+'>'+t+'</button>'};
+ return '<div class="card"><b>Arsip ke Drive dan bersihkan Appwrite</b><div class="note">'+esc(schNama())+'. Appwrite cukup menyimpan minggu berjalan. Minggu lama dibaca dari arsip Drive; foto selfie tetap ada.</div>'+
+  (PA.pesan?'<div class="note" role="status"><b>'+esc(PA.pesan)+'</b></div>':'')+
+  (L?(L.length?L.map(function(x){return '<div class="row sb"><span class="note">'+esc(x.minggu)+' · '+PA_NAMA[x.jenis]+'</span><b>'+x.jumlah+'</b></div>'}).join(''):'<div class="note">Bersih: tidak ada data minggu lama di Appwrite.</div>'):'')+
+  '<div class="row" style="gap:8px;flex-wrap:wrap">'+tb('pacek','Cek minggu lama',' primary')+(L&&L.length?tb('paarsip','Arsipkan saja')+tb('pahapus','Arsipkan lalu hapus',' danger'):'')+'</div></div>';
+}
 function viewCadangan(){
- if(!Cloud.on)return '<h2>Backup</h2><div class="note">Tersedia saat aplikasi tersambung ke server.</div>';
+ if(!Cloud.on)return '<h2>Backup dan arsip</h2><div class="note">Tersedia saat aplikasi tersambung ke server.</div>';
  if(!BK.st)setTimeout(bkMuat,0);
  var lama=BK.st===2&&(!BK.L[0]||Date.now()-Date.parse(BK.L[0].modifiedTime)>8*864e5),d=BK.sibuk?' disabled':'';
- return '<h2>Backup</h2>'+(lama?'<div class="card" role="alert"><b>Belum ada cadangan dalam 8 hari terakhir.</b><div class="note">Periksa jadwal fungsi foto-drive atau cadangkan sekarang.</div></div>':'')+
+ return '<h2>Backup dan arsip</h2>'+viewPusat(d)+(lama?'<div class="card" role="alert"><b>Belum ada cadangan dalam 8 hari terakhir.</b><div class="note">Periksa jadwal fungsi foto-drive atau cadangkan sekarang.</div></div>':'')+
   '<div class="card"><b>Cadangkan data</b><div class="note">Data Appwrite dan Neon. Berkas berisi data pribadi siswa dan kunci jawaban: jangan dibagikan.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small primary" data-bk="drive"'+d+'>Cadangkan ke Drive</button><button type="button" class="btn small" data-bk="unduh"'+d+'>Unduh ke perangkat</button></div>'+(!BK.di&&BK.pesan?'<div class="note" role="status">'+esc(BK.pesan)+'</div>':'')+'</div>'+
   '<div class="card"><b>Cadangan di Drive</b><div class="note">Otomatis sekitar seminggu sekali bila jadwal Interval terpasang. Tautan hanya terbuka untuk akun Google pemilik Drive.</div>'+
   (BK.st<2?'<div class="note">Memuat…</div>':bkDaftar(d))+
@@ -101,7 +144,7 @@ var _bkPk=window.pkMenu;window.pkMenu=function(sb){
  if(_bkPk)_bkPk.apply(this,arguments);
  if(!sb||!bkAdm()||sb.querySelector('[data-v="cadangan"]'))return;
  var cur=V.mode==='list'&&S.tab==='cadangan';
- sb.insertAdjacentHTML('beforeend','<button type="button" class="srow" data-act="menu" data-v="cadangan"'+(cur?' aria-current="page"':'')+'><span class="ico">'+svg(ICO.segarkan||ICO.acuan,22)+'</span><span class="st"><b>Backup</b><small>Cadangan data mingguan dan manual</small></span>'+svg(ICO.chev,18)+'</button>');
+ sb.insertAdjacentHTML('beforeend','<button type="button" class="srow" data-act="menu" data-v="cadangan"'+(cur?' aria-current="page"':'')+'><span class="ico">'+svg(ICO.segarkan||ICO.acuan,22)+'</span><span class="st"><b>Backup dan arsip</b><small>Cadangan, arsip Drive, hapus Appwrite</small></span>'+svg(ICO.chev,18)+'</button>');
 };
 var _bkR=render;render=function(){_bkR.apply(this,arguments);try{if(S.user)window.pkMenu(document.querySelector('.sbody'))}catch(e){}};
 document.addEventListener('click',function(e){
@@ -109,9 +152,16 @@ document.addEventListener('click',function(e){
  if(b.dataset.bk==='segar'){BK.st=0;BK.pesan='';render();return}
  if(b.dataset.bk==='pulih'){var t=document.querySelector('[data-bkk]');if(!t||t.value.trim().toUpperCase()!=='PULIHKAN'){t&&t.focus();toastBk(t);return}}
  var j=b.dataset.bk;
+ if(j==='pacek'||j==='paarsip'||j==='pahapus'){paJalan(j);return}
  if(j==='ambil'){BK.cad=null;bkJalan(function(){return bkAmbil(b.dataset.id,b.dataset.nama)},true);return}
  bkJalan({drive:bkDrive,unduh:bkUnduh,pulih:bkPulihkan}[j],j==='pulih');
 });
+async function paJalan(j){
+ if(j==='pahapus'&&!(await uiConfirm('Arsipkan ke Drive lalu hapus data minggu lama '+schNama()+' dari Appwrite?\nPenghapusan tidak bisa dibatalkan.',{ok:'Lanjutkan',danger:true})))return;
+ BK.sibuk=true;paTulis('Menyiapkan…');
+ try{if(j==='pacek'){await paCek();paTulis('')}else await paProses(j==='pahapus')}catch(e){paTulis('Gagal: '+e.message+' Data yang belum terarsip tidak dihapus.')}
+ BK.sibuk=false;render();
+}
 function toastBk(t){if(t)t.placeholder='Ketik PULIHKAN dulu'}
 function bkJalan(f,diPulih){
  BK.di=!!diPulih;BK.sibuk=true;bkRender('Menyiapkan…');

@@ -1,5 +1,5 @@
 import { aksiCadangan, buatCadangan, masihSegar } from './cadangan.js';
-import { arsipAbsen, arsipOtomatis, bacaArsip, hapusArsip, hapusDokArsipPkl, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
+import { arsipAbsen, arsipDaftar, arsipOtomatis, bacaArsip, hapusArsip, hapusDokArsipPkl, absenSaya, bacaArsipPkl, bacaArsipSelfie, dokPklArsip } from './arsip.js';
 import { catat } from './catat.js';
 import { koreksi } from './koreksi.js';
 import { nilaiPkl } from './nilai.js';
@@ -296,6 +296,7 @@ export default async ({ req, res, error }) => {
       const auth = jwt ? { 'X-Appwrite-JWT': jwt } : { 'X-Appwrite-Key': key || '' };
       return res.json(await arsipAbsen(callerId, body, auth, key, { aw, accessToken, folderId, gfetch, Fail }));
     }
+    if (body.action === 'arsip-daftar') return res.json(await arsipDaftar(callerId, body, req.headers['x-appwrite-key'], { aw, Fail }));
     if (body.action === 'absen-saya') return res.json(await absenSaya(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'baca-arsip-selfie') return res.json(await bacaArsipSelfie(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));
     if (body.action === 'baca-arsip-pkl') return res.json(await bacaArsipPkl(callerId, body, req.headers['x-appwrite-key'], { aw, accessToken, folderId, gfetch, Fail }));

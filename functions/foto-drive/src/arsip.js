@@ -102,6 +102,47 @@ async function bacaSumber(s, r, auth, h) {
     return { ...(await baca([])), penyaring: 'penuh' };
   }
 }
+const kosong = (d) => { try { return !Object.keys(JSON.parse(d.payload || '{}').rows || {}).length; } catch (e) { return false; } };
+/* isian terkunci (absen_kelas) satu minggu; koleksi boleh belum ada */
+async function bacaKunci(r, auth, h) {
+  try { return (await bacaSumber({ col: 'absen_kelas', q: [] }, r, auth, h)).hasil; }
+  catch (e) { if (/\(404\): Collection/.test(e.message)) return []; throw e; }
+}
+export async function arsipHarianMinggu(minggu, h) {
+  const tok = await h.accessToken();
+  return cariArsip(minggu, tok, await h.folderId(tok), h, 'harian');
+}
+/* apa saja yang masih tersimpan di Appwrite dari minggu yang sudah selesai (admin, satu sekolah) */
+export async function arsipDaftar(callerId, body, key, h) {
+  if (!(await peran(callerId, key, h)).includes('admin')) throw new h.Fail('Hanya admin.', 403);
+  const auth = { 'X-Appwrite-Key': key }, hari = new Date(Date.now() + 7 * 3600000);
+  const senin = new Date(Date.parse(hari.toISOString().slice(0, 10)) - ((hari.getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+  const hitung = new Map();
+  for (const jenis of Object.keys(SUMBER)) {
+    const punya = await pemilahSekolah(callerId, body, jenis, key, h), peta = new Map();
+    for (const col of jenis === 'harian' ? ['observasi', 'absen_kelas'] : [SUMBER[jenis].col]) {
+      let after = null;
+      for (;;) {
+        const p = new URLSearchParams();
+        [...SUMBER[jenis].q, { method: 'limit', values: [100] }, ...(after ? [{ method: 'cursorAfter', values: [after] }] : [])].forEach((q) => p.append('queries[]', JSON.stringify(q)));
+        const L = (await h.aw('/databases/' + DB() + '/collections/' + col + '/documents?' + p, auth)
+          .catch((e) => { if (col === 'absen_kelas' && /\(404\): Collection/.test(e.message)) return {}; throw e; })).documents || [];
+        L.forEach((d) => peta.set(d.$id, d));
+        if (L.length < 100) break;
+        after = L[L.length - 1].$id;
+      }
+    }
+    peta.forEach((d) => {
+      const t = Date.parse(String(d.tanggal || '').slice(0, 10) + 'T00:00:00Z');
+      if (isNaN(t) || !SUMBER[jenis].cocok(d) || !punya(d)) return;
+      const m = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10);
+      if (m >= senin) return;
+      const k = m + '|' + jenis;
+      hitung.set(k, (hitung.get(k) || 0) + 1);
+    });
+  }
+  return { ok: true, daftar: [...hitung].map(([k, jumlah]) => ({ minggu: k.split('|')[0], jenis: k.split('|')[1], jumlah })).sort((a, b) => a.minggu.localeCompare(b.minggu)) };
+}
 export async function arsipAbsen(callerId, body, auth, key, h) {
   const { aw, accessToken, folderId, Fail } = h;
   const s = SUMBER[body.jenis], r = rentang(String(body.minggu || ''));
@@ -116,8 +157,10 @@ export async function arsipAbsen(callerId, body, auth, key, h) {
 async function arsipInti(jenis, r, sk, punya, auth, key, h) {
   const { accessToken, folderId } = h, s = SUMBER[jenis], body = { jenis };
   const docs = [], { hasil, dibaca, penyaring } = await bacaSumber(s, r, auth, h);
-  hasil.forEach((d) => { const t = String(d.tanggal || '').slice(0, 10); if (s.cocok(d) && t >= r[0] && t <= r[1] && punya(d)) docs.push(d); });
-  if (!docs.length) return { ok: true, jumlah: 0, dibaca, penyaring };
+  const peta0 = new Map(hasil.map((d) => [d.$id, d])), kunci = new Set(), tanda = [];
+  if (jenis === 'harian') (await bacaKunci(r, auth, h)).forEach((d) => { peta0.set(d.$id, d); kunci.add(d.$id); });
+  peta0.forEach((d) => { const t = String(d.tanggal || '').slice(0, 10); if (!s.cocok(d) || t < r[0] || t > r[1]) return; if (kunci.has(d.$id) && kosong(d)) tanda.push(d); else if (punya(d)) docs.push(d); });
+  if (!docs.length && !tanda.length) return { ok: true, jumlah: 0, dibaca, penyaring };
   const rombel = (body.jenis === 'pkl' || body.jenis === 'selfie') ? await petaRombel(sk, key, h) : null;
   const grup = new Map();
   docs.forEach((d) => {
@@ -125,9 +168,11 @@ async function arsipInti(jenis, r, sk, punya, auth, key, h) {
     if (!grup.has(nama)) grup.set(nama, { label: label || 'tanpa rombel', docs: [] });
     grup.get(nama).docs.push(d);
   });
+  /* sesi yang dihapus: salinan lamanya di arsip ikut dikosongkan */
+  tanda.forEach((d) => { const label = labelRombel(jenis, d, rombel), nama = namaBerkas(jenis, r[0], sk, label); if (!grup.has(nama)) grup.set(nama, { label: label || 'tanpa rombel', docs: [] }); });
   const tok = await accessToken(), parent = await folderId(tok);
   /* berkas rombel ditulis bersamaan (maks. 4) agar tidak melewati batas waktu fungsi; tiap berkas bebas dan idempoten, jadi galat sebagian aman diulang */
-  const tulis = await paralel([...grup], ([nama, g]) => tulisArsip(nama, g.docs, { jenis: body.jenis, r, sk, label: g.label, tok, parent, h }), 4);
+  const tulis = await paralel([...grup], ([nama, g]) => tulisArsip(nama, g.docs, { jenis: body.jenis, r, sk, label: g.label, tok, parent, h, kunci, tanda }), 4);
   const berkas = [...grup].map(([nama, g], i) => ({ nama, rombel: g.label, jumlah: g.docs.length, fileId: tulis[i].fileId }));
   const total = tulis.reduce((a, w) => a + w.total, 0);
   return { ok: true, jumlah: docs.length, total, berkas: berkas.length, daftar: berkas, dibaca, penyaring };
@@ -166,6 +211,7 @@ async function tulisArsip(nama, docs, c) {
   const cari = await gfetch('https://www.googleapis.com/drive/v3/files?q=' + q + '&fields=files(id)', {}, tok);
   if (!cari.ok) throw new Fail('Gagal memeriksa arsip di Drive (' + cari.status + ').', 502);
   let id = (((await cari.json()).files || [])[0] || {}).id;
+  if (!id && !docs.length) return { fileId: null, total: 0 };
   const unduh = async () => {
     const x = await gfetch('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', {}, tok);
     if (!x.ok) throw new Fail('Arsip tidak bisa dibaca (' + x.status + ').', 502);
@@ -173,7 +219,8 @@ async function tulisArsip(nama, docs, c) {
   };
   const peta = new Map();
   if (id) JSON.parse(await unduh()).dokumen.forEach((d) => peta.set(d.$id, d));
-  docs.forEach((d) => peta.set(d.$id, gabung(peta.get(d.$id), d)));
+  docs.forEach((d) => peta.set(d.$id, c.kunci && c.kunci.has(d.$id) ? d : gabung(peta.get(d.$id), d)));
+  (c.tanda || []).forEach((d) => { if (peta.has(d.$id)) peta.set(d.$id, d); });
   const isi = JSON.stringify({ v: 1, jenis: c.jenis, dari: c.r[0], sampai: c.r[1], sekolah: c.sk, rombel: c.label, dibuat: new Date().toISOString(), dokumen: [...peta.values()] });
   if (!id) {
     const m = await gfetch('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'content-type': 'application/json' },
@@ -257,13 +304,36 @@ async function cariArsip(minggu, tok, parent, h, jenis = 'harian', daftar) {
 async function peran(callerId, key, h) {
   return (await h.aw('/users/' + encodeURIComponent(callerId), { 'X-Appwrite-Key': key || '' })).labels || [];
 }
-/* guru hanya menerima sesi miliknya; admin menerima semua */
+/* sama dengan hak absenBaca di akun-admin: admin semua; pengisi sesinya; wali Kehadiran rombelnya; Hubin Kehadiran siswa PKL */
 export async function bacaArsip(callerId, body, key, h) {
   const L = await peran(callerId, key, h), adm = L.includes('admin');
-  if (!adm && !L.includes('guru')) throw new h.Fail('Hanya guru atau admin.', 403);
+  const auth = { 'X-Appwrite-Key': key || '' };
+  const daftarDok = async (col, qs) => {
+    const p = new URLSearchParams();
+    qs.concat({ method: 'limit', values: [500] }).forEach((q) => p.append('queries[]', JSON.stringify(q)));
+    return (await h.aw('/databases/' + DB() + '/collections/' + col + '/documents?' + p, auth)).documents || [];
+  };
+  const json = (d) => { try { return JSON.parse(d.payload || '{}') || {}; } catch (e) { return {}; } };
+  let saya = '', peranApp = [], rombel = new Set(), pkl = [];
+  if (!adm) {
+    saya = await akunSaya(callerId, key, h).catch(() => callerId);
+    peranApp = String((await daftarDok('akun', [{ method: 'equal', attribute: '$id', values: [saya] }]))[0]?.peran || '').split(/[,\s]+/);
+    if (!L.includes('guru') && !peranApp.includes('hubin')) throw new h.Fail('Hanya guru atau admin.', 403);
+    rombel = new Set((await daftarDok('akademik', [{ method: 'equal', attribute: 'jenis', values: ['kelas'] }])).filter((k) => json(k).waliId === saya).map((k) => k.$id));
+    if (peranApp.includes('hubin')) pkl = (await daftarDok('pkl_tugas', [{ method: 'equal', attribute: 'jenis', values: ['tugas'] }])).map((x) => ({ ...json(x), sid: x.sid }));
+  }
+  const saring = (d) => {
+    if (adm || d.pengamatId === saya || d.pengamatId === callerId) return d;
+    if (d.kategori !== 'hadir') return null;
+    const p = json(d);
+    if (rombel.has(String(p.rb || ''))) return d;
+    const rows = {};
+    for (const s in p.rows || {}) if (pkl.some((x) => x.sid === s && x.status !== 'dibatalkan' && (x.mulai ? d.tanggal >= x.mulai : x.status === 'aktif') && (x.selesai ? d.tanggal <= x.selesai : x.status === 'aktif'))) rows[s] = p.rows[s];
+    return Object.keys(rows).length ? { ...d, payload: JSON.stringify({ ...p, rows }) } : null;
+  };
   const m = (Array.isArray(body.minggu) ? body.minggu : []).slice(0, 6).filter((x) => rentang(String(x)));
   const tok = await h.accessToken(), parent = await h.folderId(tok), dokumen = [], daftar = await daftarBerkas('harian', tok, parent, h);
-  for (const w of m) ((await cariArsip(w, tok, parent, h, 'harian', daftar)) || []).forEach((d) => { if (adm || d.pengamatId === callerId) dokumen.push(d); });
+  for (const w of m) ((await cariArsip(w, tok, parent, h, 'harian', daftar)) || []).forEach((d) => { const x = saring(d); if (x) dokumen.push(x); });
   return { ok: true, dokumen };
 }
 /* hapus hanya dokumen yang sudah ada di arsip dan tidak berubah sejak diarsipkan; dibatasi per panggilan agar tidak melewati batas waktu.
@@ -296,14 +366,17 @@ export async function hapusArsip(callerId, body, auth, key, h) {
   for (; i < akhir; i++) {
     const d = milik[i];
     const path = '/databases/' + encodeURIComponent(process.env.DB_ID || 'tbsm') + '/collections/' + s.col + '/documents/' + encodeURIComponent(d.$id);
+    const ambil = async (p) => { try { return await coba(() => h.aw(p, kunci), anggaran, tunda); } catch (e) { if (/\(404\)/.test(e.message)) return null; throw e; } };
     try {
-      let now;
-      try { now = await coba(() => h.aw(path, kunci), anggaran, tunda); } catch (e) { if (/\(404\)/.test(e.message)) { sudah.push(d.$id); continue; } throw e; }
-      if (!s.cocok(now) || now.$updatedAt !== d.$updatedAt) { berubah++; continue; }
-      await coba(() => h.hapusDok(path, auth), anggaran, tunda);
-      let masih = true;
-      try { await coba(() => h.aw(path, kunci), anggaran, tunda); } catch (e) { if (/\(404\)/.test(e.message)) masih = false; else throw e; }
-      if (masih) { gagal++; continue; }
+      const pk = path.replace('/collections/observasi/', '/collections/absen_kelas/');
+      const baru = jenis === 'harian' ? await ambil(pk) : null, now = await ambil(path);
+      if (!baru && !now) { sudah.push(d.$id); continue; }
+      const acuan = baru || now;
+      if (!s.cocok(acuan) || acuan.$updatedAt !== d.$updatedAt) { berubah++; continue; }
+      if (now) await coba(() => h.hapusDok(path, auth), anggaran, tunda);
+      /* absen_kelas tidak memberi izin hapus ke pengguna: dihapus dengan kunci fungsi */
+      if (baru) await coba(() => h.hapusDok(pk, kunci), anggaran, tunda);
+      if (await ambil(path) || (baru && await ambil(pk))) { gagal++; continue; }
       dihapus.push(d.$id);
       if (jeda) await tunda(jeda);
     } catch (e) {

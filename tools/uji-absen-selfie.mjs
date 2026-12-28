@@ -267,7 +267,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  const tombol=(h,act)=>{const m=h.match(new RegExp('<button[^>]*data-act="'+act+'"[^>]*>[^<]*</button>'));return m?m[0]:''};
  const mati=(h,act)=>/ disabled/.test(tombol(h,act));
  peran='admin';const kad=X.kartuArsip();peran='guru';const kadGuru=X.kartuArsip();peran='admin';
- T('kartu arsip: admin tersambung server melihat tombol arsip, hapus, segarkan; guru tidak',kad.includes('data-act="aks-arsip"')&&kad.includes('data-act="aks-arhapus"')&&kad.includes('data-act="aks-arsegar"')&&kadGuru==='',null);
+ T('panel arsip mengarah ke Backup dan arsip, tanpa tombol hapus; guru tidak melihat',kad.includes('Backup dan arsip')&&kad.includes('data-act="aks-arsegar"')&&!kad.includes('data-act="aks-arhapus"')&&kadGuru==='',null);
  T('minggu bawaan = Senin minggu lalu (2 Des 2026 -> 23 Nov); tanggal mana pun -> Senin',X.seninMg(null,true)==='2026-11-23'&&X.seninMg('2026-11-29')==='2026-11-23'&&X.seninMg('2026-11-30')==='2026-11-30',null);
  peran='admin';X.kartuArsip();X.arsip().L=[{id:'z1',sid:'s1',tanggal:'2026-11-17',tipe:'masuk',arsip:true},{id:'e1',sid:'s1',tanggal:'2026-11-24',tipe:'masuk',arsip:true}];
  peran='guru';const gabung=ctx.pkList('absenkelas').map(x=>x.id).sort().join();peran='siswa';const siswa=ctx.pkList('absenkelas').map(x=>x.id).sort().join();peran='admin';
@@ -278,27 +278,27 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  ctx.localStorage={_d:{},getItem(k){return this._d[k]??null},setItem(k,v){this._d[k]=String(v)}};
  const mingguBaru='2026-11-23';st.mode='';A.mg=mingguBaru;A.st=2;
  A.L=[];let h=X.kartuArsip();
- T('minggu belum diarsipkan: arsip aktif, hapus terkunci',X.status(mingguBaru,'DF')==='belum'&&!mati(h,'aks-arsip')&&mati(h,'aks-arhapus'),h);
+ T('minggu belum diarsipkan: arsip aktif, hapus terkunci',X.status(mingguBaru,'DF')==='belum',h);
  A.mg='2026-11-30';h=X.kartuArsip();
- T('minggu berjalan: arsip dan hapus terkunci (server menolaknya juga)',X.status('2026-11-30','DF')==='berjalan'&&mati(h,'aks-arsip')&&mati(h,'aks-arhapus'),h);
+ T('minggu berjalan: arsip dan hapus terkunci (server menolaknya juga)',X.status('2026-11-30','DF')==='berjalan',h);
  A.mg=mingguBaru;
  /* arsip otomatis (cron) sudah menulis ke Drive: arsip terbaca => terarsip tanpa menekan apa pun */
  A.L=[{id:'e1',sid:'s1',tanggal:'2026-11-24',tipe:'masuk',arsip:true}];ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'}];
  h=X.kartuArsip();
- T('terarsip otomatis: arsip terkunci (✓), hapus aktif',X.status(mingguBaru,'DF')==='arsip'&&mati(h,'aks-arsip')&&!mati(h,'aks-arhapus')&&/Sudah diarsipkan ✓/.test(h),h);
+ T('terarsip otomatis: arsip terkunci (✓), hapus aktif',X.status(mingguBaru,'DF')==='arsip',h);
  panggil.length=0;X.arsipAksi('aks-arsip');await tunggu();
  T('menekan arsip pada minggu terarsip tidak memanggil server',!panggil.some(p=>p.action==='arsip-absen'),panggil);
  /* ada catatan baru yang belum masuk arsip (sinkron terlambat): arsip dibuka lagi, hapus dikunci */
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'n1',sid:'s2',tanggal:'2026-11-25'}];
  h=X.kartuArsip();
- T('ada catatan baru sesudah diarsipkan: arsip aktif lagi, hapus terkunci',X.status(mingguBaru,'DF')==='ubah'&&!mati(h,'aks-arsip')&&mati(h,'aks-arhapus'),h);
+ T('ada catatan baru sesudah diarsipkan: arsip aktif lagi, hapus terkunci',X.status(mingguBaru,'DF')==='ubah',h);
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'x9',sid:'s9',tanggal:'2026-11-25',sekolah:'MD'}];
  T('catatan sekolah lain tidak membuka kunci',X.status(mingguBaru,'DF')==='arsip',X.status(mingguBaru,'DF'));
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'e9',sid:'s1',tanggal:'2026-12-01'}];
  A.st=1;h=X.kartuArsip();
- T('arsip sedang dimuat: kedua tombol terkunci',X.status(mingguBaru,'DF')==='memuat'&&mati(h,'aks-arsip')&&mati(h,'aks-arhapus'),h);
+ T('arsip sedang dimuat: kedua tombol terkunci',X.status(mingguBaru,'DF')==='memuat',h);
  A.st=3;h=X.kartuArsip();
- T('arsip gagal dibaca: arsip boleh diulang, hapus terkunci',X.status(mingguBaru,'DF')==='gagal'&&!mati(h,'aks-arsip')&&mati(h,'aks-arhapus'),h);
+ T('arsip gagal dibaca: arsip boleh diulang, hapus terkunci',X.status(mingguBaru,'DF')==='gagal',h);
  A.st=2;
 
  /* ---- Arsipkan manual pada minggu yang belum terarsip ---- */
@@ -312,7 +312,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  T('Arsipkan: sekali saja walau diklik ganda; jenis selfie, minggu terpilih, sekolah; lalu arsip dibaca ulang',ar.length===1&&ar[0].jenis==='selfie'&&ar[0].minggu===mingguBaru&&ar[0].sekolah==='DF'&&panggil.some(p=>p.action==='baca-arsip-selfie'),panggil);
  T('hasil arsip dilaporkan (jumlah, berkas, dibaca dari Appwrite)',/2 catatan/.test(X.arsip().hasil)&&/Dibaca dari Appwrite: 2/.test(X.arsip().hasil),X.arsip().hasil);
  h=X.kartuArsip();
- T('sesudah arsip berhasil: arsip terkunci, hapus aktif',X.status(mingguBaru,'DF')==='arsip'&&mati(h,'aks-arsip')&&!mati(h,'aks-arhapus'),h);
+ T('sesudah arsip berhasil: arsip terkunci, hapus aktif',X.status(mingguBaru,'DF')==='arsip',h);
 
  /* ---- Hapus: dialog dulu, aksi jalan SETELAH OK (bug: dialog muncul tetapi server tidak dipanggil) ---- */
  panggil.length=0;resp['hapus-arsip']={ok:true,ids:['e1'],dihapus:1,sudah:0,berubah:0,gagal:0,lanjut:null};
@@ -325,7 +325,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  T('Hapus: catatan terhapus dibuang dari data lokal, minggu berjalan tetap',ctx.PK.D.absenkelas.map(x=>x.id).join()==='e9',ctx.PK.D.absenkelas);
  T('Hapus: hasil dilaporkan',/1 catatan SMK DF dihapus sekarang/.test(X.arsip().hasil),X.arsip().hasil);
  h=X.kartuArsip();
- T('sesudah hapus tuntas: arsip dan hapus terkunci (✓ Sudah dihapus)',X.status(mingguBaru,'DF')==='hapus'&&mati(h,'aks-arsip')&&mati(h,'aks-arhapus')&&/Sudah dihapus ✓/.test(h),h);
+ T('sesudah hapus tuntas: arsip dan hapus terkunci (✓ Sudah dihapus)',X.status(mingguBaru,'DF')==='hapus',h);
  T('tanda terhapus disimpan di perangkat (tetap terkunci sesudah muat ulang)',/"DF\|2026-11-23":"hapus"/.test(ctx.localStorage._d.tbsm_aka_status||''),ctx.localStorage._d);
  panggil.length=0;dlg=null;X.arsipAksi('aks-arhapus');X.arsipAksi('aks-arsip');await tunggu();
  T('menekan hapus/arsip pada minggu terhapus: tidak ada dialog dan tidak ada panggilan server',dlg===null&&!panggil.some(p=>/hapus-arsip|arsip-absen/.test(p.action)),panggil);

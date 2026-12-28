@@ -8,7 +8,7 @@
    Dokumen itu menentukan cakupan siswa dan masa berlaku; menghapusnya mencabut link. Pengunjung tidak pernah mengirim ID siswa.
    Semua galat token (salah, dicabut, kedaluwarsa, jenis lain) memakai satu pesan agar token tidak bisa ditebak. */
 
-import { rentang, arsipSelfieMinggu } from './arsip.js';
+import { rentang, arsipSelfieMinggu, arsipHarianMinggu } from './arsip.js';
 import { rekap as hitung, denganAbsensi } from './aturan-hadir.js';
 
 const ID_RE = /^[A-Za-z0-9_-]{10,100}$/;
@@ -125,7 +125,9 @@ export async function isianGuru(awal, akhir, key, h) {
       }
       if (!habis) throw new Error('terlalu banyak sesi');
       }
-      docs = [...new Map(out.map((d, i) => [d.$id || i, d])).values()];
+      /* minggu lama: salinan Drive dibaca, dokumen yang masih ada di Appwrite (termasuk penanda hapus) diutamakan */
+      const lama = akhir < new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) && h.accessToken ? (await arsipHarianMinggu(awal, h)) || [] : [];
+      docs = [...new Map(lama.concat(out).map((d, i) => [d.$id || i, d])).values()];
     } catch (e) { if (n === cara.length - 1 || kode(e) !== 400) throw e; }
   }
   const v = [];

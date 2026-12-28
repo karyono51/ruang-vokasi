@@ -357,13 +357,9 @@ function aksKartuArsip(){
  akaAkun();if(!AKA.mg)AKA.mg=aksSenin(null,true);
  var st=AKA.st===3?'Arsip gagal dimuat, rekap minggu lama bisa belum lengkap ('+AKA.pesan+'). ':AKA.st<2?'Memuat arsip dari Drive… ':'Arsip terbaca ('+AKA.L.length+' catatan). ';
  var sk0=typeof schKode==='function'?schKode():'',sh=akaStatus(AKA.mg,sk0),bA=!AKA.sibuk&&AKA_BISA_ARSIP[sh],bH=!AKA.sibuk&&AKA_BISA_HAPUS[sh];
- return aksLipat('arsip','Arsip mingguan','hemat bacaan Appwrite',
-  '<div class="note">Minggu yang sudah selesai disimpan ke Drive sebagai JSON. Laporan orangtua membaca minggu itu dari Drive, bukan dari Appwrite. Setelah terarsip dan terverifikasi, catatannya bisa dihapus dari Appwrite; foto selfie tetap di Drive.</div>'+
-  '<label class="f">Pilih tanggal dalam minggu<input type="date" data-aksarm="1" value="'+esc(AKA.mg)+'"></label>'+
-  '<div class="note">'+esc(AKA.mg)+' s.d. '+esc(aksAkhirMg(AKA.mg))+'</div>'+
-  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn small" data-act="aks-arsip"'+(bA?'':' disabled aria-disabled="true"')+'>'+(sh==='arsip'||sh==='hapus'?'Sudah diarsipkan ✓':'Arsipkan ke Drive')+'</button><button type="button" class="btn small danger" data-act="aks-arhapus"'+(bH?'':' disabled aria-disabled="true"')+'>'+(sh==='hapus'?'Sudah dihapus ✓':'Hapus dari Appwrite')+'</button><button type="button" class="btn small" data-act="aks-arsegar"'+(AKA.sibuk?' disabled':'')+'>Segarkan arsip</button></div>'+
-  '<div class="note" role="status">'+esc(AKA_KET[sh]||'')+'</div>'+
-  '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div>');
+ return aksLipat('arsip','Arsip mingguan','dipindah ke Backup dan arsip',
+  '<div class="note">Arsip dan hapus Appwrite untuk selfie, PKL, dan absensi guru kini satu tempat: tutup lembar ini, lalu buka Menu &gt; Sistem dan acuan &gt; Backup dan arsip (admin).</div>'+
+  '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div><button type="button" class="btn small" data-act="aks-arsegar">Segarkan arsip</button>');
 }
 function akaPesan(t,sn){
  var p=[t.d+' catatan '+sn+' dihapus sekarang'];

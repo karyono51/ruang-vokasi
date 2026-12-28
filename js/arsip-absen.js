@@ -29,7 +29,7 @@ function arKartu(j){
   '<div class="note">'+arTgl(m)+' s.d. '+arTgl(arAkhir(m))+' · '+L.length+' siswa tercatat'+(j==='pkl'&&arUji(m)?' (+'+arUji(m)+' data uji, ikut diarsipkan)':'')+(j==='pkl'?'. Alpa PKL tidak dihitung di sini.':'')+'</div>'+
   (j==='harian'&&AR.pesan?'<div class="note" role="status">'+AR.pesan+'</div>':'')+
   '<div class="row"><button type="button" class="btn small primary" data-arxls="'+j+'">Ekspor Excel minggu</button>'+
-  (S.role==='admin'&&Cloud.on?'<button type="button" class="btn small" data-arkirim="'+j+'">Arsipkan ke Drive</button>'+(j==='pkl'?'<button type="button" class="btn small danger" data-arpklhapus="'+m+'">Hapus dari Appwrite</button>':'')+(j==='harian'?'<button type="button" class="btn small danger" data-arhapus="'+m+'">Hapus dari Appwrite</button>':''):'')+'</div></div>';
+  (S.role==='admin'&&Cloud.on?'<button type="button" class="btn small" data-act="menu" data-v="cadangan">Arsip dan hapus: Backup dan arsip</button>':'')+'</div></div>';
 }
 if(typeof abViewRekap==='function'){var _arAb=abViewRekap;abViewRekap=function(){return _arAb()+(typeof abPunyaWali!=='function'||abPunyaWali()&&!abHubin()?arKartu('harian'):'')}}
 if(typeof pkTabRekap==='function'){var _arPk=pkTabRekap;pkTabRekap=function(){return arKartu('pkl')+_arPk()}}
