@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '27 Desember 2026';
-export const VERSI = 136;
+export const VERSI = 137;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -16,6 +16,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
   'Versi 134: absen kelas (Kehadiran dan selfie kelas) untuk wali kelas dan admin. Hubin membuka Absensi khusus siswa yang PKL; absen PKL terhitung bagi Hubin dan admin. Bagi wali kelas siswa PKL hanya ditandai PKL. Guru pembimbing tetap melihat bimbingannya di menu PKL. Belum dicoba di HP.',
+  'Versi 137: kartu acuan target diganti ke Absensi Selfie.  server punya aksi hapus sesi absen (belum dipakai aplikasi). Sebelum absensi dialihkan, laporan orangtua dan arsip harus ikut membaca koleksi baru.',
   'Versi 136: penguncian absen tahap 1, server punya pemeriksa hak isi absen (belum dipakai aplikasi). Tabel Selfie di HP kecil tidak lagi menampilkan kolom NIS supaya Status terlihat. Belum dicoba di HP.',
   'Versi 135: gelombang 5, aturan hitung menu Absensi (wali kelas, Hubin, PKL, rekap per siswa) ke TypeScript. Tampilan dan data tidak berubah. Belum dicoba di HP.',
   'Versi 132: menu Absensi ditata ulang untuk guru di HP. Tab Isi absen, Rekap, dan Selfie; nama siswa tampil di layar pertama; Rekap menampilkan Excel dan siswa lebih dulu. Selfie dan link orangtua dibaca ulang paling cepat 5 menit sekali. Diuji di Chromium dengan data contoh, belum dicoba di HP.',
@@ -146,3 +147,15 @@ export const GERBANG = [
 ];
 export const ACUAN_UTAMA = 'Rencana ini acuan utama migrasi. Bila catatan lain berbeda, ikuti rencana ini.';
 export const ATURAN_URUTAN = 'Modul belum React (gelombang 5) baru dimulai setelah gelombang 0, 1, dan 2 selesai. PKL yang sedang berjalan boleh dituntaskan.';
+
+/** Target Absensi Selfie. Status diisi manual; ubah hanya bila sudah terbukti. */
+export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum' }[] = [
+  { nama: 'Rekap satu data dan Excel', status: 'selesai' },
+  { nama: 'Menu Isi absen, Rekap, Selfie', status: 'selesai' },
+  { nama: 'Akses wali kelas dan Hubin (di layar)', status: 'selesai' },
+  { nama: 'Aturan hitung ke TypeScript', status: 'selesai' },
+  { nama: 'Penguncian di server', status: 'jalan' },
+  { nama: 'Laporan orangtua dan arsip ikut data terkunci', status: 'belum' },
+  { nama: 'Tampilan Absensi ke React-TS', status: 'belum' },
+  { nama: 'Tampilan Absen selfie ke React-TS', status: 'belum' },
+];

@@ -1,5 +1,5 @@
 /* Uji aksi absenSimpan dengan basis data tiruan. */
-import { absenSimpan } from '../functions/akun-admin/src/absen.js';
+import { absenSimpan, absenHapus } from '../functions/akun-admin/src/absen.js';
 let gagal = 0; const T = (n, c) => { console.log((c ? '  ok   ' : '  GAGAL ') + n); if (!c) gagal++; };
 const akun = { 'w@x.id': { $id: 'w', nama: 'Wali', peran: 'guru' }, 'g@x.id': { $id: 'g', nama: 'Guru', peran: 'guru' }, 'h@x.id': { $id: 'h', nama: 'Hubin', peran: 'guru,hubin' } };
 const simpan = {};
@@ -26,4 +26,10 @@ T('Hubin boleh untuk siswa PKL', await kirim('h@x.id', 's2', 'hadir', 'd5') === 
 T('Hubin ditolak untuk siswa bukan PKL', await kirim('h@x.id', 's1', 'hadir', 'd6') === 403);
 T('tidak bisa menimpa sesi pengisi lain', await kirim('g@x.id', 's1', 'praktik', 'd1') === 403);
 T('email tak terdaftar ditolak', await kirim('z@x.id', 's1', 'hadir', 'd7') === 403);
+db.deleteDocument = async (_, c, id) => { delete simpan[id]; };
+db.getDocument = ((asli) => async (d, col, id) => { if (col === 'absen_kelas' && !simpan[id]) throw Object.assign(new Error('x'), { code: 404, type: 'document_not_found' }); return asli(d, col, id); })(db.getDocument);
+const hapus = async (mail, id) => absenHapus({ res: { json: (o, s) => s || 200 }, db, DB: 'x', Query, caller: { email: mail, labels: [] }, body: { id } });
+T('hapus sesi pengisi lain ditolak', await hapus('g@x.id', 'd1') === 403 && !!simpan.d1);
+T('hapus sesi sendiri', await hapus('w@x.id', 'd1') === 200 && !simpan.d1);
+T('hapus sesi yang sudah tidak ada', await hapus('w@x.id', 'd1') === 200);
 process.exit(gagal ? 1 : 0);

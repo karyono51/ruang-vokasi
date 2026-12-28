@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, PKL_SELESAI, RENCANA, TAHAP, TANGGAL, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, RENCANA, TAHAP, TANGGAL, TARGET_ABSEN, TEKNOLOGI, TUJUAN, VERSI } from './data';
 import { SEMUA, TAHAP_PKL, UKURAN } from './ukuran';
 
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
@@ -38,12 +38,11 @@ function Progres() {
     {lanjut && <Kartu judul={'Berikutnya: ' + lanjut.nama} nada="warn">
       <div className="note">Isinya {kb(TAHAP_PKL[lanjut.kunci])} JavaScript. Cek di HP sesudahnya: {lanjut.uji}</div>
     </Kartu>}
-    <Kartu judul="Acuan target: sisa PKL">
-      {RENCANA.map((r, i) => <div key={r.kunci} style={baris}>
-        <span>{i + 1}. {r.nama}</span>
-        <span style={{ whiteSpace: 'nowrap' }}><Pill nada={TAHAP_PKL[r.kunci] ? 'plain' : 'ok'}>{TAHAP_PKL[r.kunci] ? kb(TAHAP_PKL[r.kunci]) : '✓ Selesai'}</Pill></span>
+    <Kartu judul="Acuan target: Absensi Selfie">
+      {TARGET_ABSEN.map((t, i) => <div key={t.nama} style={baris}>
+        <span>{i + 1}. {t.nama}</span>
+        <span style={{ whiteSpace: 'nowrap' }}><Pill nada={t.status === 'selesai' ? 'ok' : 'plain'}>{t.status === 'selesai' ? '✓ Selesai' : t.status === 'jalan' ? 'Berjalan' : 'Belum'}</Pill></span>
       </div>)}
-      <details><summary className="note">Tampilan yang sudah React-TS ({PKL_SELESAI.length})</summary><div className="note">{PKL_SELESAI.join(', ')}.</div></details>
     </Kartu>
     <Kartu judul={`Seluruh aplikasi: ${persen(SEMUA.ts, SEMUA.js)}%`}>
       {UKURAN.map(x => <div key={x.nama} style={{ marginTop: 12 }}>

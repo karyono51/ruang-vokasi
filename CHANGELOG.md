@@ -1,3 +1,6 @@
+## 28 Des 2026 (v137, gelombang 5): aksi hapus absen di server
+- `akun-admin` mendapat aksi `absenHapus` (admin semua, pengisi hanya sesinya sendiri). Belum dipakai aplikasi; absensi berjalan seperti biasa.
+
 ## 28 Des 2026 (v136, gelombang 5): penguncian absen tahap 1
 - Function `akun-admin` mendapat aksi `absenSimpan`. Aplikasi belum memakainya; absensi berjalan seperti biasa.
 - Tabel Selfie di layar sempit: kolom NIS disembunyikan (Excel tetap lengkap).

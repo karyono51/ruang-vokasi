@@ -5,4 +5,7 @@
 3. Aplikasi menyimpan dan membaca absen lewat koleksi itu, termasuk antrean offline dan hapus sesi.
 4. Absen lama di `observasi` hanya dibaca bila dibuat sebelum tanggal peralihan (`$createdAt`).
 
+Syarat sebelum langkah 3: `foto-drive` (laporan orangtua dan arsip harian) masih membaca `observasi` saja, jadi harus ikut membaca `absen_kelas`. Bila tidak, isian baru hilang dari laporan dan arsip.
+Aksi `absenHapus` (v137) sudah ada di `akun-admin` untuk "Hapus sesi".
+
 Selama langkah 3 dan 4 belum selesai, aturan walikelas masih berlaku di layar saja.
