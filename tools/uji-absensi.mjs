@@ -31,11 +31,14 @@ const tulis={
  atas:d=>d.rombel.map(o=>`<option value="${o.k}">${o.nama}</option>`).join('')+'data-ab="rombel"'+(d.praktik?'data-v="p"':'')+d.hari+(d.scan?'data-act="abscan"':''),
  isi:d=>d.baris.map(o=>`<div st-${o.nada}>${o.no}. ${o.nama} ${o.info}<i data-act="abkode"></i>${d.status.map(()=>'<i data-act="abst"></i>').join('')}</div>`).join(''),
  saring:d=>d.chip.map(()=>'<i data-act="abf"></i>').join(''),
+ lembar:d=>`<svg/>Rombel ${d.rombel}<i data-act="absimpan"></i><textarea data-ab="cat"></textarea>`,
+ rekapAtas:d=>`<h2>Rekap absensi</h2>${d.rombel.map(o=>`<option value="${o.k}">${o.nama}</option>`).join('')}data-ab="rrombel" ${d.sesi} sesi`,
  bilah:d=>`<div class="abbar"><b class="mono">${d.sudah} / ${d.wajib}</b> sudah dicatat${d.pkl?' · '+d.pkl+' PKL':''} ${d.belum?'Belum '+d.belum:'Lengkap'}<i data-act="abscan"></i><i id="abfile"></i></div>`,
  massal:d=>`<i data-act="abhadir">Sisanya Hadir (${d.belum})</i><i data-act="abalpa"></i>`
 };
 const teks=()=>Object.entries(kirim).map(([k,d])=>tulis[k]?tulis[k](d):'').join('');
-const X=Object.assign({},ctx.__x,{viewAbsensi:()=>{kirim={};const h=ctx.__x.viewAbsensi();return h+teks()}}); X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';
+const rekam=f=>()=>{kirim={};const h=f();return h+teks()};
+const X=Object.assign({},ctx.__x,{viewAbsensi:rekam(ctx.__x.viewAbsensi),abViewRekap:rekam(ctx.__x.abViewRekap),abLembar:rekam(ctx.__x.abLembar)}); X.abInit(); X.AB.tgl='2026-11-26'; X.AB.rk.bulan='2026-11';
 const ids=l=>l.map(u=>u.id).join();
 
 /* barcode */
@@ -127,10 +130,10 @@ T('Hubin: hanya siswa PKL, tanpa Praktik',X.abSiswa('rb1').map(u=>u.id).join()==
 delete ctx.pkMasaPkl;ROMBEL.forEach((k,i)=>{k.waliId=w[i]});ctx.actRole=simpan;X.AB.rb=rb;X.AB.tgl=tgl;}
 T('obsTipe: absen bukan observasi guru',ctx.obsTipe({tipe:'absen'})==='absen'&&ctx.obsTipe({tipe:'siswa'})==='siswa'&&ctx.obsTipe({tipe:'guru'})==='guru',0);
 T('tab absensi terdaftar',ctx.NAVTABS.indexOf('absensi')>-1&&ctx.NAVPERM.absensi==='observasi',0);
-const ak=ctx.viewAkun();
+const ak=rekam(ctx.viewAkun)();
 T('Akun: ikon barcode hanya di baris siswa',/data-act="abakun" data-v="s1"/.test(ak)&&!/data-act="abakun" data-v="g2"/.test(ak),ak);
 ctx.AB.sheet={sid:'s1',rb:'rb1',tgl:'2026-11-26',j:'h',via:'akun'};ctx.S.tab='akun';
-T('Akun: lembar muncul dari daftar Akun, bukan di menu Absensi',/absimpan/.test(ctx.viewAkun())&&!/absimpan/.test(X.viewAbsensi()),0);
+T('Akun: lembar muncul dari daftar Akun, bukan di menu Absensi',/absimpan/.test(rekam(ctx.viewAkun)())&&!/absimpan/.test(X.viewAbsensi()),0);
 ctx.AB.sheet=null;
 /* tanpa rombel sama sekali: jatuh ke tingkat */
 ROMBEL=[];

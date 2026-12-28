@@ -1,3 +1,7 @@
+## 28 Des 2026 (v154): migrasi, lembar Keterangan siswa
+- Lembar Keterangan (barcode, tanggal, jenis, status, catatan) digambar React-TS. Tampilan tetap.
+- HTML cadangan kontrol Rekap dihapus.
+
 ## 28 Des 2026 (v153): migrasi, kontrol Rekap; HTML cadangan dihapus
 - Rombel, bulan, jenis, dan Ekspor Excel di Rekap digambar React-TS.
 - Daftar Isi absen dan Rekap, saringan, tombol massal, bagian atas, dan bilah scan tidak lagi punya HTML cadangan. Bila modul gagal dimuat, muncul tombol Coba lagi.

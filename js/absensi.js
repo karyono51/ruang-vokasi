@@ -425,13 +425,8 @@ function abLembar(){
  var s=AB.sheet;if(!s)return '';
  var u=S.users.filter(function(x){return x.id===s.sid})[0];if(!u)return '';
  var R=abBaris(s.rb,s.tgl,s.j),cur=s.pilih!==undefined?s.pilih:(R[u.id]?R[u.id].s:null),cat=s.cat!==undefined?s.cat:(R[u.id]&&R[u.id].c)||'';
- var chips=Object.keys(AB_ST).map(function(k){return '<button type="button" class="abst-b'+(cur===k?' on '+AB_ST[k][1]:'')+'" data-act="absp" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+AB_ST[k][0]+'</button>'}).join('');
- return '<div class="ui-ov bp-ov"><div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Keterangan siswa"><div class="bp-h"><span>Keterangan · '+esc(u.nama)+'</span><button type="button" class="bp-x" data-act="absx">Tutup</button></div><div class="abs-body">'+
-  '<div class="abs-qr">'+QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama})+'<div><b>'+esc(u.nama)+'</b><div class="note">'+esc('Rombel '+abRombelNama(u))+' · '+esc(unAngka(u.username))+'</div><button type="button" class="btn small" data-act="abkartu" data-v="'+esc(u.id)+'">Lihat dan simpan kartu</button></div></div>'+
-  '<div class="abs-two"><label class="f">Tanggal<input type="date" data-ab="stgl" value="'+esc(s.tgl)+'"></label><label class="f">Jenis<select data-ab="sj"><option value="h"'+(s.j==='h'?' selected':'')+'>Kehadiran</option><option value="p"'+(s.j==='p'?' selected':'')+'>Praktik</option></select></label></div>'+
-  '<div class="abst" role="group" aria-label="Status">'+chips+'</div>'+
-  '<label class="f">Keterangan (opsional)<textarea data-ab="cat" rows="2" maxlength="200" placeholder="Contoh: demam, surat dokter menyusul">'+esc(cat)+'</textarea></label>'+
-  '<div class="row abs-act"><button type="button" class="btn" data-act="abkosong">Hapus status</button><button type="button" class="btn primary grow" data-act="absimpan">Simpan</button></div></div></div></div>';
+ abReact('lembar','ab-lembar',{id:String(u.id),nama:String(u.nama),rombel:String(abRombelNama(u)),username:String(unAngka(u.username)),qr:QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama}),tgl:s.tgl,jenis:s.j,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1],aktif:cur===k}}),catatan:String(cat)});
+ return '<div class="ui-ov bp-ov"><div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Keterangan siswa"><div class="bp-h"><span>Keterangan · '+esc(u.nama)+'</span><button type="button" class="bp-x" data-act="absx">Tutup</button></div><div class="abs-body" id="ab-lembar"></div></div></div>';
 }
 /* penyaring daftar sesi: Semua, Belum, atau satu status */
 var AB_FIL=[['all','Semua'],['B','Belum'],['H','Hadir'],['S','Sakit'],['I','Izin'],['A','Alpa']];
@@ -530,8 +525,7 @@ function abRekapData(){
  return {L:L,sess:sess,rec:rec};
 }
 /* Isi absen dan Rekap digambar React-TS (js/absensi-react.js). Bila modul sudah dimuat, digambar di dalam render(), tepat setelah
-   layar diisi, agar gulir tidak melompat. Elemen dicari ulang setelah modul siap, sehingga layar yang sudah berganti tidak ditimpa.
-   Hanya kontrol Rekap yang masih punya HTML cadangan. */
+   layar diisi, agar gulir tidak melompat. Elemen dicari ulang setelah modul siap, sehingga layar yang sudah berganti tidak ditimpa. Lembar Keterangan memakai cara yang sama. */
 var abReactUrut={},abAntre=[];
 function abNis(u){return (typeof akNis==='function'&&akNis(u))||String(unAngka(u.username))}
 function abReact(metode,id,d){
@@ -547,13 +541,10 @@ function abViewRekap(){
  if(typeof pkLoad==='function'&&Date.now()-AB_SF.rk>60000){AB_SF.rk=Date.now();try{pkLoad().then(function(){if(S.tab==='absensi'&&AB.tab==='rekap')render()})}catch(e){}}
  if(AB.rk.j==='h'){if(!abPunyaWali())return abTab('rekap')+'<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="true">Kehadiran</button><button type="button" data-act="abrj" data-v="p" aria-pressed="false">Praktik</button></div>'+abTanpaWali();setTimeout(abMuatPkl,0)}
  var D=abRekapData(),k=AB.rk.rb;
- var kls=abPilihanJ(AB.rk.j).map(function(o){return '<option value="'+esc(o.key)+'"'+(o.key===k?' selected':'')+'>'+esc(o.nama)+'</option>'}).join('');
  abReact('rekapAtas','ab-rka',{rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
  if(D.rec.length)abReact('rekap','ab-rk',{hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
  return abTab('rekap')+
-  '<div class="card" id="ab-rka"><h2 class="abs-sr">Rekap absensi</h2><div class="abs-two abs-rk"><label class="f">Rombel<select data-ab="rrombel">'+kls+'</select></label><label class="f">Bulan<input type="month" data-ab="rbulan" value="'+esc(AB.rk.bulan)+'"></label></div>'+
-  '<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="'+(AB.rk.j==='h')+'">Kehadiran</button>'+(abHubin()?'':'<button type="button" data-act="abrj" data-v="p" aria-pressed="'+(AB.rk.j==='p')+'">Praktik</button>')+'</div>'+
-  '<div class="row"><span class="pill plain">'+D.sess.length+' sesi</span><span class="pill plain">'+D.L.length+' siswa</span><button type="button" class="btn small primary" data-act="abxls"'+(D.sess.length?'':' disabled')+'>Ekspor Excel</button></div></div>'+
+  '<div class="card" id="ab-rka"></div>'+
   (D.rec.length?'<div class="card abl" id="ab-rk"></div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(abOp(k).nama)+'.</p></div>')+
   (D.sess.length?'':'<p class="note">Belum ada sesi '+AB_J[AB.rk.j].toLowerCase()+' pada bulan ini.</p>');
 }

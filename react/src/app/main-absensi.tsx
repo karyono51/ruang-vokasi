@@ -6,9 +6,10 @@ import Bilah, { type DataBilah } from '../features/absensi/Bilah';
 import Isi, { type DataIsi } from '../features/absensi/Isi';
 import { Massal, Saring, type DataSaring } from '../features/absensi/Saring';
 import RekapAtas, { type DataRekapAtas } from '../features/absensi/RekapAtas';
+import Lembar, { type DataLembar } from '../features/absensi/Lembar';
 import Rekap, { type Baris } from '../features/absensi/Rekap';
 
-// Bundel Absensi: dimuat malas oleh js/absensi.js saat tab Isi absen atau Rekap dibuka. Hitungan tetap dari js/absensi.js.
+// Bundel Absensi: dimuat malas oleh js/absensi.js saat tab Isi absen, Rekap, atau lembar Keterangan dibuka. Hitungan tetap dari js/absensi.js.
 // Digambar serentak (flushSync): tanpa HTML cadangan, daftar yang terlambat muncul membuat gulir melompat ke atas.
 const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi));
 
@@ -16,6 +17,7 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   atas: (el: Element, d: DataAtas) => tampil(el, <Atas {...d} />),
   bilah: (el: Element, d: DataBilah) => tampil(el, <Bilah {...d} />),
   rekapAtas: (el: Element, d: DataRekapAtas) => tampil(el, <RekapAtas {...d} />),
+  lembar: (el: Element, d: DataLembar) => tampil(el, <Lembar {...d} />),
   isi: (el: Element, d: DataIsi) => tampil(el, <Isi {...d} />),
   saring: (el: Element, d: DataSaring) => tampil(el, <Saring {...d} />),
   massal: (el: Element, d: { belum: number }) => tampil(el, <Massal {...d} />),
