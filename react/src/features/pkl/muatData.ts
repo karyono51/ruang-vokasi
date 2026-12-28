@@ -1,5 +1,5 @@
 /* Muat dan salinan perangkat data PKL. Padanan pkLoad, pkSaveLocal, pkLoadLocal, dan pkPeriksa di js/pkl.js; database dan penyimpanan disuntik. */
-import { bolehInkremental, gabung, tandaBaru } from './muat';
+import { bolehInkremental, gabung, sejakTenang, tandaBaru, waktuTanda } from './muat';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Data = any;
@@ -45,7 +45,7 @@ export async function muat(A: Alat) {
       const inc = staf ? A.inc() : null, incOn = bolehInkremental(inc, me, A.db, Date.now(), A.penuh, PK.D);
       /* muat akun bukan staf mengganti salinan bersama dengan data miliknya saja: staf berikutnya di HP ini harus muat penuh */
       if (!staf) A.hapusInc();
-      const jobs = A.kueri(staf, me, incOn ? inc.s : null);
+      const jobs = A.kueri(staf, me, incOn ? sejakTenang(inc) : null);
       const rows: Data = {}, ok: Record<string, boolean> = {}, mx: Record<string, string> = {};
       await Promise.all(jobs.map(async ([col, q]) => {
         try {
@@ -66,7 +66,8 @@ export async function muat(A: Alat) {
       A.periksa(rows);
       if (staf && ['pkl', 'pkl_tugas', 'pkl_catat', 'pkl_nilai'].every((c) => ok[c] === true)) {
         const s = tandaBaru(incOn ? inc.s : {}, mx, A.semua, new Date().toISOString());
-        A.tulisInc({ u: me, db: A.db, s, full: incOn ? inc.full : Date.now(), pt: PK.D.tugas.length + PK.D.tempat.length });
+        const kini = Date.now();
+        A.tulisInc({ u: me, db: A.db, s, a: waktuTanda(incOn ? inc : null, s, mx, kini), t: kini, full: incOn ? inc.full : Date.now(), pt: PK.D.tugas.length + PK.D.tempat.length });
       }
       A.simpan();
     } else if (A.cloud()) PK.err.push('Offline: memakai salinan terakhir di perangkat.');

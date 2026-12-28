@@ -121,8 +121,17 @@ async function aksMuatSiswa(force){
 async function aksMuatTugas(){
  if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined')return false;
  if(!AKS.local){AKS.local=1;pkLoadLocal()}
- var t0=Date.now(),d=await Cloud.list('pkl_tugas',[Appwrite.Query.equal('jenis',['tugas'])]);
- aksGabung('tugas',d,t0);pkSaveLocal();return true;
+ var t0=Date.now(),q=[Appwrite.Query.equal('jenis',['tugas'])];
+ /* staf: setelah sekali penuh, hanya penempatan yang berubah dibaca (+1 hitungan untuk mendeteksi penghapusan) */
+ if(typeof incMuat==='function'&&isStaff()){
+  var K='tbsm-pkl-tgs',u=S.user.id,x=null;try{x=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  var sah=x&&x.u===u&&x.db===CFG.DB&&PK.D.tugas.length,
+   r=await incMuat(Cloud,'pkl_tugas',q,pkParse,sah?{c:{t:x.st},lim:INC_PENUH.staf}:null,PK.D.tugas,'t');
+  PK.D.tugas=r.inc?r.arr:r.arr.concat(PK.D.tugas.filter(function(o){return (!o.r||o.d)&&!r.arr.some(function(y){return y.id===o.id})}));
+  pkSaveLocal();try{localStorage.setItem(K,JSON.stringify({u:u,db:CFG.DB,st:r.st}))}catch(e){}
+  return true;
+ }
+ aksGabung('tugas',await Cloud.list('pkl_tugas',q),t0);pkSaveLocal();return true;
 }
 /* jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30): muat ulang tiap 2 menit; di luar itu tiap 10 menit */
 function aksJeda(){var j=pkJam();return AKS_PADAT.some(function(w){return j>=w[0]&&j<=w[1]})?AKS_JEDA_PADAT:AKS_JEDA}

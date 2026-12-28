@@ -1,3 +1,7 @@
+## 28 Des 2026 (v146): penempatan PKL tidak terbaca ulang
+- Data PKL yang disimpan serentak tidak lagi ditarik ulang tiap muat (staf).
+- Menu Absensi guru hanya membaca penempatan yang berubah, plus 1 hitungan untuk mendeteksi penghapusan.
+
 ## 28 Des 2026 (v145): akademik tidak dibaca ulang tiap masuk
 - Keluar menyimpan salinan akademik per akun (tanpa data guru); masuk lagi hanya membaca yang berubah.
 - Perubahan akademik yang belum terkirim tidak lagi hilang saat Keluar.

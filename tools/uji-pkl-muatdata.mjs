@@ -19,7 +19,7 @@ async function jalan(kode, k) {
     S: { user: k.user, tab: k.tab }, Cloud: { on: k.on, db: k.db }, navigator: { onLine: k.online }, Appwrite: { Query: {} },
     Date: class extends Date { constructor(...a) { super(...(a.length ? a : [5000])); } static now() { return 5000; } },
     localStorage: { getItem: (n) => simpan[n] ?? null, setItem: (n, v) => { if (k.penuh) throw new Error('penuh'); simpan[n] = v; }, removeItem: (n) => { delete simpan[n]; } },
-    pkIncBaca: () => k.inc, pkIncTulis: (o) => log.push(['inc', JSON.stringify(o)]), pkFlush: async () => { log.push(['kuras']); if (k.galatKuras) throw new Error('kuras'); },
+    pkIncBaca: () => k.inc, pkIncTulis: (o) => { const { a, t, ...sisa } = o; log.push(['inc', JSON.stringify(sisa)]); }, pkFlush: async () => { log.push(['kuras']); if (k.galatKuras) throw new Error('kuras'); },
     isStaff: () => k.staf, pkParse: (d) => ({ ...d.o }), render: () => log.push(['gambar']), pkCatatBimbingan: () => log.push(['bimbing']), pkPeriksa: (r) => log.push(['periksa', JSON.stringify(r)]),
     toast: (m) => log.push(['toast', m]),
     pkRepoKueri: (s, me, sejak) => { log.push(['kueri', s, me, JSON.stringify(sejak)]); return ['pkl', 'pkl_tugas', 'pkl_catat', 'pkl_nilai', 'pkl_catat'].map((x) => [x, []]); },

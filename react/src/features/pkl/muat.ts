@@ -1,7 +1,7 @@
 // Aturan muat dan hapus data PKL (padanan pkLoad/pkDel di js/pkl.js). Tanpa DOM, database, dan data global.
 
 export type Baris = { id?: unknown; r?: number; d?: number; [k: string]: unknown };
-export type Tanda = { u?: unknown; db?: unknown; full: number; pt?: number; s: Record<string, string> };
+export type Tanda = { u?: unknown; db?: unknown; full: number; pt?: number; s: Record<string, string>; a?: Record<string, number>; t?: number };
 
 /** Staf boleh hanya membaca dokumen yang berubah bila salinan di HP masih sah. */
 export function bolehInkremental(inc: Tanda | null, saya: unknown, db: unknown, kini: number, batas: number,
@@ -39,6 +39,30 @@ export function tandaBaru(lama: Record<string, string>, terbaru: Record<string, 
     s[c] = m && (!l || m > l) ? m : (l || kini);
   });
   return s;
+}
+
+/** Jendela tumpang tindih kueri bertahap (ms), dikurangkan oleh repoKueri. */
+export const MUNDUR = 15000;
+
+/** Koleksi yang penandanya sudah terbaca lagi >= 1 menit sejak pertama terlihat tidak perlu mundur:
+    tanpa ini, data yang disimpan serentak terbaca ulang seluruhnya pada setiap muat (sama dengan incSejak di js/core.js). */
+export function sejakTenang(inc: Tanda): Record<string, string> {
+  const s = { ...inc.s };
+  Object.keys(inc.a || {}).forEach(c => {
+    if (s[c] && (inc.t || 0) - inc.a![c]! >= 60000) s[c] = new Date(Date.parse(s[c]!) + MUNDUR).toISOString();
+  });
+  return s;
+}
+
+/** Kapan tiap penanda dari server pertama terlihat. Koleksi yang belum pernah berisi tidak dicatat (penandanya jam HP). */
+export function waktuTanda(lama: Tanda | null, s: Record<string, string>, terbaru: Record<string, string>, kini: number): Record<string, number> {
+  const a: Record<string, number> = {};
+  Object.keys(s).forEach(c => {
+    const dulu = lama?.a?.[c];
+    if (dulu !== undefined && lama!.s[c] === s[c]) a[c] = dulu;
+    else if (terbaru[c] === s[c]) a[c] = kini;
+  });
+  return a;
 }
 
 /** Hapus dari HP dulu; bila server menolak atau offline, kembalikan ke daftar yang sedang berlaku. */
