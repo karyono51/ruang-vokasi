@@ -179,9 +179,9 @@ const lp1=lp.rekap(['s1','s3'],catP,(sid,t)=>sid==='s3'&&t>='2026-12-03');
 T('rekap server (laporan orang tua) sama dengan klien: hari PKL tidak dihitung alpa',JSON.stringify(lp1.per)===JSON.stringify(r1.per)&&lp1.hari===r1.hari&&JSON.stringify(lp.rekap(['s1','s3'],catP).per)===JSON.stringify(r0.per),[lp1,r1]);
 T('rekap tanpa parameter PKL tetap seperti semula',JSON.stringify(X.rekap(['s1','s3'],catP,'2026-12').per)===JSON.stringify(r0.per));
 PKL.masa=(sid,t)=>sid==='s1'&&t==='2026-12-02';
-const th=X.tabelHari(['s1','s2'],[],'2026-12-02');
-T('daftar hadir harian: siswa yang sedang PKL berstatus PKL, bukan Belum absen',/Ahmad<\/td>[^]*?<td>PKL<\/td>/.test(th)||(th.match(/<td>PKL<\/td>/g)||[]).length===1,th);
-T('daftar hadir harian: yang lain tetap Belum absen',(th.match(/Belum absen/g)||[]).length===1,th);PKL.masa=null;
+const th=X.statusHari(['s1','s2'],[],'2026-12-02').map(o=>o.status);
+T('daftar hadir harian: siswa yang sedang PKL berstatus PKL, bukan Belum absen',th.filter(x=>x==='PKL').length===1,th);
+T('daftar hadir harian: yang lain tetap Belum absen',th.filter(x=>x==='Belum absen').length===1,th);PKL.masa=null;
 sets=[SET(['s1'],true)];peran='guru';
 T('guru tidak mendapat kartu siswa di Beranda',!ctx.viewBeranda().includes('Kehadiran saya'),null);
 T('menu Absensi: absen-selfie tidak lagi menumpuk kartu di atas isi (pintunya tab Selfie)',ctx.viewAbsensi()==='<div>ABSEN</div>',null);
@@ -450,7 +450,7 @@ console.log('Lembar guru ringkas');
 {
  const ov={innerHTML:'',scrollTop:0,querySelectorAll:()=>[],querySelector:()=>null,setAttribute:()=>{},remove:()=>{}};
  /* bagian React-TS: data yang dikirim ke komponen ditambahkan sebagai teks; gambar aslinya diuji di uji-absensi-peramban.py */
- const tulis={selfieStatus:()=>'',
+ const tulis={selfieStatus:d=>'<th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th>'+d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''), selfieLink:()=>'',
   selfieHarian:d=>d.baris.map(o=>o.nama+' '+o.info+o.tanda).join(''),
   selfieRekap:d=>d.baris.map(o=>o.link?`<i data-act="aks-salin" data-v="${o.link}"></i><i data-act="aks-wa" data-v="${o.link}"></i>`:`<i data-act="aks-link" data-v="${o.id}"></i>`).join('')};
  ctx.abAntre=[];ctx.abReact=(metode,id,d)=>ctx.abAntre.push(()=>{ov.innerHTML+=tulis[metode](d)});ctx.muatMalas=()=>Promise.resolve();

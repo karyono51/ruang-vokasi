@@ -1,3 +1,8 @@
+## 28 Des 2026 (v157): migrasi, Link report orangtua
+- Kartu Link report orangtua/wali di tab Selfie digambar React-TS. Tampilan dan tombol tetap; HTML lama masih cadangan.
+- v156 aman di HP, jadi HTML cadangan tabel status harian dihapus.
+- Belum dicoba di HP.
+
 ## 28 Des 2026 (v156): migrasi, tabel status harian Selfie
 - Tabel status harian digambar React-TS.
 - HTML cadangan daftar siswa harian dan rekap bulanan dihapus. Bila modul gagal dimuat, muncul tombol Coba lagi.

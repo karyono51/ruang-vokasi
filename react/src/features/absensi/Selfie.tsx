@@ -42,3 +42,31 @@ export function SelfieStatus({ baris }: { baris: StatusHari[] }) {
     </table>
   );
 }
+
+export type LinkReport = { id: string; kelas: boolean; judul: string; dibuat: string; sampai: string; mati: boolean };
+export type DataLink = { durasi: number; pesan: string; kosong: string; baris: LinkReport[] };
+
+export function SelfieLink({ durasi, pesan, kosong, baris }: DataLink) {
+  const tombol = (aksi: string, v: string, label: string) => <button type="button" className="btn small" data-act={aksi} data-v={v}>{label}</button>;
+  return (
+    <>
+      <div className="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>
+      <div className="aks-two">
+        <label className="f">Berlaku<select data-aksf="durasi" defaultValue={durasi}>{[30, 90, 180].map(d => <option key={d} value={d}>{d} hari</option>)}</select></label>
+        <div style={{ display: 'flex', alignItems: 'flex-end' }}><button type="button" className="btn primary" data-act="aks-link" data-v="">Buat link kelas</button></div>
+      </div>
+      {pesan && <div className="note aks-err" role="alert">{pesan}</div>}
+      {baris.length === 0 ? <p className="muted">{kosong}</p> : baris.map(x => (
+        <div className="aks-row" key={x.id}>
+          <div className="grow">
+            <b>{x.judul}</b>
+            <div className="note">Dibuat {x.dibuat} · {x.mati ? <span className="aks-err">kedaluwarsa</span> : `berlaku s.d. ${x.sampai}`}</div>
+          </div>
+          <div className="aks-act">
+            {tombol('aks-salin', x.id, 'Salin')}{tombol('aks-wa', x.id, 'WhatsApp')}{x.kelas && tombol('aks-grup', x.id, 'Bagikan ke grup')}{tombol('aks-cabut', x.id, 'Cabut')}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}

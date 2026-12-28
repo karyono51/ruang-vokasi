@@ -53,8 +53,12 @@ with sync_playwright() as p:
     T('selfie: daftar harian dan rekap digambar React',react('aks-st') and react('aks-hr') and react('aks-rk') and n('#aks-st tbody tr')==3 and n('#aks-hr .aks-row')==1 and n('#aks-rk tbody tr')==3,[react('aks-hr'),react('aks-rk'),n('#aks-hr .aks-row'),n('#aks-rk tbody tr')])
     T('selfie: rekap berkolom awal No, NIS, Nama Lengkap, Kelas',ev("[...document.querySelectorAll('#aks-rk th')].slice(0,4).map(e=>e.textContent).join()")=='No,NIS,Nama Lengkap,Kelas')
     T('selfie: catatan siswa tampil sebagai teks, foto ada',n('#aks-hr .note b')==0 and '<b>x</b>' in pg.inner_text('#aks-hr') and n('#aks-hr img.aks-th')==1)
-    T('selfie: tabel status sama dengan cadangan lama',ev("""()=>{const bentuk=()=>document.getElementById('aks-st').textContent;
-      const a=bentuk(),r=window.AbsensiReact;window.AbsensiReact={selfieStatus(){},selfieHarian(){},selfieRekap(){}};document.querySelector('[data-act=aks-lipat][data-v=set]').click();const b=bentuk();window.AbsensiReact=r;return a===b&&a.includes('Hadir')}"""))
+    # link report: React dibandingkan dengan HTML cadangan
+    ev("""()=>{AKSX.state.tautan=[{id:'t1',rb:'k1',sid:'s1',ts:2,exp:Date.now()+86400000},{id:'t2',rb:'k1',rn:'X TSM 1',sid:'',ts:1,exp:1}];AKSX.state.buka={link:true};AKSX.renderStaf()}""");w()
+    T('selfie: link report digambar React',react('aks-lk') and n('#aks-lk .aks-row')==2 and n('#aks-lk [data-act=aks-grup]')==1 and n('#aks-lk [data-aksf=durasi]')==1,n('#aks-lk .aks-row'))
+    T('selfie: link report sama dengan cadangan lama',ev("""()=>{const bentuk=()=>{const e=document.getElementById('aks-lk');return e.textContent+[...e.querySelectorAll('[data-act]')].map(b=>b.dataset.act+':'+b.dataset.v).join()};
+      const a=bentuk(),r=window.AbsensiReact;window.AbsensiReact={selfieStatus(){},selfieHarian(){},selfieRekap(){},selfieLink(){}};AKSX.renderStaf();const b=bentuk();window.AbsensiReact=r;return a===b&&a.includes('kedaluwarsa')}"""))
+    pg.select_option('#aks-lk [data-aksf=durasi]','90');w();T('selfie: masa berlaku tersimpan',ev('AKSX.state.durasi')==90)
     T('tanpa galat',not g,g[:3]);ctx.close()
     ctx=konteks(b,False);ctx.route('**/js/absensi-react.js*',lambda r:r.abort());g=[];pg=buka(ctx,g);ke_absensi(pg)
     T('modul gagal: muncul tombol Coba lagi',pg.locator('#ab-isi [data-act=abulang]').count()==1)

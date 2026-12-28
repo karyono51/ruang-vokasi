@@ -55,7 +55,7 @@ if(window.PklInti&&PklInti.absen&&PklInti.absen.gabung){(function(A){
  aksGabungJurnal=function(docs,sid,tgl,t0){PK.D.jurnal=A.gabungJurnal(PK.D.jurnal,docs.map(pkParse),sid,tgl,t0)};
  aksId=function(sid,tgl,tipe){return A.idTetap(sid,tgl,tipe)||uid()};
 })(PklInti.absen)}
-window.AKSX={boleh:aksStafBoleh,muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,tabelHari:function(u,h,t){return aksTabelHari(aksStatusHari(u,h,t))},kartuPkl:aksKartuPkl};
+window.AKSX={boleh:aksStafBoleh,muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,statusHari:aksStatusHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -308,8 +308,6 @@ function aksStatusHari(urut,hr,tgl){
   var I=aksInfo(id),A=hr.filter(function(x){return x.sid===id}),pick=function(tp){return A.filter(function(x){return x.tipe===tp})[0]||null},m=pick('masuk'),p=pick('pulang'),iz=pick('izin'),sk=pick('sakit'),
    st=pick('alpa')?'Alpa':iz?'Izin':sk?'Sakit':m?(m.telat?'Terlambat':'Hadir'):(tgl&&pkMasaPkl(id,tgl))?'PKL':'Belum absen';
   return {id:String(id),nis:String(I.nis||'-'),nama:String(I.nama),kelas:String(I.kelas),status:st,masuk:String(m&&m.jam||'-'),pulang:String(p&&p.jam||'-')}})}
-function aksTabelHari(L){
- return '<div class="aks-tab" id="aks-st"><table><thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Status</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody>'+L.map(function(o,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(o.nis)+'</td><td>'+esc(o.nama)+'</td><td>'+esc(o.kelas)+'</td><td>'+o.status+'</td><td>'+esc(o.masuk)+'</td><td>'+esc(o.pulang)+'</td></tr>'}).join('')+'</tbody></table></div>'}
 /* ---------- Arsip mingguan ke Drive (pola sama dengan arsip PKL, js/arsip-absen.js) ----------
    Appwrite hanya perlu menyimpan minggu terbaru: minggu yang sudah selesai diarsipkan ke Drive sebagai JSON (dibaca ulang dan dicocokkan),
    lalu boleh dihapus dari Appwrite. Laporan orangtua membaca minggu terarsip langsung dari Drive. Selfie tetap di Drive (hanya penandanya yang diarsipkan).
@@ -648,7 +646,7 @@ function aksRenderStaf(){
  var cek=urut.filter(function(id){return hr.some(function(x){return x.sid===id&&aksTandaWaktu(x)})}).length;
  var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),pklH=urut.filter(function(id){return sdh.indexOf(id)<0&&pkMasaPkl(id,AKS.tgl)}),blm=urut.filter(function(id){return sdh.indexOf(id)<0&&pklH.indexOf(id)<0});
  var hd=sdh.map(siswaHari),sh=aksStatusHari(urut,hr,AKS.tgl);
- h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+(urut.length-pklH.length)+' siswa sudah absen.'+(pklH.length?' '+pklH.length+' siswa sedang PKL (absen lewat Selfie PKL).':'')+(contoh.length?' Termasuk siswa contoh (hanya terlihat oleh admin).':'')+(cek?' <b class="aks-err">'+cek+' perlu dicek (jam/tanggal tidak cocok dengan server).</b>':'')+'</div>'+aksTabelHari(sh)+
+ h+='<div class="card"><div class="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" value="'+esc(AKS.tgl)+'" aria-label="Tanggal"></div><div class="note">'+sdh.length+' dari '+(urut.length-pklH.length)+' siswa sudah absen.'+(pklH.length?' '+pklH.length+' siswa sedang PKL (absen lewat Selfie PKL).':'')+(contoh.length?' Termasuk siswa contoh (hanya terlihat oleh admin).':'')+(cek?' <b class="aks-err">'+cek+' perlu dicek (jam/tanggal tidak cocok dengan server).</b>':'')+'</div>'+'<div class="aks-tab" id="aks-st"></div>'+
   '<div id="aks-hr" style="display:contents"></div>'+
   (blm.length?'<button type="button" class="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded="'+(AKS.buka.belum?'true':'false')+'"><span>Belum absen ('+blm.length+')</span><span class="aks-ch" aria-hidden="true">'+(AKS.buka.belum?'▴':'▾')+'</span></button>'+(AKS.buka.belum?'<div class="note aks-lb">'+blm.map(function(id){return esc(aksNamaSiswa(id))}).join(', ')+'</div>':''):'')+'</div>';
  h+=bln;
@@ -656,18 +654,21 @@ function aksRenderStaf(){
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
  h+=aksKartuGanda(asliRecs);
  h+=aksKartuArsip();
- h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
+ var LK={durasi:AKS.durasi,pesan:AKS.msg||'',kosong:Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.',
+  baris:L.slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=!!(x.exp&&x.exp<Date.now());
+   return {id:String(x.id),kelas:!x.sid,judul:x.sid?'Ortu · '+aksNamaSiswa(x.sid):'Kelas · '+(x.rn||''),dibuat:String(ymd(x.ts)),sampai:mati?'':String(ymd(x.exp)),mati:mati}})};
+ h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div id="aks-lk" style="display:contents"><div class="note">Halaman laporan (rekap kehadiran + foto selfie) bisa dibuka tanpa login oleh siapa pun yang memegang link. Link kelas menampilkan <b>semua siswa</b> rombel ini; untuk privasi, kirim <b>Link ortu</b> per siswa (di tabel rekap) ke orangtua yang bersangkutan. Link bisa dicabut kapan saja.</div>'+
   '<div class="aks-two"><label class="f">Berlaku<select data-aksf="durasi">'+[30,90,180].map(function(d){return '<option value="'+d+'"'+(AKS.durasi===d?' selected':'')+'>'+d+' hari</option>'}).join('')+'</select></label>'+
   '<div style="display:flex;align-items:flex-end"><button type="button" class="btn primary" data-act="aks-link" data-v="">Buat link kelas</button></div></div>'+
   (AKS.msg?'<div class="note aks-err" role="alert">'+esc(AKS.msg)+'</div>':'')+
-  (L.length?L.sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=x.exp&&x.exp<Date.now();
+  (L.length?L.slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=x.exp&&x.exp<Date.now();
    return '<div class="aks-row"><div class="grow"><b>'+(x.sid?'Ortu · '+esc(aksNamaSiswa(x.sid)):'Kelas · '+esc(x.rn||''))+'</b><div class="note">Dibuat '+esc(ymd(x.ts))+' · '+(mati?'<span class="aks-err">kedaluwarsa</span>':'berlaku s.d. '+esc(ymd(x.exp)))+'</div></div>'+
     '<div class="aks-act"><button type="button" class="btn small" data-act="aks-salin" data-v="'+esc(x.id)+'">Salin</button><button type="button" class="btn small" data-act="aks-wa" data-v="'+esc(x.id)+'">WhatsApp</button>'+(x.sid?'':'<button type=\"button\" class=\"btn small\" data-act=\"aks-grup\" data-v=\"'+esc(x.id)+'\">Bagikan ke grup</button>')+'<button type="button" class="btn small" data-act="aks-cabut" data-v="'+esc(x.id)+'">Cabut</button></div></div>'}).join(''):
-   '<p class="muted">'+(Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.')+'</p>'),!!AKS.msg);
+   '<p class="muted">'+(Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.')+'</p>')+'</div>',!!AKS.msg);
  h+='</div>';
  o.innerHTML=h;
- /* tabel dan daftar siswa digambar React-TS; hanya tabel status harian yang masih punya HTML cadangan */
- abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abAntre.splice(0).forEach(function(f){f()});
+ /* tabel, daftar siswa, dan link report digambar React-TS; hanya link report yang masih punya HTML cadangan */
+ abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abReact('selfieLink','aks-lk',LK);abAntre.splice(0).forEach(function(f){f()});
  o.scrollTop=sc;
  AKS.tries=0;aksIsiFoto();
  /* modul yang baru selesai dimuat menggambar ulang foto, jadi isi lagi */
