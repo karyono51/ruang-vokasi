@@ -245,15 +245,17 @@ function abTampil(u){
  if(!u)return;
  var old=document.getElementById('abkartu');if(old)old.remove();
  var ov=document.createElement('div');ov.id='abkartu';ov.className='ui-ov bp-ov';
- ov.innerHTML='<div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Barcode absensi"><div class="bp-h"><span>Barcode absensi</span><button type="button" class="bp-x" data-ab2="x">Tutup</button></div><div class="abs-body"><div class="abs-img"></div><p class="note">Naikkan kecerahan layar lalu tunjukkan ke guru. Guru juga bisa memindai gambar kartu yang disimpan di galeri.</p><div class="row"><button type="button" class="btn primary grow" data-ab2="simpan">Simpan gambar</button></div></div></div>';
+ var host=document.createElement('div');host.className='abs-img';
  document.body.appendChild(ov);
  var cv,CSS='width:auto;max-width:100%;max-height:52vh;height:auto;border-radius:14px;border:1px solid var(--line)';
  function gambarKartu(){
-  var c=abKartu(u),host=ov.querySelector('.abs-img');c.style.cssText=CSS;
+  var c=abKartu(u);c.style.cssText=CSS;
   if(cv&&cv.parentNode)cv.parentNode.replaceChild(c,cv);else host.appendChild(c);
   cv=c;
  }
  gambarKartu();
+ var lembar=function(){if(ov.isConnected)window.AbsensiReact.kartu(ov,{host:host})};
+ if(window.AbsensiReact)lembar();else muatMalas('js/absensi-react.js').then(lembar,function(){ov.remove();toast('Gagal memuat barcode. Coba lagi.')});
  /* siswa membuka kartu dari menu tanpa melewati Beranda: muat dulu data rombel absen selfie, lalu gambar ulang kartu */
  try{
   if(S.user&&u.id===S.user.id&&window.AKSX&&AKSX.muat){

@@ -1,3 +1,7 @@
+## 29 Des 2026 (v163): migrasi, lembar barcode
+- Tahap 5 dan 6 target Absensi Selfie dinyatakan aman.
+- Lembar barcode digambar React-TS; belum dicoba di HP.
+
 ## 28 Des 2026 (v162): perbaikan uji peramban
 - v161 gagal di uji peramban (masih membandingkan dengan cadangan HTML yang sudah dihapus) sehingga tidak ter-deploy.
 - Uji diganti memeriksa isi Pengaturan dan "Perlu diperiksa".
