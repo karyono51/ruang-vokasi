@@ -1,3 +1,7 @@
+## 29 Des 2026 (v164): migrasi, layar scan kamera
+- Layar scan (juga dipakai Observasi UKK) digambar React-TS.
+- v163 aman di HP; v164 belum dicoba di HP.
+
 ## 29 Des 2026 (v163): migrasi, lembar barcode
 - Tahap 5 dan 6 target Absensi Selfie dinyatakan aman.
 - Lembar barcode digambar React-TS; belum dicoba di HP.

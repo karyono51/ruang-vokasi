@@ -29,6 +29,14 @@ with sync_playwright() as p:
     pg.click('[data-act=abjenis][data-v=p]');w();pg.fill('[data-ab=ket]','Praktik mikrometer');pg.press('[data-ab=ket]','Tab');w()
     T('kegiatan praktik tersimpan',ev('AB.ket')=='Praktik mikrometer')
     pg.click('[data-act=abjenis][data-v=h]');w();T('kembali ke Kehadiran',ev('AB.j')=='h' and n('[data-ab=ket]')==0)
+    ev("""()=>{abCam.on&&abTutupKamera();window.__asli=[abMuat,abBuatDet];abMuat=async()=>true;window.__kode=[];abBuatDet=()=>({detect:async()=>window.__kode.splice(0)});
+      const c=document.createElement('canvas'),g=c.getContext('2d');setInterval(()=>g.fillRect(0,0,9,9),50);
+      Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>c.captureStream(10)}});abKamera()}""");pg.wait_for_timeout(1500)
+    T('kamera: layar digambar React, video tersambung',n('#abscan video')==1 and ev("!!document.querySelector('#abscan video').srcObject") and 'Hadir' in pg.inner_text('#abcnt'))
+    ev("window.__v=document.querySelector('#abscan video');window.__kode=[{rawValue:'bukan-barcode'}]");pg.wait_for_timeout(700)
+    T('kamera: pesan diperbarui, video tidak diganti',pg.inner_text('#abmsg').startswith('✗') and 'bad' in pg.get_attribute('#abmsg','class') and n('#abrec li.bad')==1 and ev("window.__v===document.querySelector('#abscan video')"))
+    pg.click('#abscan [data-ab3=x]');w();T('kamera: Selesai menutup',n('#abscan')==0 and ev('abCam.stream===null'))
+    ev("[abMuat,abBuatDet]=window.__asli;0")
     ev("abCam.on&&abTutupKamera();window.__n=0;abGaleri=async f=>{window.__n=f.length};0")
     with pg.expect_file_chooser() as fc: pg.click('#ab-bilah label.filebtn')
     fc.value.set_files({'name':'qr.png','mimeType':'image/png','buffer':b'x'});w();T('Scan dari galeri terbaca',ev('window.__n')==1)

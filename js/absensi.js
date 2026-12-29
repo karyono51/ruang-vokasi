@@ -297,7 +297,7 @@ function abProses(raw){
  if(!abBolehRb(AB.rb,AB.j))return {ok:false,msg:'Absen kelas khusus wali kelas'};
  var L=abSiswa(AB.rb);
  /* rombel yang dipilih belum punya anggota: pindah otomatis ke rombel siswa yang dipindai */
- if(!L.length){var rk=abRbSiswa(u);if(rk&&rk!==AB.rb){AB.rb=rk;L=abSiswa(AB.rb);var jd=document.getElementById('abjudul');if(jd)jd.textContent=AB_J[AB.j]+' · '+abOp(AB.rb).nama}}
+ if(!L.length){var rk=abRbSiswa(u);if(rk&&rk!==AB.rb){AB.rb=rk;L=abSiswa(AB.rb);if(abCam.d){abCam.d.judul=AB_J[AB.j]+' · '+abOp(AB.rb).nama;abGambarKamera()}}}
  if(!L.some(function(x){return x.id===sid})){var rn=abNamaRombel(u);return {ok:false,msg:u.nama+' bukan anggota '+abOp(AB.rb).nama+(rn?' (rombelnya '+rn+')':'')}}
  var cur=abBaris(AB.rb,AB.tgl,AB.j)[sid];
  if(cur&&cur.s==='H')return {ok:true,dup:true,msg:u.nama+' sudah hadir '+(cur.m==='f'?'(selfie '+cur.jam+')':abJam(cur.t))};
@@ -346,13 +346,13 @@ async function abKamera(opt){
  opt=opt||{};
  if(!(await abMuat())||!abBuatDet()){abTolak();return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera butuh sambungan aman (https)');return}
+ if(!window.AbsensiReact){try{await muatMalas('js/absensi-react.js')}catch(e){toast('Gagal memuat pemindai. Coba lagi.');return}}
  if(document.getElementById('abscan'))return;
  var ov=document.createElement('div');ov.id='abscan';ov.className='ab-scan';
  abCam.kait=opt.kait||null;abCam.info=opt.info||'';
- ov.innerHTML='<video playsinline muted autoplay></video><div class="ab-frame" aria-hidden="true"></div>'+
-  '<div class="ab-top"><div><b id="abjudul">'+(opt.judul?esc(opt.judul):AB_J[AB.j]+' · '+esc(abOp(AB.rb).nama))+'</b><small>'+(opt.sub?esc(opt.sub):esc(abTglIndo(AB.tgl)))+'</small></div><button type="button" class="btn small" data-ab3="x">Selesai</button></div>'+
-  '<div class="ab-bot"><div class="ab-msg" id="abmsg" role="status" aria-live="polite">'+esc(opt.pesan||'Arahkan kamera ke barcode siswa')+'</div><div class="ab-cnt" id="abcnt"></div><ul class="ab-rec" id="abrec"></ul></div>';
+ abCam.d={judul:String(opt.judul||AB_J[AB.j]+' · '+abOp(AB.rb).nama),sub:String(opt.sub||abTglIndo(AB.tgl)),pesan:String(opt.pesan||'Arahkan kamera ke barcode siswa'),nada:'',hitung:'',catatan:[]};
  document.body.appendChild(ov);
+ window.AbsensiReact.kamera(ov,abCam.d);
  var vid=ov.querySelector('video');
  ov.addEventListener('click',function(e){if(e.target.closest('[data-ab3="x"]'))abTutupKamera()});
  try{
@@ -380,20 +380,23 @@ async function abKamera(opt){
  };
  tik();
 }
+function abGambarKamera(){
+ var o=document.getElementById('abscan');if(o&&abCam.d&&window.AbsensiReact)window.AbsensiReact.kamera(o,abCam.d);
+}
 function abTampilPesan(h){
- var m=document.getElementById('abmsg'),r=document.getElementById('abrec');
- if(m){m.textContent=(h.ok?(h.dup?'• ':'✓ '):'✗ ')+h.msg;m.className='ab-msg '+(h.ok?(h.dup?'dup':'ok'):'bad')}
- if(r)r.innerHTML=abCam.kait?'':AB.log.slice(0,4).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+esc(x.msg)+'</li>'}).join('');
+ if(!abCam.d)return;
+ abCam.d.pesan=(h.ok?(h.dup?'• ':'✓ '):'✗ ')+h.msg;abCam.d.nada=h.ok?(h.dup?'dup':'ok'):'bad';
+ abCam.d.catatan=abCam.kait?[]:AB.log.slice(0,4).map(function(x){return {teks:String(x.msg),gagal:!x.ok}});
  abHitung();
 }
 function abHitung(){
- var c=document.getElementById('abcnt');if(!c)return;
- if(abCam.kait){c.textContent=abCam.info||'';return}
- var R=abBaris(AB.rb,AB.tgl,AB.j),n=abSiswa(AB.rb),h=n.filter(function(u){return R[u.id]&&R[u.id].s==='H'}).length;
- c.textContent='Hadir '+h+' dari '+n.length+' siswa';
+ if(!abCam.d)return;
+ if(abCam.kait)abCam.d.hitung=String(abCam.info||'');
+ else{var R=abBaris(AB.rb,AB.tgl,AB.j),n=abSiswa(AB.rb),h=n.filter(function(u){return R[u.id]&&R[u.id].s==='H'}).length;abCam.d.hitung='Hadir '+h+' dari '+n.length+' siswa'}
+ abGambarKamera();
 }
 function abTutupKamera(){
- abCam.on=false;clearTimeout(abCam.tm);abCam.kait=null;
+ abCam.on=false;clearTimeout(abCam.tm);abCam.kait=null;abCam.d=null;
  try{if(abCam.stream)abCam.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
  abCam.stream=null;
  var o=document.getElementById('abscan');if(o)o.remove();
