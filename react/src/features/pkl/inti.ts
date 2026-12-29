@@ -100,3 +100,6 @@ export * as muatData from './muatData';
 export * as absen from '../absen-selfie/inti';
 
 export const kirimAbsen = { periksa, nilaiLokasi, zonaWajib, bacaLokasi, fotoTerlaluLama, perluBacaUlang };
+
+/** Data layar guru absen selfie, dipakai js/absen-selfie.js lewat PklInti.guruAbsen. */
+export * as guruAbsen from '../absen-selfie/guru';

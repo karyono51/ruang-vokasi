@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '29 Desember 2026';
-export const VERSI = 173;
+export const VERSI = 174;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 174: data guru absen selfie (status harian, keterangan, tanda waktu, daftar link, catatan ganda) pindah ke TypeScript. Kamera bersama, penyimpanan, arsip, dan peta masih JavaScript. Belum dicoba di HP.',
   'Versi 173: perbaikan build yang gagal karena angka progres PKL di menu ini belum diperbarui. Tidak ada perubahan fitur.',
   'Versi 172: pembacaan GPS dan aturan foto absen selfie siswa pindah ke TypeScript. Kamera bersama, data guru, dan penyimpanan masih JavaScript. Belum dicoba di HP.',
   'Versi 171: aturan kirim absen selfie siswa (isian, zona lokasi) pindah ke TypeScript. GPS, kamera, dan penyimpanan masih JavaScript. Belum dicoba di HP.',

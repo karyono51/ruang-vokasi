@@ -134,6 +134,7 @@ const ctx={console,JSON,Math,Date,Array,Object,String,Number,Error,Promise,Uint8
  document:{addEventListener:(t,f)=>{(listeners[t]=listeners[t]||[]).push(f)},body:{contains:()=>false,appendChild:noop},createElement:()=>({}),querySelector:()=>null}};
 ctx.window.AKSX=undefined;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(new URL('../js/akun-contoh.js',import.meta.url),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),ctx);/* aturan TS, dimuat lebih dulu seperti di index.html */
 vm.runInContext(fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8'),ctx);
 const X=ctx.window.AKSX;
 T('modul terpasang (AKSX)',!!X,null);
@@ -403,7 +404,7 @@ console.log('Absen ganda (pulang dua kali)');
  /* pengiriman memakai ID tetap dan menangani duplikat dari perangkat lain */
  T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/var o=\{id:aksId\(me\.id,t,tipe\),sid:me\.id,/.test(src),null);
  T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if\(o\.dup\)\{toast\('Absen '\+AKS_TIPE\[tipe\]\.toLowerCase\(\)\+' hari ini sudah tercatat dari perangkat lain\.'\);AKS\.t=0;aksTutup\(\);aksMuatSiswa\(true\)/.test(src),null);
- T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/\(dg\?' \(ganda\)':''\)/.test(src),null);
+ T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/ringkasCatatan\(A\)/.test(src)&&/' \(ganda\)'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guru.ts',import.meta.url),'utf8')),null);
 }
 
 /* ---------- hemat kuota baca: siswa hanya membaca absen hari ini ---------- */

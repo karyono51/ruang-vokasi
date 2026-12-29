@@ -1,3 +1,7 @@
+## 29 Des 2026 (v174): absen selfie tahap 3, data guru
+- Status harian, keterangan, tanda waktu, daftar link, dan catatan ganda pindah ke TypeScript.
+- v173 aman; v174 belum dicoba di HP.
+
 ## 29 Des 2026 (v173): perbaikan build
 - Angka progres migrasi diperbarui; uji-ukur-migrasi yang menggagalkan build sudah lolos.
 - Tidak ada perubahan fitur.
