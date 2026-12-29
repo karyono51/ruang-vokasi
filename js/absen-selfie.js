@@ -587,29 +587,17 @@ function aksLeaflet(cb){
  if(typeof pkLeaflet==='function')return pkLeaflet(cb);
  cb(false);
 }
-async function aksSimpan(aktif){
- var rb=aksRbAktif(),op=aksOpsRombel().filter(function(x){return x.key===rb})[0];if(!op)return;
- var F=aksFormSinkron(rb,aksSetRb(rb)),s=aksSetRb(rb),H=PklInti.simpanAbsen.susunSetelan(F);
- if(H.pesan){AKS.msg=H.pesan;return aksRenderStaf()}
- var o=s||{id:'sk'+abHash(rb),rb:rb};
- o.rn=op.nama;o.nama=op.nama;o.ids=aksIdsRombel(rb);o.aktif=aktif!==false;Object.assign(o,H.isi);
- AKS.msg='';
- var ok=await pkPut('selfiekelas',o);
- toast(ok?(o.aktif?'Pengaturan tersimpan.':'Absen selfie dinonaktifkan.'):'Tersimpan di perangkat, akan dikirim saat online.');
- AKS.form=null;AKS.dirty=0;AKS.lokMsg='';aksRenderStaf();
+/* simpan pengaturan dan buat link: aturan di React-TS (features/absen-selfie/guruSimpan.ts) */
+function aksSimpan(aktif){
+ var rb=aksRbAktif(),op=aksOpsRombel().filter(function(x){return x.key===rb})[0];
+ return PklInti.guruSimpan.simpan(aktif!==false,AKS,{rb:rb,namaRombel:op&&op.nama,lama:aksSetRb(rb),form:op?aksFormSinkron(rb,aksSetRb(rb)):{},
+  idBaru:function(){return 'sk'+abHash(rb)},anggota:function(){return aksIdsRombel(rb)},kirim:function(o){return pkPut('selfiekelas',o)},toast:toast,gambar:aksRenderStaf});
 }
-async function aksBuatLink(sid){
- if(!Cloud.on||!Cloud.db){toast('Link report butuh koneksi Appwrite.');return}
- var rb=aksRbAktif(),s=aksSetRb(rb);if(!s)return;
- if(sid&&(s.ids||[]).indexOf(sid)<0)return;
- var tok=aksToken(),now=Date.now();
- var d=PklInti.simpanAbsen.susunTautan({rb:rb,rn:s.rn,sekolah:s.sekolah,jamMasuk:s.jamMasuk,sid:sid,ids:sid?[sid]:aksIdsRekap(s.ids||[]),nama:aksNamaSiswa,kini:now,durasiHari:AKS.durasi,oleh:String(S.user.id),tanggal:ymd(now)});
- try{
-  await pkBuat('pkl_nilai',tok,d);
-  if(Cloud.lcBersih)Cloud.lcBersih();
-  AKS.msg='';await aksMuatTautan();
-  toast(sid?'Link dibuat. Ketuk Salin atau WA di baris siswa.':'Link dibuat. Ketuk Salin atau WhatsApp.');
- }catch(e){AKS.msg='Link gagal dibuat: '+((e&&e.message)||e);aksRenderStaf()}
+function aksBuatLink(sid){
+ var rb=aksRbAktif(),kini=Date.now();
+ return PklInti.guruSimpan.buatLink(sid,AKS,{online:!!(Cloud.on&&Cloud.db),rb:rb,setelan:aksSetRb(rb),token:aksToken,kini:kini,oleh:String(S.user.id),tanggal:ymd(kini),
+  anggota:aksIdsRekap,nama:aksNamaSiswa,kirim:function(id,d){return pkBuat('pkl_nilai',id,d)},
+  muatUlang:function(){if(Cloud.lcBersih)Cloud.lcBersih();return aksMuatTautan()},toast:toast,gambar:aksRenderStaf});
 }
 function aksSekolah(){try{return typeof schNama==='function'?schNama():'SMK Medina'}catch(e){return 'SMK Medina'}}
 function aksPesanGrup(t){return PklInti.guruAksi.pesanGrup(AKS.tautan,t,aksSekolah(),aksUrl(t))}

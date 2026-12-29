@@ -1,3 +1,7 @@
+## 29 Des 2026 (v183): tahap A, simpan dan link
+- Simpan pengaturan dan buat link report pindah ke TypeScript.
+- v182 aman; v183 belum dicoba di HP.
+
 ## 29 Des 2026 (v182): tombol tab Selfie
 - Pengaturan, Link report, dan Segarkan bisa diketuk lagi.
 - Kepala kartu dan bilah penyegaran dirapikan.
