@@ -49,6 +49,7 @@ with sync_playwright() as p:
     T('simpan: lembar tertutup, keterangan tampil di daftar',n('#ab-lembar')==0 and 'Demam' in pg.inner_text('#ab-isi'))
     pg.click('#ab-isi .abrow [data-act=abkode]');w();pg.select_option('#ab-lembar [data-ab=sj]','p');w()
     T('ganti jenis di lembar: catatan ikut jenisnya',pg.input_value('#ab-lembar textarea')=='' and ev('AB.sheet.j')=='p')
+    T('bingkai lembar dan bagian bawah digambar React',n('#ab-lembar .bp-ov [data-act=absx]')==1 and 'Keterangan ·' in pg.inner_text('#ab-lembar .bp-h') and n('#ab-kaki details.abhint')==1 and n('#ab-kaki [data-act=abhapus]')==1)
     pg.click('[data-act=absx]');w();T('tutup lembar',n('#ab-lembar')==0)
     ev("abTampil(S.users.filter(u=>u.id==='s1')[0])");pg.wait_for_timeout(1000)
     T('barcode: lembar React berisi kartu',n('#abkartu .abs-img canvas')==1 and n('#abkartu [data-ab2=simpan]')==1,n('#abkartu canvas'))

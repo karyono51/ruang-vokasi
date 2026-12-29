@@ -430,8 +430,8 @@ function abLembar(){
  var s=AB.sheet;if(!s)return '';
  var u=S.users.filter(function(x){return x.id===s.sid})[0];if(!u)return '';
  var R=abBaris(s.rb,s.tgl,s.j),cur=s.pilih!==undefined?s.pilih:(R[u.id]?R[u.id].s:null),cat=s.cat!==undefined?s.cat:(R[u.id]&&R[u.id].c)||'';
- abReact('lembar','ab-lembar',{id:String(u.id),nama:String(u.nama),rombel:String(abRombelNama(u)),username:String(unAngka(u.username)),qr:QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama}),tgl:s.tgl,jenis:s.j,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1],aktif:cur===k}}),catatan:String(cat)});
- return '<div class="ui-ov bp-ov"><div class="bp-sheet abs-sheet" role="dialog" aria-modal="true" aria-label="Keterangan siswa"><div class="bp-h"><span>Keterangan · '+esc(u.nama)+'</span><button type="button" class="bp-x" data-act="absx">Tutup</button></div><div class="abs-body" id="ab-lembar"></div></div></div>';
+ abReact('lembar','ab-lembar',{judul:String(u.nama),id:String(u.id),nama:String(u.nama),rombel:String(abRombelNama(u)),username:String(unAngka(u.username)),qr:QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama}),tgl:s.tgl,jenis:s.j,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1],aktif:cur===k}}),catatan:String(cat)});
+ return '<div id="ab-lembar" style="display:contents"></div>';
 }
 /* penyaring daftar sesi: Semua, Belum, atau satu status */
 var AB_FIL=[['all','Semua'],['B','Belum'],['H','Hadir'],['S','Sakit'],['I','Izin'],['A','Alpa']];
@@ -466,7 +466,8 @@ function viewAbsensi(){
  if(!AB_FIL.some(function(f){return f[0]===AB.f}))AB.f='all';
  var opsi=abPilihanJ(AB.j);
  var ketIsi=AB.j==='p'?String(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket):'';
- var log=AB.log.length?'<div class="card ab-log"><div class="row sb"><b>Hasil pindai terakhir</b><button type="button" class="btn small" data-act="ablogx">Tutup</button></div><ul class="plain">'+AB.log.slice(0,6).map(function(x){return '<li class="'+(x.ok?'':'bad')+'">'+(x.ok?(x.dup?'• ':'✓ '):'✗ ')+esc(x.msg)+'</li>'}).join('')+'</ul></div>':'';
+ var log=AB.log.length?'<div id="ab-log" style="display:contents"></div>':'';
+ if(log)abReact('log','ab-log',{baris:AB.log.slice(0,6).map(function(x){return {teks:(x.ok?(x.dup?'• ':'✓ '):'✗ ')+x.msg,gagal:!x.ok}})});
  var nSf=L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length;
  var tampil=function(u){var x=R[u.id];if(AB.f==='all')return true;if(AB.f==='B')return !(x&&AB_ST[x.s])&&!diPkl(u);return !!x&&x.s===AB.f};
  var baris=[];
@@ -488,14 +489,13 @@ function viewAbsensi(){
  if(baris.length)abReact('isi','ab-isi',{baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)});
  if(n)abReact('saring','ab-saring',{chip:AB_FIL.map(function(f){var k=f[0];return {k:k,jml:k==='all'?n:c[k],label:f[1],nada:k==='all'?'':abKelasSt(k==='B'?'':k),aktif:AB.f===k}})});
  if(n&&c.B)abReact('massal','ab-massal',{belum:c.B});
+ abReact('kaki','ab-kaki',{hapus:!!(L.length&&abRec(AB.rb,AB.tgl,AB.j)),tanpaPemindai:!abNative()});
  return abTab('isi')+
   '<div class="abs-top" id="ab-atas">'+
   '</div>'+ring+log+
   (L.length?'<div class="card abl"'+(baris.length?' id="ab-isi"':'')+'>'+rows+'</div>':abHubin()?'<div class="card"><p class="muted">Tidak ada siswa PKL pada tanggal ini.</p></div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik, atau scan barcode siswa untuk pindah ke rombelnya.</p></div>')+
   sf+massal+
-  (L.length&&abRec(AB.rb,AB.tgl,AB.j)?'<div class="row"><button type="button" class="btn danger" data-act="abhapus">Hapus sesi</button></div>':'')+
-  (abNative()?'':'<p class="note">Peramban ini tidak punya pemindai bawaan (misalnya Safari di iPhone). Pemindai cadangan dimuat saat Scan ditekan; bila belum terpasang, tandai manual dengan tombol status.</p>')+
-  '<details class="abhint"><summary>Cara pakai</summary><p class="note">Scan mencatat Hadir. Untuk siswa yang tidak masuk, ketuk Sakit, Izin, atau Alpa; ikon barcode membuka keterangan dan kartu barcode siswa. Ketuk angka di atas daftar untuk menyaring. Data tersimpan sebagai milik akun ini (admin melihat semua).</p></details>'+
+  '<div id="ab-kaki" style="display:contents"></div>'+
   bar+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
 }
 

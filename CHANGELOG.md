@@ -1,3 +1,7 @@
+## 29 Des 2026 (v165): migrasi, bagian bawah Isi absen
+- Hasil pindai terakhir, Hapus sesi, Cara pakai, dan bingkai lembar Keterangan digambar React-TS.
+- v164 aman di HP; v165 belum dicoba di HP.
+
 ## 29 Des 2026 (v164): migrasi, layar scan kamera
 - Layar scan (juga dipakai Observasi UKK) digambar React-TS.
 - v163 aman di HP; v164 belum dicoba di HP.

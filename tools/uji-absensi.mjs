@@ -33,6 +33,7 @@ const tulis={
  saring:d=>d.chip.map(()=>'<i data-act="abf"></i>').join(''),
  lembar:d=>`<svg/>Rombel ${d.rombel}<i data-act="absimpan"></i><textarea data-ab="cat"></textarea>`,
  rekapAtas:d=>`<h2>Rekap absensi</h2>${d.rombel.map(o=>`<option value="${o.k}">${o.nama}</option>`).join('')}data-ab="rrombel" ${d.sesi} sesi`,
+ log:d=>d.baris.map(b=>b.teks).join(), kaki:d=>(d.hapus?'<button data-act="abhapus">Hapus sesi</button>':'')+'<details class="abhint"></details>',
  bilah:d=>`<div class="abbar"><b class="mono">${d.sudah} / ${d.wajib}</b> sudah dicatat${d.pkl?' · '+d.pkl+' PKL':''} ${d.belum?'Belum '+d.belum:'Lengkap'}<i data-act="abscan"></i><i id="abfile"></i></div>`,
  massal:d=>`<i data-act="abhadir">Sisanya Hadir (${d.belum})</i><i data-act="abalpa"></i>`
 };
