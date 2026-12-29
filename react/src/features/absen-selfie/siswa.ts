@@ -1,0 +1,50 @@
+// Layar dan susunan catatan absen selfie siswa. Dipakai js/absen-selfie.js lewat PklInti.selfieSiswa.
+type Catat = { tipe: string; jam?: string | null };
+type Gps = { lat: number; lng: number; acc: number } | null;
+const hadir = (t: string) => t === 'masuk' || t === 'pulang';
+
+export function awal(tercatat: string[]) {
+  const tipe = tercatat.includes('masuk') && !tercatat.includes('pulang') ? 'pulang' : 'masuk';
+  return { tipe, cat: '', foto: '', fotoTgl: '' };
+}
+
+/** Selfie hadir wajib baru tiap jenis; Izin dan Sakit boleh berbagi foto surat. */
+export function fotoSetelahGanti(lama: string, baru: string, foto: string) {
+  return lama !== baru && (hadir(lama) || hadir(baru)) ? '' : foto;
+}
+
+export function layar(x: {
+  label: Record<string, string>; rn: string; tanggal: string; jam: string; jamMasuk?: string; tercatat: Catat[];
+  f: { tipe?: string; cat?: string; foto?: string }; kirim: boolean; gps: string; pesan: string; ikon: string;
+}) {
+  const tipe = String(x.f.tipe);
+  const ada = (k: string) => x.tercatat.find(a => a.tipe === k);
+  return {
+    judul: 'Absen selfie · ' + x.rn,
+    waktu: x.tanggal + ' · ' + x.jam + (x.jamMasuk ? ' · batas masuk ' + x.jamMasuk : ''),
+    ringkas: x.tercatat.length ? 'Tercatat hari ini: ' + x.tercatat.map(a => (x.label[a.tipe] || a.tipe) + ' ' + (a.jam || '')).join(' · ') : '',
+    jenis: Object.keys(x.label).filter(k => k !== 'alpa').map(k => { const a = ada(k); return { k, label: x.label[k]!, jam: a ? String(a.jam || '') : null }; }),
+    tipe, label: String(x.label[tipe]), hadir: hadir(tipe), cat: String(x.f.cat || ''), foto: String(x.f.foto || ''),
+    kirim: x.kirim, sudah: !!ada(tipe), gps: x.gps, pesan: x.pesan, ikon: x.ikon,
+  };
+}
+
+export function catatan(x: {
+  id: string; me: { id: string; nama: string; kelas?: string }; st: { rb: string; rn?: string };
+  tanggal: string; jam: string; tipe: string; f: { cat?: string; foto?: string }; gps: Gps;
+  jarak: number | null; lokasi: string; telat: boolean;
+}) {
+  const g = x.gps;
+  return {
+    id: x.id, sid: x.me.id, nama: x.me.nama, kelas: x.me.kelas || '', rb: x.st.rb, rn: x.st.rn || '',
+    tanggal: x.tanggal, jam: x.jam, tipe: x.tipe, foto: x.f.foto || '', cat: String(x.f.cat || '').trim(), lokasi: x.lokasi,
+    lat: g ? +g.lat.toFixed(5) : null, lng: g ? +g.lng.toFixed(5) : null, acc: g ? g.acc : null, jarak: x.jarak, telat: x.telat,
+  };
+}
+
+export function pesanHasil(label: string, o: { tipe: string; telat: boolean; lokasi: string; dup?: boolean }, terkirim: boolean) {
+  const jenis = label.toLowerCase();
+  if (o.dup) return `Absen ${jenis} hari ini sudah tercatat dari perangkat lain.`;
+  const tanda = (o.telat ? ' Kamu tercatat terlambat.' : '') + (hadir(o.tipe) && o.lokasi === 'tidak' ? ' Lokasi di luar zona sekolah, absen ditandai.' : '');
+  return (terkirim ? `Absen ${jenis} tercatat.` : 'Absen tersimpan di perangkat, akan dikirim saat online.') + tanda;
+}

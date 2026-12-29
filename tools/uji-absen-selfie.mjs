@@ -402,8 +402,8 @@ console.log('Absen ganda (pulang dua kali)');
  T('selama pengiriman berjalan (AKS.kirim), muat ulang ditunda dan tidak membaca server',dibaca===false,null);
  X.state.kirim=0;
  /* pengiriman memakai ID tetap dan menangani duplikat dari perangkat lain */
- T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/var o=\{id:aksId\(me\.id,t,tipe\),sid:me\.id,/.test(src),null);
- T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if\(o\.dup\)\{toast\('Absen '\+AKS_TIPE\[tipe\]\.toLowerCase\(\)\+' hari ini sudah tercatat dari perangkat lain\.'\);AKS\.t=0;aksTutup\(\);aksMuatSiswa\(true\)/.test(src),null);
+ T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/selfieSiswa\.catatan\(\{id:aksId\(me\.id,t,tipe\),me:me,/.test(src),null);
+ T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if\(o\.dup\)\{toast\(psn\);AKS\.t=0;aksTutup\(\);aksMuatSiswa\(true\)/.test(src),null);
  T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/ringkasCatatan\(A\)/.test(src)&&/' \(ganda\)'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guru.ts',import.meta.url),'utf8')),null);
 }
 
@@ -542,7 +542,7 @@ console.log('Lembar guru ringkas');
  const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8'),drive=fs.readFileSync(new URL('../js/lkpd-drive.js',import.meta.url),'utf8');
  const zl=+(/\.ld-ov\{position:fixed;inset:0;z-index:(\d+)/.exec(drive)||[])[1],za=+(/\.aks-ov\{[^}]*z-index:(\d+)/.exec(css)||[])[1],zk=+(/\.aks-ov~\.ld-ov\{z-index:(\d+)\}/.exec(css)||[])[1];
  T('kamera dalam aplikasi tampil DI ATAS lembar absen selfie (dulu z-index 1000 < 3000: kamera tersembunyi di belakang lembar)',zk>za&&zk>zl,{zl,za,zk});
- T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/\(hd\(AKS\.f\.tipe\)\|\|hd\(v\)\)\)AKS\.f\.foto=''/.test(src),null);
+ T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/selfieSiswa\.fotoSetelahGanti\(AKS\.f\.tipe,v,/.test(src),null);
  const sw=fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8');
  T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/aksCatatGps\(\)\}\);/.test(src)&&/function aksCatatGps\(\)\{[^}]*aksRenderSiswa\(\)/.test(src)&&/data-aks-gps/.test(sw),null);
  T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/if\(!o\.querySelector\('#aks-sw'\)\)o\.innerHTML/.test(src)&&/key=\{'ket-' \+ d\.tipe\}/.test(sw)&&/defaultValue=\{d\.cat\}/.test(sw),null);
@@ -550,7 +550,7 @@ console.log('Lembar guru ringkas');
  T('pengiriman gagal membuka kunci dan merender ulang (tombol tidak macet)',/Absen gagal dikirim\. Coba lagi\.'\);aksRenderSiswa\(\)/.test(src),null);
  T('jenis yang sudah tercatat hari ini bertanda ✓ dan Kirim dinonaktifkan ("sudah tercatat")',/' ✓'/.test(sw)&&/sudah tercatat`/.test(sw),null);
  T('Izin/Sakit: kolom Keterangan (wajib) di atas foto opsional',sw.indexOf('<textarea')>0&&sw.indexOf('<textarea')<sw.indexOf('className="aks-foto"'),null);
- T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/Kamu tercatat terlambat/.test(src)&&/di luar zona sekolah, absen ditandai/.test(src),null);
+ T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/selfieSiswa\.pesanHasil\(/.test(src)&&/Kamu tercatat terlambat/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/siswa.ts',import.meta.url),'utf8')),null);
  T('tanggal ramah baca (Senin, 7 Desember 2026) di kartu Beranda dan lembar',/aksTgl\(pkToday\(\)\)/.test(src)&&/esc\(aksTgl\(t\)\)/.test(src),null);
  T('pesan WhatsApp memakai nama sekolah aktif, bukan SMK Medina tetap',!/\(SMK Medina\)/.test(src)&&/aksSekolah\(\)/.test(src),null);
  T('Cabut link memakai dialog dalam aplikasi (uiOk), bukan confirm bawaan',/uiOk\('akscabut'\+v/.test(src),null);

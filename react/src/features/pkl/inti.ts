@@ -107,3 +107,6 @@ export * as arsipAbsen from '../absen-selfie/arsip';
 export * as simpanAbsen from '../absen-selfie/simpan';
 export * as petaAbsen from '../absen-selfie/petaSekolah';
 export * as muatAbsen from '../absen-selfie/muat';
+
+/** Layar dan catatan absen selfie siswa, dipakai js/absen-selfie.js lewat PklInti.selfieSiswa. */
+export * as selfieSiswa from '../absen-selfie/siswa';

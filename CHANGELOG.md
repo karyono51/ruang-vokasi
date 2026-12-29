@@ -1,3 +1,7 @@
+## 29 Des 2026 (v177): absen selfie, layar dan kiriman siswa
+- Data layar, jenis awal, catatan kiriman, dan pesan hasil pindah ke TypeScript.
+- Belum dicoba di HP.
+
 ## 29 Des 2026 (v176): absen selfie tahap 5, peta dan pemuatan data
 - Peta titik sekolah, bacaan data siswa, daftar link, dan keterangan penyegaran pindah ke TypeScript.
 - v175 aman; v176 belum dicoba di HP.
