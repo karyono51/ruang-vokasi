@@ -7,6 +7,7 @@ import Isi, { type DataIsi } from '../features/absensi/Isi';
 import { Massal, Saring, type DataSaring } from '../features/absensi/Saring';
 import RekapAtas, { type DataRekapAtas } from '../features/absensi/RekapAtas';
 import { BingkaiLembar, Kaki, Log, type DataKaki, type DataLog } from '../features/absensi/Bingkai';
+import Halaman, { type DataHalaman } from '../features/absensi/Halaman';
 import Kamera, { type DataKamera } from '../features/absensi/Kamera';
 import Kartu, { type DataKartu } from '../features/absensi/Kartu';
 import Lembar, { type DataLembar } from '../features/absensi/Lembar';
@@ -24,6 +25,7 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   kamera: (el: Element, d: DataKamera) => tampil(el, <Kamera {...d} />),
   kartu: (el: Element, d: DataKartu) => tampil(el, <Kartu {...d} />),
   lembar: (el: Element, { judul, ...d }: DataLembar & { judul: string }) => tampil(el, <BingkaiLembar nama={judul}><Lembar {...d} /></BingkaiLembar>),
+  halaman: (el: Element, d: DataHalaman) => tampil(el, <Halaman {...d} />),
   log: (el: Element, d: DataLog) => tampil(el, <Log {...d} />),
   kaki: (el: Element, d: DataKaki) => tampil(el, <Kaki {...d} />),
   selfieHarian: (el: Element, d: { baris: SiswaHarian[] }) => tampil(el, <SelfieHarian {...d} />),

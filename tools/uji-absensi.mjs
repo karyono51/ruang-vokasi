@@ -33,6 +33,7 @@ const tulis={
  saring:d=>d.chip.map(()=>'<i data-act="abf"></i>').join(''),
  lembar:d=>`<svg/>Rombel ${d.rombel}<i data-act="absimpan"></i><textarea data-ab="cat"></textarea>`,
  rekapAtas:d=>`<h2>Rekap absensi</h2>${d.rombel.map(o=>`<option value="${o.k}">${o.nama}</option>`).join('')}data-ab="rrombel" ${d.sesi} sesi`,
+ halaman:d=>['abback:isi','abrekap:rekap'].concat(d.selfie?['aks-staf:selfie']:[]).map(x=>{const [a,k]=x.split(':');return `<button data-act="${a}"${d.tab===k?' aria-current="page"':''}></button>`}).join('')+d.tanpaWali+(d.isi?(d.isi.daftar==='saringKosong'?'Tidak ada siswa dengan status ini.<i data-act="abf" data-v="all">Tampilkan semua</i>':d.isi.daftar==='pkl'?'Tidak ada siswa PKL pada tanggal ini.':d.isi.daftar==='kosong'?'Belum ada siswa di '+d.isi.rombel:'')+(d.isi.selfie?(d.isi.selfie.jumlah?d.isi.selfie.jumlah+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<i data-act="absegar">Segarkan</i>':''):'')+(d.rekap?(d.rekap.ada?'':'Belum ada siswa di '+d.rekap.rombel)+(d.rekap.tanpaSesi?'Belum ada sesi '+d.rekap.tanpaSesi:''):''),
  log:d=>d.baris.map(b=>b.teks).join(), kaki:d=>(d.hapus?'<button data-act="abhapus">Hapus sesi</button>':'')+'<details class="abhint"></details>',
  bilah:d=>`<div class="abbar"><b class="mono">${d.sudah} / ${d.wajib}</b> sudah dicatat${d.pkl?' · '+d.pkl+' PKL':''} ${d.belum?'Belum '+d.belum:'Lengkap'}<i data-act="abscan"></i><i id="abfile"></i></div>`,
  massal:d=>`<i data-act="abhadir">Sisanya Hadir (${d.belum})</i><i data-act="abalpa"></i>`

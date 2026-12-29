@@ -68,7 +68,7 @@ function abMuatPkl(){
 /* layar pengganti bila akun guru tidak punya kelas wali */
 function abTanpaWali(){
  var muat=typeof AKD!=='undefined'&&!AKD.loaded;
- return '<div class="card"><p class="muted">'+(muat?'Memuat data rombel… Bila tetap begini, periksa internet lalu segarkan.':'Absen kelas khusus wali kelas, dan akun Anda belum ditetapkan sebagai wali kelas. Admin menetapkannya di Akademik, Kelas. Absensi Praktik tetap bisa dipakai.')+'</p></div>';
+ return muat?'Memuat data rombel… Bila tetap begini, periksa internet lalu segarkan.':'Absen kelas khusus wali kelas, dan akun Anda belum ditetapkan sebagai wali kelas. Admin menetapkannya di Akademik, Kelas. Absensi Praktik tetap bisa dipakai.';
 }
 function abOp(rb){return abPilihan().filter(function(o){return o.key===rb})[0]||{key:rb,nama:String(rb||'-'),tingkat:'-',ids:[]}}
 function abSiswa(rb){
@@ -451,24 +451,18 @@ function abPulihkan(){
  else if(a.t==='selfie')setTimeout(function(){if(S.tab==='absensi'&&window.AKSX&&AKSX.boleh())AKSX.buka()},0);
 }
 /* satu baris tab untuk tiga bagian menu; Selfie hanya untuk guru dan admin (aksStafBoleh dari absen-selfie.js) */
-function abTab(aktif){
- var t=[['isi','abback','Isi absen'],['rekap','abrekap','Rekap']];
- if(window.AKSX&&AKSX.boleh&&AKSX.boleh())t.push(['selfie','aks-staf','Selfie']);
- return '<nav class="abtab" aria-label="Bagian Absensi">'+t.map(function(x){return '<button type="button" data-act="'+x[1]+'"'+(x[0]===aktif?' aria-current="page"':'')+'>'+x[2]+'</button>'}).join('')+'</nav>';
-}
+/* bingkai halaman digambar React-TS; harus diminta sebelum isi wadahnya */
+var AB_HAL='<div id="ab-hal" style="display:contents"></div>';
+function abHalaman(d){d.selfie=!!(window.AKSX&&AKSX.boleh&&AKSX.boleh());d.tanpaWali=d.tanpaWali||'';abReact('halaman','ab-hal',d)}
 function viewAbsensi(){
  abInit();abPulihkan();
  if(AB.tab==='rekap')return abViewRekap();
- if(AB.j==='h'&&!abPunyaWali())return abTab('isi')+'<div class="chips" role="group" aria-label="Jenis absensi"><button type="button" data-act="abjenis" data-v="h" aria-pressed="true">Kehadiran</button><button type="button" data-act="abjenis" data-v="p" aria-pressed="false">Praktik</button></div>'+abTanpaWali();
- if(AB.j==='h'){setTimeout(abMuatSelfie,0);setTimeout(abMuatPkl,0)}
+ if(AB.j==='h'&&!abPunyaWali()){abHalaman({tab:'isi',tanpaWali:abTanpaWali()});return AB_HAL}
  var pt=AB.j==='h'?AB.tgl:'',diPkl=function(u){return !!pt&&abTanda(u.id,pt)};
  var L=abSiswa(AB.rb),R=abBaris(AB.rb,AB.tgl,AB.j),c=abHitungSesi(R,L,pt),op=abOp(AB.rb),n=L.length,done=n-c.B-c.P;
  if(!AB_FIL.some(function(f){return f[0]===AB.f}))AB.f='all';
  var opsi=abPilihanJ(AB.j);
  var ketIsi=AB.j==='p'?String(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket):'';
- var log=AB.log.length?'<div id="ab-log" style="display:contents"></div>':'';
- if(log)abReact('log','ab-log',{baris:AB.log.slice(0,6).map(function(x){return {teks:(x.ok?(x.dup?'• ':'✓ '):'✗ ')+x.msg,gagal:!x.ok}})});
- var nSf=L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length;
  var tampil=function(u){var x=R[u.id];if(AB.f==='all')return true;if(AB.f==='B')return !(x&&AB_ST[x.s])&&!diPkl(u);return !!x&&x.s===AB.f};
  var baris=[];
  L.forEach(function(u,i){
@@ -477,26 +471,16 @@ function viewAbsensi(){
   var info=String(unAngka(u.username))+(x?(x.m==='f'?' · selfie '+x.jam+(x.tl?' · terlambat':''):' · '+abJam(x.t)+(x.m==='s'?' · scan':'')+(x.oleh?' · oleh '+x.oleh:'')):'')+(x&&x.c?' · '+x.c:'')+(!x&&diPkl(u)?' · sedang PKL':'');
   baris.push({id:String(u.id),no:i+1,nama:String(u.nama),info:info,st:st||'',nada:abKelasSt(st)});
  });
- var rows='';
- if(L.length&&!baris.length)rows='<div class="abkosong"><p class="muted">Tidak ada siswa dengan status ini.</p><button type="button" class="btn small" data-act="abf" data-v="all">Tampilkan semua</button></div>';
  var ket=AB.j==='p'?'<label class="f">Kegiatan praktik<input data-ab="ket" maxlength="100" value="'+esc(ketIsi)+'" placeholder="Contoh: Praktik mikrometer"></label>':'';
- var ring=n?'<div class="abf" id="ab-saring" role="group" aria-label="Saring daftar"></div>':'';
- var sf=n&&AB.j==='h'?'<div class="note ab-sf">'+(nSf?nSf+' siswa tercatat dari absen selfie. ':'Absen selfie ikut terhitung. ')+'<button type="button" class="link" data-act="absegar">'+(AB_SF.busy?'Memuat…':'Segarkan')+'</button></div>':'';
- var massal=n&&c.B?'<div class="row abs-bulk" id="ab-massal"></div>':'';
- var bar=n?'<div class="abbar" id="ab-bilah" role="region" aria-label="Pindai kehadiran"></div>':'';
+ abHalaman({tab:'isi',isi:{log:!!AB.log.length,saring:!!n,daftar:L.length?(baris.length?'baris':'saringKosong'):(abHubin()?'pkl':'kosong'),rombel:String(op.nama),selfie:n&&AB.j==='h'?{jumlah:L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length,memuat:!!AB_SF.busy}:null,massal:!!(n&&c.B),bilah:!!n}});
+ if(AB.log.length)abReact('log','ab-log',{baris:AB.log.slice(0,6).map(function(x){return {teks:(x.ok?(x.dup?'• ':'✓ '):'✗ ')+x.msg,gagal:!x.ok}})});
  abReact('atas','ab-atas',{rombel:opsi.map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(AB.rb),jenis:AB.j,praktik:!abHubin(),tgl:AB.tgl,hari:abHariIndo(AB.tgl),ket:ketIsi,scan:!n,ikon:svg(ICO.barcode,20)});
  if(n)abReact('bilah','ab-bilah',{sudah:done,wajib:n-c.P,pkl:c.P,belum:c.B});
  if(baris.length)abReact('isi','ab-isi',{baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)});
  if(n)abReact('saring','ab-saring',{chip:AB_FIL.map(function(f){var k=f[0];return {k:k,jml:k==='all'?n:c[k],label:f[1],nada:k==='all'?'':abKelasSt(k==='B'?'':k),aktif:AB.f===k}})});
  if(n&&c.B)abReact('massal','ab-massal',{belum:c.B});
  abReact('kaki','ab-kaki',{hapus:!!(L.length&&abRec(AB.rb,AB.tgl,AB.j)),tanpaPemindai:!abNative()});
- return abTab('isi')+
-  '<div class="abs-top" id="ab-atas">'+
-  '</div>'+ring+log+
-  (L.length?'<div class="card abl"'+(baris.length?' id="ab-isi"':'')+'>'+rows+'</div>':abHubin()?'<div class="card"><p class="muted">Tidak ada siswa PKL pada tanggal ini.</p></div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(op.nama)+'. Atur anggota rombel di Administrasi Akademik, atau scan barcode siswa untuk pindah ke rombelnya.</p></div>')+
-  sf+massal+
-  '<div id="ab-kaki" style="display:contents"></div>'+
-  bar+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
+ return AB_HAL+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
 }
 
 /* ---- rekap ---- */
@@ -554,14 +538,12 @@ function abReact(metode,id,d){
 }
 function abViewRekap(){
  if(typeof pkLoad==='function'&&Date.now()-AB_SF.rk>60000){AB_SF.rk=Date.now();try{pkLoad().then(function(){if(S.tab==='absensi'&&AB.tab==='rekap')render()})}catch(e){}}
- if(AB.rk.j==='h'){if(!abPunyaWali())return abTab('rekap')+'<div class="chips" role="group"><button type="button" data-act="abrj" data-v="h" aria-pressed="true">Kehadiran</button><button type="button" data-act="abrj" data-v="p" aria-pressed="false">Praktik</button></div>'+abTanpaWali();setTimeout(abMuatPkl,0)}
+ if(AB.rk.j==='h'){if(!abPunyaWali()){abHalaman({tab:'rekap',tanpaWali:abTanpaWali()});return AB_HAL}setTimeout(abMuatPkl,0)}
  var D=abRekapData(),k=AB.rk.rb;
+ abHalaman({tab:'rekap',rekap:{ada:!!D.rec.length,rombel:String(abOp(k).nama),tanpaSesi:D.sess.length?'':AB_J[AB.rk.j].toLowerCase()}});
  abReact('rekapAtas','ab-rka',{rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
  if(D.rec.length)abReact('rekap','ab-rk',{hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
- return abTab('rekap')+
-  '<div class="card" id="ab-rka"></div>'+
-  (D.rec.length?'<div class="card abl" id="ab-rk"></div>':'<div class="card"><p class="muted">Belum ada siswa di '+esc(abOp(k).nama)+'.</p></div>')+
-  (D.sess.length?'':'<p class="note">Belum ada sesi '+AB_J[AB.rk.j].toLowerCase()+' pada bulan ini.</p>');
+ return AB_HAL;
 }
 function abXls(){
  if(!needX())return;
