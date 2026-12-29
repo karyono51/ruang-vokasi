@@ -75,6 +75,10 @@ with sync_playwright() as p:
     T('selfie: kepala kartu berisi ringkasan',ev("['aks-kh','aks-kb'].map(i=>document.getElementById(i).textContent).join('|')").count('siswa')>=1)
     # Pengaturan: isi diperiksa, lalu isian dibaca kembali
     ev("AKSX.state.buka={set:true,belum:true};AKSX.renderStaf()");w()
+    for k,isi in (('set','#aks-pg [data-aksf]'),('link','#aks-lk [data-aksf]')):
+        s='[data-act=aks-lipat][data-v=%s]'%k; a=pg.get_attribute(s,'aria-expanded'); pg.click(s);w(); kd=pg.get_attribute(s,'aria-expanded'); pg.click(s);w()
+        T('selfie: kartu %s buka-tutup saat diketuk'%k, a!=kd and pg.get_attribute(s,'aria-expanded')==a,(a,kd))
+        if pg.get_attribute(s,'aria-expanded')!='true': pg.click(s);w()
     T('selfie: pengaturan digambar React',react('aks-pg') and n('#aks-pg [data-aksf]')==6,n('#aks-pg [data-aksf]'))
     T('selfie: pengaturan berisi nilai tersimpan dan tombol',pg.input_value('#aks-pg [data-aksf=jamMasuk]')=='07:00' and pg.input_value('#aks-pg [data-aksf=radius]')=='150' and n('#aks-pg [data-act=aks-simpan]')==1 and n('#aks-pg [data-act=aks-nonaktif]')==1 and n('#aks-pg [data-act=aks-peta]')==1 and 'Simpan pengaturan' in pg.inner_text('#aks-pg'))
     T('selfie: Perlu diperiksa digambar React',react('aks-pr') and 'berbeda dari anggota rombel' in pg.inner_text('#aks-pr') and n('#aks-pr [data-act=aks-simpan]')==1)

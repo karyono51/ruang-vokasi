@@ -1,3 +1,7 @@
+## 29 Des 2026 (v182): tombol tab Selfie
+- Pengaturan, Link report, dan Segarkan bisa diketuk lagi.
+- Kepala kartu dan bilah penyegaran dirapikan.
+
 ## 29 Des 2026 (v181): tahap A, pesan dan isian guru
 - Pesan link orangtua/grup dan aturan isian layar guru pindah ke TypeScript.
 - Belum dicoba di HP.

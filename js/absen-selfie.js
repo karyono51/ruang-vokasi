@@ -628,7 +628,8 @@ function aksZoom(id){
 }
 
 /* Pintu ke lembar ini adalah tab Selfie di menu Absensi (abTab di absensi.js). */
-function alatGuru(b){return {pesan:aksPesan,pesanGrup:aksPesanGrup,toast:toast,
+function alatGuru(b){return {segar:aksSegar,lipat:function(k){AKS.buka[k]=!AKS.buka[k];aksRenderStaf()},
+ pesan:aksPesan,pesanGrup:aksPesanGrup,toast:toast,
  yakin:function(k,t,ok,bahaya){return typeof uiOk==='function'?uiOk(k,t,b,{ok:ok,cancel:'Batal',danger:bahaya}):confirm(t)},
  buka:function(u){window.open(u,'_blank','noopener')},
  bagikan:function(t){if(!navigator.share)return false;navigator.share({text:t}).catch(function(){});return true},

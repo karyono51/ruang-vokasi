@@ -76,3 +76,11 @@
 .aks-bukti-baris{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 .aks-bukti{margin:0;text-align:center;font-size:12px}
 .aks-hal .abrow .aks-bukti .aks-th,.aks-bukti .aks-th{width:64px;height:80px;display:block;margin:0 auto 4px}
+
+/* v182: kepala kartu lipat (judul di atas, ringkasan di bawah, panah di kanan) dan bilah penyegaran */
+.aks-lh{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;min-height:48px}
+.aks-lh b{grid-column:1}
+.aks-lh .note{grid-column:1;line-height:1.4}
+.aks-lh .aks-ch{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid currentColor;opacity:.6}
+.aks-badan .ab-sf{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.4}
+.aks-badan .ab-sf .aks-lnk{flex:none;min-height:40px;padding:0 14px;border:1px solid currentColor;border-radius:999px;text-decoration:none;font-weight:700}

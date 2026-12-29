@@ -3,12 +3,15 @@ export type AlatGuru = {
   pesan(id: string): string; pesanGrup(id: string): string; yakin(kunci: string, teks: string, ok: string, bahaya: boolean): boolean;
   buka(url: string): void; bagikan(teks: string): boolean; cabut(id: string): void; toast(t: string): void;
   lokasi(berhasil: (lat: number, lng: number, acc: number) => void, gagal: () => void): boolean;
+  lipat(kunci: string): void; segar(): void;
   isiTitik(lat: number | '', lng: number | '', pesan: string): void;
 };
 const wa = (t: string) => 'https://wa.me/?text=' + encodeURIComponent(t);
 
 export function aksi(a: string, v: string, d: AlatGuru) {
   switch (a) {
+    case 'aks-lipat': d.lipat(v); break;
+    case 'aks-segar': d.segar(); break;
     case 'aks-wa': d.buka(wa(d.pesan(v))); break;
     case 'aks-grup': {
       if (!d.yakin('aksgrup' + v, 'Bagikan link kelas ke grup?\nLink kelas menampilkan kehadiran dan foto SEMUA siswa rombel ini. Untuk privasi, Link ortu per siswa lebih aman dikirim ke masing-masing orangtua.', 'Bagikan', false)) break;
