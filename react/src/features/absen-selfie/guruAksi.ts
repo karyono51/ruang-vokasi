@@ -31,3 +31,29 @@ export function aksi(a: string, v: string, d: AlatGuru) {
   }
   return true;
 }
+
+type Tautan = { id: string; sid?: string; rn?: string };
+const cari = (L: Tautan[], id: string): Partial<Tautan> => L.find((y) => y.id === id) || {};
+export const pesanGrup = (L: Tautan[], id: string, sekolah: string, url: string) =>
+  `Rekap kehadiran selfie kelas ${cari(L, id).rn || ''} (${sekolah}). Buka tautan ini untuk melihat kehadiran dan foto absen seluruh siswa:\n${url}`;
+export function pesanSiswa(L: Tautan[], id: string, sekolah: string, url: string, nama: (sid: string) => string) {
+  const x = cari(L, id);
+  return `Laporan kehadiran selfie ${x.sid ? nama(x.sid) + ' · ' : ''}${x.rn || ''} (${sekolah}). Buka tautan ini untuk melihat rekap dan foto absen:\n${url}`;
+}
+
+export type IsiGuru = { rb: string; form: Record<string, unknown> | null; dirty: number; lokMsg: string; bulan: string; tgl: string; durasi: number };
+export type AlatIsian = { gambar(): void; muatHari(tgl: string): void; form(): Record<string, unknown> };
+/** Perubahan kolom di layar guru (rombel, bulan, tanggal, masa berlaku, pengaturan). */
+export function isian(k: string, v: string, st: IsiGuru, d: AlatIsian) {
+  if (k === 'rb') { st.rb = v; st.form = null; st.dirty = 0; st.lokMsg = ''; d.gambar(); return; }
+  if (k === 'bulan') { if (/^\d{4}-\d{2}$/.test(v)) st.bulan = v; d.gambar(); return; }
+  if (k === 'tgl') {
+    const sah = /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (sah) st.tgl = v;
+    d.gambar();
+    if (sah) d.muatHari(v);
+    return;
+  }
+  if (k === 'durasi') { st.durasi = +v || 30; return; }
+  const F = d.form(); st.dirty = 1; F[k] = v;
+}

@@ -1,0 +1,22 @@
+/* Pesan link dan isian layar guru (features/absen-selfie/guruAksi.ts lewat js/pkl-inti.js). */
+import fs from 'node:fs';
+import vm from 'node:vm';
+const ctx={console};ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../js/pkl-inti.js',import.meta.url),'utf8'),ctx);
+const G=ctx.PklInti.guruAksi;let n=0,gagal=0;
+const T=(nama,c)=>{n++;if(!c){gagal++;console.log('GAGAL',nama)}};
+const L=[{id:'a',sid:'s1',rn:'X TSM 1'},{id:'b',rn:'X TSM 1'}],nm=()=>'Budi';
+T('pesan siswa',G.pesanSiswa(L,'a','SMK','u',nm)==='Laporan kehadiran selfie Budi · X TSM 1 (SMK). Buka tautan ini untuk melihat rekap dan foto absen:\nu');
+T('pesan kelas',G.pesanSiswa(L,'b','SMK','u',nm).startsWith('Laporan kehadiran selfie X TSM 1 (SMK)'));
+T('pesan grup, link tak dikenal',G.pesanGrup(L,'z','SMK','u').startsWith('Rekap kehadiran selfie kelas  (SMK).'));
+let log=[];const F={},d={gambar:()=>log.push('g'),muatHari:t=>log.push(t),form:()=>F};
+const st={rb:'r1',form:{},dirty:1,lokMsg:'x',bulan:'2026-12',tgl:'2026-12-29',durasi:30};
+const I=(k,v)=>{log=[];G.isian(k,v,st,d);return log.join()};
+T('rombel',I('rb','r2')==='g'&&st.rb==='r2'&&st.form===null&&st.dirty===0&&st.lokMsg==='');
+T('bulan salah',I('bulan','x')==='g'&&st.bulan==='2026-12');
+T('bulan',I('bulan','2026-11')==='g'&&st.bulan==='2026-11');
+T('tanggal',I('tgl','2026-12-01')==='g,2026-12-01'&&st.tgl==='2026-12-01');
+T('tanggal kosong',I('tgl','')==='g'&&st.tgl==='2026-12-01');
+T('durasi',I('durasi','90')===''&&st.durasi===90&&I('durasi','')===''&&st.durasi===30);
+T('pengaturan',I('radius','200')===''&&F.radius==='200'&&st.dirty===1);
+console.log((n-gagal)+' dari '+n+' lolos');process.exit(gagal?1:0);

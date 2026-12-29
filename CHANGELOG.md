@@ -1,3 +1,7 @@
+## 29 Des 2026 (v181): tahap A, pesan dan isian guru
+- Pesan link orangtua/grup dan aturan isian layar guru pindah ke TypeScript.
+- Belum dicoba di HP.
+
 ## 29 Des 2026 (v180): tahap A dimulai
 - Tombol bagikan, cabut, dan lokasi guru pindah ke TypeScript.
 - Bukti foto untuk siswa; daftar harian guru dirapikan.

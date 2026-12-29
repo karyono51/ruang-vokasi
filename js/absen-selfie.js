@@ -612,14 +612,8 @@ async function aksBuatLink(sid){
  }catch(e){AKS.msg='Link gagal dibuat: '+((e&&e.message)||e);aksRenderStaf()}
 }
 function aksSekolah(){try{return typeof schNama==='function'?schNama():'SMK Medina'}catch(e){return 'SMK Medina'}}
-function aksPesanGrup(t){
- var x=AKS.tautan.filter(function(y){return y.id===t})[0]||{};
- return 'Rekap kehadiran selfie kelas '+(x.rn||'')+' ('+aksSekolah()+'). Buka tautan ini untuk melihat kehadiran dan foto absen seluruh siswa:\n'+aksUrl(t);
-}
-function aksPesan(t){
- var x=AKS.tautan.filter(function(y){return y.id===t})[0]||{};
- return 'Laporan kehadiran selfie '+(x.sid?aksNamaSiswa(x.sid)+' · ':'')+(x.rn||'')+' ('+aksSekolah()+'). Buka tautan ini untuk melihat rekap dan foto absen:\n'+aksUrl(t);
-}
+function aksPesanGrup(t){return PklInti.guruAksi.pesanGrup(AKS.tautan,t,aksSekolah(),aksUrl(t))}
+function aksPesan(t){return PklInti.guruAksi.pesanSiswa(AKS.tautan,t,aksSekolah(),aksUrl(t),aksNamaSiswa)}
 async function aksSalin(t){
  var u=aksUrl(t);
  try{await navigator.clipboard.writeText(u);toast('Link disalin.')}
@@ -672,11 +666,9 @@ document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.matches)return;
  if(t.matches('[data-aksfoto]')){aksFotoDipilih(t);return}
  var k=t.getAttribute&&t.getAttribute('data-aksf');if(!k||AKS.mode!=='staf'||!aksStafBoleh())return;
- if(k==='rb'){AKS.rb=t.value;AKS.form=null;AKS.dirty=0;AKS.lokMsg='';aksRenderStaf();return}
- if(k==='bulan'){if(/^\d{4}-\d{2}$/.test(t.value))AKS.bulan=t.value;aksRenderStaf();return}
- if(k==='tgl'){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value)){AKS.tgl=t.value;aksRenderStaf();aksMuatHari(AKS.tgl).then(function(){if(AKS.mode==='staf')aksRenderStaf()});return}aksRenderStaf();return}
- if(k==='durasi'){AKS.durasi=+t.value||30;return}
- var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));aksFormUbah();F[k]=t.value;
+ /* aturan isian guru di React-TS (features/absen-selfie/guruAksi.ts) */
+ PklInti.guruAksi.isian(k,t.value,AKS,{gambar:aksRenderStaf,form:aksFormKini,
+  muatHari:function(tgl){aksMuatHari(tgl).then(function(){if(AKS.mode==='staf')aksRenderStaf()})}});
 });
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-aksarm')&&t.value&&AKS.mode==='staf'){AKA.mg=aksSenin(t.value);AKA.hasil='';aksRenderStaf()}});
 document.addEventListener('input',function(e){
