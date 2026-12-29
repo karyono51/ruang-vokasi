@@ -57,3 +57,9 @@
 .aks-ov .btn:disabled,.aks-ov .chips button:disabled{opacity:.55;cursor:default}
 .aks-tabw{padding:10px 16px 0}
 @media(max-width:420px){.aks-tab th:nth-child(2),.aks-tab td:nth-child(2){display:none}}
+
+/* tab Selfie di dalam halaman Absensi: jarak dan baris sama dengan Isi absen dan Rekap */
+.aks-hal,.aks-badan{display:grid;gap:12px}
+.aks-hal .btn,.aks-hal .aks-lnk{min-height:44px}
+.aks-hal .abrow .aks-th{width:40px;height:50px;flex:none}
+.aks-hal .abrk .aks-act{justify-content:flex-end}

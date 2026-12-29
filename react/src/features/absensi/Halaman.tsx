@@ -1,5 +1,5 @@
 export type DataHalaman = {
-  tab: 'isi' | 'rekap';
+  tab: 'isi' | 'rekap' | 'selfie';
   selfie: boolean;
   tanpaWali: string;
   isi?: { log: boolean; saring: boolean; daftar: 'baris' | 'saringKosong' | 'pkl' | 'kosong'; rombel: string; selfie: { jumlah: number; memuat: boolean } | null; massal: boolean; bilah: boolean };
@@ -47,6 +47,7 @@ export default function Halaman({ tab, selfie, tanpaWali, isi, rekap }: DataHala
           {isi.bilah && <div className="abbar" id="ab-bilah" role="region" aria-label="Pindai kehadiran" />}
         </>
       )}
+      {tab === 'selfie' && <div id="ab-selfie" className="aks-hal" />}
       {rekap && (
         <>
           <div className="card" id="ab-rka" />

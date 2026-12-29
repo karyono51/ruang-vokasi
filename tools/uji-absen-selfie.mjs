@@ -454,11 +454,11 @@ console.log('Lembar guru ringkas');
 {
  const ov={innerHTML:'',scrollTop:0,querySelectorAll:()=>[],querySelector:()=>null,setAttribute:()=>{},remove:()=>{}};
  /* bagian React-TS: data yang dikirim ke komponen ditambahkan sebagai teks; gambar aslinya diuji di uji-absensi-peramban.py */
- const tulis={selfieBingkai:d=>'<div>Absen selfie kelas <button data-act="aks-segar">'+(d.segar?'Memuat…':'Segarkan')+'</button>'+(d.tab?'<button data-act="abback">Isi absen</button>':'')+d.info+(d.isi==='tanpaRombel'?'Belum ada rombel':d.isi==='belumAktif'?'<b>Pengaturan</b> Belum aktif<div id="aks-pg"></div>':'<button data-act="aks-lipat" data-v="set" aria-expanded="'+d.atur.buka+'"><b>Pengaturan</b>'+d.atur.ringkas+'</button>'+(d.atur.buka?'<div id="aks-pg"></div>':'')+['aks-pr','aks-kh','aks-st','aks-hr','aks-bl','aks-kb','aks-rk'].map(i=>'<div id="'+i+'"></div>').join('')+d.lain+'<button data-act="aks-lipat" data-v="link" aria-expanded="'+d.link.buka+'"><b>Link report orangtua/wali</b>'+d.link.jumlah+' link</button>'+(d.link.buka?'<div id="aks-lk"></div>':''))+'</div>',selfieStatus:d=>'<th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th>'+d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join(''), selfieLink:()=>'Buat link kelas', selfieAtur:()=>'<input data-aksf="lat">', selfiePeriksa:d=>d.baru||d.keluar||d.jumlahLuar?'Perlu diperiksa '+d.baru+' siswa baru, '+d.keluar+' tidak lagi di rombel <button data-act="aks-simpan">Perbarui daftar siswa</button>'+(d.jumlahLuar?'<p>'+d.jumlahLuar+' siswa absen pada tanggal ini tetapi tidak ada di daftar '+d.luar.join(', ')+'</p>':''):'', selfieKepalaHari:d=>d.sudah+' dari '+d.wajib+' siswa sudah absen.'+(d.cek?' '+d.cek+' perlu dicek':''), selfieBelum:d=>d.nama.length?'Belum absen ('+d.nama.length+')'+(d.buka?d.nama.join(', '):''):'', selfieKepalaBulan:d=>d.hari+' hari kelas',
-  selfieHarian:d=>d.baris.map(o=>o.nama+' '+o.info+o.tanda).join(''),
+ const tulis={selfieBingkai:d=>'<div>Absen selfie kelas <button data-act="aks-segar">'+(d.segar?'Memuat…':'Segarkan')+'</button>'+d.info+(d.isi==='tanpaRombel'?'Belum ada rombel':d.isi==='belumAktif'?'<b>Pengaturan</b> Belum aktif<div id="aks-pg"></div>':'<button data-act="aks-lipat" data-v="set" aria-expanded="'+d.atur.buka+'"><b>Pengaturan</b>'+d.atur.ringkas+'</button>'+(d.atur.buka?'<div id="aks-pg"></div>':'')+['aks-pr','aks-kh','aks-hr','aks-kb','aks-rk'].map(i=>'<div id="'+i+'"></div>').join('')+d.lain+'<button data-act="aks-lipat" data-v="link" aria-expanded="'+d.link.buka+'"><b>Link report orangtua/wali</b>'+d.link.jumlah+' link</button>'+(d.link.buka?'<div id="aks-lk"></div>':''))+'</div>', selfieLink:()=>'Buat link kelas', selfieAtur:()=>'<input data-aksf="lat">', selfiePeriksa:d=>d.baru||d.keluar||d.jumlahLuar?'Perlu diperiksa '+d.baru+' siswa baru, '+d.keluar+' tidak lagi di rombel <button data-act="aks-simpan">Perbarui daftar siswa</button>'+(d.jumlahLuar?'<p>'+d.jumlahLuar+' siswa absen pada tanggal ini tetapi tidak ada di daftar '+d.luar.join(', ')+'</p>':''):'', selfieKepalaHari:d=>d.sudah+' dari '+d.wajib+' siswa sudah absen.'+(d.cek?' '+d.cek+' perlu dicek':''), selfieKepalaBulan:d=>d.hari+' hari kelas',
+  selfieHarian:d=>d.baris.map((o,i)=>'<tr>'+[i+1,o.nis,o.nama,o.kelas,o.status].map(v=>'<td>'+v+'</td>').join('')+'</tr>'+o.info+o.tanda).join(''),
   selfieRekap:d=>d.baris.map(o=>o.link?`<i data-act="aks-salin" data-v="${o.link}"></i><i data-act="aks-wa" data-v="${o.link}"></i>`:`<i data-act="aks-link" data-v="${o.id}"></i>`).join('')};
  ctx.abAntre=[];ctx.abReact=(metode,id,d)=>ctx.abAntre.push(()=>{if(ov.innerHTML.includes('id="'+id+'"'))ov.innerHTML+=tulis[metode](d)});ctx.muatMalas=()=>Promise.resolve();
- X.state.ov=null;X.state.rb='';ctx.document.createElement=()=>ov;ctx.document.body={contains:()=>true,appendChild:()=>{}};
+ X.state.ov=ov;X.state.rb='';ctx.document.createElement=()=>ov;ctx.document.body={contains:()=>true,appendChild:()=>{}};
  ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});ctx.Cloud={on:false};
  const setAsli=sets.splice(0,sets.length,{id:'s1',rb:'XTSM1',ids:['a','b','c'],aktif:true,jamMasuk:'07:00',radius:50});
  const hari=ctx.pkToday();ctx.PK.D.absenkelas=[{id:'r1',sid:'a',tanggal:hari,tipe:'masuk',jam:'06:50'}];
@@ -466,7 +466,7 @@ console.log('Lembar guru ringkas');
  X.renderStaf();let h=ov.innerHTML;
  T('pengaturan terlipat: tidak ada kolom lintang/radius, ada ringkasan',!/data-aksf="lat"/.test(h)&&/Aktif · 3 siswa/.test(h),null);
  T('selfie harian: ringkasan "1 dari 3 siswa sudah absen"',/1 dari 3 siswa sudah absen/.test(h),null);
- T('selfie harian: yang belum absen tidak dibuat baris "Belum ada catatan"',!/Belum ada catatan/.test(h)&&/Belum absen \(2\)/.test(h)&&!/Siswa B, Siswa C/.test(h),null);
+ T('selfie harian: yang belum absen tidak dibuat baris "Belum ada catatan"',!/Belum ada catatan/.test(h)&&(h.match(/<td>Belum absen<\/td>/g)||[]).length===2&&!/Siswa B, Siswa C/.test(h),null);
  T('arsip dan link terlipat, tombol Link ortu tetap di rekap',/data-v="link"/.test(h)&&!/Buat link kelas/.test(h)&&/data-act="aks-link"/.test(h),null);
  ctx.ymd=t=>new Date(t).toISOString().slice(0,10);
  X.state.tautan=[{id:'tk1',rb:'XTSM1',sid:'a',ts:Date.now(),exp:Date.now()+86400000},{id:'tk2',rb:'XTSM1',sid:'b',ts:1,exp:Date.now()-1000}];X.state.buka={};X.renderStaf();h=ov.innerHTML;
@@ -476,14 +476,14 @@ console.log('Lembar guru ringkas');
  /* kelas utuh: kolom awal No, NIS, Nama Lengkap, Kelas; semua siswa tampil (juga yang belum absen); akun contoh Siswa XII tidak ikut; urut NIS */
  ctx.pkUser=id=>({a:{nama:'Citra',kelas:'XII',nis:'2402'},b:{nama:'Budi',kelas:'XII',nis:'2401'},c:{nama:'Siswa XII',kelas:'XII',nis:'2526.2526'},d:{nama:'Dedi',kelas:'XII',nis:''}})[id];
  sets[0].ids=['a','b','c','d'];ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c','d']}];X.renderStaf();h=ov.innerHTML;
- T('daftar hadir: kolom awal No, NIS, Nama Lengkap, Kelas (rekap React diperiksa di uji-absensi-peramban.py)',/<th>No<\/th><th>NIS<\/th><th>Nama Lengkap<\/th><th>Kelas<\/th>/.test(h),null);
+ T('daftar harian: satu baris per siswa (rekap React diperiksa di uji-absensi-peramban.py)',(h.match(/<tr>/g)||[]).length===3,null);
  T('akun Siswa XII tidak ikut rekap',!/Siswa XII/.test(h)&&!/2526\.2526/.test(h),null);
  const nm=[...h.matchAll(/<tr><td>\d+<\/td><td>([^<]*)<\/td><td>(Budi|Citra|Dedi)<\/td>/g)].map(m=>m[2]);
  T('urut NIS (2401 Budi, 2402 Citra, tanpa NIS Dedi di bawah)',nm.slice(0,3).join()==='Budi,Citra,Dedi',nm);
  T('daftar hadir kelas: yang belum absen tetap tampil dengan status Belum absen',/<td>Budi<\/td><td>XII<\/td><td>Belum absen<\/td>/.test(h)&&/<td>Citra<\/td><td>XII<\/td><td>Hadir<\/td>/.test(h),null);
  ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});sets[0].ids=['a','b','c'];ctx.abPilihan=()=>[{key:'XTSM1',nama:'X TSM-1',ids:['a','b','c']}];
  X.state.buka={belum:true,set:true,link:true};X.renderStaf();h=ov.innerHTML;
- T('dibuka: daftar belum absen satu baris, pengaturan dan link tampil',/Siswa B, Siswa C/.test(h)&&/data-aksf="lat"/.test(h)&&/Buat link kelas/.test(h),null);
+ T('dibuka: status Belum absen di daftar, pengaturan dan link tampil',(h.match(/<td>Belum absen<\/td>/g)||[]).length===2&&/data-aksf="lat"/.test(h)&&/Buat link kelas/.test(h),null);
  X.state.buka={};X.state.msg='gagal';X.renderStaf();
  T('ada pesan galat: bagian link terbuka otomatis',/Buat link kelas/.test(ov.innerHTML),null);
  /* jam HP vs waktu terima server */

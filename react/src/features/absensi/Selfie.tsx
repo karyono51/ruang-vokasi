@@ -1,46 +1,49 @@
-export type SiswaHarian = { id: string; nama: string; info: string; tanda: string; foto: { id: string; src: string }[] };
+export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string }[] };
 export type SiswaRekap = { id: string; nis: string; nama: string; kelas: string; H: number; T: number; I: number; S: number; A: number; link: string };
 
-// Tombol tetap memakai data-act dan foto data-aksimg: ditangani js/absen-selfie.js.
+// [warna garis baris (sama dengan Isi absen), warna pil]
+const NADA: Record<string, [string, string]> = { Hadir: ['ok', 'ok'], Terlambat: ['warn', 'warn'], Sakit: ['warn', 'warn'], Izin: ['info', 'plain'], Alpa: ['bad', 'bad'] };
+
+// Satu daftar harian: status, jam, dan foto per siswa. Tombol memakai data-act dan foto data-aksimg (js/absen-selfie.js).
 export function SelfieHarian({ baris }: { baris: SiswaHarian[] }) {
-  return <>{baris.map(o => (
-    <div className="aks-row" key={o.id}>
-      <div className="grow">
-        <b>{o.nama}</b><div className="note">{o.info}</div>
+  return <>{baris.map((o, i) => {
+    const [garis, pil] = NADA[o.status] ?? ['', 'plain'];
+    return (
+      <div className={'abrow' + (garis ? ' st-' + garis : '')} key={o.id}>
+        <div className="abrow-h">
+          <div className="abrow-n">
+            <b>{i + 1}. {o.nama}</b>
+            <div className="note">{o.nis} · {o.kelas}</div>
+          </div>
+          {o.foto.map(f => <img key={f.id} className="aks-th" data-aksimg={f.id} data-act="aks-zoom" data-v={f.id} src={f.src || undefined} alt={`Selfie ${o.nama}`} />)}
+          <span className={'pill ' + pil}>{o.status}</span>
+        </div>
+        {o.info && <div className="note">{o.info}</div>}
         {o.tanda && <div dangerouslySetInnerHTML={{ __html: o.tanda }} />}
       </div>
-      {o.foto.map(f => <img key={f.id} className="aks-th" data-aksimg={f.id} data-act="aks-zoom" data-v={f.id} src={f.src || undefined} alt={`Selfie ${o.nama}`} />)}
-    </div>
-  ))}</>;
+    );
+  })}</>;
 }
 
 export function SelfieRekap({ baris }: { baris: SiswaRekap[] }) {
-  return (
-    <table>
-      <thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>H</th><th>T</th><th>I</th><th>S</th><th>A</th><th></th></tr></thead>
-      <tbody>{baris.map((o, i) => (
-        <tr key={o.id}>
-          <td>{i + 1}</td><td>{o.nis}</td><td>{o.nama}</td><td>{o.kelas}</td><td>{o.H}</td><td>{o.T}</td><td>{o.I}</td><td>{o.S}</td><td>{o.A}</td>
-          <td>{o.link
-            ? <><button type="button" className="link" data-act="aks-salin" data-v={o.link}>Salin</button>{' '}<button type="button" className="link" data-act="aks-wa" data-v={o.link}>WA</button></>
-            : <button type="button" className="link" data-act="aks-link" data-v={o.id} title="Buat link ortu" aria-label={`Buat link ortu untuk ${o.nama}`}>Link</button>}</td>
-        </tr>
-      ))}</tbody>
-    </table>
-  );
-}
-
-export type StatusHari = { id: string; nis: string; nama: string; kelas: string; status: string; masuk: string; pulang: string };
-
-export function SelfieStatus({ baris }: { baris: StatusHari[] }) {
-  return (
-    <table>
-      <thead><tr><th>No</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>Status</th><th>Masuk</th><th>Pulang</th></tr></thead>
-      <tbody>{baris.map((o, i) => (
-        <tr key={o.id}><td>{i + 1}</td><td>{o.nis}</td><td>{o.nama}</td><td>{o.kelas}</td><td>{o.status}</td><td>{o.masuk}</td><td>{o.pulang}</td></tr>
-      ))}</tbody>
-    </table>
-  );
+  const tombol = (aksi: string, v: string, label: string, nama: string) =>
+    <button type="button" className="btn small" data-act={aksi} data-v={v} aria-label={`${label} ${nama}`}>{label}</button>;
+  return <>{baris.map((o, i) => (
+    <div className="abrk" key={o.id}>
+      <div className="abrk-n">
+        <b>{i + 1}. {o.nama}</b>
+        <div className="note">{o.nis} · {o.kelas}</div>
+      </div>
+      <div className="aks-act">
+        {o.link
+          ? <>{tombol('aks-salin', o.link, 'Salin', o.nama)}{tombol('aks-wa', o.link, 'WA', o.nama)}</>
+          : tombol('aks-link', o.id, 'Link', o.nama)}
+      </div>
+      <div className="abrk-c">
+        <span className="pill ok">H {o.H}</span><span className="pill warn">T {o.T}</span><span className="pill plain">I {o.I}</span><span className="pill warn">S {o.S}</span><span className="pill bad">A {o.A}</span>
+      </div>
+    </div>
+  ))}</>;
 }
 
 export type LinkReport = { id: string; kelas: boolean; judul: string; dibuat: string; sampai: string; mati: boolean };
@@ -83,18 +86,6 @@ export function SelfieKepalaHari({ tgl, sudah, wajib, pkl, contoh, cek }: DataKe
         {contoh && ' Termasuk siswa contoh (hanya terlihat oleh admin).'}
         {cek > 0 && <> <b className="aks-err">{cek} perlu dicek (jam/tanggal tidak cocok dengan server).</b></>}
       </div>
-    </>
-  );
-}
-
-export function SelfieBelum({ nama, buka }: { nama: string[]; buka: boolean }) {
-  if (!nama.length) return null;
-  return (
-    <>
-      <button type="button" className="aks-lh aks-blm" data-act="aks-lipat" data-v="belum" aria-expanded={buka}>
-        <span>Belum absen ({nama.length})</span><span className="aks-ch" aria-hidden="true">{buka ? '▴' : '▾'}</span>
-      </button>
-      {buka && <div className="note aks-lb">{nama.join(', ')}</div>}
     </>
   );
 }

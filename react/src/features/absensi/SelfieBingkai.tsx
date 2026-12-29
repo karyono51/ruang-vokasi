@@ -2,7 +2,6 @@ import { KartuArsip, KartuGanda, type DataArsip, type DataGanda } from './Selfie
 
 export type DataBingkaiSelfie = {
   segar: boolean;
-  tab: boolean;
   info: string;
   isi: 'tanpaRombel' | 'belumAktif' | 'aktif';
   atur: { ringkas: string; buka: boolean };
@@ -24,35 +23,23 @@ function Lipat({ kunci, judul, ringkas, buka, id }: { kunci: string; judul: stri
 
 const slot = (id: string) => <div id={id} style={{ display: 'contents' }} />;
 
-export function SelfieBingkai({ segar, tab, info, isi, atur, link, ganda, arsip }: DataBingkaiSelfie) {
+export function SelfieBingkai({ segar, info, isi, atur, link, ganda, arsip }: DataBingkaiSelfie) {
   return (
     <>
-      <div className="aks-bar">
-        <b>Absen selfie kelas</b>
-        <span className="aks-bt">
-          <button type="button" className="btn small" data-act="aks-segar" disabled={segar}>{segar ? 'Memuat…' : 'Segarkan'}</button>
-          <button type="button" className="btn small" data-act="aks-tutup">Tutup</button>
-        </span>
-      </div>
-      {tab && (
-        <div className="aks-tabw">
-          <nav className="abtab" aria-label="Bagian Absensi">
-            <button type="button" data-act="abback">Isi absen</button>
-            <button type="button" data-act="abrekap">Rekap</button>
-            <button type="button" data-act="aks-staf" aria-current="page">Selfie</button>
-          </nav>
+      <div className="aks-badan">
+        <div className="note ab-sf" role="status">
+          {info} <button type="button" className="link aks-lnk" data-act="aks-segar" disabled={segar}>{segar ? 'Memuat…' : 'Segarkan'}</button>
         </div>
-      )}
-      <div className="aks-body">
-        <div className="note" role="status">{info}</div>
         {isi === 'tanpaRombel' && <div className="card"><p className="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div>}
         {isi === 'belumAktif' && <div className="card"><div className="row sb"><b>Pengaturan</b><span className="pill plain">Belum aktif</span></div>{slot('aks-pg')}</div>}
         {isi === 'aktif' && (
           <>
             <Lipat kunci="set" judul="Pengaturan" ringkas={atur.ringkas} buka={atur.buka} id="aks-pg" />
             {slot('aks-pr')}
-            <div className="card">{slot('aks-kh')}<div className="aks-tab" id="aks-st" />{slot('aks-hr')}{slot('aks-bl')}</div>
-            <div className="card">{slot('aks-kb')}<div className="aks-tab" id="aks-rk" /></div>
+            <div className="card">{slot('aks-kh')}</div>
+            <div className="card abl" id="aks-hr" />
+            <div className="card">{slot('aks-kb')}</div>
+            <div className="card abl" id="aks-rk" />
             {ganda && <KartuGanda {...ganda} />}
             {arsip && <KartuArsip {...arsip} />}
             <Lipat kunci="link" judul="Link report orangtua/wali" ringkas={link.jumlah + ' link'} buka={link.buka} id="aks-lk" />

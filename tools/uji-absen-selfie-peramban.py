@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Uji peramban: isian Sakit dari menu Absensi harus muncul di Absen selfie kelas (harian dan rekap), lebar 360 px.
-Akun "Siswa" tidak ikut rekap, urut NIS, kolom Nama Lengkap terkunci saat digeser. Data contoh di memori; jaringan luar diblokir."""
+Akun "Siswa" tidak ikut rekap, urut NIS. Data contoh di memori; jaringan luar diblokir."""
 import sys,pathlib,threading,functools,http.server,datetime
 try:
     from playwright.sync_api import sync_playwright
@@ -35,22 +35,22 @@ with sync_playwright() as p:
     klik=pg.evaluate("""()=>{for(const x of document.querySelectorAll('button')){if(!/^\\W*Sakit$/.test(x.textContent.trim()))continue;let e=x;for(let i=0;i<4;i++){e=e.parentElement;if(e&&e.textContent.includes('AZRIL')&&!e.textContent.includes('PASHA')){x.click();return true}}}return false}""")
     T('tombol Sakit Azril ada di menu Absensi',klik)
     pg.wait_for_timeout(600);pg.evaluate("document.querySelector('[data-act=aks-staf]').click()");pg.wait_for_timeout(1000)
-    t=pg.evaluate("[...document.querySelectorAll('.aks-tab table')].map(t=>[...t.tBodies[0].rows].map(r=>[...r.cells].map(c=>c.textContent)))")
-    T('dua tabel tampil',len(t)==2,t)
+    BACA="""()=>{const b=(q,f)=>[...document.querySelectorAll(q)].map(r=>{const m=r.querySelector('b').textContent.match(/^(\\d+)\\. (.*)$/),n=r.querySelector('.note').textContent.split(' · ');return [m[1],n[0],m[2],n[1],...f(r)]});
+      return [b('#aks-hr .abrow',r=>[r.querySelector('.abrow-h .pill').textContent]),b('#aks-rk .abrk',r=>[...r.querySelectorAll('.abrk-c .pill')].map(x=>x.textContent.split(' ')[1]))]}"""
+    t=pg.evaluate(BACA)
+    T('daftar harian dan rekap tampil',all(t),t)
     if len(t)==2:
         hari,bulan=t
         T('harian: Azril Sakit',[r[4] for r in hari if 'AZRIL' in r[2]]==['Sakit'],hari)
         T('rekap: Azril S 1, A 1',[r[4:9] for r in bulan if 'AZRIL' in r[2]]==[['0','0','0','1','1']],bulan)
         T('akun Siswa tidak ikut',all(r[2]!='Siswa' for r in hari+bulan))
         T('urut NIS',[r[1] for r in bulan]==sorted(r[1] for r in bulan),bulan)
-    k=pg.evaluate("[...document.querySelectorAll('.aks-tab')].map(e=>{e.scrollLeft=999;const n=e.querySelector('tbody td:nth-child(3)');return [e.scrollLeft>0,Math.round(n.getBoundingClientRect().left-e.getBoundingClientRect().left),getComputedStyle(n).textAlign]})")
-    T('kolom Nama terkunci dan rata kiri',len(k)==2 and all(x==[True,0,'left'] for x in k),k)
     T('halaman tidak melebar',pg.evaluate("document.documentElement.scrollWidth")<=360)
     T('tanpa galat',not galat,galat[:2])
     UJI="""([peran,saklar])=>{S.user.peran=[peran];S.user.role=peran;S.act=peran;localStorage.setItem('tbsm-contoh-tampil',saklar);
       const k=AKD.D.kelas[0];AKSX.renderStaf();const d=document.createElement('div');d.innerHTML=akAnggotaHtml('r1');
       return {rombel:akSiswaRombel(k).map(u=>u.nama),luar:[...d.querySelectorAll('.ak-ang')].map(e=>e.textContent).filter(t=>t.includes('Siswa')),
-       selfie:[...document.querySelectorAll('.aks-tab tbody tr')].map(r=>r.cells[2].textContent),peringatan:document.querySelector('.aks-body').textContent.includes('Perlu diperiksa')}}"""
+       selfie:[...document.querySelectorAll('#aks-hr .abrow b,#aks-rk .abrk b')].map(b=>b.textContent.replace(/^\\d+\\. /,'')),peringatan:document.querySelector('#ab-selfie').textContent.includes('Perlu diperiksa')}}"""
     for peran in ('guru','admin'):
         for saklar in ('0','1'):
             o=pg.evaluate(UJI,[peran,saklar]);n=peran+' saklar '+saklar

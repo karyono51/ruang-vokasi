@@ -1,3 +1,8 @@
+## 29 Des 2026 (v170): tab Selfie disamakan
+- Selfie guru tampil di halaman Absensi, bukan lagi lembar layar penuh.
+- Daftar harian digabung: satu baris per siswa (status, jam, foto). Rekap bulanan memakai baris seperti tab Rekap.
+- Belum dicoba di HP.
+
 ## 29 Des 2026 (v169): migrasi, layar absen selfie siswa
 - Layar absen selfie siswa digambar React-TS; logika GPS, kamera, dan pengiriman tidak diubah.
 - Kartu Catatan ganda dan Arsip mingguan digambar React-TS.

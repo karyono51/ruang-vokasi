@@ -456,6 +456,7 @@ var AB_HAL='<div id="ab-hal" style="display:contents"></div>';
 function abHalaman(d){d.selfie=!!(window.AKSX&&AKSX.boleh&&AKSX.boleh());d.tanpaWali=d.tanpaWali||'';abReact('halaman','ab-hal',d)}
 function viewAbsensi(){
  abInit();abPulihkan();
+ if(AB.tab==='selfie'&&window.AKSX&&AKSX.boleh()){abHalaman({tab:'selfie'});muatMalas('js/absensi-react.js').then(function(){if(S.tab==='absensi'&&AB.tab==='selfie')AKSX.pasang()},function(){});return AB_HAL}
  if(AB.tab==='rekap')return abViewRekap();
  if(AB.j==='h'&&!abPunyaWali()){abHalaman({tab:'isi',tanpaWali:abTanpaWali()});return AB_HAL}
  var pt=AB.j==='h'?AB.tgl:'',diPkl=function(u){return !!pt&&abTanda(u.id,pt)};
