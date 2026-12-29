@@ -105,3 +105,5 @@ export const kirimAbsen = { periksa, nilaiLokasi, zonaWajib, bacaLokasi, fotoTer
 export * as guruAbsen from '../absen-selfie/guru';
 export * as arsipAbsen from '../absen-selfie/arsip';
 export * as simpanAbsen from '../absen-selfie/simpan';
+export * as petaAbsen from '../absen-selfie/petaSekolah';
+export * as muatAbsen from '../absen-selfie/muat';

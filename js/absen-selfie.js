@@ -10,7 +10,7 @@ if(typeof PK==='undefined'||typeof PKC==='undefined'||typeof pkPut!=='function')
 PKC.absenkelas='pkl_catat';PKC.selfiekelas='pkl';
 if(!PK.D.absenkelas)PK.D.absenkelas=[];
 if(!PK.D.selfiekelas)PK.D.selfiekelas=[];
-var AKS_DEF='XTSM1',AKS_JEDA=10*60000,AKS_JEDA_PADAT=2*60000,AKS_PADAT=[['06:30','07:00'],['14:00','14:30']],AKS_TIPE={alpa:'Alpa',masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
+var AKS_DEF='XTSM1',AKS_TIPE={alpa:'Alpa',masuk:'Masuk',pulang:'Pulang',izin:'Izin',sakit:'Sakit'};
 var AKS={t:0,busy:0,local:0,sig:'',ov:null,rb:'',bulan:'',tgl:'',f:null,msg:'',gps:null,gpsMsg:'',tautan:[],tautanMuat:0,durasi:30,form:null,formSig:'',dirty:0,lokMsg:'',tm:0,tries:0,hari:'',buka:{},segarT:0,segarBusy:0,segarMsg:'',hariN:null,hariErr:''};
 var AKG={keep:{},sibuk:false,hasil:''};/* alat rapikan catatan ganda (admin), lihat aksKelompokGanda */
 
@@ -88,6 +88,7 @@ function aksId(sid,tgl,tipe){
  var c={masuk:'m',pulang:'p',izin:'i',sakit:'s'}[tipe],x=String(sid||'');
  return c&&/^[A-Za-z0-9_-]{1,25}$/.test(x)&&/^\d{4}-\d{2}-\d{2}$/.test(String(tgl))?'k_'+String(tgl).replace(/-/g,'')+c+x:uid();
 }
+function aksDaftar(k,saring){return Cloud.list(k,Object.keys(saring).map(function(f){return Appwrite.Query.equal(f,saring[f])}))}
 async function aksMuatSiswa(force){
  if(AKS.busy||AKS.kirim||!S.user||actRole()!=='siswa')return;
  /* hemat kuota baca: muat ulang paling cepat tiap aksJeda() (2 menit di jam padat, 10 menit di luar), atau segera bila tanggal berganti */
@@ -97,17 +98,11 @@ async function aksMuatSiswa(force){
   if(!AKS.local){AKS.local=1;pkLoadLocal()}
   if(Cloud.on&&Cloud.db&&navigator.onLine!==false&&typeof Appwrite!=='undefined'){
    await pkFlush();
-   var Q=Appwrite.Query,me=S.user.id,t0=Date.now();
-   var a=await Cloud.list('pkl',[Q.equal('jenis',['selfiekelas'])]);
-   /* kartu Beranda hanya memakai absen hari ini: baca 1-3 dokumen, bukan seluruh riwayat */
-   var b=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[pkToday()])]);
-   aksGabung('selfiekelas',a,t0);aksGabung('absenkelas',b.filter(function(d){return d.jenis==='absenkelas'}),t0);
-   /* peralihan ke Selfie PKL: penempatan siswa, tempatnya, dan absen PKL hari ini (1-3 dokumen kecil) */
-   try{
-    var tg=await Cloud.list('pkl_tugas',[Q.equal('sid',[me]),Q.equal('jenis',['tugas'])]),tid=tg.map(function(d){return pkParse(d).tempatId}).filter(function(x,i,a){return x&&a.indexOf(x)===i}),tm=tid.length?await Cloud.list('pkl',[Q.equal('$id',tid)]):[],ap=await Cloud.list('pkl_catat',[Q.equal('sid',[me]),Q.equal('jenis',['absen','jurnal','koreksi']),Q.equal('tanggal',[pkToday()])]);
-    aksGabung('tugas',tg,t0);aksTambah('tempat',tm);aksGabungKoreksi(ap.filter(function(d){return d.jenis==='koreksi'}),me,pkToday(),t0);aksGabung('absen',ap.filter(function(d){return d.jenis==='absen'}),t0);
-    aksGabungJurnal(ap.filter(function(d){return d.jenis==='jurnal'}),me,pkToday(),t0);
-   }catch(e){}
+   var me=S.user.id,t0=Date.now();
+   /* apa yang dibaca ada di React-TS (features/absen-selfie/muat.ts) */
+   await PklInti.muatAbsen.bacaSiswa({daftar:aksDaftar,saya:me,hariIni:pkToday,urai:pkParse,
+    gabung:function(k,d){aksGabung(k,d,t0)},tambah:aksTambah,
+    gabungKoreksi:function(d){aksGabungKoreksi(d,me,pkToday(),t0)},gabungJurnal:function(d){aksGabungJurnal(d,me,pkToday(),t0)}});
    pkSaveLocal();
   }
  }catch(e){}
@@ -134,7 +129,7 @@ async function aksMuatTugas(){
  aksGabung('tugas',await Cloud.list('pkl_tugas',q),t0);pkSaveLocal();return true;
 }
 /* jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30): muat ulang tiap 2 menit; di luar itu tiap 10 menit */
-function aksJeda(){var j=pkJam();return AKS_PADAT.some(function(w){return j>=w[0]&&j<=w[1]})?AKS_JEDA_PADAT:AKS_JEDA}
+function aksJeda(){return PklInti.muatAbsen.jeda(pkJam())}
 function aksHariIni(){var me=S.user.id,t=pkToday();return pkList('absenkelas').filter(function(x){return x.sid===me&&x.tanggal===t})}
 
 /* ---------- kartu Beranda siswa (di bawah ringkasan nilai) ---------- */
@@ -402,7 +397,7 @@ async function aksMuatTautan(){
  if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined'){AKS.tautan=[];return}
  try{
   var L=await Cloud.list('pkl_nilai',[Appwrite.Query.equal('jenis',['tautan'])]);
-  AKS.tautan=L.map(function(d){var p={};try{p=JSON.parse(d.payload||'{}')}catch(e){}p.id=d.$id;p.ts=d.ts;return p});
+  AKS.tautan=PklInti.muatAbsen.uraiTautan(L);
   AKS.tautanMuat=1;AKS.tautanT=Date.now();AKS.tautanU=S.user.id;if(AKS.mode==='staf')aksRenderStaf();
  }catch(e){AKS.tautan=[];AKS.msg='Daftar link belum bisa dimuat: '+((e&&e.message)||e)}
 }
@@ -449,12 +444,7 @@ function aksCatatSegar(){
  if(err){AKS.segarMsg=(PK.err||[]).some(function(m){return /^Offline/.test(m)})?'Offline: menampilkan data terakhir di perangkat.':'Sebagian data gagal dimuat; yang tampil bisa belum terbaru.'}
  else{AKS.segarMsg='';AKS.segarT=Date.now()}
 }
-function aksInfoSegar(){
- if(AKS.segarBusy)return 'Memuat data terbaru…';
- if(AKS.hariErr&&!AKS.segarMsg)return AKS.hariErr;
- if(AKS.segarMsg)return AKS.segarMsg+(AKS.segarT?' Terakhir berhasil pukul '+pkJam(AKS.segarT)+'.':'');
- return AKS.segarT?'Diperbarui pukul '+pkJam(AKS.segarT)+(AKS.hariN?' · server mengembalikan '+AKS.hariN.n+' catatan tanggal '+AKS.hariN.t+' ('+AKS.hariN.m+' masuk, '+AKS.hariN.p+' pulang)':'')+'. Ketuk Segarkan untuk data terbaru.':'Memuat data…';
-}
+function aksInfoSegar(){return PklInti.muatAbsen.infoSegar({sibuk:AKS.segarBusy,galatHari:AKS.hariErr,pesan:AKS.segarMsg,t:AKS.segarT,hari:AKS.hariN,jam:pkJam})}
 async function aksSegar(){
  if(AKS.segarBusy)return;
  if(PK.loading){toast('Sedang memuat, tunggu sebentar.');return}
@@ -587,65 +577,18 @@ function aksIsiFoto(){
 /* ---------- Titik sekolah: pilih di peta ----------
    Pola sama dengan pemilih lokasi PKL (pkLeaflet, Leaflet + OpenStreetMap dimuat dari CDN hanya saat tombol diketuk). Tambahan: radius bisa digeser
    dan lingkarannya langsung tampil di peta, jadi zona absen terlihat sebelum disimpan. Hasilnya hanya mengisi form; tombol Simpan tetap yang menyimpan. */
-function aksTempel(v){
- /* angka atau tautan Google Maps lengkap: pembacanya sama dengan Tempat PKL (pkLokTempel di js/pkl.js) */
- if(typeof pkLokTempel==='function'){var pr=pkLokTempel(v);if(pr)return pr}
- var m=/^\s*(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(String(v||''));if(!m)return null;
- var la=+m[1].replace(',','.'),ln=+m[2].replace(',','.');
- return Math.abs(la)<=90&&Math.abs(ln)<=180?[la,ln]:null;
-}
+/* peta dan pembacaan koordinat di React-TS (features/absen-selfie/petaSekolah.ts) */
+function aksTempel(v){return PklInti.petaAbsen.bacaTitik(v,typeof pkLokTempel==='function'?pkLokTempel:null)}
+function aksFormKini(){return AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()))}
 function aksPeta(){
  if(!window.AbsensiReact){muatMalas('js/absensi-react.js').then(aksPeta,function(){toast('Gagal memuat peta. Coba lagi.')});return}
  if(document.querySelector('.aks-peta'))return;
- var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif())),
-  la=parseFloat(String(F.lat==null?'':F.lat).replace(',','.')),ln=parseFloat(String(F.lng==null?'':F.lng).replace(',','.')),
-  ada=isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180,
-  rad=Math.max(30,Math.min(1000,+F.radius||150)),pos=ada?[la,ln]:[-6.9175,107.6191],
-  ov=document.createElement('div');
- ov.className='aks-peta';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Pilih titik sekolah di peta');
- var D={radius:rad,info:'Memuat peta…'},gambar=function(){window.AbsensiReact.peta(ov,D)},ket=function(t){D.info=t;gambar()};
- document.body.appendChild(ov);gambar();
- var rg=ov.querySelector('[data-akp="rad"]'),map=null,cur=ada?pos.slice():null,ring=null,
-  esc_=function(e){if(e.key==='Escape'){e.stopPropagation();tutup()}},
-  tutup=function(){document.removeEventListener('keydown',esc_,true);if(map){try{map.remove()}catch(e){}map=null}ov.remove()};
- document.addEventListener('keydown',esc_,true);
- ov.querySelector('[data-akp="x"]').addEventListener('click',tutup);
- rg.addEventListener('input',function(){rad=+rg.value||rad;D.radius=rad;gambar();if(ring)ring.setRadius(rad)});
- aksLeaflet(function(ok){
-  if(!document.body.contains(ov))return;
-  if(!ok){ket('Peta gagal dimuat (perlu internet). Gunakan "Pakai lokasi saya" atau tempel koordinat dari Google Maps ke kolom Lintang.');return}
-  map=L.map('aks-peta-map').setView(pos,ada?17:14);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  var mk=L.marker(pos,{draggable:true,icon:L.divIcon({className:'pk-pin',html:'<span></span>',iconSize:[28,28],iconAnchor:[14,28]})}).addTo(map);
-  ring=L.circle(pos,{radius:rad,color:'#0a8f4e',weight:2,fillOpacity:.12}).addTo(map);
-  var set=function(a,b,geser,teks){cur=[a,b];mk.setLatLng(cur);ring.setLatLng(cur);if(geser)map.setView(cur,Math.max(map.getZoom(),17));
-   ket((teks||'')+'Lintang '+a.toFixed(6)+' · Bujur '+b.toFixed(6)+' · lingkaran hijau = zona absen')};
-  if(ada)set(pos[0],pos[1]);else ket('Ketuk peta atau geser pin ke lokasi sekolah. Bisa juga cari alamat di atas.');
-  map.on('click',function(e){set(e.latlng.lat,e.latlng.lng)});
-  mk.on('dragend',function(){var p=mk.getLatLng();set(p.lat,p.lng)});
-  setTimeout(function(){if(map)map.invalidateSize()},60);
-  ov.querySelector('form').addEventListener('submit',function(e){
-   e.preventDefault();var q=ov.querySelector('input[type="search"]').value.trim();if(!q)return;
-   var t=aksTempel(q);if(t){set(t[0],t[1],true);return}
-   ket('Mencari…');
-   fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(a){
-    if(!a||!a[0]){ket('Tempat tidak ditemukan. Coba kata kunci lain.');return}
-    set(+a[0].lat,+a[0].lon,true);
-   }).catch(function(){ket('Pencarian gagal (perlu internet).')});
-  });
-  ov.querySelector('[data-akp="gps"]').addEventListener('click',function(){
-   if(!navigator.geolocation){ket('Perangkat tidak mendukung lokasi.');return}
-   ket('Mengambil lokasi…');
-   navigator.geolocation.getCurrentPosition(function(p){set(p.coords.latitude,p.coords.longitude,true,'Akurasi ±'+Math.round(p.coords.accuracy)+' m. ')},function(){ket('Lokasi tidak tersedia. Aktifkan izin lokasi.')},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-  });
-  ov.querySelector('[data-akp="ok"]').addEventListener('click',function(){
-   if(!cur){ket('Ketuk peta dulu untuk menandai titik sekolah.');return}
-   var f=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));
-   f.lat=+cur[0].toFixed(6);f.lng=+cur[1].toFixed(6);f.radius=rad;aksFormUbah();
+ PklInti.petaAbsen.pilihTitik({form:aksFormKini(),gambar:function(ov,D){window.AbsensiReact.peta(ov,D)},muat:aksLeaflet,tempel:aksTempel,
+  pakai:function(lat,lng,rad){
+   var f=aksFormKini();f.lat=lat;f.lng=lng;f.radius=rad;aksFormUbah();
    AKS.lokMsg='Titik sekolah dipilih dari peta (radius '+rad+' m). Tekan tombol simpan di bawah untuk menerapkan.';
-   tutup();if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf();
-  });
- });
+   if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf();
+  }});
 }
 function aksLeaflet(cb){
  if(typeof pkLeaflet==='function')return pkLeaflet(cb);

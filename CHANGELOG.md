@@ -1,3 +1,7 @@
+## 29 Des 2026 (v176): absen selfie tahap 5, peta dan pemuatan data
+- Peta titik sekolah, bacaan data siswa, daftar link, dan keterangan penyegaran pindah ke TypeScript.
+- v175 aman; v176 belum dicoba di HP.
+
 ## 29 Des 2026 (v175): absen selfie tahap 4, arsip dan penyimpanan
 - Status arsip, kunci tombol, hapus bertahap, isi pengaturan, dan link report pindah ke TypeScript.
 - v174 aman; v175 belum dicoba di HP.

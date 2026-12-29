@@ -1,7 +1,10 @@
 /* Beranda siswa mengambil jurnal hari ini: pengingat tidak muncul bila jurnal sudah ada di server. */
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const src = fs.readFileSync(new URL('../js/absen-selfie.js', import.meta.url), 'utf8');
-assert.ok(src.includes("Q.equal('jenis',['absen','jurnal','koreksi'])"));
+/* daftar bacaan siswa pindah ke React-TS */
+const muat = fs.readFileSync(new URL('../react/src/features/absen-selfie/muat.ts', import.meta.url), 'utf8');
+assert.ok(muat.includes("milik(['absen', 'jurnal', 'koreksi'], true)"));
+assert.ok(src.includes('PklInti.muatAbsen.bacaSiswa('));
 const i = src.indexOf('function aksGabungJurnal(');
 const c = { pkParse: (d) => ({ ...d, r: 1 }), PK: { D: { jurnal: [] } } };
 vm.createContext(c); vm.runInContext(src.slice(i, src.indexOf('\n}\n', i) + 3), c);
