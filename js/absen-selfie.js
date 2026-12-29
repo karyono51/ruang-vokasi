@@ -238,26 +238,13 @@ function aksKirim(){
  if(AKS.kirim)return;
  var f=AKS.f||{},me=S.user,st=aksSetSiswa(),t=pkToday(),tipe=f.tipe,hadir=tipe==='masuk'||tipe==='pulang';
  var gagal=function(m){AKS.kirim=0;AKS.msg=m;aksRenderSiswa()};
- if(actRole()!=='siswa')return gagal('Absen selfie hanya bisa diisi oleh siswa.');
- if(!st)return gagal('Absen selfie belum diaktifkan untuk kelas Anda.');
- if(tipe!=='masuk'&&tipe!=='pulang'&&tipe!=='izin'&&tipe!=='sakit')return gagal('Pilih Masuk, Pulang, Izin, atau Sakit.');
- if(pkSedangPkl(me.id))return gagal('Anda sedang PKL. Tutup lembar ini, lalu absen lewat Selfie PKL.');
- if(hadir&&f.foto&&!f.fotoLangsung){f.foto='';return gagal('Ambil selfie langsung dari kamera.')}
- if(f.foto&&f.fotoTgl!==t){f.foto='';return gagal('Foto bukan diambil hari ini. Ambil ulang.')}
- if(hadir&&!f.foto)return gagal('Ambil selfie terlebih dahulu.');
- if(!hadir&&!String(f.cat||'').trim())return gagal('Isi keterangan '+AKS_TIPE[tipe].toLowerCase()+'.');
- var A=aksHariIni();
- if(A.some(function(x){return x.tipe===tipe}))return gagal('Absen '+AKS_TIPE[tipe].toLowerCase()+' hari ini sudah tercatat.');
- if(tipe==='pulang'&&!A.some(function(x){return x.tipe==='masuk'}))return gagal('Absen masuk hari ini belum tercatat.');
- var zona=hadir&&st.lat!=null&&st.lat!==''&&st.lng!=null&&st.lng!==''&&st.tolak==='tolak',ada=st.lat!=null&&st.lat!==''&&st.lng!=null&&st.lng!=='';
+ /* aturan di React-TS (features/absen-selfie/kirim.ts) */
+ var K=PklInti.kirimAbsen,salah=K.periksa(f,{peran:actRole(),aktif:!!st,pkl:!!pkSedangPkl(me.id),hariIni:t,tercatat:aksHariIni().map(function(x){return x.tipe})});
+ if(salah){if(salah.buangFoto)f.foto='';return gagal(salah.pesan)}
+ var zona=K.zonaWajib(tipe,st);
  var lanjut=function(){
-  var g=AKS.gps,jarak=null,lok='?',rad=+st.radius||150;
-  if(g&&ada){jarak=pkJarak(+st.lat,+st.lng,g.lat,g.lng);lok=jarak<=rad+Math.min(g.acc||0,200)?'ya':'tidak'}
-  if(zona){
-   if(!g)return gagal('Lokasi belum terbaca. Aktifkan izin lokasi, ketuk Muat ulang lokasi, lalu kirim lagi.');
-   if((g.acc||0)>500)return gagal('Akurasi lokasi terlalu rendah (±'+g.acc+' m). Pindah ke area terbuka, ketuk Muat ulang lokasi, lalu kirim lagi.');
-   if(lok==='tidak')return gagal('Absen ditolak: Anda ±'+jarak+' m dari titik sekolah (batas '+rad+' m). Bila sudah di sekolah, ketuk Muat ulang lokasi lalu kirim lagi.');
-  }
+  var g=AKS.gps,L=K.nilaiLokasi(tipe,st,g,pkJarak),jarak=L.jarak,lok=L.lokasi;
+  if(L.tolak)return gagal(L.tolak);
   var jam=pkJam();
   var o={id:aksId(me.id,t,tipe),sid:me.id,nama:me.nama,kelas:me.kelas||'',rb:st.rb,rn:st.rn||'',tanggal:t,jam:jam,tipe:tipe,foto:f.foto||'',cat:String(f.cat||'').trim(),lokasi:lok,
    lat:g?+g.lat.toFixed(5):null,lng:g?+g.lng.toFixed(5):null,acc:g?g.acc:null,jarak:jarak,telat:tipe==='masuk'&&aksTelat(jam,st.jamMasuk)};

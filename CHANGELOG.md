@@ -1,3 +1,7 @@
+## 29 Des 2026 (v171): absen selfie tahap 1
+- Aturan kirim siswa (isian dan zona lokasi) pindah ke TypeScript.
+- v170 aman di HP; v171 belum dicoba.
+
 ## 29 Des 2026 (v170): tab Selfie disamakan
 - Selfie guru tampil di halaman Absensi, bukan lagi lembar layar penuh.
 - Daftar harian digabung: satu baris per siswa (status, jam, foto). Rekap bulanan memakai baris seperti tab Rekap.
