@@ -250,7 +250,7 @@ console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap
  T('sesudah disimpan (form direset, dirty 0), data baru dipakai',X.sinkron('rb1',saved2).radius===60,null);
  T('ganti rombel membangun form baru',X.sinkron('rb2',null).lat==='',null);
  T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=6,null);
- T('Simpan memakai form yang disinkronkan (bukan salinan bawaan yang basi)',/var F=aksFormSinkron\(rb,aksSetRb\(rb\)\),s=aksSetRb\(rb\),lat=/.test(src),null);
+ T('Simpan memakai form yang disinkronkan (bukan salinan bawaan yang basi)',/var F=aksFormSinkron\(rb,aksSetRb\(rb\)\),s=aksSetRb\(rb\),H=PklInti\.simpanAbsen\.susunSetelan\(F\)/.test(src),null);
  T('tempel koordinat Google Maps di kolom Lintang ditangani',/k==='lat'&&AKS\.mode==='staf'&&aksStafBoleh\(\)\)\{var tp=aksTempel/.test(src),null);
 }
 

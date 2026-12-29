@@ -103,3 +103,5 @@ export const kirimAbsen = { periksa, nilaiLokasi, zonaWajib, bacaLokasi, fotoTer
 
 /** Data layar guru absen selfie, dipakai js/absen-selfie.js lewat PklInti.guruAbsen. */
 export * as guruAbsen from '../absen-selfie/guru';
+export * as arsipAbsen from '../absen-selfie/arsip';
+export * as simpanAbsen from '../absen-selfie/simpan';

@@ -1,3 +1,7 @@
+## 29 Des 2026 (v175): absen selfie tahap 4, arsip dan penyimpanan
+- Status arsip, kunci tombol, hapus bertahap, isi pengaturan, dan link report pindah ke TypeScript.
+- v174 aman; v175 belum dicoba di HP.
+
 ## 29 Des 2026 (v174): absen selfie tahap 3, data guru
 - Status harian, keterangan, tanda waktu, daftar link, dan catatan ganda pindah ke TypeScript.
 - v173 aman; v174 belum dicoba di HP.
