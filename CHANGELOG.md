@@ -1,3 +1,7 @@
+## 29 Des 2026 (v178): absen selfie, tombol siswa
+- Sambungan tombol siswa pindah ke TypeScript; uji peramban kirim siswa ditambahkan.
+- v177 aman; v178 belum dicoba di HP.
+
 ## 29 Des 2026 (v177): absen selfie, layar dan kiriman siswa
 - Data layar, jenis awal, catatan kiriman, dan pesan hasil pindah ke TypeScript.
 - Belum dicoba di HP.

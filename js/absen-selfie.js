@@ -635,6 +635,12 @@ function aksZoom(id){
 }
 
 /* Pintu ke lembar ini adalah tab Selfie di menu Absensi (abTab di absensi.js). */
+var ALAT_SISWA={buka:aksBukaSiswa,tutup:aksTutup,gambar:aksRenderSiswa,gps:aksGps,kirim:aksKirim,
+ kePkl:function(){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);pkAbsenBuka()},
+ jurnal:function(){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);var kj=pkBolehJurnal(S.user.id);if(kj)toast(kj);else pkFormBuka('jurnal')},
+ /* kamera langsung di dalam aplikasi: tidak menyimpan ke galeri */
+ kamera:function(hadap){if(typeof ldOpenCam!=='function')return false;ldOpenCam(function(file){aksFotoDipilih({files:[file],value:''})},hadap);return true},
+ pilihBerkas:function(){var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click()}};
 /* ---------- aksi dan input ---------- */
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S.user)return;
@@ -642,22 +648,9 @@ document.addEventListener('click',function(e){
  /* "Coba lagi" setelah modul React gagal dimuat */
  if(a==='abulang'){akaRender();return}
  if(a.indexOf('aks-')!==0)return;
- if(a==='aks-buka'){aksBukaSiswa();return}
- if(a==='aks-ke-pkl'){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);pkAbsenBuka();return}
- if(a==='aks-jurnal'){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);var kj=pkBolehJurnal(S.user.id);if(kj)toast(kj);else pkFormBuka('jurnal');return}
  if(a==='aks-staf'){aksBukaStaf();return}
- if(a==='aks-tutup'){aksTutup();return}
- if(a==='aks-segar'){aksSegar();return}
- if(a==='aks-lipat'){AKS.buka=AKS.buka||{};AKS.buka[v]=!AKS.buka[v];aksRenderStaf();return}
- if(a==='aks-tipe'){if(AKS.f){AKS.f.foto=PklInti.selfieSiswa.fotoSetelahGanti(AKS.f.tipe,v,AKS.f.foto);AKS.f.tipe=v;AKS.msg='';aksRenderSiswa()}return}
- if(a==='aks-foto'||a==='aks-galeri'){
-  var hd2=AKS.f&&(AKS.f.tipe==='masuk'||AKS.f.tipe==='pulang');
-  /* kamera langsung di dalam aplikasi (tanpa menyimpan ke galeri, jadi tidak butuh memori ponsel): selfie = kamera depan, foto bukti = kamera belakang */
-  if(a==='aks-foto'&&typeof ldOpenCam==='function'){ldOpenCam(function(file){aksFotoDipilih({files:[file],value:''})},hd2?'user':'environment');return}
-  var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click();return}
- if(a==='aks-ulang'){aksRenderSiswa();return}
- if(a==='aks-gps'){aksGps();aksRenderSiswa();return}
- if(a==='aks-kirim'){aksKirim();return}
+ /* tombol siswa dibagi oleh React-TS (features/absen-selfie/siswa.ts) */
+ if(PklInti.selfieSiswa.aksi(a,v,AKS,ALAT_SISWA))return;
  if(!aksStafBoleh())return;
  if(a==='aks-simpan'){aksSimpan(true);return}
  if(a==='aks-nonaktif'){var s=aksSetRb(aksRbAktif());aksSimpan(s&&s.aktif===false);return}

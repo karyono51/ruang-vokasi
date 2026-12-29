@@ -65,6 +65,17 @@ with sync_playwright() as p:
     a=pg.evaluate('AKD.D.kelas[0].anggota')
     T('Simpan anggota mengeluarkan Siswa XdF saja','x1' not in a and len(a)==5,a)
     T('tanpa galat di akhir',not galat,galat[:2])
+    # siswa: kirim tanpa selfie ditolak, Izin terkirim sekali
+    pg.evaluate("""()=>{document.getElementById('uji').remove();const u=S.users.find(x=>x.id==='s1');S.user=u;S.act='siswa';
+      window.__kirim=[];pkPut=async(t,o)=>{__kirim.push([t,o]);return true};AKSX.bukaSiswa()}""")
+    pg.wait_for_selector('.aks-ov [data-act=aks-kirim]')
+    pg.click('.aks-ov [data-act=aks-kirim]');pg.wait_for_timeout(500)
+    T('siswa: masuk tanpa selfie tidak terkirim',pg.evaluate('__kirim.length')==0 and pg.locator('.aks-ov [role=alert]').count()==1)
+    pg.click('.aks-ov [data-act=aks-tipe][data-v=izin]');pg.fill('.aks-ov [data-aksf=cat]',' acara keluarga ')
+    pg.click('.aks-ov [data-act=aks-kirim]');pg.wait_for_timeout(1000)
+    k=pg.evaluate('__kirim')
+    T('siswa: izin terkirim sekali dengan isi benar',len(k)==1 and k[0][0]=='absenkelas' and [k[0][1][x] for x in ('sid','tipe','cat','telat')]==['s1','izin','acara keluarga',False],k)
+    T('siswa: lembar tertutup, tanpa galat',pg.locator('.aks-ov').count()==0 and not galat,galat[:2])
     b.close()
 print('absen selfie peramban: %d gagal'%len(gagal))
 sys.exit(1 if gagal else 0)

@@ -542,7 +542,7 @@ console.log('Lembar guru ringkas');
  const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8'),drive=fs.readFileSync(new URL('../js/lkpd-drive.js',import.meta.url),'utf8');
  const zl=+(/\.ld-ov\{position:fixed;inset:0;z-index:(\d+)/.exec(drive)||[])[1],za=+(/\.aks-ov\{[^}]*z-index:(\d+)/.exec(css)||[])[1],zk=+(/\.aks-ov~\.ld-ov\{z-index:(\d+)\}/.exec(css)||[])[1];
  T('kamera dalam aplikasi tampil DI ATAS lembar absen selfie (dulu z-index 1000 < 3000: kamera tersembunyi di belakang lembar)',zk>za&&zk>zl,{zl,za,zk});
- T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/selfieSiswa\.fotoSetelahGanti\(AKS\.f\.tipe,v,/.test(src),null);
+ T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/selfieSiswa\.aksi\(a,v,AKS,ALAT_SISWA\)/.test(src),null);
  const sw=fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8');
  T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/aksCatatGps\(\)\}\);/.test(src)&&/function aksCatatGps\(\)\{[^}]*aksRenderSiswa\(\)/.test(src)&&/data-aks-gps/.test(sw),null);
  T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/if\(!o\.querySelector\('#aks-sw'\)\)o\.innerHTML/.test(src)&&/key=\{'ket-' \+ d\.tipe\}/.test(sw)&&/defaultValue=\{d\.cat\}/.test(sw),null);

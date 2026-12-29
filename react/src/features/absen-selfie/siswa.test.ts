@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awal, catatan, fotoSetelahGanti, layar, pesanHasil } from './siswa';
+import { aksi, awal, catatan, fotoSetelahGanti, layar, pesanHasil } from './siswa';
 
 describe('absen selfie siswa', () => {
   it('jenis awal dan foto saat ganti jenis', () => {
@@ -17,5 +17,15 @@ describe('absen selfie siswa', () => {
     const o = catatan({ id: 'i', me: { id: 's', nama: 'A' }, st: { rb: 'r' }, tanggal: 't', jam: 'j', tipe: 'masuk', f: { cat: ' a ' }, gps: null, jarak: null, lokasi: 'tidak', telat: true });
     expect([o.lat, o.cat]).toEqual([null, 'a']);
     expect(pesanHasil('Masuk', o, true)).toBe('Absen masuk tercatat. Kamu tercatat terlambat. Lokasi di luar zona sekolah, absen ditandai.');
+  });
+  it('tombol: ganti jenis mengosongkan selfie, tombol guru diteruskan', () => {
+    let n = 0;
+    const d = { buka() {}, kePkl() {}, jurnal() {}, tutup() {}, gambar() { n++; }, gps() {}, kirim() {}, kamera: () => false, pilihBerkas() { n += 10; } };
+    const s = { f: { tipe: 'masuk', foto: 'x' }, msg: 'm' };
+    expect(aksi('aks-tipe', 'izin', s, d)).toBe(true);
+    expect([s.f.foto, s.f.tipe, s.msg, n]).toEqual(['', 'izin', '', 1]);
+    aksi('aks-foto', '', s, d);
+    expect(n).toBe(11);
+    expect(aksi('aks-simpan', '', s, d)).toBe(false);
   });
 });

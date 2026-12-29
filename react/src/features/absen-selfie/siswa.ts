@@ -48,3 +48,31 @@ export function pesanHasil(label: string, o: { tipe: string; telat: boolean; lok
   const tanda = (o.telat ? ' Kamu tercatat terlambat.' : '') + (hadir(o.tipe) && o.lokasi === 'tidak' ? ' Lokasi di luar zona sekolah, absen ditandai.' : '');
   return (terkirim ? `Absen ${jenis} tercatat.` : 'Absen tersimpan di perangkat, akan dikirim saat online.') + tanda;
 }
+
+export type AlatSiswa = {
+  buka(): void; kePkl(): void; jurnal(): void; tutup(): void; gambar(): void; gps(): void; kirim(): void;
+  kamera(hadap: 'user' | 'environment'): boolean; pilihBerkas(): void;
+};
+
+/** Ketukan tombol siswa (data-act). Mengembalikan false bila bukan tombol siswa. */
+export function aksi(a: string, v: string, s: { f?: { tipe: string; foto: string } | null; msg: string }, d: AlatSiswa) {
+  const f = s.f;
+  switch (a) {
+    case 'aks-buka': d.buka(); break;
+    case 'aks-ke-pkl': d.kePkl(); break;
+    case 'aks-jurnal': d.jurnal(); break;
+    case 'aks-tutup': d.tutup(); break;
+    case 'aks-ulang': d.gambar(); break;
+    case 'aks-gps': d.gps(); d.gambar(); break;
+    case 'aks-kirim': d.kirim(); break;
+    case 'aks-tipe':
+      if (f) { f.foto = fotoSetelahGanti(f.tipe, v, f.foto); f.tipe = v; s.msg = ''; d.gambar(); }
+      break;
+    case 'aks-foto': case 'aks-galeri':
+      // kamera di dalam aplikasi bila ada; selain itu pemilih berkas
+      if (!(a === 'aks-foto' && d.kamera(f && hadir(f.tipe) ? 'user' : 'environment'))) d.pilihBerkas();
+      break;
+    default: return false;
+  }
+  return true;
+}
