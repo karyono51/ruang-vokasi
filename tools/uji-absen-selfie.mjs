@@ -211,6 +211,7 @@ T('peta tampil di atas lembar, lembar pilihan, dan toast',zPeta>zPick&&zPeta>zTo
  ctx.L={map:()=>({setView(c,z){peta.view=[c,z];return this},on(ev,f){peta[ev]=f},remove(){peta.removed=true},getZoom:()=>17,invalidateSize(){}}),tileLayer:()=>({addTo(){}}),marker:()=>mk,circle:(c,o)=>{peta.ringR=o.radius;return ring},divIcon:()=>({})};
  ctx.pkLeaflet=cb=>cb(true);
  ctx.document.createElement=()=>(ovEl=mkEl());ctx.document.body={contains:()=>true,appendChild:noop};ctx.document.removeEventListener=noop;
+ ctx.window.AbsensiReact=Object.assign({},ctx.window.AbsensiReact,{peta:(o,d)=>{o.querySelector('[data-akp="info"]').textContent=d.info}});
  X.state.mode='siswa';X.state.form={jamMasuk:'07:00',lat:'',lng:'',radius:50,tolak:'tandai'};
  X.peta();
  T('peta dibuka dengan radius form (50 m) dan titik awal bawaan bila kosong',peta.ringR===50&&Array.isArray(peta.view)&&peta.view[1]===14,peta);

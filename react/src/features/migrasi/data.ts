@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '28 Desember 2026';
-export const VERSI = 166;
+export const VERSI = 167;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,7 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
-  'Versi 166: bingkai halaman Isi absen dan Rekap (tab, pesan kosong, catatan selfie) digambar React-TS. Belum dicoba di HP.',
+  'Versi 167: tahap 7 selesai. Tahap 8 dimulai: zoom foto selfie dan layar pilih titik di peta digambar React-TS. Belum dicoba di HP.',
+  'Versi 166: bingkai halaman Isi absen dan Rekap (tab, pesan kosong, catatan selfie) digambar React-TS. Aman di HP.',
   'Versi 165: hasil pindai terakhir, Hapus sesi, Cara pakai, dan bingkai lembar Keterangan digambar React-TS. Aman di HP.',
   'Versi 164: layar scan kamera digambar React-TS. Aman di HP.',
   'Versi 163: penguncian di server serta laporan orangtua dan arsip dinyatakan aman. Lembar barcode siswa digambar React-TS; aman di HP.',
@@ -181,6 +182,6 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Aturan hitung ke TypeScript', status: 'selesai' },
   { nama: 'Penguncian di server', status: 'selesai' },
   { nama: 'Laporan orangtua dan arsip ikut data terkunci', status: 'selesai' },
-  { nama: 'Tampilan Absensi ke React-TS', status: 'jalan' },
+  { nama: 'Tampilan Absensi ke React-TS', status: 'selesai' },
   { nama: 'Tampilan Absen selfie ke React-TS', status: 'jalan' },
 ];
