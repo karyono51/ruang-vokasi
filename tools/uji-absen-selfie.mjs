@@ -189,7 +189,7 @@ peran='siswa';
 T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-staf'),null);
 const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
 T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/if\(!aksStafBoleh\(\)\)return;\n if\(a==='aks-simpan'\)/.test(src),null);
-T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture="user"/.test(src)&&/>600000/.test(src),null);
+T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture=\{d\.hadir \? 'user'/.test(fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8'))&&/>600000/.test(src),null);
 const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8');
 const zOv=+((css.match(/\.aks-ov\{[^}]*z-index:(\d+)/)||[])[1]||0),zPick=+((css.match(/\.aks-ov~\.ui-ov\{z-index:(\d+)/)||[])[1]||0),zToast=+((css.match(/\.aks-ov~\.toast\{z-index:(\d+)/)||[])[1]||0);
 T('lembar pilihan (dropdown) dan toast tampil di atas lembar absen selfie',zOv>0&&zPick>zOv&&zToast>zOv,{zOv,zPick,zToast});
@@ -253,6 +253,9 @@ console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap
  T('tempel koordinat Google Maps di kolom Lintang ditangani',/k==='lat'&&AKS\.mode==='staf'&&aksStafBoleh\(\)\)\{var tp=aksTempel/.test(src),null);
 }
 
+/* kartu ganda dan arsip kini data untuk React: diringkas jadi teks agar pemeriksaan isi tetap sama */
+const teksGanda=d=>d?'Catatan ganda '+d.ringkas+(d.buka?d.kelompok.map(g=>g.nama+g.baris.map(x=>x.teks+(x.foto?' data-aksimg="'+x.id+'"':'')).join(' ')).join(' ')+(d.kelompok.length?' Hapus '+d.jumlah+' catatan ganda aks-ghapus':'')+d.hasil:''):'';
+const teksArsip=d=>d?'Arsip mingguan '+d.status+(d.buka?' Backup dan arsip aks-arsegar':''):'';
 console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
 {
  const st=X.state,A=new Proxy({},{get:(_,k)=>X.arsip()[k],set:(_,k,v)=>{X.arsip()[k]=v;return true}}),panggil=[];
@@ -267,10 +270,10 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  const tunggu=(ms=30)=>new Promise(r=>setTimeout(r,ms));
  const tombol=(h,act)=>{const m=h.match(new RegExp('<button[^>]*data-act="'+act+'"[^>]*>[^<]*</button>'));return m?m[0]:''};
  const mati=(h,act)=>/ disabled/.test(tombol(h,act));
- peran='admin';const kad=X.kartuArsip();peran='guru';const kadGuru=X.kartuArsip();peran='admin';
- T('panel arsip mengarah ke Backup dan arsip, tanpa tombol hapus; guru tidak melihat',kad.includes('Backup dan arsip')&&kad.includes('data-act="aks-arsegar"')&&!kad.includes('data-act="aks-arhapus"')&&kadGuru==='',null);
+ peran='admin';const kad=teksArsip(X.kartuArsip());peran='guru';const kadGuru=teksArsip(X.kartuArsip());peran='admin';
+ T('panel arsip mengarah ke Backup dan arsip, tanpa tombol hapus; guru tidak melihat',kad.includes('Backup dan arsip')&&kad.includes('aks-arsegar')&&!fs.readFileSync(new URL('../react/src/features/absensi/SelfieKartu.tsx',import.meta.url),'utf8').includes('aks-arhapus')&&kadGuru==='',null);
  T('minggu bawaan = Senin minggu lalu (2 Des 2026 -> 23 Nov); tanggal mana pun -> Senin',X.seninMg(null,true)==='2026-11-23'&&X.seninMg('2026-11-29')==='2026-11-23'&&X.seninMg('2026-11-30')==='2026-11-30',null);
- peran='admin';X.kartuArsip();X.arsip().L=[{id:'z1',sid:'s1',tanggal:'2026-11-17',tipe:'masuk',arsip:true},{id:'e1',sid:'s1',tanggal:'2026-11-24',tipe:'masuk',arsip:true}];
+ peran='admin';teksArsip(X.kartuArsip());X.arsip().L=[{id:'z1',sid:'s1',tanggal:'2026-11-17',tipe:'masuk',arsip:true},{id:'e1',sid:'s1',tanggal:'2026-11-24',tipe:'masuk',arsip:true}];
  peran='guru';const gabung=ctx.pkList('absenkelas').map(x=>x.id).sort().join();peran='siswa';const siswa=ctx.pkList('absenkelas').map(x=>x.id).sort().join();peran='admin';
  T('rekap guru: arsip digabung, catatan yang masih ada di Appwrite tidak ganda',gabung==='e1,e9,z1',gabung);
  T('siswa tidak ikut menerima arsip kelas',siswa==='e1,e9',siswa);
@@ -278,27 +281,27 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  /* ---- kunci tombol menurut status minggu ---- */
  ctx.localStorage={_d:{},getItem(k){return this._d[k]??null},setItem(k,v){this._d[k]=String(v)}};
  const mingguBaru='2026-11-23';st.mode='';A.mg=mingguBaru;A.st=2;
- A.L=[];let h=X.kartuArsip();
+ A.L=[];let h=teksArsip(X.kartuArsip());
  T('minggu belum diarsipkan: arsip aktif, hapus terkunci',X.status(mingguBaru,'DF')==='belum',h);
- A.mg='2026-11-30';h=X.kartuArsip();
+ A.mg='2026-11-30';h=teksArsip(X.kartuArsip());
  T('minggu berjalan: arsip dan hapus terkunci (server menolaknya juga)',X.status('2026-11-30','DF')==='berjalan',h);
  A.mg=mingguBaru;
  /* arsip otomatis (cron) sudah menulis ke Drive: arsip terbaca => terarsip tanpa menekan apa pun */
  A.L=[{id:'e1',sid:'s1',tanggal:'2026-11-24',tipe:'masuk',arsip:true}];ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'}];
- h=X.kartuArsip();
+ h=teksArsip(X.kartuArsip());
  T('terarsip otomatis: arsip terkunci (✓), hapus aktif',X.status(mingguBaru,'DF')==='arsip',h);
  panggil.length=0;X.arsipAksi('aks-arsip');await tunggu();
  T('menekan arsip pada minggu terarsip tidak memanggil server',!panggil.some(p=>p.action==='arsip-absen'),panggil);
  /* ada catatan baru yang belum masuk arsip (sinkron terlambat): arsip dibuka lagi, hapus dikunci */
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'n1',sid:'s2',tanggal:'2026-11-25'}];
- h=X.kartuArsip();
+ h=teksArsip(X.kartuArsip());
  T('ada catatan baru sesudah diarsipkan: arsip aktif lagi, hapus terkunci',X.status(mingguBaru,'DF')==='ubah',h);
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'x9',sid:'s9',tanggal:'2026-11-25',sekolah:'MD'}];
  T('catatan sekolah lain tidak membuka kunci',X.status(mingguBaru,'DF')==='arsip',X.status(mingguBaru,'DF'));
  ctx.PK.D.absenkelas=[{id:'e1',sid:'s1',tanggal:'2026-11-24'},{id:'e9',sid:'s1',tanggal:'2026-12-01'}];
- A.st=1;h=X.kartuArsip();
+ A.st=1;h=teksArsip(X.kartuArsip());
  T('arsip sedang dimuat: kedua tombol terkunci',X.status(mingguBaru,'DF')==='memuat',h);
- A.st=3;h=X.kartuArsip();
+ A.st=3;h=teksArsip(X.kartuArsip());
  T('arsip gagal dibaca: arsip boleh diulang, hapus terkunci',X.status(mingguBaru,'DF')==='gagal',h);
  A.st=2;
 
@@ -312,7 +315,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  const ar=panggil.filter(p=>p.action==='arsip-absen');
  T('Arsipkan: sekali saja walau diklik ganda; jenis selfie, minggu terpilih, sekolah; lalu arsip dibaca ulang',ar.length===1&&ar[0].jenis==='selfie'&&ar[0].minggu===mingguBaru&&ar[0].sekolah==='DF'&&panggil.some(p=>p.action==='baca-arsip-selfie'),panggil);
  T('hasil arsip dilaporkan (jumlah, berkas, dibaca dari Appwrite)',/2 catatan/.test(X.arsip().hasil)&&/Dibaca dari Appwrite: 2/.test(X.arsip().hasil),X.arsip().hasil);
- h=X.kartuArsip();
+ h=teksArsip(X.kartuArsip());
  T('sesudah arsip berhasil: arsip terkunci, hapus aktif',X.status(mingguBaru,'DF')==='arsip',h);
 
  /* ---- Hapus: dialog dulu, aksi jalan SETELAH OK (bug: dialog muncul tetapi server tidak dipanggil) ---- */
@@ -325,7 +328,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  T('Hapus sesudah OK: arsip dibaca dulu, baru hapus (jenis selfie, sekolah)',urut.indexOf('baca-arsip-selfie')>-1&&urut.indexOf('baca-arsip-selfie')<urut.indexOf('hapus-arsip')&&hp&&hp.jenis==='selfie'&&hp.minggu===mingguBaru&&hp.sekolah==='DF',urut);
  T('Hapus: catatan terhapus dibuang dari data lokal, minggu berjalan tetap',ctx.PK.D.absenkelas.map(x=>x.id).join()==='e9',ctx.PK.D.absenkelas);
  T('Hapus: hasil dilaporkan',/1 catatan SMK DF dihapus sekarang/.test(X.arsip().hasil),X.arsip().hasil);
- h=X.kartuArsip();
+ h=teksArsip(X.kartuArsip());
  T('sesudah hapus tuntas: arsip dan hapus terkunci (✓ Sudah dihapus)',X.status(mingguBaru,'DF')==='hapus',h);
  T('tanda terhapus disimpan di perangkat (tetap terkunci sesudah muat ulang)',/"DF\|2026-11-23":"hapus"/.test(ctx.localStorage._d.tbsm_aka_status||''),ctx.localStorage._d);
  panggil.length=0;dlg=null;X.arsipAksi('aks-arhapus');X.arsipAksi('aks-arsip');await tunggu();
@@ -539,12 +542,13 @@ console.log('Lembar guru ringkas');
  const zl=+(/\.ld-ov\{position:fixed;inset:0;z-index:(\d+)/.exec(drive)||[])[1],za=+(/\.aks-ov\{[^}]*z-index:(\d+)/.exec(css)||[])[1],zk=+(/\.aks-ov~\.ld-ov\{z-index:(\d+)\}/.exec(css)||[])[1];
  T('kamera dalam aplikasi tampil DI ATAS lembar absen selfie (dulu z-index 1000 < 3000: kamera tersembunyi di belakang lembar)',zk>za&&zk>zl,{zl,za,zk});
  T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/\(hd\(AKS\.f\.tipe\)\|\|hd\(v\)\)\)AKS\.f\.foto=''/.test(src),null);
- T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/AKS\.gpsMsg='';aksCatatGps\(\)/.test(src)&&/data-aks-gps/.test(src),null);
- T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/jaga=!!\(ae&&/.test(src)&&/ta\.setSelectionRange\(ss,se\)/.test(src),null);
- T('tombol Kirim terkunci dan berlabel \"Mengirim…\" selama proses (juga selama cek lokasi)',/AKS\.kirim=1;AKS\.msg='';aksRenderSiswa\(\)/.test(src)&&/'Mengirim…'/.test(src)&&/var gagal=function\(m\)\{AKS\.kirim=0;/.test(src),null);
+ const sw=fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8');
+ T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/AKS\.gpsMsg='';aksCatatGps\(\)/.test(src)&&/function aksCatatGps\(\)\{[^}]*aksRenderSiswa\(\)/.test(src)&&/data-aks-gps/.test(sw),null);
+ T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/if\(!o\.querySelector\('#aks-sw'\)\)o\.innerHTML/.test(src)&&/key=\{'ket-' \+ d\.tipe\}/.test(sw)&&/defaultValue=\{d\.cat\}/.test(sw),null);
+ T('tombol Kirim terkunci dan berlabel \"Mengirim…\" selama proses (juga selama cek lokasi)',/AKS\.kirim=1;AKS\.msg='';aksRenderSiswa\(\)/.test(src)&&/'Mengirim…'/.test(sw)&&/var gagal=function\(m\)\{AKS\.kirim=0;/.test(src),null);
  T('pengiriman gagal membuka kunci dan merender ulang (tombol tidak macet)',/Absen gagal dikirim\. Coba lagi\.'\);aksRenderSiswa\(\)/.test(src),null);
- T('jenis yang sudah tercatat hari ini bertanda ✓ dan Kirim dinonaktifkan ("sudah tercatat")',/AKS_TIPE\[k\]\+\(a\?' ✓':''\)/.test(src)&&/sudah tercatat'/.test(src),null);
- T('Izin/Sakit: kolom Keterangan (wajib) di atas foto opsional',/\(hadir\?foto:ket\+foto\)/.test(src),null);
+ T('jenis yang sudah tercatat hari ini bertanda ✓ dan Kirim dinonaktifkan ("sudah tercatat")',/' ✓'/.test(sw)&&/sudah tercatat`/.test(sw),null);
+ T('Izin/Sakit: kolom Keterangan (wajib) di atas foto opsional',sw.indexOf('<textarea')>0&&sw.indexOf('<textarea')<sw.indexOf('className="aks-foto"'),null);
  T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/Kamu tercatat terlambat/.test(src)&&/di luar zona sekolah, absen ditandai/.test(src),null);
  T('tanggal ramah baca (Senin, 7 Desember 2026) di kartu Beranda dan lembar',/aksTgl\(pkToday\(\)\)/.test(src)&&/esc\(aksTgl\(t\)\)/.test(src),null);
  T('pesan WhatsApp memakai nama sekolah aktif, bukan SMK Medina tetap',!/\(SMK Medina\)/.test(src)&&/aksSekolah\(\)/.test(src),null);
@@ -611,12 +615,12 @@ console.log('Rapikan catatan ganda (khusus admin)');
 
  /* kartu */
  peran='admin';reset();ctx.PK.D.absenkelas=data();st.buka={};
- let kt=X.kartuGanda(ctx.PK.D.absenkelas);
+ let kt=teksGanda(X.kartuGanda(ctx.PK.D.absenkelas));
  T('kartu tampil untuk admin, terbuka bila ada ganda, memuat tombol Hapus 1 catatan ganda dan foto',/Catatan ganda/.test(kt)&&/Hapus 1 catatan ganda/.test(kt)&&/aks-ghapus/.test(kt)&&/data-aksimg="h2"/.test(kt),kt.slice(0,300));
  peran='guru';
- T('kartu tidak tampil untuk guru',X.kartuGanda(ctx.PK.D.absenkelas)==='',null);
+ T('kartu tidak tampil untuk guru',teksGanda(X.kartuGanda(ctx.PK.D.absenkelas))==='',null);
  peran='admin';ctx.PK.D.absenkelas=[R('m1','s1','2026-12-07','masuk','06:50')];reset();
- T('tanpa ganda dan tanpa pesan: kartu tidak tampil',X.kartuGanda(ctx.PK.D.absenkelas)==='',null);
+ T('tanpa ganda dan tanpa pesan: kartu tidak tampil',teksGanda(X.kartuGanda(ctx.PK.D.absenkelas))==='',null);
 
  /* hapus */
  reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;
@@ -630,7 +634,7 @@ console.log('Rapikan catatan ganda (khusus admin)');
  T('setelah OK: hanya h2 yang dihapus dari pkl_catat (yang paling awal, h1, tetap)',panggil.join()==='pkl_catat:h2'&&terhapus.join()==='h2',panggil);
  T('dibuang dari data lokal; catatan lain utuh',ctx.PK.D.absenkelas.map(x=>x.id).sort().join()==='h1,i1,i2,m1,m2',ctx.PK.D.absenkelas.map(x=>x.id));
  T('hasil: jumlah terhapus dan tidak ada ganda tersisa',/^1 catatan ganda dihapus\. Tidak ada ganda yang tersisa\./.test(X.gandaState.hasil)&&!X.gandaState.sibuk,X.gandaState.hasil);
- T('kartu menampilkan hasil walau sudah tidak ada ganda',/Tidak ada ganda yang tersisa/.test(X.kartuGanda(ctx.PK.D.absenkelas)),null);
+ T('kartu menampilkan hasil walau sudah tidak ada ganda',/Tidak ada ganda yang tersisa/.test(teksGanda(X.kartuGanda(ctx.PK.D.absenkelas))),null);
  const sebelum=panggil.length;await X.gandaHapus();
  T('diulang tanpa ganda: tidak ada penghapusan lagi',panggil.length===sebelum,panggil);
 

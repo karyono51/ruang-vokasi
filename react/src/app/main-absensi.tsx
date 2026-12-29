@@ -10,6 +10,7 @@ import { BingkaiLembar, Kaki, Log, type DataKaki, type DataLog } from '../featur
 import Halaman, { type DataHalaman } from '../features/absensi/Halaman';
 import { Peta, Zoom, type DataPeta } from '../features/absensi/Peta';
 import { SelfieBingkai, type DataBingkaiSelfie } from '../features/absensi/SelfieBingkai';
+import { SelfieSiswa, type DataSelfieSiswa } from '../features/absensi/SelfieSiswa';
 import Kamera, { type DataKamera } from '../features/absensi/Kamera';
 import Kartu, { type DataKartu } from '../features/absensi/Kartu';
 import Lembar, { type DataLembar } from '../features/absensi/Lembar';
@@ -31,6 +32,7 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   peta: (el: Element, d: DataPeta) => tampil(el, <Peta {...d} />),
   zoom: (el: Element, d: { src: string; nama: string }) => tampil(el, <Zoom {...d} />),
   selfieBingkai: (el: Element, d: DataBingkaiSelfie) => tampil(el, <SelfieBingkai {...d} />),
+  selfieSiswa: (el: Element, d: DataSelfieSiswa) => tampil(el, <SelfieSiswa {...d} />),
   log: (el: Element, d: DataLog) => tampil(el, <Log {...d} />),
   kaki: (el: Element, d: DataKaki) => tampil(el, <Kaki {...d} />),
   selfieHarian: (el: Element, d: { baris: SiswaHarian[] }) => tampil(el, <SelfieHarian {...d} />),

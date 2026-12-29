@@ -1,3 +1,9 @@
+## 29 Des 2026 (v169): migrasi, layar absen selfie siswa
+- Layar absen selfie siswa digambar React-TS; logika GPS, kamera, dan pengiriman tidak diubah.
+- Kartu Catatan ganda dan Arsip mingguan digambar React-TS.
+- Perbaikan: siswa tidak lagi bisa memilih Alpa (Alpa hanya dari isian guru).
+- v168 aman di HP (admin); v169 belum dicoba di HP.
+
 ## 29 Des 2026 (v168): migrasi, bingkai halaman Selfie guru
 - Bingkai halaman Selfie digambar React-TS.
 - Perbaikan: tab di halaman Selfie hilang sejak v166.

@@ -1,3 +1,5 @@
+import { KartuArsip, KartuGanda, type DataArsip, type DataGanda } from './SelfieKartu';
+
 export type DataBingkaiSelfie = {
   segar: boolean;
   tab: boolean;
@@ -5,7 +7,8 @@ export type DataBingkaiSelfie = {
   isi: 'tanpaRombel' | 'belumAktif' | 'aktif';
   atur: { ringkas: string; buka: boolean };
   link: { jumlah: number; buka: boolean };
-  lain: string; // kartu rapikan ganda dan arsip, HTML yang sudah di-escape di js/absen-selfie.js
+  ganda: DataGanda | null;
+  arsip: DataArsip | null;
 };
 
 function Lipat({ kunci, judul, ringkas, buka, id }: { kunci: string; judul: string; ringkas: string; buka: boolean; id: string }) {
@@ -21,7 +24,7 @@ function Lipat({ kunci, judul, ringkas, buka, id }: { kunci: string; judul: stri
 
 const slot = (id: string) => <div id={id} style={{ display: 'contents' }} />;
 
-export function SelfieBingkai({ segar, tab, info, isi, atur, link, lain }: DataBingkaiSelfie) {
+export function SelfieBingkai({ segar, tab, info, isi, atur, link, ganda, arsip }: DataBingkaiSelfie) {
   return (
     <>
       <div className="aks-bar">
@@ -50,7 +53,8 @@ export function SelfieBingkai({ segar, tab, info, isi, atur, link, lain }: DataB
             {slot('aks-pr')}
             <div className="card">{slot('aks-kh')}<div className="aks-tab" id="aks-st" />{slot('aks-hr')}{slot('aks-bl')}</div>
             <div className="card">{slot('aks-kb')}<div className="aks-tab" id="aks-rk" /></div>
-            <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: lain }} />
+            {ganda && <KartuGanda {...ganda} />}
+            {arsip && <KartuArsip {...arsip} />}
             <Lipat kunci="link" judul="Link report orangtua/wali" ringkas={link.jumlah + ' link'} buka={link.buka} id="aks-lk" />
           </>
         )}

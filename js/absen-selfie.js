@@ -184,11 +184,7 @@ function aksOv(){
 function aksTutup(){if(AKS.ov){AKS.ov.remove();AKS.ov=null}if(AKS.tm){clearTimeout(AKS.tm);AKS.tm=0}AKS.form=null;AKS.dirty=0;AKS.formSig='';AKS.mode='';if(typeof abIngat==='function'&&S.tab==='absensi')abIngat(AB.tab);try{if(typeof render==='function')render()}catch(e){}}
 /* catatan lokasi diperbarui di tempat: merender ulang seluruh lembar saat GPS tiba membuat kolom Keterangan kehilangan fokus dan keyboard menutup sendiri */
 function aksTeksGps(){return AKS.gps?'Lokasi terbaca (±'+AKS.gps.acc+' m)':(AKS.gpsMsg||'')}
-function aksCatatGps(){
- if(AKS.mode!=='siswa'||!AKS.ov)return;
- var n=AKS.ov.querySelector('[data-aks-gps]');
- if(n)n.textContent=aksTeksGps();else aksRenderSiswa();
-}
+function aksCatatGps(){if(AKS.mode==='siswa'&&AKS.ov)aksRenderSiswa()}
 function aksGps(){
  AKS.gps=null;
  if(!navigator.geolocation){AKS.gpsMsg='Perangkat tidak mendukung lokasi.';return}
@@ -203,27 +199,27 @@ function aksBukaSiswa(){
  AKS.mode='siswa';AKS.msg='';AKS.f={tipe:has('masuk')?(has('pulang')?'masuk':'pulang'):'masuk',cat:'',foto:'',fotoTgl:''};
  aksGps();aksRenderSiswa();
 }
+/* layar siswa digambar React-TS (SelfieSiswa.tsx); hitungan, GPS, kamera, dan pengiriman tetap di sini */
 function aksRenderSiswa(){
  var o=aksOv(),f=AKS.f||{},st=aksSetSiswa()||{},hadir=f.tipe==='masuk'||f.tipe==='pulang',t=pkToday(),sc=o.scrollTop;
- /* render ulang tidak boleh menutup keyboard: simpan fokus dan posisi kursor kolom Keterangan, pulihkan sesudahnya */
- var ae=document.activeElement,jaga=!!(ae&&ae.getAttribute&&ae.getAttribute('data-aksf')==='cat'&&o.contains(ae)),ss=jaga?ae.selectionStart:0,se=jaga?ae.selectionEnd:0;
- var A=aksHariIni(),ada=function(k){return A.filter(function(x){return x.tipe===k})[0]||null},sudah=ada(f.tipe),kirim=!!AKS.kirim;
- var chips=Object.keys(AKS_TIPE).map(function(k){var a=ada(k);return '<button type="button" data-act="aks-tipe" data-v="'+k+'" aria-pressed="'+(f.tipe===k)+'"'+(a?' aria-label="'+AKS_TIPE[k]+', sudah tercatat pukul '+esc(a.jam||'')+'"':'')+'>'+AKS_TIPE[k]+(a?' ✓':'')+'</button>'}).join('');
- var ringkas=A.length?'<div class="note aks-ringkas">Tercatat hari ini: '+A.map(function(a){return esc(AKS_TIPE[a.tipe]||a.tipe)+' '+esc(a.jam||'')}).join(' · ')+'</div>':'';
- /* Izin/Sakit: Keterangan (wajib) di atas foto (opsional), supaya tidak terdorong keluar layar di HP kecil */
- var ket=hadir?'':'<label class="f">Keterangan (wajib)<textarea data-aksf="cat" rows="3" placeholder="Alasan '+esc(AKS_TIPE[f.tipe].toLowerCase())+', mis. demam atau acara keluarga">'+esc(f.cat||'')+'</textarea></label>';
- var foto='<div class="aks-foto">'+(f.foto?'<img class="aks-pv'+(hadir?'':' aks-kecil')+'" src="'+f.foto+'" alt="Selfie absen">':'<div class="aks-pv aks-kosong'+(hadir?'':' aks-kecil')+'">'+(hadir?'Selfie wajib dari kamera depan':'Foto surat atau bukti (opsional)')+'</div>')+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-foto"'+(kirim?' disabled':'')+'>'+svg(ICO.camera||'',18)+' '+(f.foto?'Ulangi foto':(hadir?'Ambil selfie':'Ambil foto'))+'</button>'+(hadir?'':'<button type="button" class="btn" data-act="aks-galeri"'+(kirim?' disabled':'')+'>Pilih dari galeri</button>')+'</div></div>';
- var h='<div class="aks-bar"><b>Absen selfie · '+esc(st.rn||'')+'</b><button type="button" class="btn small" data-act="aks-tutup"'+(kirim?' disabled':'')+'>Tutup</button></div><div class="aks-body"><div class="card">'+
-  '<div class="note">'+esc(aksTgl(t))+' · '+esc(pkJam())+(st.jamMasuk?' · batas masuk '+esc(st.jamMasuk):'')+'</div>'+ringkas+
-  '<div class="chips" role="group" aria-label="Jenis absen">'+chips+'</div>'+
-  (hadir?foto:ket+foto)+
-  '<input type="file" accept="image/*"'+(hadir?' capture="user"':'')+' data-aksfoto hidden>'+
-  '<div class="note"><span data-aks-gps>'+esc(aksTeksGps())+'</span> <button type="button" class="link aks-lnk" data-act="aks-gps">Muat ulang lokasi</button></div>'+
-  (AKS.msg?'<div class="note aks-err" role="alert">'+esc(AKS.msg)+'</div>':'')+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-kirim"'+(kirim||sudah?' disabled':'')+'>'+(kirim?'Mengirim…':(sudah?AKS_TIPE[f.tipe]+' sudah tercatat':'Kirim absen'))+'</button><button type="button" class="btn" data-act="aks-tutup"'+(kirim?' disabled':'')+'>Batal</button></div></div></div>';
- o.innerHTML=h;o.scrollTop=sc;
- if(jaga){var ta=o.querySelector('[data-aksf="cat"]');if(ta){try{ta.focus({preventScroll:true});ta.setSelectionRange(ss,se)}catch(e){}}}
+ var judul='Absen selfie · '+(st.rn||'');
+ /* bundel belum siap: tetap sediakan Tutup, supaya siswa tidak terjebak di layar kosong */
+ if(!window.AbsensiReact){
+  var tunggu=function(isi){o.innerHTML='<div class="aks-bar"><b>'+esc(judul)+'</b><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></div><div class="aks-body">'+isi+'</div>'};
+  var masih=function(){return AKS.ov===o&&AKS.mode==='siswa'};
+  tunggu('<div class="note" role="status">Memuat…</div>');
+  muatMalas('js/absensi-react.js').then(function(){if(masih())aksRenderSiswa()},function(){if(masih())tunggu('<button type="button" class="btn" data-act="aks-ulang">Gagal memuat. Coba lagi</button>')});
+  return;
+ }
+ var A=aksHariIni(),ada=function(k){return A.filter(function(x){return x.tipe===k})[0]||null};
+ if(!o.querySelector('#aks-sw'))o.innerHTML='<div id="aks-sw" style="display:contents"></div>';
+ abReact('selfieSiswa','aks-sw',{judul:judul,waktu:aksTgl(t)+' · '+pkJam()+(st.jamMasuk?' · batas masuk '+st.jamMasuk:''),
+  ringkas:A.length?'Tercatat hari ini: '+A.map(function(a){return (AKS_TIPE[a.tipe]||a.tipe)+' '+(a.jam||'')}).join(' · '):'',
+  jenis:Object.keys(AKS_TIPE).filter(function(k){return k!=='alpa'}).map(function(k){var a=ada(k);return {k:k,label:AKS_TIPE[k],jam:a?String(a.jam||''):null}}),
+  tipe:String(f.tipe),label:String(AKS_TIPE[f.tipe]),hadir:hadir,cat:String(f.cat||''),foto:String(f.foto||''),kirim:!!AKS.kirim,sudah:!!ada(f.tipe),
+  gps:String(aksTeksGps()),pesan:String(AKS.msg||''),ikon:svg(ICO.camera||'',18)});
+ abAntre.splice(0).forEach(function(g){g()});
+ o.scrollTop=sc;
  if(AKS.msg){var em=o.querySelector('.aks-err[role="alert"]');if(em&&em.scrollIntoView)try{em.scrollIntoView({block:'nearest'})}catch(e){}}
 }
 function aksFotoDipilih(inp){
@@ -244,6 +240,7 @@ function aksKirim(){
  var gagal=function(m){AKS.kirim=0;AKS.msg=m;aksRenderSiswa()};
  if(actRole()!=='siswa')return gagal('Absen selfie hanya bisa diisi oleh siswa.');
  if(!st)return gagal('Absen selfie belum diaktifkan untuk kelas Anda.');
+ if(tipe!=='masuk'&&tipe!=='pulang'&&tipe!=='izin'&&tipe!=='sakit')return gagal('Pilih Masuk, Pulang, Izin, atau Sakit.');
  if(pkSedangPkl(me.id))return gagal('Anda sedang PKL. Tutup lembar ini, lalu absen lewat Selfie PKL.');
  if(hadir&&f.foto&&!f.fotoLangsung){f.foto='';return gagal('Ambil selfie langsung dari kamera.')}
  if(f.foto&&f.fotoTgl!==t){f.foto='';return gagal('Foto bukan diambil hari ini. Ambil ulang.')}
@@ -362,13 +359,11 @@ var AKA_KET={berjalan:'Minggu ini belum selesai, belum bisa diarsipkan.',memuat:
  hapus:'Minggu ini sudah diarsipkan dan dihapus dari Appwrite. Kedua tombol dikunci; datanya aman di Drive.',
  gagal:'Arsip Drive belum terbaca. Ketuk Segarkan arsip; menghapus baru bisa setelah arsip terbaca.'};
 function aksKartuArsip(){
- if(typeof actRole!=='function'||actRole()!=='admin'||!Cloud.on)return '';
+ if(typeof actRole!=='function'||actRole()!=='admin'||!Cloud.on)return null;
  akaAkun();if(!AKA.mg)AKA.mg=aksSenin(null,true);
  var st=AKA.st===3?'Arsip gagal dimuat, rekap minggu lama bisa belum lengkap ('+AKA.pesan+'). ':AKA.st<2?'Memuat arsip dari Drive… ':'Arsip terbaca ('+AKA.L.length+' catatan). ';
  var sk0=typeof schKode==='function'?schKode():'',sh=akaStatus(AKA.mg,sk0),bA=!AKA.sibuk&&AKA_BISA_ARSIP[sh],bH=!AKA.sibuk&&AKA_BISA_HAPUS[sh];
- return aksLipat('arsip','Arsip mingguan','dipindah ke Backup dan arsip',
-  '<div class="note">Arsip dan hapus Appwrite untuk selfie, PKL, dan absensi guru kini satu tempat: tutup lembar ini, lalu buka Menu &gt; Sistem dan acuan &gt; Backup dan arsip (admin).</div>'+
-  '<div class="note" role="status">'+esc(st)+esc(AKA.hasil||'')+'</div><button type="button" class="btn small" data-act="aks-arsegar">Segarkan arsip</button>');
+ return {buka:!!(AKS.buka&&AKS.buka.arsip),status:String(st+(AKA.hasil||''))};
 }
 function akaPesan(t,sn){
  var p=[t.d+' catatan '+sn+' dihapus sekarang'];
@@ -545,21 +540,13 @@ function aksKelompokGanda(recs,sk){
 }
 function aksGandaAdmin(){return !!S.user&&typeof actRole==='function'&&actRole()==='admin'&&!(typeof isLihat==='function'&&isLihat())}
 function aksKartuGanda(recs){
- if(!aksGandaAdmin()||!Cloud.on)return '';
+ if(!aksGandaAdmin()||!Cloud.on)return null;
  var sk=typeof schKode==='function'?schKode():'',G=aksKelompokGanda(recs,sk),n=0;G.forEach(function(k){n+=k.hapus.length});
- if(!G.length&&!AKG.hasil)return '';
+ if(!G.length&&!AKG.hasil)return null;
  if(G.length&&AKS.buka.ganda===undefined)AKS.buka.ganda=true;
- var isi='<div class="note">Siswa, tanggal, dan jenis yang sama tercatat lebih dari sekali. Satu catatan dipertahankan per kelompok (bawaan: yang paling awal); ketuk <b>Pertahankan ini</b> untuk memilih yang lain. Foto selfie di Drive tidak ikut dihapus.</div>'+
-  G.slice(0,30).map(function(k){
-   return '<div class="aks-g"><b>'+esc(aksNamaSiswa(k.sid))+'</b><div class="note">'+esc(AKS_TIPE[k.tipe])+' · '+esc(aksTgl(k.tanggal))+'</div>'+
-    k.recs.map(function(x){var ok=x.id===k.keep,src=(x.foto||x.fotoAda)&&typeof pkFotoSrc==='function'?pkFotoSrc(x):'';
-     return '<div class="aks-gr">'+((x.foto||x.fotoAda)?'<img class="aks-th" data-aksimg="'+esc(x.id)+'" data-act="aks-zoom" data-v="'+esc(x.id)+'" '+(src?'src="'+src+'" ':'')+'alt="Selfie '+esc(aksNamaSiswa(k.sid))+'">':'')+
-      '<span class="grow">'+esc(x.jam||'-')+(x.cat?' · '+esc(x.cat):'')+'</span>'+
-      (ok?'<span class="pill ok">Dipertahankan</span>':'<span class="pill bad">Akan dihapus</span><button type="button" class="btn small" data-act="aks-gkeep" data-v="'+esc(x.id)+'">Pertahankan ini</button>')+'</div>'}).join('')+'</div>'}).join('')+
-  (G.length>30?'<div class="note">Menampilkan 30 kelompok pertama; sisanya ikut terhapus bila diteruskan ('+(G.length-30)+' kelompok lagi).</div>':'')+
-  (G.length?'<button type="button" class="btn danger" data-act="aks-ghapus"'+(AKG.sibuk?' disabled aria-disabled="true"':'')+'>'+(AKG.sibuk?'Menghapus…':'Hapus '+n+' catatan ganda')+'</button>':'')+
-  (AKG.hasil?'<div class="note" role="status">'+esc(AKG.hasil)+'</div>':'');
- return aksLipat('ganda','Catatan ganda',G.length?G.length+' kelompok · '+n+' akan dihapus':'tidak ada',isi,false);
+ return {buka:!!AKS.buka.ganda,ringkas:G.length?G.length+' kelompok · '+n+' akan dihapus':'tidak ada',jumlah:n,sibuk:!!AKG.sibuk,hasil:String(AKG.hasil||''),lebih:Math.max(0,G.length-30),
+  kelompok:G.slice(0,30).map(function(k){return {key:k.key,nama:String(aksNamaSiswa(k.sid)),info:AKS_TIPE[k.tipe]+' · '+aksTgl(k.tanggal),
+   baris:k.recs.map(function(x){var foto=!!(x.foto||x.fotoAda);return {id:String(x.id),teks:(x.jam||'-')+(x.cat?' · '+x.cat:''),foto:foto,src:foto&&typeof pkFotoSrc==='function'?String(pkFotoSrc(x)||''):'',tetap:x.id===k.keep}})}})};
 }
 function aksGandaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
 function aksGandaPilih(id){
@@ -601,7 +588,7 @@ async function aksGandaHapus(){
 }
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
- var BK={segar:!!AKS.segarBusy,tab:S.tab==='absensi',info:String(aksInfoSegar()),isi:'aktif',atur:{ringkas:'',buka:false},link:{jumlah:0,buka:false},lain:''};
+ var BK={segar:!!AKS.segarBusy,tab:S.tab==='absensi',info:String(aksInfoSegar()),isi:'aktif',atur:{ringkas:'',buka:false},link:{jumlah:0,buka:false},ganda:null,arsip:null};
  var bingkai=function(){o.innerHTML='<div id="aks-bk" style="display:contents"></div>';abReact('selfieBingkai','aks-bk',BK)};
  if(!ops.length){BK.isi='tanpaRombel';bingkai();abAntre.splice(0).forEach(function(f){f()});return}
  /* pengaturan */
@@ -636,7 +623,7 @@ function aksRenderStaf(){
  var hd=sdh.map(siswaHari),sh=aksStatusHari(urut,hr,AKS.tgl);
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
- BK.lain=aksKartuGanda(asliRecs)+aksKartuArsip();
+ BK.ganda=aksKartuGanda(asliRecs);BK.arsip=aksKartuArsip();
  var LK={durasi:AKS.durasi,pesan:AKS.msg||'',kosong:Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.',
   baris:L.slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=!!(x.exp&&x.exp<Date.now());
    return {id:String(x.id),kelas:!x.sid,judul:x.sid?'Ortu · '+aksNamaSiswa(x.sid):'Kelas · '+(x.rn||''),dibuat:String(ymd(x.ts)),sampai:mati?'':String(ymd(x.exp)),mati:mati}})};
@@ -801,6 +788,7 @@ document.addEventListener('click',function(e){
   /* kamera langsung di dalam aplikasi (tanpa menyimpan ke galeri, jadi tidak butuh memori ponsel): selfie = kamera depan, foto bukti = kamera belakang */
   if(a==='aks-foto'&&typeof ldOpenCam==='function'){ldOpenCam(function(file){aksFotoDipilih({files:[file],value:''})},hd2?'user':'environment');return}
   var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click();return}
+ if(a==='aks-ulang'){aksRenderSiswa();return}
  if(a==='aks-gps'){aksGps();aksRenderSiswa();return}
  if(a==='aks-kirim'){aksKirim();return}
  if(!aksStafBoleh())return;
