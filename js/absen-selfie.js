@@ -472,42 +472,21 @@ function aksKartuGanda(recs){
    baris:k.recs.map(function(x){var foto=!!(x.foto||x.fotoAda);return {id:String(x.id),teks:(x.jam||'-')+(x.cat?' · '+x.cat:''),foto:foto,src:foto&&typeof pkFotoSrc==='function'?String(pkFotoSrc(x)||''):'',tetap:x.id===k.keep}})}})};
 }
 function aksGandaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
+/* pilih dan hapus: aturan di React-TS (features/absen-selfie/guruGanda.ts) */
 function aksGandaPilih(id){
  var sk=typeof schKode==='function'?schKode():'';
- if(!aksGandaAdmin()||AKG.sibuk)return;
- var k=aksKelompokGanda(pkList('absenkelas'),sk).filter(function(g){return g.recs.some(function(x){return x.id===id})})[0];
- if(!k)return;AKG.keep[k.key]=id;aksGandaRender();
+ PklInti.guruGanda.pilih(id,AKG,{admin:aksGandaAdmin(),kelompok:function(){return aksKelompokGanda(pkList('absenkelas'),sk)},gambar:aksGandaRender});
 }
-async function aksGandaHapus(){
- if(!aksGandaAdmin()){toast('Hanya admin yang boleh menghapus catatan ganda.');return}
- if(AKG.sibuk||!Cloud.on)return;
- var sk=typeof schKode==='function'?schKode():'',ids=(aksSetRb(aksRbAktif())||{}).ids||[];
- var recs=pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),G=aksKelompokGanda(recs,sk),n=0;
- G.forEach(function(k){n+=k.hapus.length});
- if(!n){toast('Tidak ada catatan ganda.');return}
- if(typeof uiOk==='function'&&!uiOk('aksghapus'+n+'-'+G.length,'Hapus '+n+' catatan ganda ('+G.length+' kelompok)?\nSatu catatan per kelompok dipertahankan. Penghapusan dari Appwrite tidak bisa dibatalkan; foto selfie di Drive tidak ikut dihapus.',function(){return aksGandaHapus()},{ok:'Hapus',cancel:'Batal',danger:true}))return;
- AKG.sibuk=true;AKG.hasil='Menghapus…';aksGandaRender();
- var ok=0,gagal=0,tgl={},mgArsip={};
- try{
-  for(var i=0;i<G.length;i++)for(var j=0;j<G[i].hapus.length;j++){
-   var o=G[i].hapus[j],b=true;
-   if(o.r)b=await Cloud.remove('pkl_catat',o.id);
-   if(!b){gagal++;continue}
-   ok++;tgl[o.tanggal]=1;
-   if(AKA.L.some(function(x){return x.id===o.id}))mgArsip[aksSenin(o.tanggal)]=1;
-   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return x.id!==o.id});
-   AKA.L=AKA.L.filter(function(x){return x.id!==o.id});
-  }
-  if(typeof pkSaveLocal==='function')pkSaveLocal();
-  /* minggu yang sudah punya arsip Drive: arsipnya masih memuat catatan ganda, jadi buka kunci Arsipkan agar bisa diarsipkan ulang */
-  Object.keys(mgArsip).forEach(function(m){akkTulis(sk,m,'ubah')});
-  /* baca ulang tanggal yang berubah dari server untuk memastikan hasilnya */
-  for(var t in tgl)await aksMuatHari(t);
-  var sisa=aksKelompokGanda(pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),sk).length;
-  AKG.hasil=PklInti.arsipAbsen.pesanGanda(ok,gagal,sisa,Object.keys(mgArsip));
-  AKG.keep={};
- }catch(e){AKG.hasil='Hapus berhenti: '+String((e&&e.message)||e)+' ('+ok+' sudah terhapus).'}
- AKG.sibuk=false;aksGandaRender();
+function aksGandaHapus(){
+ var sk=typeof schKode==='function'?schKode():'',ids=aksGandaAdmin()?(aksSetRb(aksRbAktif())||{}).ids||[]:[];
+ return PklInti.guruGanda.hapus(AKG,{admin:aksGandaAdmin(),online:!!Cloud.on,
+  kelompok:function(){return aksKelompokGanda(pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),sk)},
+  yakin:function(k,t){return typeof uiOk!=='function'||uiOk(k,t,function(){return aksGandaHapus()},{ok:'Hapus',cancel:'Batal',danger:true})},
+  buang:function(id){return Cloud.remove('pkl_catat',id)},
+  lepas:function(id){var ada=AKA.L.some(function(x){return x.id===id});
+   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return x.id!==id});AKA.L=AKA.L.filter(function(x){return x.id!==id});return ada},
+  simpanLokal:function(){if(typeof pkSaveLocal==='function')pkSaveLocal()},senin:function(t){return aksSenin(t)},tandaiUbah:function(m){akkTulis(sk,m,'ubah')},
+  muatHari:aksMuatHari,pesan:function(o,g,s,m){return PklInti.arsipAbsen.pesanGanda(o,g,s,m)},toast:toast,gambar:aksGandaRender});
 }
 function aksRenderStaf(){
  var o=AKS.ov;if(!o||!document.body.contains(o))return;

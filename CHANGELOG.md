@@ -1,3 +1,7 @@
+## 29 Des 2026 (v184): tahap A, catatan ganda
+- Pilih dan hapus catatan ganda pindah ke TypeScript.
+- v183 aman; v184 belum dicoba di HP.
+
 ## 29 Des 2026 (v183): tahap A, simpan dan link
 - Simpan pengaturan dan buat link report pindah ke TypeScript.
 - v182 aman; v183 belum dicoba di HP.

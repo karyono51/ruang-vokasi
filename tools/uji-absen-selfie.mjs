@@ -674,7 +674,7 @@ console.log('Rapikan catatan ganda (khusus admin)');
  ctx.pkToday=()=>'2026-12-07';A.L=[];
 
  /* kode: tombol hanya dapat dipakai admin, bukan hanya disembunyikan */
- T('penjagaan admin ada di logika aksi (bukan hanya tombol)',/async function aksGandaHapus\(\)\{\s*if\(!aksGandaAdmin\(\)\)/.test(src)&&/function aksGandaPilih\(id\)\{\s*var sk=[^\n]*\n if\(!aksGandaAdmin\(\)/.test(src),null);
+ T('penjagaan admin ada di logika aksi (bukan hanya tombol)',/admin:aksGandaAdmin\(\),online/.test(src)&&/if \(!d\.admin\) \{ d\.toast/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruGanda.ts',import.meta.url),'utf8')),null);
  T('aksi aks-ghapus dan aks-gkeep terpasang di penangan klik',/a==='aks-gkeep'/.test(src)&&/a==='aks-ghapus'/.test(src),null);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');
