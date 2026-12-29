@@ -1,3 +1,11 @@
+## 29 Des 2026 (v173): perbaikan build
+- Angka progres migrasi diperbarui; uji-ukur-migrasi yang menggagalkan build sudah lolos.
+- Tidak ada perubahan fitur.
+
+## 29 Des 2026 (v172): absen selfie tahap 2
+- Pembacaan GPS dan aturan foto selfie siswa pindah ke TypeScript.
+- v171 aman di HP; v172 belum dicoba.
+
 ## 29 Des 2026 (v171): absen selfie tahap 1
 - Aturan kirim siswa (isian dan zona lokasi) pindah ke TypeScript.
 - v170 aman di HP; v171 belum dicoba.

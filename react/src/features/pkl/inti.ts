@@ -1,3 +1,4 @@
+import { bacaLokasi, fotoTerlaluLama, perluBacaUlang } from '../absen-selfie/perangkat';
 import { nilaiLokasi, periksa, zonaWajib } from '../absen-selfie/kirim';
 // Perhitungan murni PKL (tanpa DOM dan tanpa data global). Dibangun menjadi js/pkl-inti.js, dimuat sebelum pkl.js.
 
@@ -98,4 +99,4 @@ export * as muatData from './muatData';
 /** Aturan absen selfie kelas (gelombang 5), dipakai js/absen-selfie.js lewat PklInti.absen. */
 export * as absen from '../absen-selfie/inti';
 
-export const kirimAbsen = { periksa, nilaiLokasi, zonaWajib };
+export const kirimAbsen = { periksa, nilaiLokasi, zonaWajib, bacaLokasi, fotoTerlaluLama, perluBacaUlang };

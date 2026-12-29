@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '29 Desember 2026';
-export const VERSI = 171;
+export const VERSI = 173;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 173: perbaikan build yang gagal karena angka progres PKL di menu ini belum diperbarui. Tidak ada perubahan fitur.',
+  'Versi 172: pembacaan GPS dan aturan foto absen selfie siswa pindah ke TypeScript. Kamera bersama, data guru, dan penyimpanan masih JavaScript. Belum dicoba di HP.',
   'Versi 171: aturan kirim absen selfie siswa (isian, zona lokasi) pindah ke TypeScript. GPS, kamera, dan penyimpanan masih JavaScript. Belum dicoba di HP.',
   'Versi 170: tab Selfie menyatu dengan halaman Absensi (kepala dan tab sama dengan Isi absen dan Rekap); daftar harian yang dobel digabung jadi satu daftar berisi status dan foto. Sudah diuji di peramban, belum dicoba di HP.',
   'Versi 169: layar absen selfie siswa serta kartu Catatan ganda dan Arsip mingguan digambar React-TS; pilihan Alpa dihapus dari layar siswa. Sudah diuji di peramban selebar HP; belum dicoba di HP dengan akun siswa.',
@@ -188,8 +190,9 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Laporan orangtua dan arsip ikut data terkunci', status: 'selesai' },
   { nama: 'Tampilan Absensi ke React-TS', status: 'selesai' },
   { nama: 'Tampilan Absen selfie ke React-TS', status: 'selesai' },
-  { nama: 'Aturan kirim siswa ke TypeScript', status: 'jalan' },
-  { nama: 'GPS dan kamera ke TypeScript', status: 'belum' },
+  { nama: 'Aturan kirim siswa ke TypeScript', status: 'selesai' },
+  { nama: 'GPS dan aturan foto ke TypeScript', status: 'jalan' },
+  { nama: 'Kamera bersama (juga dipakai LKPD) ke TypeScript', status: 'belum' },
   { nama: 'Data harian, rekap, link, dan catatan ganda ke TypeScript', status: 'belum' },
   { nama: 'Penyimpanan, arsip, dan peta ke TypeScript', status: 'belum' },
 ];

@@ -189,8 +189,10 @@ function aksGps(){
  AKS.gps=null;
  if(!navigator.geolocation){AKS.gpsMsg='Perangkat tidak mendukung lokasi.';return}
  AKS.gpsMsg='Mengambil lokasi…';
- navigator.geolocation.getCurrentPosition(function(p){AKS.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};AKS.gpsMsg='';aksCatatGps()},
-  function(){AKS.gpsMsg='Lokasi tidak tersedia. Aktifkan izin lokasi agar kehadiran tercatat.';aksCatatGps()},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+ /* pembacaan GPS dan aturan foto di React-TS (features/absen-selfie/perangkat.ts) */
+ PklInti.kirimAbsen.bacaLokasi(navigator.geolocation,30000,function(g){
+  if(g){AKS.gps=g;AKS.gpsMsg=''}else AKS.gpsMsg='Lokasi tidak tersedia. Aktifkan izin lokasi agar kehadiran tercatat.';
+  aksCatatGps()});
 }
 function aksBukaSiswa(){
  if(pkSedangPkl(S.user.id)){toast('Anda sedang PKL. Absen lewat Selfie PKL.');return}
@@ -226,7 +228,7 @@ function aksFotoDipilih(inp){
  var f=AKS.f,file=inp.files&&inp.files[0];if(!file||!f)return;
  var hadir=f.tipe==='masuk'||f.tipe==='pulang';
  /* selfie harus baru dipotret: berkas lama dari galeri ditolak (batas 10 menit); izin/sakit boleh melampirkan surat lama */
- if(hadir&&Math.abs(Date.now()-(file.lastModified||0))>600000){f.foto='';AKS.msg='Foto lama tidak bisa dipakai. Ambil selfie langsung dari kamera.';inp.value='';return aksRenderSiswa()}
+ if(PklInti.kirimAbsen.fotoTerlaluLama(f.tipe,file.lastModified,Date.now())){f.foto='';AKS.msg='Foto lama tidak bisa dipakai. Ambil selfie langsung dari kamera.';inp.value='';return aksRenderSiswa()}
  pkCompress(file,function(u){
   if(!u){f.foto='';AKS.msg='Foto tidak terbaca. Coba lagi.'}
   else{f.foto=u;f.fotoTgl=pkToday();f.fotoLangsung=hadir;AKS.msg=''}
@@ -256,11 +258,10 @@ function aksKirim(){
  };
  /* kunci tombol sejak sekarang (cek lokasi bisa sampai 12 detik) dan tampilkan "Mengirim…"; gagal() membukanya lagi */
  AKS.kirim=1;AKS.msg='';aksRenderSiswa();
- if(zona&&(!AKS.gps||(AKS.gps.t&&Date.now()-AKS.gps.t>90000))){
+ if(zona&&PklInti.kirimAbsen.perluBacaUlang(AKS.gps,Date.now())){
   if(!navigator.geolocation)return gagal('Perangkat tidak mendukung lokasi.');
   AKS.gpsMsg='Memeriksa lokasi…';aksRenderSiswa();
-  navigator.geolocation.getCurrentPosition(function(p){AKS.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};AKS.gpsMsg='';lanjut()},
-   function(){AKS.gps=null;AKS.gpsMsg='Lokasi tidak tersedia.';lanjut()},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+  PklInti.kirimAbsen.bacaLokasi(navigator.geolocation,0,function(g){AKS.gps=g;AKS.gpsMsg=g?'':'Lokasi tidak tersedia.';lanjut()});
   return;
  }
  lanjut();
