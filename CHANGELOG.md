@@ -1,3 +1,8 @@
+## 29 Des 2026 (v168): migrasi, bingkai halaman Selfie guru
+- Bingkai halaman Selfie digambar React-TS.
+- Perbaikan: tab di halaman Selfie hilang sejak v166.
+- v167 aman di HP; v168 belum dicoba di HP.
+
 ## 29 Des 2026 (v167): migrasi, peta dan zoom foto selfie
 - v166 aman di HP; tahap 7 (tampilan Absensi) selesai.
 - Layar pilih titik di peta dan zoom foto digambar React-TS; belum dicoba di HP.

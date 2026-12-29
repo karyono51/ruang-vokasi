@@ -601,13 +601,13 @@ async function aksGandaHapus(){
 }
 function aksRenderStaf(){
  var o=aksOv(),sc=o.scrollTop,rb=aksRbAktif(),ops=aksOpsRombel(),op=ops.filter(function(x){return x.key===rb})[0],s=aksSetRb(rb),F=aksFormSinkron(rb,aksSetRb(rb));
- var h='<div class="aks-bar"><b>Absen selfie kelas</b><span class="aks-bt"><button type="button" class="btn small" data-act="aks-segar"'+(AKS.segarBusy?' disabled':'')+'>'+(AKS.segarBusy?'Memuat…':'Segarkan')+'</button><button type="button" class="btn small" data-act="aks-tutup">Tutup</button></span></div>'+(typeof abTab==='function'&&S.tab==='absensi'?'<div class="aks-tabw">'+abTab('selfie')+'</div>':'')+'<div class="aks-body"><div class="note" role="status">'+esc(aksInfoSegar())+'</div>';
- if(!ops.length){o.innerHTML=h+'<div class="card"><p class="muted">Belum ada rombel. Buat rombel dan anggotanya di Administrasi Akademik (menu Kelas) terlebih dahulu.</p></div></div>';return}
+ var BK={segar:!!AKS.segarBusy,tab:S.tab==='absensi',info:String(aksInfoSegar()),isi:'aktif',atur:{ringkas:'',buka:false},link:{jumlah:0,buka:false},lain:''};
+ var bingkai=function(){o.innerHTML='<div id="aks-bk" style="display:contents"></div>';abReact('selfieBingkai','aks-bk',BK)};
+ if(!ops.length){BK.isi='tanpaRombel';bingkai();abAntre.splice(0).forEach(function(f){f()});return}
  /* pengaturan */
  var PG={rombel:ops.map(function(x){return {key:String(x.key),nama:String(x.nama)}}),rb:String(rb),jamMasuk:String(F.jamMasuk||''),radius:String(F.radius),lat:String(F.lat),lng:String(F.lng),tolak:F.tolak==='tolak'?'tolak':'tandai',pesan:AKS.lokMsg||'',jumlah:op?op.ids.length:0,ada:!!s,aktif:!s||s.aktif!==false};
- var pgIsi='<div id="aks-pg" style="display:contents"></div>';
- if(!s){h+='<div class="card"><div class="row sb"><b>Pengaturan</b><span class="pill plain">Belum aktif</span></div>'+pgIsi+'</div></div>';o.innerHTML=h;abReact('selfieAtur','aks-pg',PG);abAntre.splice(0).forEach(function(f){f()});o.scrollTop=sc;return}
- h+=aksLipat('set','Pengaturan',(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),pgIsi,AKS.dirty);
+ if(!s){BK.isi='belumAktif';bingkai();abReact('selfieAtur','aks-pg',PG);abAntre.splice(0).forEach(function(f){f()});o.scrollTop=sc;return}
+ BK.atur={ringkas:(s.aktif!==false?'Aktif':'Nonaktif')+' · '+(s.ids||[]).length+' siswa · batas masuk '+(F.jamMasuk||'-'),buka:!!(AKS.dirty||AKS.buka.set)};
  var asli=aksIdsRekap(s.ids||[]),angg=aksIdsRekap((op&&op.ids)||[]);
  /* siswa contoh: tampil hanya untuk admin, dihitung terpisah agar absen uji tidak menambah hari kelas (alpa) siswa asli */
  var semua=(s.ids||[]).concat((op&&op.ids)||[]),contoh=actRole()==='admin'&&akunContohTampilOn()?semua.filter(function(id,i){var u=pkUser(id);return semua.indexOf(id)===i&&!!u&&!akunHitung(u)&&aksSesekolah(u)}):[];
@@ -618,14 +618,11 @@ function aksRenderStaf(){
  var luar={};pkList('absenkelas').forEach(function(x){if(x.rb===rb&&x.tanggal===AKS.tgl&&ids.indexOf(x.sid)<0&&aksIdsRekap([x.sid]).length)luar[x.sid]=x.nama||x.sid});
  var nl=Object.keys(luar).length;
  var PR={tersimpan:asli.length,anggota:angg.length,baru:baru,keluar:keluar,luar:Object.keys(luar).slice(0,6).map(function(k){return String(luar[k])}),jumlahLuar:nl};
- h+='<div id="aks-pr" style="display:contents"></div>';
  var urut=aksUrutNis(ids);
  /* link ortu yang masih berlaku: di baris siswa muncul Salin dan WA, tanpa perlu menggulir ke bagian Link report */
  var Lk=AKS.tautan.filter(function(x){return x.rb===rb&&x.sid&&!(x.exp&&x.exp<Date.now())}).sort(function(a,b){return b.ts-a.ts});
  /* rekap */
  var rk=urut.map(function(id){var p=R.per[id],lk=Lk.filter(function(x){return x.sid===id})[0],I=aksInfo(id);return {id:String(id),nis:String(I.nis||'-'),nama:String(I.nama),kelas:String(I.kelas),H:p.H,T:p.T,I:p.I,S:p.S,A:p.A,link:lk?String(lk.id):''}});
- var bln='<div class="card"><div id="aks-kb" style="display:contents">'+'</div>'+
-  '<div class="aks-tab" id="aks-rk"></div></div>';
  /* harian: hanya siswa yang sudah absen; yang belum cukup satu baris nama */
  var hr=recs.filter(function(x){return x.tanggal===AKS.tgl});
  var siswaHari=function(id){
@@ -637,20 +634,14 @@ function aksRenderStaf(){
  var cek=urut.filter(function(id){return hr.some(function(x){return x.sid===id&&aksTandaWaktu(x)})}).length;
  var sdh=urut.filter(function(id){return hr.some(function(x){return x.sid===id})}),pklH=urut.filter(function(id){return sdh.indexOf(id)<0&&pkMasaPkl(id,AKS.tgl)}),blm=urut.filter(function(id){return sdh.indexOf(id)<0&&pklH.indexOf(id)<0});
  var hd=sdh.map(siswaHari),sh=aksStatusHari(urut,hr,AKS.tgl);
- h+='<div class="card"><div id="aks-kh" style="display:contents">'+'</div>'+'<div class="aks-tab" id="aks-st"></div>'+
-  '<div id="aks-hr" style="display:contents"></div>'+
-  '<div id="aks-bl" style="display:contents">'+'</div>'+'</div>';
- h+=bln;
  /* link report */
  var L=AKS.tautan.filter(function(x){return x.rb===rb});
- h+=aksKartuGanda(asliRecs);
- h+=aksKartuArsip();
+ BK.lain=aksKartuGanda(asliRecs)+aksKartuArsip();
  var LK={durasi:AKS.durasi,pesan:AKS.msg||'',kosong:Cloud.on?(AKS.tautanMuat?'Belum ada link untuk rombel ini.':'Memuat…'):'Link report butuh koneksi Appwrite.',
   baris:L.slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var mati=!!(x.exp&&x.exp<Date.now());
    return {id:String(x.id),kelas:!x.sid,judul:x.sid?'Ortu · '+aksNamaSiswa(x.sid):'Kelas · '+(x.rn||''),dibuat:String(ymd(x.ts)),sampai:mati?'':String(ymd(x.exp)),mati:mati}})};
- h+=aksLipat('link','Link report orangtua/wali',L.length+' link','<div id="aks-lk" style="display:contents"></div>',!!AKS.msg);
- h+='</div>';
- o.innerHTML=h;
+ BK.link={jumlah:L.length,buka:!!(AKS.msg||AKS.buka.link)};
+ bingkai();
  /* isi lembar (pengaturan, peringatan, tabel, daftar siswa, link report) digambar React-TS */
  abReact('selfieAtur','aks-pg',PG);abReact('selfiePeriksa','aks-pr',PR);abReact('selfieKepalaHari','aks-kh',{tgl:AKS.tgl,sudah:sdh.length,wajib:urut.length-pklH.length,pkl:pklH.length,contoh:contoh.length>0,cek:cek});abReact('selfieBelum','aks-bl',{nama:blm.map(function(id){return String(aksNamaSiswa(id))}),buka:!!AKS.buka.belum});abReact('selfieKepalaBulan','aks-kb',{bulan:AKS.bulan,hari:R.hari});abReact('selfieStatus','aks-st',{baris:sh});abReact('selfieHarian','aks-hr',{baris:hd});abReact('selfieRekap','aks-rk',{baris:rk});abReact('selfieLink','aks-lk',LK);abAntre.splice(0).forEach(function(f){f()});
  o.scrollTop=sc;
