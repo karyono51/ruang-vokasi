@@ -76,3 +76,20 @@ export function aksi(a: string, v: string, s: { f?: { tipe: string; foto: string
   }
   return true;
 }
+
+type Sesi = { tanggal: string; status: string; mapel: string; guru: string };
+type Selfie = { sid: string; tanggal: string; tipe: string; jam?: string | null };
+
+/** Rekap mingguan siswa: absen selfie miliknya digabung; isian guru (mapel Kehadiran) tetap diutamakan dalam hitungan. */
+export function rekap(sesi: Sesi[], selfie: Selfie[], sid: string, awalMg: string, akhirMg: string): Sesi[] {
+  const milik = selfie.filter(x => x.sid === sid && x.tanggal >= awalMg && x.tanggal <= akhirMg);
+  const tambah = [...new Set(milik.map(x => x.tanggal))].map(tanggal => {
+    const hari = milik.filter(x => x.tanggal === tanggal);
+    const ada = (t: string) => hari.some(x => x.tipe === t);
+    const manual = sesi.some(s => s.tanggal === tanggal && s.mapel === 'Kehadiran');
+    const status = manual ? 'Selfie' : ada('masuk') ? 'H' : ada('izin') ? 'I' : ada('sakit') ? 'S' : 'Selfie';
+    const nama: Record<string, string> = { masuk: 'Masuk', pulang: 'Pulang', izin: 'Izin', sakit: 'Sakit' };
+    return { tanggal, status, mapel: 'Absen selfie', guru: hari.map(x => `${nama[x.tipe] || x.tipe} ${x.jam || ''}`.trim()).sort().join(', ') };
+  });
+  return [...sesi, ...tambah].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+}

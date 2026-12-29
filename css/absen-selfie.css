@@ -63,3 +63,7 @@
 .aks-hal .btn,.aks-hal .aks-lnk{min-height:44px}
 .aks-hal .abrow .aks-th{width:40px;height:50px;flex:none}
 .aks-hal .abrk .aks-act{justify-content:flex-end}
+/* kartu kehadiran: nama kelas dan tanggal selebar kartu, label jam di bawahnya */
+.aks-kartu .card>.row.sb{flex-wrap:wrap}
+.aks-kartu .card>.row.sb>.grow{flex:1 1 100%;min-width:0}
+.aks-kartu .aks-st{display:flex;flex-wrap:wrap;gap:6px}

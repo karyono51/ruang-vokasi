@@ -67,7 +67,7 @@ with sync_playwright() as p:
     T('tanpa galat di akhir',not galat,galat[:2])
     # siswa: kirim tanpa selfie ditolak, Izin terkirim sekali
     pg.evaluate("""()=>{document.getElementById('uji').remove();const u=S.users.find(x=>x.id==='s1');S.user=u;S.act='siswa';
-      window.__kirim=[];pkPut=async(t,o)=>{__kirim.push([t,o]);return true};AKSX.bukaSiswa()}""")
+      window.__kirim=[];pkPut=async(t,o)=>{__kirim.push([t,o]);PK.D.absenkelas.push(o);return true};AKSX.bukaSiswa()}""")
     pg.wait_for_selector('.aks-ov [data-act=aks-kirim]')
     pg.click('.aks-ov [data-act=aks-kirim]');pg.wait_for_timeout(500)
     T('siswa: masuk tanpa selfie tidak terkirim',pg.evaluate('__kirim.length')==0 and pg.locator('.aks-ov [role=alert]').count()==1)
@@ -76,6 +76,11 @@ with sync_playwright() as p:
     k=pg.evaluate('__kirim')
     T('siswa: izin terkirim sekali dengan isi benar',len(k)==1 and k[0][0]=='absenkelas' and [k[0][1][x] for x in ('sid','tipe','cat','telat')]==['s1','izin','acara keluarga',False],k)
     T('siswa: lembar tertutup, tanpa galat',pg.locator('.aks-ov').count()==0 and not galat,galat[:2])
+    pg.evaluate("AKSX.bukaSiswa()");pg.click('.aks-ov [data-act=aks-tipe][data-v=izin]')
+    T('siswa: sudah tercatat, tombol foto hilang',pg.locator('.aks-ov [data-act=aks-foto]').count()==0 and 'sudah tercatat' in pg.inner_text('.aks-ov'))
+    pg.evaluate("""()=>{document.querySelector('.aks-ov [data-act=aks-tutup]').click();S.tab='beranda';render()}""");pg.wait_for_timeout(800)
+    T('kartu siswa: nama kelas satu baris',pg.evaluate("document.querySelector('.aks-kartu .card b').getBoundingClientRect().height")<40)
+    pg.locator('.aks-kartu').screenshot(path='/tmp/kartu.png')
     b.close()
 print('absen selfie peramban: %d gagal'%len(gagal))
 sys.exit(1 if gagal else 0)

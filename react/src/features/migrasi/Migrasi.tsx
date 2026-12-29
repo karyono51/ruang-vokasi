@@ -41,7 +41,7 @@ function Progres() {
     <Kartu judul="Acuan target: Absensi Selfie">
       {TARGET_ABSEN.map((t, i) => <div key={t.nama} style={baris}>
         <span>{i + 1}. {t.nama}</span>
-        <span style={{ whiteSpace: 'nowrap' }}><Pill nada={t.status === 'selesai' ? 'ok' : 'plain'}>{t.status === 'selesai' ? '✓ Selesai' : t.status === 'jalan' ? 'Berjalan' : 'Belum'}</Pill></span>
+        <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}><Pill nada={t.status === 'selesai' ? 'ok' : 'plain'}>{t.status === 'selesai' ? '✓ Selesai' : t.status === 'jalan' ? 'Berjalan' : 'Belum'}</Pill></span>
       </div>)}
     </Kartu>
     <Kartu judul={`Seluruh aplikasi: ${persen(SEMUA.ts, SEMUA.js)}%`}>

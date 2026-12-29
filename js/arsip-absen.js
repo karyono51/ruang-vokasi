@@ -140,9 +140,10 @@ function arSiswa(){
   '<button type="button" class="btn small primary" data-arslihat="1">Lihat kehadiran</button>';
  if(ARS.pesan)h+='<div class="note" role="status">'+esc(ARS.pesan)+'</div>';
  if(ARS.d){
-  var c={H:0,S:0,I:0,A:0};ARS.d.forEach(function(x){if(c[x.status]!=null)c[x.status]++});
-  h+=ARS.d.length?'<div class="row">'+Object.keys(c).map(function(k){return '<span class="pill plain">'+AR_ST[k]+' '+c[k]+'</span>'}).join('')+'</div>'+
-   ARS.d.map(function(x){return '<div class="note"><b>'+esc(abTglIndo(x.tanggal))+' · '+esc(AR_ST[x.status]||x.status)+'</b><br>'+esc(x.mapel)+' · '+esc(x.guru)+'</div>'}).join('')
+  var D=window.PklInti&&PklInti.selfieSiswa?PklInti.selfieSiswa.rekap(ARS.d,pkList('absenkelas'),S.user.id,ARS.m,arAkhir(ARS.m)):ARS.d;
+  var c={H:0,S:0,I:0,A:0};D.forEach(function(x){if(c[x.status]!=null)c[x.status]++});
+  h+=D.length?'<div class="row">'+Object.keys(c).map(function(k){return '<span class="pill plain">'+AR_ST[k]+' '+c[k]+'</span>'}).join('')+'</div>'+
+   D.map(function(x){return '<div class="note"><b>'+esc(abTglIndo(x.tanggal))+' · '+esc(AR_ST[x.status]||x.status)+'</b><br>'+esc(x.mapel)+' · '+esc(x.guru)+'</div>'}).join('')
    :'<div class="note">Belum ada absensi tercatat pada minggu ini.</div>';
  }
  return h+'</div>';
@@ -156,7 +157,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t
 document.addEventListener('click',function(e){
  if(!(e.target.closest&&e.target.closest('[data-arslihat]')))return;
  var m=ARS.m,u=ARS.u;ARS.d=null;ARS.pesan='Memuat…';render();
- ldCall({action:'absen-saya',minggu:m}).then(function(r){if(ARS.m===m&&ARS.u===u){ARS.d=r.sesi;ARS.pesan='';render()}})
+ ldCall({action:'absen-saya',minggu:m}).then(function(r){if(ARS.m===m&&ARS.u===u){ARS.d=r.sesi;ARS.pesan='';render();if(window.AKSX)AKSX.muat(true).then(function(){render()})}})
   .catch(function(x){if(ARS.m===m&&ARS.u===u){ARS.pesan='Gagal memuat: '+x.message;render()}});
 });
 

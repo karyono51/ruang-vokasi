@@ -29,3 +29,12 @@ describe('absen selfie siswa', () => {
     expect(aksi('aks-simpan', '', s, d)).toBe(false);
   });
 });
+
+import { rekap } from './siswa';
+
+it('rekap siswa: selfie dihitung, isian guru diutamakan, akun lain diabaikan', () => {
+  const s = [{ tanggal: '2026-12-28', status: 'I', mapel: 'Kehadiran', guru: 'G' }];
+  const c = ['2026-12-28', '2026-12-29'].map(tanggal => ({ sid: 'a', tanggal, tipe: 'masuk', jam: '07:00' }));
+  const r = rekap(s, [...c, { sid: 'b', tanggal: '2026-12-30', tipe: 'masuk' }], 'a', '2026-12-28', '2027-01-03');
+  expect(r.map(x => x.status)).toEqual(['I', 'Selfie', 'H']);
+});

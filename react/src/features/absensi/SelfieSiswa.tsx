@@ -41,7 +41,7 @@ export function SelfieSiswa(d: DataSelfieSiswa) {
               <textarea data-aksf="cat" rows={3} defaultValue={d.cat} placeholder={`Alasan ${d.label.toLowerCase()}, mis. demam atau acara keluarga`} />
             </label>
           )}
-          <div className="aks-foto" key="foto">
+          {d.sudah ? <div className="note" key="sudah" role="status">{d.label} sudah tercatat pukul {d.jenis.find((j) => j.k === d.tipe)?.jam}. Tidak perlu foto lagi.</div> : <div className="aks-foto" key="foto">
             {d.foto
               ? <img className={'aks-pv' + kecil} src={d.foto} alt="Selfie absen" />
               : <div className={'aks-pv aks-kosong' + kecil}>{d.hadir ? 'Selfie wajib dari kamera depan' : 'Foto surat atau bukti (opsional)'}</div>}
@@ -51,7 +51,7 @@ export function SelfieSiswa(d: DataSelfieSiswa) {
               </button>
               {!d.hadir && <button type="button" className="btn" data-act="aks-galeri" disabled={d.kirim}>Pilih dari galeri</button>}
             </div>
-          </div>
+          </div>}
           {/* value dikosongkan saat diklik: berkas yang sama bisa dipilih lagi */}
           <input key={'berkas-' + d.hadir} type="file" accept="image/*" capture={d.hadir ? 'user' : undefined} data-aksfoto="" hidden
             onClick={(e) => { e.currentTarget.value = ''; }} />

@@ -1,3 +1,8 @@
+## 29 Des 2026 (v179): menu React-TS
+- Status acuan Absensi Selfie dan cara ukurnya diperbaiki.
+- Rekap mingguan siswa memuat absen selfie.
+- Tombol foto disembunyikan bila sudah tercatat.
+
 ## 29 Des 2026 (v178): absen selfie, tombol siswa
 - Sambungan tombol siswa pindah ke TypeScript; uji peramban kirim siswa ditambahkan.
 - v177 aman; v178 belum dicoba di HP.
