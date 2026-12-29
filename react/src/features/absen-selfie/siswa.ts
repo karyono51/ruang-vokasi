@@ -51,7 +51,7 @@ export function pesanHasil(label: string, o: { tipe: string; telat: boolean; lok
 
 export type AlatSiswa = {
   buka(): void; kePkl(): void; jurnal(): void; tutup(): void; gambar(): void; gps(): void; kirim(): void;
-  kamera(hadap: 'user' | 'environment'): boolean; pilihBerkas(): void;
+  kamera(hadap: 'user' | 'environment'): boolean; pilihBerkas(): void; zoom(id: string): void;
 };
 
 /** Ketukan tombol siswa (data-act). Mengembalikan false bila bukan tombol siswa. */
@@ -72,6 +72,7 @@ export function aksi(a: string, v: string, s: { f?: { tipe: string; foto: string
       // kamera di dalam aplikasi bila ada; selain itu pemilih berkas
       if (!(a === 'aks-foto' && d.kamera(f && hadir(f.tipe) ? 'user' : 'environment'))) d.pilihBerkas();
       break;
+    case 'aks-zoom': d.zoom(v); break;
     default: return false;
   }
   return true;
@@ -92,4 +93,15 @@ export function rekap(sesi: Sesi[], selfie: Selfie[], sid: string, awalMg: strin
     return { tanggal, status, mapel: 'Absen selfie', guru: hari.map(x => `${nama[x.tipe] || x.tipe} ${x.jam || ''}`.trim()).sort().join(', ') };
   });
   return [...sesi, ...tambah].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+}
+
+type Foto = { id: string; tipe: string; jam?: string | null; foto?: string; fotoAda?: boolean };
+const aman = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** Foto absen milik siswa sebagai bukti sudah terlampir; gambar diisi js lewat data-aksimg. */
+export function fotoMini(catat: Foto[], src: (x: Foto) => string | null | undefined) {
+  const isi = catat.filter(x => x.foto || x.fotoAda).map(x => {
+    const ket = aman(`${x.tipe.charAt(0).toUpperCase()}${x.tipe.slice(1)} ${x.jam || ''}`.trim()), s = src(x);
+    return `<figure class="aks-bukti"><img class="aks-th" data-aksimg="${aman(x.id)}" data-act="aks-zoom" data-v="${aman(x.id)}"${s ? ` src="${aman(s)}"` : ''} alt="Foto ${ket}"><figcaption>✓ ${ket}</figcaption></figure>`;
+  }).join('');
+  return isi ? `<div class="note">Foto absen terlampir (ketuk untuk memperbesar)</div><div class="aks-bukti-baris">${isi}</div>` : '';
 }

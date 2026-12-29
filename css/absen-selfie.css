@@ -67,3 +67,12 @@
 .aks-kartu .card>.row.sb{flex-wrap:wrap}
 .aks-kartu .card>.row.sb>.grow{flex:1 1 100%;min-width:0}
 .aks-kartu .aks-st{display:flex;flex-wrap:wrap;gap:6px}
+/* daftar harian guru dan bukti foto */
+.aks-ringkasan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.aks-angka{border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center}
+.aks-angka b{display:block;font-size:22px}.aks-angka span{font-size:12px}
+.aks-catat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:14px}
+.aks-catat em{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.aks-bukti-baris{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.aks-bukti{margin:0;text-align:center;font-size:12px}
+.aks-hal .abrow .aks-bukti .aks-th,.aks-bukti .aks-th{width:64px;height:80px;display:block;margin:0 auto 4px}

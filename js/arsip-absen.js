@@ -143,9 +143,10 @@ function arSiswa(){
   var D=window.PklInti&&PklInti.selfieSiswa?PklInti.selfieSiswa.rekap(ARS.d,pkList('absenkelas'),S.user.id,ARS.m,arAkhir(ARS.m)):ARS.d;
   var c={H:0,S:0,I:0,A:0};D.forEach(function(x){if(c[x.status]!=null)c[x.status]++});
   h+=D.length?'<div class="row">'+Object.keys(c).map(function(k){return '<span class="pill plain">'+AR_ST[k]+' '+c[k]+'</span>'}).join('')+'</div>'+
-   D.map(function(x){return '<div class="note"><b>'+esc(abTglIndo(x.tanggal))+' · '+esc(AR_ST[x.status]||x.status)+'</b><br>'+esc(x.mapel)+' · '+esc(x.guru)+'</div>'}).join('')
+   D.map(function(x){return '<div class="note"><b>'+esc(abTglIndo(x.tanggal))+' · '+esc(AR_ST[x.status]||x.status)+'</b><br>'+esc(x.mapel)+' · '+esc(x.guru)+'</div>'+(x.mapel==='Absen selfie'&&window.PklInti?PklInti.selfieSiswa.fotoMini(pkList('absenkelas').filter(function(c){return c.sid===S.user.id&&c.tanggal===x.tanggal}),pkFotoSrc):'')}).join('')
    :'<div class="note">Belum ada absensi tercatat pada minggu ini.</div>';
  }
+ if(window.AKSX&&AKSX.isiFoto)setTimeout(AKSX.isiFoto,0);
  return h+'</div>';
 }
 /* halaman Absensi siswa (pintasan Beranda): barcode dan kehadiran mingguan */

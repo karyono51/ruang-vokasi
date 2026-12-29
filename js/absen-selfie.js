@@ -55,7 +55,7 @@ if(window.PklInti&&PklInti.absen&&PklInti.absen.gabung){(function(A){
  aksGabungJurnal=function(docs,sid,tgl,t0){PK.D.jurnal=A.gabungJurnal(PK.D.jurnal,docs.map(pkParse),sid,tgl,t0)};
  aksId=function(sid,tgl,tipe){return A.idTetap(sid,tgl,tipe)||uid()};
 })(PklInti.absen)}
-window.AKSX={boleh:aksStafBoleh,pasang:aksPasang,buka:function(){aksBukaStaf()},muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,statusHari:aksStatusHari,kartuPkl:aksKartuPkl};
+window.AKSX={isiFoto:aksIsiFoto,isiFoto:aksIsiFoto,boleh:aksStafBoleh,pasang:aksPasang,buka:function(){aksBukaStaf()},muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,hapusArsip:akaHapus,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,statusHari:aksStatusHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -141,7 +141,7 @@ function aksKartu(st){
  return '<section class="aks-kartu" aria-label="Kehadiran saya">'+secHead('absensi','Kehadiran saya')+
   '<div class="card"><div class="row sb"><div class="grow"><b>'+esc(st.rn||'Kelas')+'</b><div class="note">'+esc(aksTgl(pkToday()))+'</div></div><div class="aks-st">'+s+'</div></div>'+
   '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-buka"'+((m&&p)||iz?' disabled':'')+'>'+svg(ICO.camera||'',18)+((m&&p)||iz?' Sudah tercatat':' Absen selfie')+'</button>'+
-  '<button type="button" class="btn" data-act="abme">'+svg(ICO.barcode||'',18)+' Barcode saya</button></div></div></section>';
+  '<button type="button" class="btn" data-act="abme">'+svg(ICO.barcode||'',18)+' Barcode saya</button></div>'+PklInti.selfieSiswa.fotoMini(A,pkFotoSrc)+'</div></section>';
 }
 /* Selama PKL berjalan, kartu absen harian diganti kartu Selfie PKL; kembali sendiri setelah PKL selesai */
 function aksKartuPkl(g){
@@ -163,7 +163,7 @@ if(typeof viewBeranda==='function'){
    if(S.user&&actRole()==='siswa'){
     aksMuatSiswa();
     var st=aksSetSiswa(),gp=pkSedangPkl(S.user.id),kt=gp?aksKartuPkl(gp):st?aksKartu(st):'';
-    if(kt){var i=h.indexOf('</section>');if(i>-1)h=h.slice(0,i+10)+kt+h.slice(i+10)}
+    if(kt){AKS.tries=0;setTimeout(aksIsiFoto,0);var i=h.indexOf('</section>');if(i>-1)h=h.slice(0,i+10)+kt+h.slice(i+10)}
    }
   }catch(e){}
   return h;
@@ -539,7 +539,7 @@ function aksRenderStaf(){
    var A=hr.filter(function(x){return x.sid===id}).sort(function(a,b){return String(a.jam).localeCompare(String(b.jam))});
    return {id:String(id),nama:String(aksNamaSiswa(id)),tanda:A.map(aksTandaWaktu).filter(Boolean)[0]||'',
     info:G.ringkasCatatan(A),
-    foto:A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){return {id:String(a.id),src:pkFotoSrc(a)||''}})};
+    foto:A.filter(function(a){return a.foto||a.fotoAda}).map(function(a){return {id:String(a.id),ket:(AKS_TIPE[a.tipe]||a.tipe)+' '+(a.jam||''),src:pkFotoSrc(a)||''}})};
  };
  var kh=G.kepalaHari(urut,hr,function(id){return !!pkMasaPkl(id,AKS.tgl)});
  var hd=aksStatusHari(urut,hr,AKS.tgl).map(function(x){var d=siswaHari(x.id);return {id:x.id,nis:x.nis,nama:x.nama,kelas:x.kelas,status:x.status,info:d.info,tanda:d.tanda,foto:d.foto}});
@@ -559,9 +559,8 @@ function aksRenderStaf(){
 }
 /* selfie dari Drive diambil bertahap oleh pkFotoSrc; isi gambar yang sudah tiba tanpa merender ulang seluruh lembar */
 function aksIsiFoto(){
- if(AKS.mode!=='staf'||!AKS.ov)return;
  var pending=0;
- AKS.ov.querySelectorAll('[data-aksimg]').forEach(function(im){
+ ((AKS.ov||document).querySelectorAll?(AKS.ov||document).querySelectorAll('[data-aksimg]'):[]).forEach(function(im){
   if(im.getAttribute('src'))return;
   var a=pkById('absenkelas',im.getAttribute('data-aksimg'));if(!a)return;
   var s=pkFotoSrc(a);if(s)im.setAttribute('src',s);else pending++;
@@ -635,7 +634,14 @@ function aksZoom(id){
 }
 
 /* Pintu ke lembar ini adalah tab Selfie di menu Absensi (abTab di absensi.js). */
-var ALAT_SISWA={buka:aksBukaSiswa,tutup:aksTutup,gambar:aksRenderSiswa,gps:aksGps,kirim:aksKirim,
+function alatGuru(b){return {pesan:aksPesan,pesanGrup:aksPesanGrup,toast:toast,
+ yakin:function(k,t,ok,bahaya){return typeof uiOk==='function'?uiOk(k,t,b,{ok:ok,cancel:'Batal',danger:bahaya}):confirm(t)},
+ buka:function(u){window.open(u,'_blank','noopener')},
+ bagikan:function(t){if(!navigator.share)return false;navigator.share({text:t}).catch(function(){});return true},
+ cabut:function(v){Cloud.remove('pkl_nilai',v).then(function(r){if(r){AKS.tautan=AKS.tautan.filter(function(x){return x.id!==v});toast('Link dicabut.');aksRenderStaf()}})},
+ lokasi:function(ya,tidak){if(!navigator.geolocation)return false;navigator.geolocation.getCurrentPosition(function(p){ya(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},tidak,{enableHighAccuracy:true,timeout:12000,maximumAge:0});return true},
+ isiTitik:function(lat,lng,psn){var F=aksFormKini();F.lat=lat;F.lng=lng;aksFormUbah();AKS.lokMsg=psn;aksRenderStaf()}}}
+var ALAT_SISWA={zoom:aksZoom,buka:aksBukaSiswa,tutup:aksTutup,gambar:aksRenderSiswa,gps:aksGps,kirim:aksKirim,
  kePkl:function(){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);pkAbsenBuka()},
  jurnal:function(){S.tab='pkl';PK.mode='list';PK.f=null;render();window.scrollTo(0,0);var kj=pkBolehJurnal(S.user.id);if(kj)toast(kj);else pkFormBuka('jurnal')},
  /* kamera langsung di dalam aplikasi: tidak menyimpan ke galeri */
@@ -658,30 +664,9 @@ document.addEventListener('click',function(e){
  if(a==='aks-arsip'||a==='aks-arhapus'||a==='aks-arsegar'){aksArsipAksi(a);return}
  if(a==='aks-gkeep'){aksGandaPilih(v);return}
  if(a==='aks-ghapus'){aksGandaHapus();return}
- if(a==='aks-lokhapus'){var Fh=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));Fh.lat='';Fh.lng='';aksFormUbah();AKS.lokMsg='Titik sekolah dikosongkan. Zona tidak dicek setelah disimpan.';aksRenderStaf();return}
- if(a==='aks-lokasi'){
-  if(!navigator.geolocation){toast('Perangkat tidak mendukung lokasi.');return}
-  toast('Mengambil lokasi…');
-  navigator.geolocation.getCurrentPosition(function(p){var F=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));F.lat=+p.coords.latitude.toFixed(6);F.lng=+p.coords.longitude.toFixed(6);aksFormUbah();AKS.lokMsg='Lokasi terisi (akurasi ±'+Math.round(p.coords.accuracy)+' m). Pastikan Anda sedang berada di sekolah.';aksRenderStaf()},function(){toast('Lokasi tidak tersedia. Aktifkan izin lokasi.')},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
-  return;
- }
+ if(PklInti.guruAksi.aksi(a,v,alatGuru(b)))return;
  if(a==='aks-link'){aksBuatLink(v||'');return}
  if(a==='aks-salin'){aksSalin(v);return}
- if(a==='aks-grup'){
-  if(typeof uiOk==='function'){if(!uiOk('aksgrup'+v,'Bagikan link kelas ke grup?\nLink kelas menampilkan kehadiran dan foto SEMUA siswa rombel ini. Untuk privasi, Link ortu per siswa lebih aman dikirim ke masing-masing orangtua.',b,{ok:'Bagikan',cancel:'Batal'}))return}
-  else if(typeof confirm==='function'&&!confirm('Link kelas menampilkan kehadiran dan foto SEMUA siswa rombel ini. Bagikan ke grup WhatsApp?'))return;
-  var tg=aksPesanGrup(v);
-  if(navigator.share){navigator.share({text:tg}).catch(function(){})}else window.open('https://wa.me/?text='+encodeURIComponent(tg),'_blank','noopener');
-  return;
- }
- if(a==='aks-wa'){window.open('https://wa.me/?text='+encodeURIComponent(aksPesan(v)),'_blank','noopener');return}
- if(a==='aks-cabut'){
-  if(typeof uiOk==='function'){if(!uiOk('akscabut'+v,'Cabut link ini?\nOrang yang memegang link tidak bisa membuka laporan lagi.',b,{ok:'Cabut',cancel:'Batal',danger:true}))return}
-  else if(typeof confirm==='function'&&!confirm('Cabut link ini? Orang yang memegang link tidak bisa membuka laporan lagi.'))return;
-  Cloud.remove('pkl_nilai',v).then(function(r){if(r){AKS.tautan=AKS.tautan.filter(function(x){return x.id!==v});toast('Link dicabut.');aksRenderStaf()}});
-  return;
- }
- if(a==='aks-zoom'){aksZoom(v);return}
 });
 document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.matches)return;

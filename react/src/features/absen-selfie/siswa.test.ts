@@ -20,7 +20,7 @@ describe('absen selfie siswa', () => {
   });
   it('tombol: ganti jenis mengosongkan selfie, tombol guru diteruskan', () => {
     let n = 0;
-    const d = { buka() {}, kePkl() {}, jurnal() {}, tutup() {}, gambar() { n++; }, gps() {}, kirim() {}, kamera: () => false, pilihBerkas() { n += 10; } };
+    const d = { buka() {}, kePkl() {}, jurnal() {}, tutup() {}, gambar() { n++; }, gps() {}, kirim() {}, kamera: () => false, pilihBerkas() { n += 10; }, zoom() {} };
     const s = { f: { tipe: 'masuk', foto: 'x' }, msg: 'm' };
     expect(aksi('aks-tipe', 'izin', s, d)).toBe(true);
     expect([s.f.foto, s.f.tipe, s.msg, n]).toEqual(['', 'izin', '', 1]);

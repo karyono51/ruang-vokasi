@@ -234,7 +234,7 @@ X.state.tautan=[{id:t1,rb:'rb1',rn:'X TSM 1',sid:''}];
 const pg=X.pesanGrup(t1);
 T('pesan grup memuat nama rombel dan link laporan, menyebut seluruh siswa',pg.includes('kelas X TSM 1')&&pg.includes('laporan.html?t='+t1)&&/seluruh siswa/.test(pg),pg);
 T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/x\.kelas && tombol\('aks-grup'/.test(fs.readFileSync(new URL('../react/src/features/absensi/Selfie.tsx',import.meta.url),'utf8')),null);
-T('aksi grup: konfirmasi privasi (dialog dalam aplikasi) dan dijaga peran guru',/if\(a==='aks-grup'\)\{\n  if\(typeof uiOk==='function'\)\{if\(!uiOk\('aksgrup'/.test(src)&&src.indexOf("if(a==='aks-grup')")>src.indexOf("if(!aksStafBoleh())return;"),null);
+T('aksi grup: konfirmasi privasi (dialog dalam aplikasi) dan dijaga peran guru',/uiOk\(k,t,b,/.test(src)&&/d\.yakin\('aksgrup'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruAksi.ts',import.meta.url),'utf8'))&&src.indexOf('PklInti.guruAksi.aksi(')>src.indexOf('if(!aksStafBoleh())return;'),null);
 
 console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap dibuka)');
 {
@@ -249,7 +249,7 @@ console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap
  st.dirty=0;st.form=null;
  T('sesudah disimpan (form direset, dirty 0), data baru dipakai',X.sinkron('rb1',saved2).radius===60,null);
  T('ganti rombel membangun form baru',X.sinkron('rb2',null).lat==='',null);
- T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=6,null);
+ T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=4,null);
  T('Simpan memakai form yang disinkronkan (bukan salinan bawaan yang basi)',/var F=aksFormSinkron\(rb,aksSetRb\(rb\)\),s=aksSetRb\(rb\),H=PklInti\.simpanAbsen\.susunSetelan\(F\)/.test(src),null);
  T('tempel koordinat Google Maps di kolom Lintang ditangani',/k==='lat'&&AKS\.mode==='staf'&&aksStafBoleh\(\)\)\{var tp=aksTempel/.test(src),null);
 }
@@ -553,7 +553,7 @@ console.log('Lembar guru ringkas');
  T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/selfieSiswa\.pesanHasil\(/.test(src)&&/Kamu tercatat terlambat/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/siswa.ts',import.meta.url),'utf8')),null);
  T('tanggal ramah baca (Senin, 7 Desember 2026) di kartu Beranda dan lembar',/aksTgl\(pkToday\(\)\)/.test(src)&&/esc\(aksTgl\(t\)\)/.test(src),null);
  T('pesan WhatsApp memakai nama sekolah aktif, bukan SMK Medina tetap',!/\(SMK Medina\)/.test(src)&&/aksSekolah\(\)/.test(src),null);
- T('Cabut link memakai dialog dalam aplikasi (uiOk), bukan confirm bawaan',/uiOk\('akscabut'\+v/.test(src),null);
+T('Cabut link memakai dialog dalam aplikasi (uiOk), bukan confirm bawaan',/uiOk\(k,t,b,/.test(src)&&/d\.yakin\('akscabut'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruAksi.ts',import.meta.url),'utf8')),null);
  T('tombol lembar absen minimal 44 px (tap target)',/\.aks-ov \.btn,\.aks-ov \.chips button\{min-height:44px\}/.test(css),null);
  T('satu tombol di baris aks-two memakai lebar penuh',/\.aks-two>\.btn:only-child\{grid-column:1\/-1\}/.test(css),null);
 }

@@ -1,3 +1,7 @@
+## 29 Des 2026 (v180): tahap A dimulai
+- Tombol bagikan, cabut, dan lokasi guru pindah ke TypeScript.
+- Bukti foto untuk siswa; daftar harian guru dirapikan.
+
 ## 29 Des 2026 (v179): menu React-TS
 - Status acuan Absensi Selfie dan cara ukurnya diperbaiki.
 - Rekap mingguan siswa memuat absen selfie.

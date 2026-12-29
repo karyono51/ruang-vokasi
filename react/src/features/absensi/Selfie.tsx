@@ -1,4 +1,4 @@
-export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string }[] };
+export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string; ket?: string }[] };
 export type SiswaRekap = { id: string; nis: string; nama: string; kelas: string; H: number; T: number; I: number; S: number; A: number; link: string };
 
 // [warna garis baris (sama dengan Isi absen), warna pil]
@@ -6,23 +6,34 @@ const NADA: Record<string, [string, string]> = { Hadir: ['ok', 'ok'], Terlambat:
 
 // Satu daftar harian: status, jam, dan foto per siswa. Tombol memakai data-act dan foto data-aksimg (js/absen-selfie.js).
 export function SelfieHarian({ baris }: { baris: SiswaHarian[] }) {
-  return <>{baris.map((o, i) => {
-    const [garis, pil] = NADA[o.status] ?? ['', 'plain'];
-    return (
-      <div className={'abrow' + (garis ? ' st-' + garis : '')} key={o.id}>
-        <div className="abrow-h">
-          <div className="abrow-n">
-            <b>{i + 1}. {o.nama}</b>
-            <div className="note">{o.nis} · {o.kelas}</div>
+  const jumlah = (...s: string[]) => baris.filter(o => s.includes(o.status)).length;
+  const lain = jumlah('Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa');
+  return <>
+    <div className="aks-ringkasan">
+      {([['Hadir', jumlah('Hadir'), 'ok'], ['Terlambat', jumlah('Terlambat'), 'warn'], ['Izin/Sakit', jumlah('Izin', 'Sakit'), 'info'], ['Belum', baris.length - lain, '']] as const)
+        .map(([n, j, w]) => <div key={n} className={'aks-angka ' + w}><b>{j}</b><span>{n}</span></div>)}
+    </div>
+    {baris.map((o, i) => {
+      const [garis, pil] = NADA[o.status] ?? ['', 'plain'];
+      return (
+        <div className={'abrow' + (garis ? ' st-' + garis : '')} key={o.id}>
+          <div className="abrow-h">
+            <div className="abrow-n">
+              <b>{i + 1}. {o.nama}</b>
+              <div className="note">{o.nis} · {o.kelas}</div>
+            </div>
+            <span className={'pill ' + pil}>{o.status}</span>
           </div>
-          {o.foto.map(f => <img key={f.id} className="aks-th" data-aksimg={f.id} data-act="aks-zoom" data-v={f.id} src={f.src || undefined} alt={`Selfie ${o.nama}`} />)}
-          <span className={'pill ' + pil}>{o.status}</span>
+          {o.info && o.info.split(' · ').map(t => {
+            const tanda = [...t.matchAll(/\((terlambat|di luar lokasi)\)/g)].map(m => m[1]!);
+            return <div className="aks-catat" key={t}><span>{t.replace(/ \((terlambat|di luar lokasi)\)/g, '')}</span>{tanda.map(x => <em key={x}>{x}</em>)}</div>;
+          })}
+          {o.foto.length > 0 && <div className="aks-bukti-baris">{o.foto.map(f => <figure className="aks-bukti" key={f.id}><img className="aks-th" data-aksimg={f.id} data-act="aks-zoom" data-v={f.id} src={f.src || undefined} alt={`Selfie ${o.nama}`} /><figcaption>{f.ket}</figcaption></figure>)}</div>}
+          {o.tanda && <div dangerouslySetInnerHTML={{ __html: o.tanda }} />}
         </div>
-        {o.info && <div className="note">{o.info}</div>}
-        {o.tanda && <div dangerouslySetInnerHTML={{ __html: o.tanda }} />}
-      </div>
-    );
-  })}</>;
+      );
+    })}
+  </>;
 }
 
 export function SelfieRekap({ baris }: { baris: SiswaRekap[] }) {
