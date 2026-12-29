@@ -114,3 +114,5 @@ export * as selfieSiswa from '../absen-selfie/siswa';
 export * as guruAksi from '../absen-selfie/guruAksi';
 export * as guruSimpan from '../absen-selfie/guruSimpan';
 export * as guruGanda from '../absen-selfie/guruGanda';
+export * as guruArsip from '../absen-selfie/guruArsip';
+export * as guruLayar from '../absen-selfie/guruLayar';

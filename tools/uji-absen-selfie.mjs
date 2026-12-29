@@ -360,7 +360,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  T('arsip gagal dibaca: hapus dibatalkan, server tidak dipanggil untuk menghapus',!panggil.some(p=>p.action==='hapus-arsip')&&/Hapus gagal/.test(X.arsip().hasil),X.arsip().hasil);
  ctx.Cloud.on=false;peran='siswa';
  T('tombol arsip dijaga peran dan tidak ada di lembar siswa',/if\(!aksStafBoleh\(\)\)return;[\s\S]*aks-arsip'\|\|a==='aks-arhapus'/.test(src),null);
- T('dialog hapus selfie menjalankan ulang aksi sesudah OK (bukan null)',/uiOk\('aksarhapus'\+sk\+m,[^\n]*function\(\)\{aksArsipAksi\('aks-arhapus'\)\}/.test(src),null);
+ T('dialog hapus selfie menjalankan ulang aksi sesudah OK (bukan null)',/uiOk\(k,t,lanjut,/.test(src)&&/d\.yakin\('aksarhapus'[\s\S]*?void aksi\(a, d\)/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruArsip.ts',import.meta.url),'utf8')),null);
 }
 
 /* ---------- absen pulang ganda ---------- */
@@ -404,7 +404,7 @@ console.log('Absen ganda (pulang dua kali)');
  /* pengiriman memakai ID tetap dan menangani duplikat dari perangkat lain */
  T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/selfieSiswa\.catatan\(\{id:aksId\(me\.id,t,tipe\),me:me,/.test(src),null);
  T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if\(o\.dup\)\{toast\(psn\);AKS\.t=0;aksTutup\(\);aksMuatSiswa\(true\)/.test(src),null);
- T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/ringkasCatatan\(A\)/.test(src)&&/' \(ganda\)'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guru.ts',import.meta.url),'utf8')),null);
+ T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/ringkasCatatan\(A\)/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruLayar.ts',import.meta.url),'utf8'))&&/' \(ganda\)'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guru.ts',import.meta.url),'utf8')),null);
 }
 
 /* ---------- hemat kuota baca: siswa hanya membaca absen hari ini ---------- */
@@ -564,7 +564,8 @@ console.log('Hapus arsip: batas laju Appwrite (429)');
  const aslinya=ctx.setTimeout,tidur=[];ctx.setTimeout=(f,ms)=>{tidur.push(ms);return aslinya(f,0)};
  ctx.schKode=()=>'DF';ctx.PK.D.absenkelas=[{id:'a',sid:'s1',tanggal:'2026-11-24'},{id:'b',sid:'s1',tanggal:'2026-11-25'},{id:'c',sid:'s1',tanggal:'2026-11-26'}];
  const jalan=async(skrip)=>{const dipanggil=[];ctx.ldCall=async(p)=>{dipanggil.push(p.mulai);const r=skrip.shift();if(r instanceof Error)throw r;return r};tidur.length=0;
-  const t=await X.hapusArsip('2026-11-23',0,{d:0,s:0,lewat:0,gagal:0},'DF');return {t,dipanggil}};
+  const t=await ctx.PklInti.arsipAbsen.hapusBertahap({panggil:mulai=>ctx.ldCall({mulai}),lapor(){},tunggu:ms=>new Promise(r=>ctx.setTimeout(r,ms)),
+   buang:ids=>{ctx.PK.D.absenkelas=ctx.PK.D.absenkelas.filter(x=>!ids.has(x.id))}},{d:0,s:0,lewat:0,gagal:0});return {t,dipanggil}};
  let o=await jalan([{ok:true,ids:['a'],dihapus:1,sudah:0,berubah:0,gagal:0,lanjut:1,tertahan:true,tunggu:8000},{ok:true,ids:['b','c'],dihapus:2,sudah:0,berubah:0,gagal:0,lanjut:null}]);
  T('fungsi baru melapor tertahan: klien menunggu lalu melanjutkan dari posisi yang sama, total tiga terhapus',o.t.d===3&&o.dipanggil.join()==='0,1'&&tidur.join()==='8000'&&ctx.PK.D.absenkelas.length===0,{o,tidur});
  ctx.PK.D.absenkelas=[{id:'a',sid:'s1',tanggal:'2026-11-24'},{id:'b',sid:'s1',tanggal:'2026-11-25'}];

@@ -1,3 +1,7 @@
+## 29 Des 2026 (v185): tahap A, arsip dan layar guru
+- Arsip mingguan dan susunan layar guru pindah ke TypeScript.
+- Tahap A selesai dikerjakan; v185 belum dicoba di HP.
+
 ## 29 Des 2026 (v184): tahap A, catatan ganda
 - Pilih dan hapus catatan ganda pindah ke TypeScript.
 - v183 aman; v184 belum dicoba di HP.
