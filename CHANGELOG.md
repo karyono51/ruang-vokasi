@@ -1,3 +1,7 @@
+## 30 Des 2026 (v197): tahap F
+- Kamera bersama (selfie, foto bukti LKPD dan UKK) dan pengecil foto pindah ke TypeScript.
+- Tahap A sampai F selesai dikerjakan. v196 aman di HP; v197 belum dicoba.
+
 ## 30 Des 2026 (v196): tahap E
 - Pemindai barcode (kamera, galeri, hasil pindai) pindah ke TypeScript.
 - Tahap F belum. v195 aman di HP; v196 belum dicoba.
