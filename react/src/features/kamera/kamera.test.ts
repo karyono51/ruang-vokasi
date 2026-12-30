@@ -47,7 +47,7 @@ describe('kamera bersama', () => {
     expect(jadiFile(new Blob(['x'])).type).toBe('image/jpeg');
   });
   it('kompres membaca batas saat gambar dimuat dan mengecilkan sisi terpanjang', () => {
-    const imgs: { onload?: () => void }[] = [];
+    const imgs: unknown[] = [];
     vi.stubGlobal('Image', class { width = 2000; height = 1000; constructor() { imgs.push(this); } });
     vi.stubGlobal('URL', { createObjectURL: () => 'u', revokeObjectURL: () => {} });
     const c = { width: 0, height: 0, getContext: () => ({ drawImage: () => {} }), toDataURL: () => 'data:abc' };
@@ -55,7 +55,7 @@ describe('kamera bersama', () => {
     const batas = { SIDE: 800, MAXC: 100 }, cb = vi.fn();
     kompres(new Blob(), batas, cb);
     batas.SIDE = 400;
-    imgs[0].onload!();
+    (imgs[0] as { onload(): void }).onload();
     expect([c.width, c.height]).toEqual([400, 200]);
     expect(cb).toHaveBeenCalledWith('data:abc');
   });

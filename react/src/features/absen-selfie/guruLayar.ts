@@ -11,7 +11,7 @@ type Status = { id: string; nis: string; nama: string; kelas: string; status: st
 export type AlatLayar = {
   st: { bulan: string; tgl: string; lokMsg?: string; dirty?: unknown; buka: { set?: unknown; link?: unknown }; msg?: string; durasi: number; tautan: never[]; tautanMuat?: unknown; segarBusy?: unknown };
   info: string; rb: string; ops: { key: string; nama: string; ids: string[] }[]; daftar: Daftar | null | undefined; form: Form;
-  admin: boolean; online: boolean; tampilContoh: boolean;
+  admin: boolean; online: boolean; tampilContoh: boolean; bisaHapus(id: string): boolean;
   idsRekap(ids: string[]): string[]; contoh(id: string): boolean; catatan(): Catat[];
   denganAbsensi(recs: Catat[], ids: string[]): Catat[];
   rekap(ids: string[], recs: Catat[]): Rekap;
@@ -69,6 +69,7 @@ export function susun(d: AlatLayar) {
       id: x.id, nis: x.nis, nama: x.nama, kelas: x.kelas, status: x.status, info: ringkasCatatan(A),
       tanda: A.map((a) => d.tandaWaktu(a)).filter(Boolean)[0] || '',
       foto: A.filter((a) => a.foto || a.fotoAda).map((a) => ({ id: String(a.id), ket: `${d.tipe(a.tipe)} ${a.jam || ''}`, src: d.foto(a) || '' })),
+      hapus: d.admin && d.online ? A.filter((a) => d.bisaHapus(String(a.id))).map((a) => ({ id: String(a.id), label: `${d.tipe(a.tipe)} ${a.jam || ''}`.trim() })) : [],
     };
   });
   const L = st.tautan.filter((x: { rb?: string }) => x.rb === rb);

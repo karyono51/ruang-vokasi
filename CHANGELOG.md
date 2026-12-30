@@ -1,3 +1,6 @@
+## 30 Des 2026 (v198): hapus absen untuk admin
+- Tab Selfie, daftar harian: tombol Hapus per catatan (khusus admin, saat online).
+
 ## 30 Des 2026 (v197): tahap F
 - Kamera bersama (selfie, foto bukti LKPD dan UKK) dan pengecil foto pindah ke TypeScript.
 - Tahap A sampai F selesai dikerjakan. v196 aman di HP; v197 belum dicoba.

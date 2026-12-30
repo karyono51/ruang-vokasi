@@ -42,3 +42,27 @@ export async function hapus(st: Alat, d: {
   }
   st.sibuk = false; d.gambar();
 }
+
+/** Hapus satu catatan selfie dari daftar harian (khusus admin). Alatnya sama dengan hapus catatan ganda. */
+export async function satu(o: { id: string; r?: unknown; tanggal: string; label: string } | undefined, st: { sibuk?: boolean }, d: {
+  admin: boolean; online: boolean; yakin(kunci: string, teks: string): boolean; buang(id: string): Promise<unknown>; lepas(id: string): boolean;
+  simpanLokal(): void; senin(t: string): string; tandaiUbah(minggu: string): void; muatHari(t: string): Promise<unknown>; toast(t: string): void; gambar(): void;
+}) {
+  if (!d.admin) { d.toast('Hanya admin yang boleh menghapus absen.'); return; }
+  if (!o || st.sibuk) return;
+  if (!d.online) { d.toast('Hapus hanya bisa saat online.'); return; }
+  if (!d.yakin('akshapus' + o.id, `Hapus absen ${o.label} tanggal ${o.tanggal}?\nTindakan ini tidak dapat dibatalkan. Foto selfie di Drive tidak ikut dihapus.`)) return;
+  st.sibuk = true;
+  try {
+    if (o.r && !(await d.buang(o.id))) d.toast('Absen belum terhapus. Coba lagi.');
+    else {
+      if (d.lepas(o.id)) d.tandaiUbah(d.senin(o.tanggal));
+      d.simpanLokal();
+      await d.muatHari(o.tanggal);
+      d.toast('Absen dihapus.');
+    }
+  } catch (e) {
+    d.toast('Hapus gagal: ' + String((e as Error)?.message || e));
+  }
+  st.sibuk = false; d.gambar();
+}

@@ -315,6 +315,18 @@ function aksGandaPilih(id){
  var sk=typeof schKode==='function'?schKode():'';
  PklInti.guruGanda.pilih(id,AKG,{admin:aksGandaAdmin(),kelompok:function(){return aksKelompokGanda(pkList('absenkelas'),sk)},gambar:aksGandaRender});
 }
+/* hapus satu catatan selfie (admin): aturan di guruGanda.ts */
+function aksCatatanSelfie(id){return (PK.D.absenkelas||[]).filter(function(x){return x.id===id})[0]}
+function aksHapusSatu(id){
+ var sk=typeof schKode==='function'?schKode():'',x=aksCatatanSelfie(id);
+ return PklInti.guruGanda.satu(x&&{id:x.id,r:x.r,tanggal:x.tanggal,label:(AKS_TIPE[x.tipe]||x.tipe)+' '+(x.jam||'')+' '+aksNamaSiswa(x.sid)},AKG,{admin:aksGandaAdmin(),online:!!Cloud.on,
+  yakin:function(k,t){return typeof uiOk!=='function'||uiOk(k,t,function(){return aksHapusSatu(id)},{ok:'Hapus',cancel:'Batal',danger:true})},
+  buang:function(i){return Cloud.remove('pkl_catat',i)},
+  lepas:function(i){var ada=AKA.L.some(function(y){return y.id===i});
+   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(y){return y.id!==i});AKA.L=AKA.L.filter(function(y){return y.id!==i});return ada},
+  simpanLokal:function(){if(typeof pkSaveLocal==='function')pkSaveLocal()},senin:function(t){return aksSenin(t)},tandaiUbah:function(m){akkTulis(sk,m,'ubah')},
+  muatHari:aksMuatHari,toast:toast,gambar:aksGandaRender});
+}
 function aksGandaHapus(){
  var sk=typeof schKode==='function'?schKode():'',ids=aksGandaAdmin()?(aksSetRb(aksRbAktif())||{}).ids||[]:[];
  return PklInti.guruGanda.hapus(AKG,{admin:aksGandaAdmin(),online:!!Cloud.on,
@@ -331,7 +343,7 @@ function aksRenderStaf(){
  var o=AKS.ov;if(!o||!document.body.contains(o))return;
  var sc=window.scrollY||0,rb=aksRbAktif(),ops=aksOpsRombel(),daftar=aksSetRb(rb),admin=typeof actRole==='function'&&actRole()==='admin';
  PklInti.guruLayar.susun({st:AKS,info:String(aksInfoSegar()),rb:rb,ops:ops,daftar:daftar,form:ops.length?aksFormSinkron(rb,daftar):{},
-  admin:admin,online:!!Cloud.on,tampilContoh:admin&&akunContohTampilOn(),
+  admin:admin,online:!!Cloud.on,bisaHapus:function(id){return aksGandaAdmin()&&!!aksCatatanSelfie(id)},tampilContoh:admin&&akunContohTampilOn(),
   idsRekap:aksIdsRekap,contoh:function(id){var u=pkUser(id);return !!u&&!akunHitung(u)&&aksSesekolah(u)},
   catatan:function(){return pkList('absenkelas')},denganAbsensi:aksDenganAbsensi,
   rekap:function(ids,recs){return aksRekap(ids,recs,AKS.bulan,pkMasaPkl)},urut:aksUrutNis,siswa:aksInfo,nama:aksNamaSiswa,
@@ -433,6 +445,7 @@ document.addEventListener('click',function(e){
  if(a==='aks-arsip'||a==='aks-arhapus'||a==='aks-arsegar'){aksArsipAksi(a);return}
  if(a==='aks-gkeep'){aksGandaPilih(v);return}
  if(a==='aks-ghapus'){aksGandaHapus();return}
+ if(a==='aks-delsatu'){aksHapusSatu(v);return}
  if(PklInti.guruAksi.aksi(a,v,alatGuru(b)))return;
  if(a==='aks-link'){aksBuatLink(v||'');return}
  if(a==='aks-salin'){aksSalin(v);return}

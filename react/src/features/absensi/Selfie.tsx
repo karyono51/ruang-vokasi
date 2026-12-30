@@ -1,4 +1,4 @@
-export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string; ket?: string }[] };
+export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string; ket?: string }[]; hapus?: { id: string; label: string }[] };
 export type SiswaRekap = { id: string; nis: string; nama: string; kelas: string; H: number; T: number; I: number; S: number; A: number; link: string };
 
 // [warna garis baris (sama dengan Isi absen), warna pil]
@@ -29,6 +29,7 @@ export function SelfieHarian({ baris }: { baris: SiswaHarian[] }) {
             return <div className="aks-catat" key={t}><span>{t.replace(/ \((terlambat|di luar lokasi)\)/g, '')}</span>{tanda.map(x => <em key={x}>{x}</em>)}</div>;
           })}
           {o.foto.length > 0 && <div className="aks-bukti-baris">{o.foto.map(f => <figure className="aks-bukti" key={f.id}><img className="aks-th" data-aksimg={f.id} data-act="aks-zoom" data-v={f.id} src={f.src || undefined} alt={`Selfie ${o.nama}`} /><figcaption>{f.ket}</figcaption></figure>)}</div>}
+          {!!o.hapus?.length && <div className="aks-delbaris">{o.hapus.map(h => <button type="button" className="btn small danger" key={h.id} data-act="aks-delsatu" data-v={h.id} aria-label={`Hapus absen ${h.label} ${o.nama}`}>Hapus {h.label}</button>)}</div>}
           {o.tanda && <div dangerouslySetInnerHTML={{ __html: o.tanda }} />}
         </div>
       );

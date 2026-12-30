@@ -84,3 +84,5 @@
 .aks-lh .aks-ch{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid currentColor;opacity:.6}
 .aks-badan .ab-sf{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.4}
 .aks-badan .ab-sf .aks-lnk{flex:none;min-height:40px;padding:0 14px;border:1px solid currentColor;border-radius:999px;text-decoration:none;font-weight:700}
+
+.aks-delbaris{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.aks-delbaris .btn{min-height:44px}
