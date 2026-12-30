@@ -12,6 +12,7 @@ import { Peta, Zoom, type DataPeta } from '../features/absensi/Peta';
 import { SelfieBingkai, type DataBingkaiSelfie } from '../features/absensi/SelfieBingkai';
 import { SelfieSiswa, type DataSelfieSiswa } from '../features/absensi/SelfieSiswa';
 import Kamera, { type DataKamera } from '../features/absensi/Kamera';
+import Kelola, { type DataKelola } from '../features/absensi/Kelola';
 import Kartu, { type DataKartu } from '../features/absensi/Kartu';
 import Lembar, { type DataLembar } from '../features/absensi/Lembar';
 import { SelfieHarian, SelfieLink, type DataLink, SelfieAtur, SelfiePeriksa, type DataAtur, DataPeriksa, SelfieKepalaHari, SelfieKepalaBulan, SelfieRekap, type SiswaHarian, type SiswaRekap } from '../features/absensi/Selfie';
@@ -27,6 +28,7 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   segarArsip: (el: Element) => tampil(el, <SegarArsip />),
   arsipPkl: (el: Element, d: { gagal: boolean; teks: string }) => tampil(el, <ArsipPkl {...d} />),
   absenSaya: (el: Element, d: DataSaya) => tampil(el, <AbsenSaya {...d} />),
+  kelola: (el: Element, d: DataKelola) => tampil(el, <Kelola {...d} />),
   atas: (el: Element, d: DataAtas) => tampil(el, <Atas {...d} />),
   bilah: (el: Element, d: DataBilah) => tampil(el, <Bilah {...d} />),
   rekapAtas: (el: Element, d: DataRekapAtas) => tampil(el, <RekapAtas {...d} />),

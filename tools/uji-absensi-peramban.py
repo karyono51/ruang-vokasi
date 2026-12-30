@@ -94,6 +94,13 @@ with sync_playwright() as p:
     ev("window.__fs=pkFotoSrc;pkFotoSrc=()=>'data:image/gif;base64,R0lGODlhAQABAAAAACw=';0");pg.locator('#aks-hr img.aks-th').click();pg.wait_for_timeout(500)
     T('zoom foto digambar React',n('.pk-zoom img')==1)
     ev("document.querySelector('.pk-zoom').click();pkFotoSrc=window.__fs");w()
+    pg.click('#ab-kelola summary');w();d=n('#ab-kelola .abk-r')
+    T('hapus data: admin melihat tanggal selfie bulan ini',d>=1,d)
+    ev("window.__c=uiConfirm;uiConfirm=async()=>true;window.__rm=Cloud.remove;Cloud.remove=async()=>true;window.__simpan=JSON.stringify([PK.D.absenkelas,S.observasi]);0")
+    sebelum=ev("PK.D.absenkelas.length");pg.locator('#ab-kelola .abk-r button').first.click();pg.wait_for_timeout(1500)
+    T('hapus data: catatan selfie tanggal itu terhapus',ev("PK.D.absenkelas.length")<sebelum and n('#ab-kelola .abk-r')==d-1,[sebelum,ev("PK.D.absenkelas.length"),d,n('#ab-kelola .abk-r')])
+    ev("uiConfirm=window.__c;Cloud.remove=window.__rm;[PK.D.absenkelas,S.observasi]=JSON.parse(window.__simpan);AKSX.renderStaf()");w()
+    pg.click('[data-lip=bulanan]>summary');w();T('lipatan Rekap bulanan terbuka',ev("document.querySelector('[data-lip=bulanan]').open"))
     pg.fill('#aks-kb input[type=month]','2026-11');w();T('selfie: pilih bulan',ev('AKSX.state.bulan')=='2026-11' and pg.input_value('#aks-kb input[type=month]')=='2026-11')
     pg.fill('#aks-kh input[type=date]','2026-11-05');w();T('selfie: pilih tanggal',ev('AKSX.state.tgl')=='2026-11-05' and pg.input_value('#aks-kh input[type=date]')=='2026-11-05')
     # kartu guru: catatan ganda dan arsip digambar React

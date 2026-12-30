@@ -291,6 +291,7 @@ function viewAbsensi(){
  if(baris.length)abReact('isi','ab-isi',{baris:baris,status:T.daftarStatus(),ikon:svg(ICO.barcode,20)});
  if(n)abReact('saring','ab-saring',{chip:T.chipSaring(c,n,AB.f),pilih:function(k){abAksi.klik('abf',k)}});
  if(n&&c.B)abReact('massal','ab-massal',{belum:c.B});
+ setTimeout(abKelola,0);
  abReact('kaki','ab-kaki',{hapus:!!(L.length&&(function(A){return A?A.sesi.length+A.selfie.length:abRec(AB.rb,AB.tgl,AB.j)})(abSemuaHapus())),tanpaPemindai:!abNative()});
  return AB_HAL+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
 }
@@ -331,6 +332,7 @@ function abViewRekap(){
  if(AB.rk.j==='h'){if(!abPunyaWali()){abHalaman({tab:'rekap',tanpaWali:abTanpaWali()});return AB_HAL}setTimeout(abMuatPkl,0)}
  var D=abRekapData(),k=AB.rk.rb;
  abHalaman({tab:'rekap',rekap:{ada:!!D.rec.length,rombel:String(abOp(k).nama),tanpaSesi:D.sess.length?'':AB_J[AB.rk.j].toLowerCase()}});
+ setTimeout(abKelola,0);
  abReact('rekapAtas','ab-rka',{aksi:abAksi,rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
  if(D.rec.length)abReact('rekap','ab-rk',{kunci:k+'|'+AB.rk.bulan+'|'+AB.rk.j,matriks:PklInti.rekapAbsensi.matriks(D.sess,D.rec,function(u){return String(u.nama)},abDihitung(AB.rk.j)),hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
  return AB_HAL;
@@ -355,6 +357,7 @@ function abXls(){
   '.abst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.abst-b{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:9px 2px;font-weight:700;font-size:13px;min-height:40px}'+
   '.abst-b.on{color:var(--onc);border-color:transparent}.abst-b.on::before{content:"✓ "}.abst-b.on.ok{background:var(--ok)}.abst-b.on.warn{background:var(--warn)}.abst-b.on.plain{background:var(--abinfo)}.abst-b.on.bad{background:var(--bad)}'+
   ':root{--abinfo:#1D5FB8;--abinfo-bg:#E3EEFB}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--abinfo:#7DB2FF;--abinfo-bg:#12233D}}'+
+  '.abk>summary{cursor:pointer;min-height:44px;font-weight:700}.abk>summary .note{display:block;margin:2px 0 0;font-weight:400}.abk-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}'+
   '.abtab{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}'+
   '.abtab button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:700;font-size:14px}.abtab button[aria-current]{background:var(--accent);color:var(--onc)}'+
   '.abs-top{display:grid;gap:8px}body:has(.abtab) .jm-head .akd-ctx{display:none}.abs-r1{display:flex;gap:6px;align-items:center}.abs-r1 select{flex:1;min-width:0;min-height:44px}.abs-r1 .chips{flex:none;flex-wrap:nowrap;gap:4px}.abs-r1 .chips button{min-height:44px;padding-inline:10px}'+
@@ -392,20 +395,38 @@ function abUser(id){return S.users.filter(function(x){return x.id===id})[0]}
 /* kegiatan praktik yang diketik ikut disimpan ke sesi yang sudah ada */
 function abSimpanKet(ket){var r=abRec(AB.rb,AB.tgl,'p');if(!r)return;var p=abPay(r);p.ket=ket;r.payload=JSON.stringify(p);r.mapel=abMapel(abOp(AB.rb),'p',ket);if(r.r)r.d=1;abSimpan()}
 /* Hapus sesi oleh admin: semua isian sesi rombel itu pada tanggal tersebut, ditambah catatan selfie (Kehadiran). */
+/* absen-selfie.js tertutup (IIFE): hanya lewat window.AKSX */
+function abAdminSelfie(){return !!(window.AKSX&&AKSX.admin&&AKSX.admin())}
 function abSemuaHapus(){
- if(typeof aksGandaAdmin!=='function'||!aksGandaAdmin())return null;
+ if(!abAdminSelfie())return null;
  var kat=AB.j==='p'?'praktik':'hadir',ids=abSiswa(AB.rb).map(function(u){return u.id});
  return {sesi:(S.observasi||[]).filter(function(r){return r.tipe==='absen'&&r.tanggal===AB.tgl&&r.kategori===kat&&PklInti.rekapAbsensi.kunciSesi(r)===AB.rb&&Object.keys(abPay(r).rows).length>0}),
   selfie:AB.j==='p'?[]:(PK.D.absenkelas||[]).filter(function(x){return x.tanggal===AB.tgl&&ids.indexOf(x.sid)>-1})};
+}
+/* "Hapus data absensi" (Kelola.tsx): tanggal pada bulan dan rombel tab yang dibuka; hapusnya memakai alur "Hapus sesi" */
+function abKelola(){
+ var el=document.getElementById('ab-kelola');if(!el)return;
+ if(!window.AbsensiReact){muatMalas('js/absensi-react.js').then(function(){if(window.AbsensiReact)abKelola()},function(){});return}
+ var t=AB.tab,rb=t==='rekap'?AB.rk.rb:t==='selfie'?(window.AKSX&&AKSX.state.rb):AB.rb,j=t==='rekap'?AB.rk.j:t==='selfie'?'h':AB.j;
+ if(!rb)return;
+ var kat=j==='p'?'praktik':'hadir',ids=abSiswa(rb).map(function(u){return u.id}),admin=abAdminSelfie();
+ window.AbsensiReact.kelola(el,{rombel:abOp(rb).nama+' · '+AB_J[j],bulan:t==='rekap'?AB.rk.bulan:t==='selfie'?AKSX.state.bulan:String(AB.tgl).slice(0,7),tanggal:abTglIndo,
+  hapus:function(d){abHapusTanggal(rb,j,d)},
+  sesi:(S.observasi||[]).filter(function(r){return r.tipe==='absen'&&r.kategori===kat&&PklInti.rekapAbsensi.kunciSesi(r)===rb&&Object.keys(abPay(r).rows).length>0}),
+  selfie:admin&&j==='h'?(PK.D.absenkelas||[]).filter(function(x){return ids.indexOf(x.sid)>-1}):[]});
+}
+async function abHapusTanggal(rb,j,tgl){
+ var lama={rb:AB.rb,j:AB.j,tgl:AB.tgl};AB.rb=rb;AB.j=j;AB.tgl=tgl;
+ try{await PklInti.tombolAbsensi.klik('abhapus','',abKonteks())}finally{AB.rb=lama.rb;AB.j=lama.j;AB.tgl=lama.tgl;render()}
 }
 async function abHapusSelfie(L){
  var sk=typeof schKode==='function'?schKode():'',ok=true;
  for(var i=0;i<L.length;i++){
   var o=L[i];
   try{if(o.r&&Cloud.on&&!(await Cloud.remove('pkl_catat',o.id))){ok=false;continue}}catch(e){ok=false;continue}
-  var arsip=AKA.L.some(function(y){return y.id===o.id});
-  PK.D.absenkelas=PK.D.absenkelas.filter(function(y){return y.id!==o.id});AKA.L=AKA.L.filter(function(y){return y.id!==o.id});
-  if(arsip)akkTulis(sk,aksSenin(o.tanggal),'ubah');
+  var A=AKSX.arsip(),arsip=A.L.some(function(y){return y.id===o.id});
+  PK.D.absenkelas=PK.D.absenkelas.filter(function(y){return y.id!==o.id});A.L=A.L.filter(function(y){return y.id!==o.id});
+  if(arsip)AKSX.tulisStatus(sk,AKSX.seninMg(o.tanggal),'ubah');
  }
  if(typeof pkSaveLocal==='function')pkSaveLocal();
  render();return ok;

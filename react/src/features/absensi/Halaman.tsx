@@ -1,3 +1,5 @@
+import Lipatan from './Lipatan';
+
 export type DataHalaman = {
   tab: 'isi' | 'rekap' | 'selfie';
   selfie: boolean;
@@ -16,6 +18,7 @@ export default function Halaman({ tab, selfie, tanpaWali, isi, rekap }: DataHala
       <nav className="abtab" aria-label="Bagian Absensi">
         {tabs.map(([k, a, label]) => <button key={k} type="button" data-act={a} aria-current={k === tab ? 'page' : undefined}>{label}</button>)}
       </nav>
+      {!tanpaWali && <div id="ab-kelola" style={{ display: 'contents' }} />}
       {tanpaWali && (
         <>
           <div className="chips" role="group" aria-label="Jenis absensi">
@@ -51,7 +54,7 @@ export default function Halaman({ tab, selfie, tanpaWali, isi, rekap }: DataHala
       {rekap && (
         <>
           <div className="card" id="ab-rka" />
-          {rekap.ada ? <div className="card abl" id="ab-rk" /> : <div className="card"><p className="muted">Belum ada siswa di {rekap.rombel}.</p></div>}
+          {rekap.ada ? <Lipatan k="rekap-siswa" judul="Rekap per siswa" awal><div className="abl" id="ab-rk" /></Lipatan> : <div className="card"><p className="muted">Belum ada siswa di {rekap.rombel}.</p></div>}
           {rekap.tanpaSesi && <p className="note">Belum ada sesi {rekap.tanpaSesi} pada bulan ini.</p>}
         </>
       )}

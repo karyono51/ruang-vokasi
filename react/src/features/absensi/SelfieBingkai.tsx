@@ -1,3 +1,4 @@
+import Lipatan from './Lipatan';
 import { KartuArsip, KartuGanda, type DataArsip, type DataGanda } from './SelfieKartu';
 
 export type DataBingkaiSelfie = {
@@ -34,14 +35,12 @@ export function SelfieBingkai({ segar, info, isi, atur, link, ganda, arsip }: Da
         {isi === 'belumAktif' && <div className="card"><div className="row sb"><b>Pengaturan</b><span className="pill plain">Belum aktif</span></div>{slot('aks-pg')}</div>}
         {isi === 'aktif' && (
           <>
-            <Lipat kunci="set" judul="Pengaturan" ringkas={atur.ringkas} buka={atur.buka} id="aks-pg" />
             {slot('aks-pr')}
-            <div className="card">{slot('aks-kh')}</div>
-            <div className="card abl" id="aks-hr" />
-            <div className="card">{slot('aks-kb')}</div>
-            <div className="card abl" id="aks-rk" />
+            <Lipatan k="harian" judul="Absen harian" awal>{slot('aks-kh')}<div className="abl" id="aks-hr" /></Lipatan>
+            <Lipatan k="bulanan" judul="Rekap bulanan">{slot('aks-kb')}<div className="abl" id="aks-rk" /></Lipatan>
             {ganda && <KartuGanda {...ganda} />}
             {arsip && <KartuArsip {...arsip} />}
+            <Lipat kunci="set" judul="Pengaturan" ringkas={atur.ringkas} buka={atur.buka} id="aks-pg" />
             <Lipat kunci="link" judul="Link report orangtua/wali" ringkas={link.jumlah + ' link'} buka={link.buka} id="aks-lk" />
           </>
         )}
