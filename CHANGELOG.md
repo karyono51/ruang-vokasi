@@ -1,3 +1,7 @@
+## 30 Des 2026 (v196): tahap E
+- Pemindai barcode (kamera, galeri, hasil pindai) pindah ke TypeScript.
+- Tahap F belum. v195 aman di HP; v196 belum dicoba.
+
 ## 30 Des 2026 (v195): tahap D
 - Layar Absensi, tombol dan isian, serta sisipan menu pindah ke TypeScript.
 - Tahap E dan F belum. v194 aman di HP; v195 belum dicoba.

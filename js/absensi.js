@@ -229,150 +229,22 @@ function abTampil(u){
  });
 }
 
-/* ---- pemindai ---- */
-function abBip(ok){
- try{
-  var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-  var x=abBip.c||(abBip.c=new A()),o=x.createOscillator(),g=x.createGain();
-  o.frequency.value=ok?880:220;g.gain.value=.08;o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+(ok?.12:.25));
- }catch(e){}
- try{if(navigator.vibrate)navigator.vibrate(ok?60:[80,60,80])}catch(e){}
-}
-/* satu kode -> {ok,dup,msg}; mencatat Hadir untuk sesi yang sedang dibuka */
-function abProses(raw){
- var sid=abUrai(raw);
- if(!sid)return {ok:false,msg:'Bukan barcode siswa TBSM'};
- var u=S.users.filter(function(x){return x.id===sid})[0];
- if(!u)return {ok:false,msg:'Siswa tidak ada di daftar akun'};
- if(!hasRole(u,'siswa')||!schAkunOk(u))return {ok:false,msg:u.nama+': bukan siswa sekolah ini'};
- if(u.aktif===false)return {ok:false,msg:u.nama+': akun nonaktif'};
- if(!abBolehRb(AB.rb,AB.j))return {ok:false,msg:'Absen kelas khusus wali kelas'};
- var L=abSiswa(AB.rb);
- /* rombel yang dipilih belum punya anggota: pindah otomatis ke rombel siswa yang dipindai */
- if(!L.length){var rk=abRbSiswa(u);if(rk&&rk!==AB.rb){AB.rb=rk;L=abSiswa(AB.rb);if(abCam.d){abCam.d.judul=AB_J[AB.j]+' · '+abOp(AB.rb).nama;abGambarKamera()}}}
- if(!L.some(function(x){return x.id===sid})){var rn=abNamaRombel(u);return {ok:false,msg:u.nama+' bukan anggota '+abOp(AB.rb).nama+(rn?' (rombelnya '+rn+')':'')}}
- var cur=abBaris(AB.rb,AB.tgl,AB.j)[sid];
- if(cur&&cur.s==='H')return {ok:true,dup:true,msg:u.nama+' sudah hadir '+(cur.m==='f'?'(selfie '+cur.jam+')':abJam(cur.t))};
- if(!abSet(AB.rb,AB.tgl,AB.j,sid,'H',{m:'s'}))return {ok:false,msg:'Gagal menyimpan'};
- return {ok:true,msg:u.nama+' hadir'+(cur?' (sebelumnya '+abNamaSt(cur.s)+')':'')};
-}
-function abCatat(h){AB.log.unshift(h);AB.log=AB.log.slice(0,12)}
-
-var abCam={stream:null,det:null,on:false,tm:null};
-/* Pemindai: BarcodeDetector bawaan (Chrome Android/desktop). Tanpa itu (Safari iPhone), pakai jsQR cadangan di js/vendor/jsqr.js,
+/* ---- pemindai: di React-TS (features/absensi/pemindai.ts); di sini keadaan kamera dan penghubung ke data ----
+   BarcodeDetector bawaan (Chrome Android/desktop). Tanpa itu (Safari iPhone), pakai jsQR cadangan di js/vendor/jsqr.js,
    dimuat hanya saat Scan ditekan lalu disimpan service worker. */
-function abNative(){return typeof window.BarcodeDetector==='function'}
-function abJsqr(){return typeof window.jsQR==='function'}
-function abAda(){return abNative()||abJsqr()}
-function abMuat(){
- return new Promise(function(ok){
-  if(abAda()){ok(true);return}
-  var el=document.createElement('script');el.src='js/vendor/jsqr.js';
-  el.onload=function(){ok(abJsqr())};el.onerror=function(){ok(false)};
-  document.head.appendChild(el);
- });
-}
-function abBuatDet(){
- if(abNative()){try{return new BarcodeDetector({formats:['qr_code']})}catch(e){}}
- if(abJsqr()){
-  var cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
-  return {detect:async function(src,maks){
-   var w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;
-   if(!w||!h)return [];
-   var k=Math.min(1,(maks||800)/Math.max(w,h));cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
-   g.drawImage(src,0,0,cv.width,cv.height);
-   var im=g.getImageData(0,0,cv.width,cv.height),r=window.jsQR(im.data,cv.width,cv.height,{inversionAttempts:'dontInvert'});
-   return r&&r.data?[{rawValue:r.data}]:[];
-  }};
- }
- return null;
-}
-function abTolak(){toast(/iPhone|iPad/.test(navigator.userAgent||'')?'Pemindai cadangan belum terpasang (js/vendor/jsqr.js). Tandai manual dengan tombol status.':'Pemindai belum didukung peramban ini. Pakai Chrome terbaru, atau tandai manual dengan tombol status.')}
-/* foto dari galeri -> sumber gambar yang bisa digambar ke canvas (Safari lama tanpa createImageBitmap) */
-function abGambarDari(f){
- if(window.createImageBitmap)return createImageBitmap(f);
- return new Promise(function(ok,gagal){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);ok(im)};im.onerror=function(){URL.revokeObjectURL(u);gagal(new Error('gambar'))};im.src=u});
-}
-
-async function abKamera(opt){
- opt=opt||{};
- if(!(await abMuat())||!abBuatDet()){abTolak();return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Kamera butuh sambungan aman (https)');return}
- if(!window.AbsensiReact){try{await muatMalas('js/absensi-react.js')}catch(e){toast('Gagal memuat pemindai. Coba lagi.');return}}
- if(document.getElementById('abscan'))return;
- var ov=document.createElement('div');ov.id='abscan';ov.className='ab-scan';
- abCam.kait=opt.kait||null;abCam.info=opt.info||'';
- abCam.d={judul:String(opt.judul||AB_J[AB.j]+' · '+abOp(AB.rb).nama),sub:String(opt.sub||abTglIndo(AB.tgl)),pesan:String(opt.pesan||'Arahkan kamera ke barcode siswa'),nada:'',hitung:'',catatan:[]};
- document.body.appendChild(ov);
- window.AbsensiReact.kamera(ov,abCam.d);
- var vid=ov.querySelector('video');
- ov.addEventListener('click',function(e){if(e.target.closest('[data-ab3="x"]'))abTutupKamera()});
- try{
-  abCam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
-  vid.srcObject=abCam.stream;await vid.play();
- }catch(err){
-  abTutupKamera();toast(err&&err.name==='NotAllowedError'?'Izin kamera ditolak. Aktifkan di pengaturan peramban.':'Kamera tidak bisa dibuka');return;
- }
- abCam.det=abBuatDet();abCam.on=true;abHitung();
- var tik=async function(){
-  if(!abCam.on)return;
-  try{
-   if(vid.readyState>=2){
-    var codes=await abCam.det.detect(vid,640);
-    for(var i=0;i<codes.length;i++){
-     var raw=codes[i].rawValue,now=Date.now();
-     if(AB._last[raw]&&now-AB._last[raw]<2500)continue;
-     AB._last[raw]=now;
-     var h=(abCam.kait||abProses)(raw);abBip(h.ok&&!h.dup);if(!abCam.kait)abCatat(h);abTampilPesan(h);
-     if(abCam.kait&&h.selesai){abCam.on=false;setTimeout(abTutupKamera,500);return}
-    }
-   }
-  }catch(e){}
-  if(abCam.on)abCam.tm=setTimeout(tik,200);
- };
- tik();
-}
-function abGambarKamera(){
- var o=document.getElementById('abscan');if(o&&abCam.d&&window.AbsensiReact)window.AbsensiReact.kamera(o,abCam.d);
-}
-function abTampilPesan(h){
- if(!abCam.d)return;
- abCam.d.pesan=(h.ok?(h.dup?'• ':'✓ '):'✗ ')+h.msg;abCam.d.nada=h.ok?(h.dup?'dup':'ok'):'bad';
- abCam.d.catatan=abCam.kait?[]:AB.log.slice(0,4).map(function(x){return {teks:String(x.msg),gagal:!x.ok}});
- abHitung();
-}
-function abHitung(){
- if(!abCam.d)return;
- if(abCam.kait)abCam.d.hitung=String(abCam.info||'');
- else{var R=abBaris(AB.rb,AB.tgl,AB.j),n=abSiswa(AB.rb),h=n.filter(function(u){return R[u.id]&&R[u.id].s==='H'}).length;abCam.d.hitung='Hadir '+h+' dari '+n.length+' siswa'}
- abGambarKamera();
-}
-function abTutupKamera(){
- abCam.on=false;clearTimeout(abCam.tm);abCam.kait=null;abCam.d=null;
- try{if(abCam.stream)abCam.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
- abCam.stream=null;
- var o=document.getElementById('abscan');if(o)o.remove();
- try{persist()}catch(e){}
- render();
-}
-/* scan gambar dari galeri: satu gambar boleh memuat beberapa barcode */
-async function abGaleri(files){
- if(!files||!files.length)return;
- var det=(await abMuat())?abBuatDet():null;
- if(!det){abTolak();return}
- var nOk=0,nDup=0,nGagal=0,i,j;
- toast('Memindai '+files.length+' gambar...');
- for(i=0;i<files.length;i++){
-  var codes=[];
-  try{var bm=await abGambarDari(files[i]);codes=await det.detect(bm,1400);if(bm.close)bm.close()}catch(e){codes=[]}
-  if(!codes.length){abCatat({ok:false,msg:'Tidak ada barcode terbaca: '+String(files[i].name||'gambar').slice(0,40)});nGagal++;continue}
-  for(j=0;j<codes.length;j++){var h=abProses(codes[j].rawValue);abCatat(h);if(!h.ok)nGagal++;else if(h.dup)nDup++;else nOk++}
- }
- abBip(nOk>0);
- toast(nOk+' hadir'+(nDup?', '+nDup+' sudah tercatat':'')+(nGagal?', '+nGagal+' gagal':''));
- try{persist()}catch(e){}
- render();
-}
+var abCam={stream:null,det:null,on:false,tm:null};
+function abKontekPindai(){return {AB:AB,cam:abCam,urai:abUrai,user:abUser,siswa:abSiswa,baris:abBaris,set:abSet,boleh:abBolehRb,
+ siswaSekolah:function(u){return hasRole(u,'siswa')&&schAkunOk(u)},rombelSiswa:abRbSiswa,namaRombelSiswa:abNamaRombel,
+ rombelNama:function(rb){return abOp(rb).nama},namaJenis:function(j){return AB_J[j]},tgl:abTglIndo,toast:function(m){toast(m)},
+ muat:function(){return abMuat()},buatDet:function(){return abBuatDet()},muatReact:function(){return muatMalas('js/absensi-react.js')},
+ tutup:function(){abTutupKamera()},selesai:function(){try{persist()}catch(e){}render()}}}
+function abNative(){return PklInti.pemindaiAbsensi.native()}
+function abMuat(){return PklInti.pemindaiAbsensi.muat()}
+function abBuatDet(){return PklInti.pemindaiAbsensi.buatDet()}
+function abProses(raw){return PklInti.pemindaiAbsensi.proses(raw,abKontekPindai())}
+function abKamera(opt){return PklInti.pemindaiAbsensi.kamera(opt||{},abKontekPindai())}
+function abTutupKamera(){PklInti.pemindaiAbsensi.tutupKamera(abKontekPindai())}
+function abGaleri(files){return PklInti.pemindaiAbsensi.galeri(files,abKontekPindai())}
 
 /* ---- tampilan ---- */
 function abHitungSesi(R,L,t){
