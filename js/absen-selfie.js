@@ -343,7 +343,7 @@ function aksRenderStaf(){
  var o=AKS.ov;if(!o||!document.body.contains(o))return;
  var sc=window.scrollY||0,rb=aksRbAktif(),ops=aksOpsRombel(),daftar=aksSetRb(rb),admin=typeof actRole==='function'&&actRole()==='admin';
  PklInti.guruLayar.susun({st:AKS,info:String(aksInfoSegar()),rb:rb,ops:ops,daftar:daftar,form:ops.length?aksFormSinkron(rb,daftar):{},
-  admin:admin,online:!!Cloud.on,bisaHapus:function(id){return aksGandaAdmin()&&!!aksCatatanSelfie(id)},tampilContoh:admin&&akunContohTampilOn(),
+  admin:admin,online:!!Cloud.on,ubah:aksUbah,bisaHapus:function(id){return aksGandaAdmin()&&!!aksCatatanSelfie(id)},tampilContoh:admin&&akunContohTampilOn(),
   idsRekap:aksIdsRekap,contoh:function(id){var u=pkUser(id);return !!u&&!akunHitung(u)&&aksSesekolah(u)},
   catatan:function(){return pkList('absenkelas')},denganAbsensi:aksDenganAbsensi,
   rekap:function(ids,recs){return aksRekap(ids,recs,AKS.bulan,pkMasaPkl)},matriks:function(ids,recs){return PklInti.matriksSelfie(ids,recs,AKS.bulan,pkMasaPkl)},urut:aksUrutNis,siswa:aksInfo,nama:aksNamaSiswa,
@@ -453,11 +453,14 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
  var t=e.target;if(!t||!t.matches)return;
  if(t.matches('[data-aksfoto]')){aksFotoDipilih(t);return}
- var k=t.getAttribute&&t.getAttribute('data-aksf');if(!k||AKS.mode!=='staf'||!aksStafBoleh())return;
- /* aturan isian guru di React-TS (features/absen-selfie/guruAksi.ts) */
- PklInti.guruAksi.isian(k,t.value,AKS,{gambar:aksRenderStaf,form:aksFormKini,
-  muatHari:function(tgl){aksMuatHari(tgl).then(function(){if(AKS.mode==='staf')aksRenderStaf()})}});
+ var k=t.getAttribute&&t.getAttribute('data-aksf');if(k)aksUbah(k,t.value);
 });
+/* aturan isian guru di React-TS (features/absen-selfie/guruAksi.ts); dipakai juga oleh saringan React */
+function aksUbah(k,v){
+ if(AKS.mode!=='staf'||!aksStafBoleh())return;
+ PklInti.guruAksi.isian(k,v,AKS,{gambar:aksRenderStaf,form:aksFormKini,
+  muatHari:function(tgl){aksMuatHari(tgl).then(function(){if(AKS.mode==='staf')aksRenderStaf()})}});
+}
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-aksarm')&&t.value&&AKS.mode==='staf'){AKA.mg=aksSenin(t.value);AKA.hasil='';aksRenderStaf()}});
 document.addEventListener('input',function(e){
  var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-aksf');

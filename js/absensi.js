@@ -286,10 +286,10 @@ function viewAbsensi(){
  var baris=T.barisIsi(L,R,AB.f,diPkl,function(u){return unAngka(u.username)});
  abHalaman({tab:'isi',isi:{log:!!AB.log.length,saring:!!n,daftar:L.length?(baris.length?'baris':'saringKosong'):(abHubin()?'pkl':'kosong'),rombel:String(op.nama),selfie:n&&AB.j==='h'?{jumlah:L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length,memuat:!!AB_SF.busy}:null,massal:!!(n&&c.B),bilah:!!n}});
  if(AB.log.length)abReact('log','ab-log',{baris:AB.log.slice(0,6).map(function(x){return {teks:(x.ok?(x.dup?'• ':'✓ '):'✗ ')+x.msg,gagal:!x.ok}})});
- abReact('atas','ab-atas',{rombel:opsi.map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(AB.rb),jenis:AB.j,praktik:!abHubin(),tgl:AB.tgl,hari:abHariIndo(AB.tgl),ket:ketIsi,scan:!n,ikon:svg(ICO.barcode,20)});
+ abReact('atas','ab-atas',{aksi:abAksi,rombel:opsi.map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(AB.rb),jenis:AB.j,praktik:!abHubin(),tgl:AB.tgl,hari:abHariIndo(AB.tgl),ket:ketIsi,scan:!n,ikon:svg(ICO.barcode,20)});
  if(n)abReact('bilah','ab-bilah',{sudah:done,wajib:n-c.P,pkl:c.P,belum:c.B});
  if(baris.length)abReact('isi','ab-isi',{baris:baris,status:T.daftarStatus(),ikon:svg(ICO.barcode,20)});
- if(n)abReact('saring','ab-saring',{chip:T.chipSaring(c,n,AB.f)});
+ if(n)abReact('saring','ab-saring',{chip:T.chipSaring(c,n,AB.f),pilih:function(k){abAksi.klik('abf',k)}});
  if(n&&c.B)abReact('massal','ab-massal',{belum:c.B});
  abReact('kaki','ab-kaki',{hapus:!!(L.length&&(function(A){return A?A.sesi.length+A.selfie.length:abRec(AB.rb,AB.tgl,AB.j)})(abSemuaHapus())),tanpaPemindai:!abNative()});
  return AB_HAL+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
@@ -331,8 +331,8 @@ function abViewRekap(){
  if(AB.rk.j==='h'){if(!abPunyaWali()){abHalaman({tab:'rekap',tanpaWali:abTanpaWali()});return AB_HAL}setTimeout(abMuatPkl,0)}
  var D=abRekapData(),k=AB.rk.rb;
  abHalaman({tab:'rekap',rekap:{ada:!!D.rec.length,rombel:String(abOp(k).nama),tanpaSesi:D.sess.length?'':AB_J[AB.rk.j].toLowerCase()}});
- abReact('rekapAtas','ab-rka',{rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
- if(D.rec.length)abReact('rekap','ab-rk',{matriks:PklInti.rekapAbsensi.matriks(D.sess,D.rec,function(u){return String(u.nama)},abDihitung(AB.rk.j)),hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
+ abReact('rekapAtas','ab-rka',{aksi:abAksi,rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
+ if(D.rec.length)abReact('rekap','ab-rk',{kunci:k+'|'+AB.rk.bulan+'|'+AB.rk.j,matriks:PklInti.rekapAbsensi.matriks(D.sess,D.rec,function(u){return String(u.nama)},abDihitung(AB.rk.j)),hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
  return AB_HAL;
 }
 function abXls(){
@@ -361,7 +361,7 @@ function abXls(){
   '.abs-day{display:flex;align-items:center;justify-content:space-between;gap:8px}.abs-dl{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;text-align:center;font-size:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.abs-dl input{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;cursor:pointer}.abs-dl:focus-within{outline:2px solid var(--accent);outline-offset:1px}.abdn{flex:none;min-width:44px;min-height:44px;font-size:20px;line-height:1}'+
   '.abf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.abf button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:2px 0;border:1px solid var(--line);border-bottom:3px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:11px;font-weight:600}.abf button b{font-size:16px;line-height:1.2}'+
   '.abf button.ok{border-bottom-color:var(--ok)}.abf button.warn{border-bottom-color:var(--warn)}.abf button.info{border-bottom-color:var(--abinfo)}.abf button.bad{border-bottom-color:var(--bad)}'+
-  '.abf button[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}'+
+  '.abf.abf5{grid-template-columns:repeat(5,minmax(0,1fr))}.abl>.abf,#aks-hr>.abf,#aks-rk>.abf{padding:8px}.abf button[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}'+
   '.ab-sf{margin:0 2px}.abs-bulk .btn{white-space:nowrap;min-height:44px}.abs-rk{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.abs-rk input{font-size:14px;padding-inline:8px 4px}.abs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'+
   '.abrk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:start;padding:10px 14px;border-bottom:1px solid var(--line)}.abrk:last-child{border-bottom:0}.abrk-n b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.abrk-c{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}'+
   '.abl{padding:0;gap:0;overflow:hidden}.abrow{padding:8px 12px 10px;border-bottom:1px solid var(--line);box-shadow:inset 4px 0 0 transparent}.abrow:last-child{border-bottom:0}'+
@@ -416,6 +416,8 @@ function abKonteks(){return {AB:AB,semua:abSemuaHapus,hapusSelfie:abHapusSelfie,
  tgl:abTglIndo,namaJenis:function(j){return AB_J[j].toLowerCase()},namaRombel:function(rb){return abOp(rb).nama},
  cloud:function(){return Cloud.on},online:function(){return navigator.onLine!==false},hapusServer:function(id){return Cloud.remove('observasi',id)},
  buang:function(id){S.observasi=S.observasi.filter(function(x){return x.id!==id});persist();render()}}}
+/* dipanggil langsung oleh saringan React */
+var abAksi={klik:function(a,v){if(S.user)PklInti.tombolAbsensi.klik(a,v,abKonteks())},ubah:function(k,v){if(S.user)PklInti.tombolAbsensi.ubah(k,v,abKonteks())}};
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S.user||b.dataset.act.indexOf('ab')!==0)return;
  PklInti.tombolAbsensi.klik(b.dataset.act,b.dataset.v,abKonteks());

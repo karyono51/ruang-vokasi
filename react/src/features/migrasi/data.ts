@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '30 Desember 2026';
-export const VERSI = 199;
+export const VERSI = 200;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 200: saringan tab Rekap dan Selfie disamakan dengan Isi absen; ketukan saringan ditangani React-TS. Data dan sebagian penyambung masih JavaScript. Belum dicoba di HP.',
   'Versi 199: Hapus sesi oleh admin ikut menghapus absen selfie; rekap bulanan punya rincian per tanggal dengan kolom nama terkunci. Belum dicoba di HP.',
   'Versi 198: admin bisa menghapus satu catatan absen selfie dari daftar harian. Belum dicoba di HP. v197 belum dicoba di HP.',
   'Versi 197: tahap F selesai dikerjakan: kamera bersama selfie dan LKPD serta pengecil foto pindah ke TypeScript. Tahap A sampai F selesai dikerjakan; penyambung dan bagian LKPD lain masih JavaScript. v197 belum dicoba di HP. v196 aman di HP.',

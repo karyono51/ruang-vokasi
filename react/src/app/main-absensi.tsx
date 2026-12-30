@@ -14,7 +14,7 @@ import { SelfieSiswa, type DataSelfieSiswa } from '../features/absensi/SelfieSis
 import Kamera, { type DataKamera } from '../features/absensi/Kamera';
 import Kartu, { type DataKartu } from '../features/absensi/Kartu';
 import Lembar, { type DataLembar } from '../features/absensi/Lembar';
-import { SelfieHarian, SelfieLink, type DataLink, SelfieAtur, SelfiePeriksa, type DataAtur, DataPeriksa, SelfieKepalaHari, type DataKepalaHari, SelfieKepalaBulan, SelfieRekap, type SiswaHarian, type SiswaRekap } from '../features/absensi/Selfie';
+import { SelfieHarian, SelfieLink, type DataLink, SelfieAtur, SelfiePeriksa, type DataAtur, DataPeriksa, SelfieKepalaHari, SelfieKepalaBulan, SelfieRekap, type SiswaHarian, type SiswaRekap } from '../features/absensi/Selfie';
 import Rekap, { type Baris } from '../features/absensi/Rekap';
 
 // Bundel Absensi: dimuat malas oleh js/absensi.js saat tab Isi absen, Rekap, Selfie, atau lembar Keterangan dibuka. Hitungan tetap dari js/absensi.js.
@@ -35,15 +35,15 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   selfieSiswa: (el: Element, d: DataSelfieSiswa) => tampil(el, <SelfieSiswa {...d} />),
   log: (el: Element, d: DataLog) => tampil(el, <Log {...d} />),
   kaki: (el: Element, d: DataKaki) => tampil(el, <Kaki {...d} />),
-  selfieHarian: (el: Element, d: { baris: SiswaHarian[] }) => tampil(el, <SelfieHarian {...d} />),
-  selfieRekap: (el: Element, d: { baris: SiswaRekap[] }) => tampil(el, <SelfieRekap {...d} />),
+  selfieHarian: (el: Element, d: { baris: SiswaHarian[]; kunci: string }) => tampil(el, <SelfieHarian {...d} />),
+  selfieRekap: (el: Element, d: { baris: SiswaRekap[]; kunci: string }) => tampil(el, <SelfieRekap {...d} />),
   selfieLink: (el: Element, d: DataLink) => tampil(el, <SelfieLink {...d} />),
-  selfieKepalaHari: (el: Element, d: DataKepalaHari) => tampil(el, <SelfieKepalaHari {...d} />),
-  selfieKepalaBulan: (el: Element, d: { bulan: string; hari: number }) => tampil(el, <SelfieKepalaBulan {...d} />),
+  selfieKepalaHari: (el: Element, d: Parameters<typeof SelfieKepalaHari>[0]) => tampil(el, <SelfieKepalaHari {...d} />),
+  selfieKepalaBulan: (el: Element, d: Parameters<typeof SelfieKepalaBulan>[0]) => tampil(el, <SelfieKepalaBulan {...d} />),
   selfiePeriksa: (el: Element, d: DataPeriksa) => tampil(el, <SelfiePeriksa {...d} />),
   selfieAtur: (el: Element, d: DataAtur) => tampil(el, <SelfieAtur {...d} />),
   isi: (el: Element, d: DataIsi) => tampil(el, <Isi {...d} />),
   saring: (el: Element, d: DataSaring) => tampil(el, <Saring {...d} />),
   massal: (el: Element, d: { belum: number }) => tampil(el, <Massal {...d} />),
-  rekap: (el: Element, d: { baris: Baris[]; hadir: boolean }) => tampil(el, <Rekap {...d} />),
+  rekap: (el: Element, d: { baris: Baris[]; hadir: boolean; kunci: string }) => tampil(el, <Rekap {...d} />),
 };

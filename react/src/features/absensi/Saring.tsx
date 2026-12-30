@@ -1,12 +1,8 @@
-export type DataSaring = { chip: { k: string; jml: number; label: string; nada: string; aktif: boolean }[] };
+import { Kotak } from './Saringan';
+export type DataSaring = { chip: { k: string; jml: number; label: string; nada: string; aktif: boolean }[]; pilih: (k: string) => void };
 
-// Tombol tetap memakai data-act: ketukan ditangani pendengar pusat di js/absensi.js.
-export function Saring({ chip }: DataSaring) {
-  return <>{chip.map(f => (
-    <button type="button" key={f.k} data-act="abf" data-v={f.k} className={f.nada} aria-pressed={f.aktif}>
-      <b className="mono">{f.jml}</b><span>{f.label}</span>
-    </button>
-  ))}</>;
+export function Saring({ chip, pilih }: DataSaring) {
+  return <Kotak chip={chip} onPilih={pilih} />;
 }
 
 export function Massal({ belum }: { belum: number }) {

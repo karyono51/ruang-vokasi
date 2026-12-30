@@ -1,3 +1,6 @@
+## 30 Des 2026 (v200): saringan absensi seragam
+- Tab Rekap dan Selfie memakai tata letak saringan Isi absen; ketukan saringan ditangani React-TS.
+
 ## 30 Des 2026 (v199): hapus sesi menyeluruh dan rincian rekap
 - Hapus sesi (admin) ikut menghapus selfie rombel pada tanggal itu.
 - Rekap bulanan: rincian per tanggal, kolom nama terkunci.

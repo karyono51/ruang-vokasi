@@ -1,3 +1,6 @@
+import { Geser, Kosong, Kotak, Pilih, useSaring } from './Saringan';
+import { cocok, geserBulan, hitungHarian, kotak, namaBulan } from './saring';
+import { geser, hariIndo } from './layar';
 import Matriks, { type DataMatriks } from './Matriks';
 
 export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string; ket?: string }[]; hapus?: { id: string; label: string }[] };
@@ -7,15 +10,14 @@ export type SiswaRekap = { id: string; nis: string; nama: string; kelas: string;
 const NADA: Record<string, [string, string]> = { Hadir: ['ok', 'ok'], Terlambat: ['warn', 'warn'], Sakit: ['warn', 'warn'], Izin: ['info', 'plain'], Alpa: ['bad', 'bad'] };
 
 // Satu daftar harian: status, jam, dan foto per siswa. Tombol memakai data-act dan foto data-aksimg (js/absen-selfie.js).
-export function SelfieHarian({ baris }: { baris: SiswaHarian[] }) {
-  const jumlah = (...s: string[]) => baris.filter(o => s.includes(o.status)).length;
-  const lain = jumlah('Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa');
+export function SelfieHarian({ baris, kunci }: { baris: SiswaHarian[]; kunci: string }) {
+  const [f, pilih] = useSaring('harian', kunci);
+  const semua = baris.map(o => hitungHarian(o.status));
+  const tampil = baris.map((o, i) => ({ o, i })).filter(x => cocok(semua[x.i]!, f));
   return <>
-    <div className="aks-ringkasan">
-      {([['Hadir', jumlah('Hadir'), 'ok'], ['Terlambat', jumlah('Terlambat'), 'warn'], ['Izin/Sakit', jumlah('Izin', 'Sakit'), 'info'], ['Belum', baris.length - lain, '']] as const)
-        .map(([n, j, w]) => <div key={n} className={'aks-angka ' + w}><b>{j}</b><span>{n}</span></div>)}
-    </div>
-    {baris.map((o, i) => {
+    <div className="abf" role="group" aria-label="Saring daftar harian"><Kotak chip={kotak(semua, ['all', 'B', 'H', 'S', 'I', 'A'], f)} onPilih={pilih} /></div>
+    {!tampil.length && <Kosong onSemua={() => pilih('all')} />}
+    {tampil.map(({ o, i }) => {
       const [garis, pil] = NADA[o.status] ?? ['', 'plain'];
       return (
         <div className={'abrow' + (garis ? ' st-' + garis : '')} key={o.id}>
@@ -39,10 +41,15 @@ export function SelfieHarian({ baris }: { baris: SiswaHarian[] }) {
   </>;
 }
 
-export function SelfieRekap({ baris, matriks }: { baris: SiswaRekap[]; matriks?: DataMatriks }) {
+export function SelfieRekap({ baris, matriks, kunci }: { baris: SiswaRekap[]; matriks?: DataMatriks; kunci: string }) {
+  const [f, pilih] = useSaring('bulanan', kunci);
+  const tampil = baris.map((o, i) => ({ o, i })).filter(x => cocok(x.o, f));
   const tombol = (aksi: string, v: string, label: string, nama: string) =>
     <button type="button" className="btn small" data-act={aksi} data-v={v} aria-label={`${label} ${nama}`}>{label}</button>;
-  return <>{matriks && <Matriks {...matriks} />}{baris.map((o, i) => (
+  return <>
+    <div className="abf" role="group" aria-label="Saring rekap"><Kotak chip={kotak(baris, ['all', 'H', 'T', 'S', 'I', 'A'], f)} onPilih={pilih} /></div>
+    {!tampil.length && <Kosong onSemua={() => pilih('all')} />}
+    {matriks && tampil.length > 0 && <Matriks {...matriks} baris={tampil.map(x => matriks.baris[x.i]!)} />}{tampil.map(({ o, i }) => (
     <div className="abrk" key={o.id}>
       <div className="abrk-n">
         <b>{i + 1}. {o.nama}</b>
@@ -90,26 +97,31 @@ export function SelfieLink({ durasi, pesan, kosong, baris }: DataLink) {
 
 export type DataKepalaHari = { tgl: string; sudah: number; wajib: number; pkl: number; contoh: boolean; cek: number };
 
-export function SelfieKepalaHari({ tgl, sudah, wajib, pkl, contoh, cek }: DataKepalaHari) {
+type Rombel = { rombel: { k: string; nama: string }[]; rb: string; ubah: (k: string, v: string) => void };
+
+export function SelfieKepalaHari({ tgl, sudah, wajib, pkl, contoh, cek, rombel, rb, ubah }: DataKepalaHari & Rombel) {
   return (
-    <>
-      <div className="row sb"><b>Selfie harian</b><input type="date" data-aksf="tgl" defaultValue={tgl} aria-label="Tanggal" /></div>
+    <div className="abs-top">
+      <b>Selfie harian</b>
+      <Pilih rombel={rombel} rb={rb} onRombel={v => ubah('rb', v)} />
+      <Geser tipe="date" nilai={tgl} teks={hariIndo(tgl, '')} onGeser={n => ubah('tgl', geser(tgl, n))} onPilih={v => ubah('tgl', v)} />
       <div className="note">
         {sudah} dari {wajib} siswa sudah absen.
         {pkl > 0 && ` ${pkl} siswa sedang PKL (absen lewat Selfie PKL).`}
         {contoh && ' Termasuk siswa contoh (hanya terlihat oleh admin).'}
         {cek > 0 && <> <b className="aks-err">{cek} perlu dicek (jam/tanggal tidak cocok dengan server).</b></>}
       </div>
-    </>
+    </div>
   );
 }
 
-export function SelfieKepalaBulan({ bulan, hari }: { bulan: string; hari: number }) {
+export function SelfieKepalaBulan({ bulan, hari, ubah }: { bulan: string; hari: number; ubah: Rombel['ubah'] }) {
   return (
-    <>
-      <div className="row sb"><b>Rekap bulanan</b><input type="month" data-aksf="bulan" defaultValue={bulan} aria-label="Bulan" /></div>
+    <div className="abs-top">
+      <b>Rekap bulanan</b>
+      <Geser tipe="month" nilai={bulan} teks={namaBulan(bulan)} onGeser={n => ubah('bulan', geserBulan(bulan, n))} onPilih={v => ubah('bulan', v)} />
       <div className="note">{hari} hari kelas (ada siswa masuk). H hadir, T terlambat, I izin, S sakit, A tanpa keterangan.</div>
-    </>
+    </div>
   );
 }
 

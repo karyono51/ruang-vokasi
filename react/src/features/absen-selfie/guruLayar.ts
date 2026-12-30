@@ -9,6 +9,7 @@ type Form = { jamMasuk?: string; radius?: unknown; lat?: unknown; lng?: unknown;
 type Status = { id: string; nis: string; nama: string; kelas: string; status: string };
 
 export type AlatLayar = {
+  ubah: (k: string, v: string) => void;
   st: { bulan: string; tgl: string; lokMsg?: string; dirty?: unknown; buka: { set?: unknown; link?: unknown }; msg?: string; durasi: number; tautan: never[]; tautanMuat?: unknown; segarBusy?: unknown };
   info: string; rb: string; ops: { key: string; nama: string; ids: string[] }[]; daftar: Daftar | null | undefined; form: Form;
   admin: boolean; online: boolean; tampilContoh: boolean; bisaHapus(id: string): boolean; matriks(ids: string[], recs: Catat[]): { tanggal: string[]; sel(sid: string): string[] };
@@ -83,10 +84,10 @@ export function susun(d: AlatLayar) {
   d.bingkai(BK);
   d.gambar('selfieAtur', 'aks-pg', PG);
   d.gambar('selfiePeriksa', 'aks-pr', PR);
-  d.gambar('selfieKepalaHari', 'aks-kh', { tgl: st.tgl, sudah: kh.sudah, wajib: kh.wajib, pkl: kh.pkl, contoh: contoh.length > 0, cek: kh.cek });
-  d.gambar('selfieKepalaBulan', 'aks-kb', { bulan: st.bulan, hari: R.hari });
-  d.gambar('selfieHarian', 'aks-hr', { baris: hd });
+  d.gambar('selfieKepalaHari', 'aks-kh', { tgl: st.tgl, sudah: kh.sudah, wajib: kh.wajib, pkl: kh.pkl, contoh: contoh.length > 0, cek: kh.cek, rombel: d.ops.map(o => ({ k: String(o.key), nama: String(o.nama) })), rb: String(d.rb), ubah: d.ubah });
+  d.gambar('selfieKepalaBulan', 'aks-kb', { bulan: st.bulan, hari: R.hari, ubah: d.ubah });
+  d.gambar('selfieHarian', 'aks-hr', { baris: hd, kunci: `${d.rb}|${st.tgl}` });
   const M = d.matriks(ids, recs);
-  d.gambar('selfieRekap', 'aks-rk', { baris: rk, matriks: { tanggal: M.tanggal, baris: urut.map((id) => ({ nama: String(d.siswa(id).nama), sel: M.sel(id) })) } });
+  d.gambar('selfieRekap', 'aks-rk', { baris: rk, kunci: `${d.rb}|${st.bulan}`, matriks: { tanggal: M.tanggal, baris: urut.map((id) => ({ nama: String(d.siswa(id).nama), sel: M.sel(id) })) } });
   d.gambar('selfieLink', 'aks-lk', LK);
 }

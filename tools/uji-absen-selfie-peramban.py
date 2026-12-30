@@ -95,7 +95,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{const u=S.users.find(x=>x.id==='g1');S.user=u;S.act='guru';S.tab='absensi';render()}");pg.wait_for_timeout(500)
     pg.evaluate("AKSX.state.tgl='2026-12-27';AKSX.buka()");pg.wait_for_timeout(1200)
     pg.locator('#aks-hr').screenshot(path='/tmp/guru.png')
-    T('guru: ringkasan tampil, tidak melebar',pg.locator('#aks-hr .aks-angka').count()==4 and pg.evaluate('document.documentElement.scrollWidth')<=360)
+    T('guru: ringkasan tampil, tidak melebar',pg.locator('#aks-hr .abf button').count()==6 and pg.evaluate('document.documentElement.scrollWidth')<=360)
     b.close()
 print('absen selfie peramban: %d gagal'%len(gagal))
 sys.exit(1 if gagal else 0)

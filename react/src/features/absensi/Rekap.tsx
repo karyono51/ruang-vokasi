@@ -1,9 +1,16 @@
+import { Kosong, Kotak, useSaring } from './Saringan';
+import { cocok, kotak } from './saring';
 import Matriks, { type DataMatriks } from './Matriks';
 
 export type Baris = { nama: string; nis: string; kelas: string; dari: { s: number; m: number; f: number }; c: { H: number; S: number; I: number; A: number }; tot: number; pct: number; pkl?: number };
 
-export default function Rekap({ baris, hadir, matriks }: { baris: Baris[]; hadir: boolean; matriks?: DataMatriks }) {
-  return <>{matriks && <Matriks {...matriks} />}{baris.map((o, i) => (
+export default function Rekap({ baris, hadir, matriks, kunci }: { baris: Baris[]; hadir: boolean; matriks?: DataMatriks; kunci: string }) {
+  const [f, pilih] = useSaring('rekap', kunci);
+  const tampil = baris.map((o, i) => ({ o, i })).filter(x => cocok(x.o.c, f));
+  return <>
+    <div className="abf abf5" role="group" aria-label="Saring daftar"><Kotak chip={kotak(baris.map(o => o.c), ['all', 'H', 'S', 'I', 'A'], f)} onPilih={pilih} /></div>
+    {!tampil.length && <Kosong onSemua={() => pilih('all')} />}
+    {matriks && tampil.length > 0 && <Matriks {...matriks} baris={tampil.map(x => matriks.baris[x.i]!)} />}{tampil.map(({ o, i }) => (
     <div className="abrk" key={i}>
       <div className="abrk-n">
         <b>{i + 1}. {o.nama}</b>
