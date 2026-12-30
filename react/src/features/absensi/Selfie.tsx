@@ -1,3 +1,5 @@
+import Matriks, { type DataMatriks } from './Matriks';
+
 export type SiswaHarian = { id: string; nis: string; nama: string; kelas: string; status: string; info: string; tanda: string; foto: { id: string; src: string; ket?: string }[]; hapus?: { id: string; label: string }[] };
 export type SiswaRekap = { id: string; nis: string; nama: string; kelas: string; H: number; T: number; I: number; S: number; A: number; link: string };
 
@@ -37,10 +39,10 @@ export function SelfieHarian({ baris }: { baris: SiswaHarian[] }) {
   </>;
 }
 
-export function SelfieRekap({ baris }: { baris: SiswaRekap[] }) {
+export function SelfieRekap({ baris, matriks }: { baris: SiswaRekap[]; matriks?: DataMatriks }) {
   const tombol = (aksi: string, v: string, label: string, nama: string) =>
     <button type="button" className="btn small" data-act={aksi} data-v={v} aria-label={`${label} ${nama}`}>{label}</button>;
-  return <>{baris.map((o, i) => (
+  return <>{matriks && <Matriks {...matriks} />}{baris.map((o, i) => (
     <div className="abrk" key={o.id}>
       <div className="abrk-n">
         <b>{i + 1}. {o.nama}</b>

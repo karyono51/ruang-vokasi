@@ -130,3 +130,4 @@ export * as layarAbsensi from '../absensi/layar';
 export * as tombolAbsensi from '../absensi/tombol';
 export * as pemindaiAbsensi from '../absensi/pemindai';
 export * as kameraBersama from '../kamera/kamera';
+export { matriksSelfie } from '../absen-selfie/matriks';

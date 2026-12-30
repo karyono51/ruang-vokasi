@@ -1,3 +1,7 @@
+## 30 Des 2026 (v199): hapus sesi menyeluruh dan rincian rekap
+- Hapus sesi (admin) ikut menghapus selfie rombel pada tanggal itu.
+- Rekap bulanan: rincian per tanggal, kolom nama terkunci.
+
 ## 30 Des 2026 (v198): hapus absen untuk admin
 - Tab Selfie, daftar harian: tombol Hapus per catatan (khusus admin, saat online).
 

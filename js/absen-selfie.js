@@ -346,7 +346,7 @@ function aksRenderStaf(){
   admin:admin,online:!!Cloud.on,bisaHapus:function(id){return aksGandaAdmin()&&!!aksCatatanSelfie(id)},tampilContoh:admin&&akunContohTampilOn(),
   idsRekap:aksIdsRekap,contoh:function(id){var u=pkUser(id);return !!u&&!akunHitung(u)&&aksSesekolah(u)},
   catatan:function(){return pkList('absenkelas')},denganAbsensi:aksDenganAbsensi,
-  rekap:function(ids,recs){return aksRekap(ids,recs,AKS.bulan,pkMasaPkl)},urut:aksUrutNis,siswa:aksInfo,nama:aksNamaSiswa,
+  rekap:function(ids,recs){return aksRekap(ids,recs,AKS.bulan,pkMasaPkl)},matriks:function(ids,recs){return PklInti.matriksSelfie(ids,recs,AKS.bulan,pkMasaPkl)},urut:aksUrutNis,siswa:aksInfo,nama:aksNamaSiswa,
   pkl:function(id){return !!pkMasaPkl(id,AKS.tgl)},statusHari:function(ids,recs){return aksStatusHari(ids,recs,AKS.tgl)},
   tandaWaktu:aksTandaWaktu,tipe:function(t){return AKS_TIPE[t]||t},foto:function(a){return pkFotoSrc(a)},ymd:function(ms){return ymd(ms)},
   ganda:aksKartuGanda,arsip:aksKartuArsip,

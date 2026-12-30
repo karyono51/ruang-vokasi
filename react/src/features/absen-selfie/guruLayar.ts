@@ -11,7 +11,7 @@ type Status = { id: string; nis: string; nama: string; kelas: string; status: st
 export type AlatLayar = {
   st: { bulan: string; tgl: string; lokMsg?: string; dirty?: unknown; buka: { set?: unknown; link?: unknown }; msg?: string; durasi: number; tautan: never[]; tautanMuat?: unknown; segarBusy?: unknown };
   info: string; rb: string; ops: { key: string; nama: string; ids: string[] }[]; daftar: Daftar | null | undefined; form: Form;
-  admin: boolean; online: boolean; tampilContoh: boolean; bisaHapus(id: string): boolean;
+  admin: boolean; online: boolean; tampilContoh: boolean; bisaHapus(id: string): boolean; matriks(ids: string[], recs: Catat[]): { tanggal: string[]; sel(sid: string): string[] };
   idsRekap(ids: string[]): string[]; contoh(id: string): boolean; catatan(): Catat[];
   denganAbsensi(recs: Catat[], ids: string[]): Catat[];
   rekap(ids: string[], recs: Catat[]): Rekap;
@@ -86,6 +86,7 @@ export function susun(d: AlatLayar) {
   d.gambar('selfieKepalaHari', 'aks-kh', { tgl: st.tgl, sudah: kh.sudah, wajib: kh.wajib, pkl: kh.pkl, contoh: contoh.length > 0, cek: kh.cek });
   d.gambar('selfieKepalaBulan', 'aks-kb', { bulan: st.bulan, hari: R.hari });
   d.gambar('selfieHarian', 'aks-hr', { baris: hd });
-  d.gambar('selfieRekap', 'aks-rk', { baris: rk });
+  const M = d.matriks(ids, recs);
+  d.gambar('selfieRekap', 'aks-rk', { baris: rk, matriks: { tanggal: M.tanggal, baris: urut.map((id) => ({ nama: String(d.siswa(id).nama), sel: M.sel(id) })) } });
   d.gambar('selfieLink', 'aks-lk', LK);
 }

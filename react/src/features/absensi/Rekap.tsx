@@ -1,7 +1,9 @@
+import Matriks, { type DataMatriks } from './Matriks';
+
 export type Baris = { nama: string; nis: string; kelas: string; dari: { s: number; m: number; f: number }; c: { H: number; S: number; I: number; A: number }; tot: number; pct: number; pkl?: number };
 
-export default function Rekap({ baris, hadir }: { baris: Baris[]; hadir: boolean }) {
-  return <>{baris.map((o, i) => (
+export default function Rekap({ baris, hadir, matriks }: { baris: Baris[]; hadir: boolean; matriks?: DataMatriks }) {
+  return <>{matriks && <Matriks {...matriks} />}{baris.map((o, i) => (
     <div className="abrk" key={i}>
       <div className="abrk-n">
         <b>{i + 1}. {o.nama}</b>

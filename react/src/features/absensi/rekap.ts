@@ -73,3 +73,14 @@ export function barisData(sess: D[], siswa: D[], username: (u: D) => unknown, ja
   }));
   return h;
 }
+
+/** Kode per siswa per sesi, aturannya sama dengan rekapSiswa. */
+export function matriks(sess: D[], rec: D[], nama: (u: D) => string, dihitung: (sid: string, tanggal: string) => boolean) {
+  return {
+    tanggal: sess.map((s) => String(s.r.tanggal)),
+    baris: rec.map((o) => ({
+      nama: nama(o.u),
+      sel: sess.map((s) => s.rows[o.u.id]?.s || (dihitung(o.u.id, s.r.tanggal) ? '–' : 'P')),
+    })),
+  };
+}

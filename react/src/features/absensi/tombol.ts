@@ -61,6 +61,20 @@ export async function klik(a: string, v: string, k: Konteks): Promise<unknown> {
       return;
     }
     case 'abhapus': {
+      const A = k.semua?.();
+      if (A) {
+        const n = A.sesi.length, f = A.selfie.length;
+        if (!n && !f) return;
+        if (k.cloud() && !k.online()) return k.toast('Hapus hanya bisa saat online');
+        const tanya = `Hapus absensi ${k.namaJenis(AB.j)} ${k.namaRombel(AB.rb)} tanggal ${k.tgl(AB.tgl)}?\n${n} isian sesi dan ${f} catatan selfie akan dihapus.\nTindakan ini tidak dapat dibatalkan. Foto di Drive tidak ikut dihapus.`;
+        if (!(await k.konfirmasi(tanya, { ok: 'Hapus', danger: true }))) return;
+        for (const s of A.sesi) {
+          if (k.cloud() && s.r && !(await k.hapusServer(s.id))) return k.toast('Belum semua terhapus. Coba lagi.');
+          k.buang(s.id);
+        }
+        if (f && !(await k.hapusSelfie(A.selfie))) return k.toast('Sebagian selfie belum terhapus. Coba lagi.');
+        return k.toast('Absensi dihapus');
+      }
       const r = k.sesi(AB.rb, AB.tgl, AB.j);
       if (!r) return;
       const tanya = `Hapus seluruh sesi ${k.namaJenis(AB.j)} ${k.namaRombel(AB.rb)} tanggal ${k.tgl(AB.tgl)}?\nTindakan ini tidak dapat dibatalkan.`;
