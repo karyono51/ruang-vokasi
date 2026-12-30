@@ -5,7 +5,7 @@ const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 export default function Matriks({ tanggal, baris }: DataMatriks) {
   if (!tanggal.length) return null;
   return (
-    <details className="abmx">
+    <details className="abmx" open>
       <summary>Rincian per tanggal ({tanggal.length})</summary>
       <div className="abmx-gulir">
         <table>

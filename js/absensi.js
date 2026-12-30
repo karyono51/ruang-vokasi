@@ -334,16 +334,16 @@ function abViewRekap(){
  abHalaman({tab:'rekap',rekap:{ada:!!D.rec.length,rombel:String(abOp(k).nama),tanpaSesi:D.sess.length?'':AB_J[AB.rk.j].toLowerCase()}});
  setTimeout(abKelola,0);
  abReact('rekapAtas','ab-rka',{aksi:abAksi,rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
- if(D.rec.length)abReact('rekap','ab-rk',{kunci:k+'|'+AB.rk.bulan+'|'+AB.rk.j,hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
+ if(D.rec.length)abReact('rekap','ab-rk',{kunci:k+'|'+AB.rk.bulan+'|'+AB.rk.j,hadir:AB.rk.j==='h',matriks:PklInti.rekapAbsensi.matriks(D.sess,D.rec,function(u){return String(u.nama)},abDihitung(AB.rk.j)),baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
  return AB_HAL;
 }
 function abXls(){
  if(!needX())return;
  var D=abRekapData(),k=AB.rk.rb,j=AB.rk.j,R=PklInti.rekapAbsensi;
  function orang(u){return {nis:abNis(u),nama:u.nama,kelas:abRombelNama(u)}}
- var a=R.barisRekap(D.rec,j,orang),h=R.barisHarian(D.sess,D.rec,orang,abTglIndo,function(sid,t){return j==='h'&&abTanda(sid,t)});
+ var pkl=function(sid,t){return j==='h'&&abTanda(sid,t)},a=R.barisRekap(D.rec,j,orang,D.sess,abTglIndo,pkl),h=R.barisHarian(D.sess,D.rec,orang,abTglIndo,pkl);
  var wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(a),w2=XLSX.utils.aoa_to_sheet(h);
- w1['!cols']=[{wch:5},{wch:16},{wch:30},{wch:14},{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9},{wch:10},{wch:12},{wch:12}];
+ w1['!cols']=[{wch:5},{wch:16},{wch:30},{wch:14}].concat(D.sess.map(function(){return {wch:11}}),[{wch:8},{wch:8},{wch:8},{wch:8},{wch:12},{wch:9},{wch:10},{wch:12},{wch:12}]);
  XLSX.utils.book_append_sheet(wb,w1,'Rekap');XLSX.utils.book_append_sheet(wb,w2,'Harian');XLSX.utils.book_append_sheet(wb,abSheetData(D.sess,D.L),'Data');
  dl(wb,'Absensi_'+AB_J[j]+'_'+abOp(k).nama.replace(/[^A-Za-z0-9]+/g,'_')+'_'+AB.rk.bulan);
 }

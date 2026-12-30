@@ -1,3 +1,8 @@
+## 30 Des 2026 (v205): rekap dan Excel per tanggal
+- Tab Rekap: tabel kembali memuat status per tanggal.
+- Excel bulanan: lembar pertama memuat kolom tiap tanggal dan jumlahnya.
+- Excel mingguan: satu lembar per kelas, urut NIS, kolom tiap tanggal.
+
 ## 30 Des 2026 (v204): tabel rekap dan hapus data
 - Tab Rekap: tabel No, Nama (terkunci), NIS, H, S, I, A, %; rincian per tanggal dihapus.
 - Hapus data absensi: centang tanggal, satu konfirmasi; ikut membaca catatan arsip.

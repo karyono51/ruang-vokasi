@@ -103,4 +103,6 @@
 .abtb thead th{position:sticky;top:0;z-index:2}
 .abtb tr>:nth-child(2){position:sticky;left:0;z-index:1;text-align:left;width:140px;min-width:140px;max-width:140px;white-space:normal}
 .abtb thead tr>:nth-child(2){z-index:3}
+.abtb thead small{display:block;font-weight:400;color:var(--muted)}
+.abtb .mx-H{color:var(--ok,#177245)}.abtb .mx-T,.abtb .mx-S{color:var(--warn,#9a6200)}.abtb .mx-A{color:var(--bad,#b3261e);font-weight:700}
 .abtb-ket{padding:0 12px}

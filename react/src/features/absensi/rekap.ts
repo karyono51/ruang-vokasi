@@ -42,12 +42,13 @@ export function rekapBulan<U extends { id: string }>(a: {
 }
 
 export type Orang = { nis: string; nama: string; kelas: string };
-export function barisRekap(rec: D[], jenis: string, orang: (u: D) => Orang): unknown[][] {
-  const kepala = ['No', 'NIS', 'Nama Lengkap', 'Kelas', 'Hadir', 'Sakit', 'Izin', 'Alpa',
+export function barisRekap(rec: D[], jenis: string, orang: (u: D) => Orang,
+  sess: D[], tgl: (t: string) => string, pkl: (sid: string, tanggal: string) => boolean): unknown[][] {
+  const kepala = ['No', 'NIS', 'Nama Lengkap', 'Kelas', ...sess.map((s) => tgl(s.r.tanggal)), 'Hadir', 'Sakit', 'Izin', 'Alpa',
     jenis === 'h' ? 'Jumlah hari' : 'Jumlah sesi', '% Hadir', 'Dari scan', 'Dari manual', 'Dari selfie'];
   return [kepala, ...rec.map((o, i) => {
     const p = orang(o.u);
-    return [i + 1, p.nis, p.nama, p.kelas, o.c.H, o.c.S, o.c.I, o.c.A, o.tot, o.tot ? o.pct : '', o.dari.s, o.dari.m, o.dari.f];
+    return [i + 1, p.nis, p.nama, p.kelas, ...sess.map((s) => s.rows[o.u.id]?.s || (pkl(o.u.id, s.r.tanggal) ? 'PKL' : '–')), o.c.H, o.c.S, o.c.I, o.c.A, o.tot, o.tot ? o.pct : '', o.dari.s, o.dari.m, o.dari.f];
   })];
 }
 export function barisHarian(sess: D[], rec: D[], orang: (u: D) => Orang, tgl: (t: string) => string,

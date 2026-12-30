@@ -52,5 +52,5 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   isi: (el: Element, d: DataIsi) => tampil(el, <Isi {...d} />),
   saring: (el: Element, d: DataSaring) => tampil(el, <Saring {...d} />),
   massal: (el: Element, d: { belum: number }) => tampil(el, <Massal {...d} />),
-  rekap: (el: Element, d: { baris: Baris[]; hadir: boolean; kunci: string }) => tampil(el, <Rekap {...d} />),
+  rekap: (el: Element, d: Parameters<typeof Rekap>[0]) => tampil(el, <Rekap {...d} />),
 };

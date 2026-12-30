@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- global aplikasi lama (JavaScript) dan dokumen mentah belum bertipe */
 // Evaluasi absensi mingguan (harian dan PKL) serta baca dan hapus arsip harian di Drive.
+import { lebihBaru } from '../../absen-selfie/harian';
+import { lembarMinggu, tanggalMinggu, type Lembar, type SiswaMinggu } from './lembarMinggu';
 import { akhir, hitungKosong, pesanHapus, senin, tambahHitung, tglPanjang, wadah, ymd, type D, type Hitung } from './dasar';
 
 // Global aplikasi lama (JavaScript); bentuknya milik inti aplikasi.
-declare const Cloud: any, S: any, PK: any, AKA: any, AB: any, PklInti: any, XLSX: any, toast: any, render: any, save: any, uiConfirm: any, uiOk: any, ldCall: any, fromDoc: any, schKode: any, schNama: any, schObsList: any, pkNm: any, pkKl: any, abPay: any, abSiswaKelas: any, abSiswaAll: any, abGuru: any, abHubin: any, abPunyaWali: any, abSheetData: any, abUrut: any, abDocId: any, abRec: any, akaMuat: any;
+declare const Cloud: any, S: any, PK: any, AKA: any, AB: any, PklInti: any, XLSX: any, toast: any, render: any, save: any, uiConfirm: any, uiOk: any, ldCall: any, fromDoc: any, schKode: any, schNama: any, schObsList: any, pkNm: any, pkKl: any, abPay: any, abSiswaKelas: any, abSiswaAll: any, abGuru: any, abHubin: any, abPunyaWali: any, abSheetData: any, abUrut: any, abDocId: any, abRec: any, akaMuat: any, abNis: any, abRombelNama: any, abTanda: any, akunHitung: any;
 declare let abViewRekap: any, abRekapData: any, abXls: any, abSet: any, pkTabRekap: any, pkList: any;
 
 const AR = { m: {} as D, doc: {} as D, st: {} as D, pesan: '', u: '', sk: '' };
@@ -85,14 +87,44 @@ function siapEkspor(minggu: string[]): Promise<boolean> {
   return uiConfirm('Arsip Drive gagal dimuat, isi Excel bisa belum lengkap. Tetap ekspor?', { ok: 'Ekspor' });
 }
 
+function isiMinggu(j: string, m: string): Lembar[] {
+  const U = petaUser(), h = j === 'harian';
+  const orang = (u: D): SiswaMinggu => ({ id: u.id, nis: abNis(u), nama: u.nama, kelas: abRombelNama(u) });
+  const sel = new Map<string, { s: string; t?: number }>(), hari = new Set<string>();
+  const isi = (sid: string, t: string, x: { s: string; t?: number }) => {
+    const k = `${sid}|${t}`;
+    hari.add(t);
+    if (lebihBaru(x, sel.get(k))) sel.set(k, x);
+  };
+  let siswa: D[];
+  if (h) {
+    denganArsip(() => sesi(m, U).forEach((r: D) => Object.entries(r.rows).forEach(([id, x]) => isi(id, r.r.tanggal, x as { s: string; t?: number }))));
+    siswa = abSiswaKelas().filter((u: D) => typeof akunHitung !== 'function' || akunHitung(u));
+  } else {
+    const ikut = new Set<string>();
+    pkList('absen').forEach((a: D) => {
+      const k = a.tipe === 'masuk' ? 'H' : a.tipe === 'sakit' ? 'S' : a.tipe === 'izin' ? 'I' : '';
+      if (a.uji || !k || a.tanggal < m || a.tanggal > akhir(m)) return;
+      ikut.add(a.sid); hari.add(a.tanggal);
+      if (!sel.has(`${a.sid}|${a.tanggal}`)) sel.set(`${a.sid}|${a.tanggal}`, { s: k });
+    });
+    siswa = [...ikut].map(id => U[id]).filter(Boolean);
+  }
+  return lembarMinggu(siswa.sort(abUrut).map(orang), tanggalMinggu(m, t => hari.has(t)),
+    (sid, t) => sel.get(`${sid}|${t}`)?.s || (h && abTanda(sid, t) ? 'PKL' : '–'), tglPanjang, h);
+}
+
 function xlsMingguan(j: string, m: string): void {
   const L = hitung(j, m);
   if (!L.length) return toast('Belum ada data pada minggu ini.');
   if (typeof XLSX === 'undefined') return toast('Pustaka Excel belum termuat.');
   const h = j === 'harian';
   const wb = XLSX.utils.book_new();
-  const A = [['Nama', 'Kelas', 'Hadir', 'Sakit', 'Izin', ...(h ? ['Alpa'] : [])], ...L.map(x => [x.nama, x.kelas, x.H, x.S, x.I, ...(h ? [x.A] : [])])];
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(A), 'Mingguan');
+  for (const l of isiMinggu(j, m)) {
+    const w = XLSX.utils.aoa_to_sheet(l.isi);
+    w['!cols'] = l.isi[0]!.map((_, i) => ({ wch: i === 2 ? 30 : i === 1 ? 14 : i === 0 ? 5 : 11 }));
+    XLSX.utils.book_append_sheet(wb, w, l.nama);
+  }
   if (h && typeof abSheetData === 'function') {
     const U = petaUser();
     denganArsip(() => XLSX.utils.book_append_sheet(wb, abSheetData(sesi(m, U), (S.users || []).slice().sort(abUrut)), 'Data'));
