@@ -111,27 +111,17 @@ function aksJeda(){return PklInti.muatAbsen.jeda(pkJam())}
 function aksHariIni(){var me=S.user.id,t=pkToday();return pkList('absenkelas').filter(function(x){return x.sid===me&&x.tanggal===t})}
 
 /* ---------- kartu Beranda siswa (di bawah ringkasan nilai) ---------- */
+/* isi kartu siswa di React-TS (features/absen-selfie/kartu.ts) */
+function aksHias(judul){return {judul:secHead('absensi',judul),kamera:svg(ICO.camera||'',18),barcode:svg(ICO.barcode||'',18),tanggal:aksTgl(pkToday()),tipe:AKS_TIPE}}
 function aksKartu(st){
  AKS.rnSaya=st&&st.rn?String(st.rn):'';
- var A=aksHariIni(),m=A.filter(function(x){return x.tipe==='masuk'})[0],p=A.filter(function(x){return x.tipe==='pulang'})[0],iz=A.filter(function(x){return x.tipe==='izin'||x.tipe==='sakit'})[0];
- var s='<span class="pill plain">Belum absen hari ini</span>';
- if(m||p||iz){s=(m?'<span class="pill '+(m.telat?'warn':'ok')+'">Masuk '+esc(m.jam||'')+(m.telat?' · terlambat':'')+'</span> ':'')+(p?'<span class="pill ok">Pulang '+esc(p.jam||'')+'</span> ':'')+(iz?'<span class="pill warn">'+esc(AKS_TIPE[iz.tipe])+'</span>':'')}
- return '<section class="aks-kartu" aria-label="Kehadiran saya">'+secHead('absensi','Kehadiran saya')+
-  '<div class="card"><div class="row sb"><div class="grow"><b>'+esc(st.rn||'Kelas')+'</b><div class="note">'+esc(aksTgl(pkToday()))+'</div></div><div class="aks-st">'+s+'</div></div>'+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-buka"'+((m&&p)||iz?' disabled':'')+'>'+svg(ICO.camera||'',18)+((m&&p)||iz?' Sudah tercatat':' Absen selfie')+'</button>'+
-  '<button type="button" class="btn" data-act="abme">'+svg(ICO.barcode||'',18)+' Barcode saya</button></div>'+PklInti.selfieSiswa.fotoMini(A,pkFotoSrc)+'</div></section>';
+ return PklInti.kartuSiswa.kartuKelas(aksHias('Kehadiran saya'),st.rn?String(st.rn):'',aksHariIni(),pkFotoSrc);
 }
 /* Selama PKL berjalan, kartu absen harian diganti kartu Selfie PKL; kembali sendiri setelah PKL selesai */
 function aksKartuPkl(g){
- var me=S.user.id,t=pkToday(),tp=pkById('tempat',g.tempatId),A=pkList('absen').filter(function(x){return x.sid===me&&x.tanggal===t&&!x.uji}),
-  H=PklInti.selfieSiswa.hariPkl(A),m=H.masuk,p=H.pulang,iz=H.izin,
-  s='<span class="pill plain">Belum absen hari ini</span>';
- if(m||p||iz)s=(m?'<span class="pill ok">Masuk '+esc(m.jam||'')+'</span> ':'')+(p?'<span class="pill ok">Pulang '+esc(p.jam||'')+'</span> ':'')+(iz?'<span class="pill warn">'+esc(PK_TIPE[iz.tipe])+'</span>':'');
- return '<section class="aks-kartu" aria-label="Kehadiran PKL">'+secHead('absensi','Kehadiran PKL')+
-  '<div class="card"><div class="row sb"><div class="grow"><b>'+esc(tp?tp.nama:'PKL')+'</b><div class="note">'+esc(aksTgl(t))+' · Selama PKL, absen lewat Selfie PKL.</div></div><div class="aks-st">'+s+'</div></div>'+
-  '<div class="aks-two"><button type="button" class="btn primary" data-act="aks-ke-pkl">'+svg(ICO.camera||'',18)+' Selfie PKL</button>'+
-  '<button type="button" class="btn" data-act="abme">'+svg(ICO.barcode||'',18)+' Barcode saya</button></div>'+
-  (typeof pkPerluJurnal==='function'&&pkPerluJurnal(me)?'<div class="row sb"><b>Jurnal hari ini belum diisi</b><button type="button" class="btn small primary" data-act="aks-jurnal">Isi jurnal</button></div>':'')+'</div></section>';
+ var me=S.user.id,t=pkToday(),tp=pkById('tempat',g.tempatId),A=pkList('absen').filter(function(x){return x.sid===me&&x.tanggal===t&&!x.uji}),h=aksHias('Kehadiran PKL');
+ h.tipe=PK_TIPE;
+ return PklInti.kartuSiswa.kartuPkl(h,tp?tp.nama:'',A,typeof pkPerluJurnal==='function'&&!!pkPerluJurnal(me));
 }
 if(typeof viewBeranda==='function'){
  var _vbAks=viewBeranda;

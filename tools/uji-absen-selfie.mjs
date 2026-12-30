@@ -551,7 +551,7 @@ console.log('Lembar guru ringkas');
  T('jenis yang sudah tercatat hari ini bertanda ✓ dan Kirim dinonaktifkan ("sudah tercatat")',/' ✓'/.test(sw)&&/sudah tercatat`/.test(sw),null);
  T('Izin/Sakit: kolom Keterangan (wajib) di atas foto opsional',sw.indexOf('<textarea')>0&&sw.indexOf('<textarea')<sw.indexOf('className="aks-foto"'),null);
  T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/selfieSiswa\.pesanHasil\(/.test(src)&&/Kamu tercatat terlambat/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/siswa.ts',import.meta.url),'utf8')),null);
- T('tanggal ramah baca (Senin, 7 Desember 2026) di kartu Beranda dan lembar',/aksTgl\(pkToday\(\)\)/.test(src)&&/esc\(aksTgl\(t\)\)/.test(src),null);
+ T('tanggal ramah baca (Senin, 7 Desember 2026) di kartu Beranda dan lembar',/aksTgl\(pkToday\(\)\)/.test(src)&&/tanggal:aksTgl\(pkToday\(\)\)/.test(src)&&/\${h\.tanggal}/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/kartu.ts',import.meta.url),'utf8')),null);
  T('pesan WhatsApp memakai nama sekolah aktif, bukan SMK Medina tetap',!/\(SMK Medina\)/.test(src)&&/aksSekolah\(\)/.test(src),null);
 T('Cabut link memakai dialog dalam aplikasi (uiOk), bukan confirm bawaan',/uiOk\(k,t,b,/.test(src)&&/d\.yakin\('akscabut'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruAksi.ts',import.meta.url),'utf8')),null);
  T('tombol lembar absen minimal 44 px (tap target)',/\.aks-ov \.btn,\.aks-ov \.chips button\{min-height:44px\}/.test(css),null);
