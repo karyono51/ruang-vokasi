@@ -230,7 +230,8 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Tahap E · Absensi: pemindai barcode (±7 KB)', status: 'selesai' },
   { nama: 'Tahap F · Kamera bersama selfie dan LKPD', status: 'selesai' },
   { nama: 'Tahap G · Penguncian, arsip, dan evaluasi mingguan (±21 KB)', status: 'selesai' },
-  { nama: 'Tahap H · Absen selfie: sisa JavaScript (±38 KB)', status: 'belum' },
+  { nama: 'Tahap H1 · Absen selfie: ketukan dan isian di TypeScript', status: 'selesai' },
+  { nama: 'Tahap H2 · Absen selfie: data, arsip, dan layar lama', status: 'belum' },
   { nama: 'Tahap I · Absensi: sisa JavaScript dan penyambung UKK (±37 KB)', status: 'belum' },
   { nama: 'Tahap J · Penutup: CSS, berkas lama, ukur ulang', status: 'belum' },
 ];

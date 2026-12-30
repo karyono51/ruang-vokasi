@@ -117,6 +117,8 @@ export * as selfieSiswa from '../absen-selfie/siswa';
 export * as guruAturan from '../absen-selfie/guruAturan';
 /** Tombol guru absen selfie */
 export * as guruAksi from '../absen-selfie/guruAksi';
+/** Ketukan dan isian absen selfie (PklInti.selfiePeristiwa). */
+export * as selfiePeristiwa from '../absen-selfie/peristiwa';
 export * as guruSimpan from '../absen-selfie/guruSimpan';
 export * as guruGanda from '../absen-selfie/guruGanda';
 export * as guruArsip from '../absen-selfie/guruArsip';

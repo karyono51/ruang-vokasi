@@ -189,8 +189,9 @@ T('menu Absensi: absen-selfie tidak lagi menumpuk kartu di atas isi (pintunya ta
 peran='siswa';
 T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-staf'),null);
 const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
+const per=fs.readFileSync(new URL('../react/src/features/absen-selfie/peristiwa.ts',import.meta.url),'utf8');
 const alur=fs.readFileSync(new URL('../react/src/features/absen-selfie/alurKirim.ts',import.meta.url),'utf8');
-T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/if\(!aksStafBoleh\(\)\)return;\n if\(a==='aks-simpan'\)/.test(src),null);
+T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/d\.siswa\(a, v\) \|\| !d\.staf\(\)\) return;/.test(per),null);
 T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture=\{d\.hadir \? 'user'/.test(fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8'))&&/PklInti\.layarSiswa\.pilihFoto\(/.test(src)&&/fotoTerlaluLama\(String\(f\.tipe\)/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/layarSiswa.ts',import.meta.url),'utf8')),null);
 const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8');
 const zOv=+((css.match(/\.aks-ov\{[^}]*z-index:(\d+)/)||[])[1]||0),zPick=+((css.match(/\.aks-ov~\.ui-ov\{z-index:(\d+)/)||[])[1]||0),zToast=+((css.match(/\.aks-ov~\.toast\{z-index:(\d+)/)||[])[1]||0);
@@ -200,7 +201,7 @@ T('lembar pilihan (dropdown) dan toast tampil di atas lembar absen selfie',zOv>0
 console.log('Pemilih titik sekolah di peta');
 T('tempel koordinat Google Maps dipecah: "-6.9175, 107.6191", koma desimal, spasi',JSON.stringify(X.tempel('-6.9175, 107.6191'))==='[-6.9175,107.6191]'&&JSON.stringify(X.tempel('-6,9175 107,6191'))==='[-6.9175,107.6191]',[X.tempel('-6.9175, 107.6191'),X.tempel('-6,9175 107,6191')]);
 T('tempel menolak angka tunggal, teks, dan di luar jangkauan',X.tempel('-6.9175')===null&&X.tempel('abc, def')===null&&X.tempel('95, 107')===null&&X.tempel('-6.9, 200')===null&&X.tempel('')===null,null);
-T('tombol Pilih di peta, Hapus titik, dan aksi peta ada; aksi guru dijaga peran',['aks-peta','aks-lokhapus'].every(a=>fs.readFileSync(new URL('../react/src/features/absensi/Selfie.tsx',import.meta.url),'utf8').includes("tombol('"+a+"'"))&&src.indexOf("if(a==='aks-peta')")>src.indexOf("if(!aksStafBoleh())return;"),null);
+T('tombol Pilih di peta, Hapus titik, dan aksi peta ada; aksi guru dijaga peran',['aks-peta','aks-lokhapus'].every(a=>fs.readFileSync(new URL('../react/src/features/absensi/Selfie.tsx',import.meta.url),'utf8').includes("tombol('"+a+"'"))&&src.includes("'aks-peta':")&&per.includes('!d.staf()) return;'),null);
 T('peta memakai pemuat Leaflet PKL (pkLeaflet), bukan salinan skrip lain',/typeof pkLeaflet==='function'\)return pkLeaflet\(cb\)/.test(src),null);
 T('Escape saat peta terbuka tidak menutup lembar absen selfie di belakangnya',/\.pk-zoom,\.aks-peta/.test(src),null);
 const zPeta=+((css.match(/\.aks-peta\{[^}]*z-index:(\d+)/)||[])[1]||0);
@@ -235,7 +236,7 @@ X.state.tautan=[{id:t1,rb:'rb1',rn:'X TSM 1',sid:''}];
 const pg=X.pesanGrup(t1);
 T('pesan grup memuat nama rombel dan link laporan, menyebut seluruh siswa',pg.includes('kelas X TSM 1')&&pg.includes('laporan.html?t='+t1)&&/seluruh siswa/.test(pg),pg);
 T('tombol Bagikan ke grup hanya untuk link kelas (bukan Link ortu)',/x\.kelas && tombol\('aks-grup'/.test(fs.readFileSync(new URL('../react/src/features/absensi/Selfie.tsx',import.meta.url),'utf8')),null);
-T('aksi grup: konfirmasi privasi (dialog dalam aplikasi) dan dijaga peran guru',/uiOk\(k,t,b,/.test(src)&&/d\.yakin\('aksgrup'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruAksi.ts',import.meta.url),'utf8'))&&src.indexOf('PklInti.guruAksi.aksi(')>src.indexOf('if(!aksStafBoleh())return;'),null);
+T('aksi grup: konfirmasi privasi (dialog dalam aplikasi) dan dijaga peran guru',/uiOk\(k,t,b,/.test(src)&&/d\.yakin\('aksgrup'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruAksi.ts',import.meta.url),'utf8'))&&src.includes('PklInti.guruAksi.aksi(')&&per.indexOf('d.guru(')>per.indexOf('!d.staf()) return;'),null);
 
 console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap dibuka)');
 {
@@ -250,9 +251,9 @@ console.log('Form pengaturan mengikuti data tersimpan (bug: kembali ke awal tiap
  st.dirty=0;st.form=null;
  T('sesudah disimpan (form direset, dirty 0), data baru dipakai',X.sinkron('rb1',saved2).radius===60,null);
  T('ganti rombel membangun form baru',X.sinkron('rb2',null).lat==='',null);
- T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=4,null);
+ T('semua ubahan form menandai dirty',(src.match(/aksFormUbah\(\)/g)||[]).length>=3,null);
  T('Simpan memakai form yang disinkronkan (bukan salinan bawaan yang basi)',/form:op\?aksFormSinkron\(rb,aksSetRb\(rb\)\):\{\}/.test(src),null);
- T('tempel koordinat Google Maps di kolom Lintang ditangani',/k==='lat'&&AKS\.mode==='staf'&&aksStafBoleh\(\)\)\{var tp=aksTempel/.test(src),null);
+ T('tempel koordinat Google Maps di kolom Lintang ditangani',/k === 'lat' && d\.st\.mode === 'staf' && d\.staf\(\)/.test(per)&&src.includes('tempel:aksTempel'),null);
 }
 
 /* kartu ganda dan arsip kini data untuk React: diringkas jadi teks agar pemeriksaan isi tetap sama */
@@ -360,7 +361,7 @@ console.log('Arsip mingguan di lembar guru (hemat bacaan Appwrite)');
  X.arsipAksi('aks-arhapus');await tunggu();tekanOk();await tunggu(60);
  T('arsip gagal dibaca: hapus dibatalkan, server tidak dipanggil untuk menghapus',!panggil.some(p=>p.action==='hapus-arsip')&&/Hapus gagal/.test(X.arsip().hasil),X.arsip().hasil);
  ctx.Cloud.on=false;peran='siswa';
- T('tombol arsip dijaga peran dan tidak ada di lembar siswa',/if\(!aksStafBoleh\(\)\)return;[\s\S]*aks-arsip'\|\|a==='aks-arhapus'/.test(src),null);
+ T('tombol arsip dijaga peran dan tidak ada di lembar siswa',/!d\.staf\(\)\) return;/.test(per)&&src.includes("'aks-arsip':")&&src.includes("'aks-arhapus':"),null);
  T('dialog hapus selfie menjalankan ulang aksi sesudah OK (bukan null)',/uiOk\(k,t,lanjut,/.test(src)&&/d\.yakin\('aksarhapus'[\s\S]*?void aksi\(a, d\)/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruArsip.ts',import.meta.url),'utf8')),null);
 }
 
@@ -677,6 +678,6 @@ console.log('Rapikan catatan ganda (khusus admin)');
 
  /* kode: tombol hanya dapat dipakai admin, bukan hanya disembunyikan */
  T('penjagaan admin ada di logika aksi (bukan hanya tombol)',/admin:aksGandaAdmin\(\),online/.test(src)&&/if \(!d\.admin\) \{ d\.toast/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruGanda.ts',import.meta.url),'utf8')),null);
- T('aksi aks-ghapus dan aks-gkeep terpasang di penangan klik',/a==='aks-gkeep'/.test(src)&&/a==='aks-ghapus'/.test(src),null);
+ T('aksi aks-ghapus dan aks-gkeep terpasang di penangan klik',src.includes("'aks-gkeep':")&&src.includes("'aks-ghapus':"),null);
 }
 console.log(process.exitCode?'\nADA YANG GAGAL':'\nSemua lulus');

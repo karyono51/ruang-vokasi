@@ -429,44 +429,23 @@ var ALAT_SISWA={zoom:aksZoom,buka:aksBukaSiswa,tutup:aksTutup,gambar:aksRenderSi
  /* kamera langsung di dalam aplikasi: tidak menyimpan ke galeri */
  kamera:function(hadap){if(typeof ldOpenCam!=='function')return false;ldOpenCam(function(file){aksFotoDipilih({files:[file],value:''})},hadap);return true},
  pilihBerkas:function(){var inp=AKS.ov&&AKS.ov.querySelector('[data-aksfoto]');if(inp)inp.click()}};
-/* ---------- aksi dan input ---------- */
-document.addEventListener('click',function(e){
- var b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S.user)return;
- var a=b.dataset.act,v=b.dataset.v;
- /* "Coba lagi" setelah modul React gagal dimuat */
- if(a==='abulang'){akaRender();return}
- if(a.indexOf('aks-')!==0)return;
- if(a==='aks-staf'){aksBukaStaf();return}
- /* tombol siswa dibagi oleh React-TS (features/absen-selfie/siswa.ts) */
- if(PklInti.selfieSiswa.aksi(a,v,AKS,ALAT_SISWA))return;
- if(!aksStafBoleh())return;
- if(a==='aks-simpan'){aksSimpan(true);return}
- if(a==='aks-nonaktif'){var s=aksSetRb(aksRbAktif());aksSimpan(s&&s.aktif===false);return}
- if(a==='aks-peta'){aksPeta();return}
- if(a==='aks-arsip'||a==='aks-arhapus'||a==='aks-arsegar'){aksArsipAksi(a);return}
- if(a==='aks-gkeep'){aksGandaPilih(v);return}
- if(a==='aks-ghapus'){aksGandaHapus();return}
- if(a==='aks-delsatu'){aksHapusSatu(v);return}
- if(PklInti.guruAksi.aksi(a,v,alatGuru(b)))return;
- if(a==='aks-link'){aksBuatLink(v||'');return}
- if(a==='aks-salin'){aksSalin(v);return}
-});
-document.addEventListener('change',function(e){
- var t=e.target;if(!t||!t.matches)return;
- if(t.matches('[data-aksfoto]')){aksFotoDipilih(t);return}
- var k=t.getAttribute&&t.getAttribute('data-aksf');if(k)aksUbah(k,t.value);
-});
 /* aturan isian guru di React-TS (features/absen-selfie/guruAksi.ts); dipakai juga oleh saringan React */
 function aksUbah(k,v){
  if(AKS.mode!=='staf'||!aksStafBoleh())return;
  PklInti.guruAksi.isian(k,v,AKS,{gambar:aksRenderStaf,form:aksFormKini,
   muatHari:function(tgl){aksMuatHari(tgl).then(function(){if(AKS.mode==='staf')aksRenderStaf()})}});
 }
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-aksarm')&&t.value&&AKS.mode==='staf'){AKA.mg=aksSenin(t.value);AKA.hasil='';aksRenderStaf()}});
-document.addEventListener('input',function(e){
- var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-aksf');
- if(k==='cat'&&AKS.mode==='siswa'&&AKS.f)AKS.f.cat=t.value;
- if(k==='lat'&&AKS.mode==='staf'&&aksStafBoleh()){var tp=aksTempel(t.value);if(tp){var Fl=AKS.form||aksFormSinkron(aksRbAktif(),aksSetRb(aksRbAktif()));Fl.lat=tp[0];Fl.lng=tp[1];aksFormUbah();AKS.lokMsg='Koordinat dari Google Maps dipecah ke Lintang dan Bujur.';aksRenderStaf()}}
-});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&AKS.mode==='siswa'&&AKS.ov&&!document.querySelector('.pk-zoom,.aks-peta'))aksTutup()});
+/* ketukan, isian, dan Escape ditangani React-TS (features/absen-selfie/peristiwa.ts); di sini hanya sambungan ke layar lama */
+PklInti.selfiePeristiwa.pasang(document,{st:AKS,masuk:function(){return !!S.user},staf:aksStafBoleh,
+ siswa:function(a,v){return PklInti.selfieSiswa.aksi(a,v,AKS,ALAT_SISWA)},
+ guru:function(a,v,b){return PklInti.guruAksi.aksi(a,v,alatGuru(b))},
+ tindakan:{'aks-staf':function(){aksBukaStaf()},'aks-simpan':function(){aksSimpan(true)},
+  'aks-nonaktif':function(){var s=aksSetRb(aksRbAktif());aksSimpan(s&&s.aktif===false)},'aks-peta':function(){aksPeta()},
+  'aks-arsip':function(){aksArsipAksi('aks-arsip')},'aks-arhapus':function(){aksArsipAksi('aks-arhapus')},'aks-arsegar':function(){aksArsipAksi('aks-arsegar')},
+  'aks-gkeep':aksGandaPilih,'aks-ghapus':function(){aksGandaHapus()},'aks-delsatu':aksHapusSatu,
+  'aks-link':function(v){aksBuatLink(v||'')},'aks-salin':aksSalin},
+ muatUlang:function(){akaRender()},foto:aksFotoDipilih,ubah:aksUbah,
+ mingguArsip:function(t){AKA.mg=aksSenin(t);AKA.hasil='';aksRenderStaf()},
+ tempel:aksTempel,isiTitik:function(lat,lng,p){alatGuru().isiTitik(lat,lng,p)},
+ tertutupi:function(){return !!document.querySelector('.pk-zoom,.aks-peta')},tutup:aksTutup});
 })();
