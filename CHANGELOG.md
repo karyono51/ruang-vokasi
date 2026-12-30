@@ -1,3 +1,11 @@
+## 30 Des 2026 (v192): tahap B bagian 7
+- Muat data siswa, GPS, buka/tutup lembar, dan kartu Beranda pindah ke TypeScript.
+- Tahap B selesai dikerjakan; C sampai F belum. v192 belum dicoba di HP.
+
+## 30 Des 2026 (v191): tahap B bagian 6
+- ID catatan, pemilihan foto, dan buka lembar selfie siswa pindah ke TypeScript.
+- Tahap B belum selesai; C sampai F belum. v191 belum dicoba di HP.
+
 ## 30 Des 2026 (v190): tahap B bagian 5
 - Alur kirim absen selfie siswa pindah ke TypeScript.
 - v189 aman; v190 belum dicoba di HP.

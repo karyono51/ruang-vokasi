@@ -71,6 +71,15 @@ with sync_playwright() as p:
     pg.wait_for_selector('.aks-ov [data-act=aks-kirim]')
     pg.click('.aks-ov [data-act=aks-kirim]');pg.wait_for_timeout(500)
     T('siswa: masuk tanpa selfie tidak terkirim',pg.evaluate('__kirim.length')==0 and pg.locator('.aks-ov [role=alert]').count()==1)
+    import base64
+    pg.locator('.aks-ov input[type=file]').first.set_input_files({'name':'s.png','mimeType':'image/png','buffer':base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')});pg.wait_for_timeout(800)
+    pg.wait_for_timeout(1500);pg.screenshot(path='/tmp/siswa.png')
+    T('siswa: foto lama ditolak','Foto lama' in pg.inner_text('.aks-ov'))
+    pg.evaluate("""async()=>{const c=document.createElement('canvas');c.width=c.height=64;const b=await new Promise(r=>c.toBlob(r,'image/png'));
+      const d=new DataTransfer();d.items.add(new File([b],'s.png',{type:'image/png',lastModified:Date.now()}));
+      const i=document.querySelector('.aks-ov [data-aksfoto]');i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))}""");pg.wait_for_timeout(1500)
+    T('siswa: foto baru tampil',pg.locator('.aks-ov img.aks-pv').count()==1)
+    pg.screenshot(path='/tmp/siswa.png')
     pg.click('.aks-ov [data-act=aks-tipe][data-v=izin]');pg.fill('.aks-ov [data-aksf=cat]',' acara keluarga ')
     pg.click('.aks-ov [data-act=aks-kirim]');pg.wait_for_timeout(1000)
     k=pg.evaluate('__kirim')

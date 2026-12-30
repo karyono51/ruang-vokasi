@@ -191,7 +191,7 @@ T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-st
 const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
 const alur=fs.readFileSync(new URL('../react/src/features/absen-selfie/alurKirim.ts',import.meta.url),'utf8');
 T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/if\(!aksStafBoleh\(\)\)return;\n if\(a==='aks-simpan'\)/.test(src),null);
-T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture=\{d\.hadir \? 'user'/.test(fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8'))&&/kirimAbsen\.fotoTerlaluLama\(f\.tipe,file\.lastModified/.test(src),null);
+T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture=\{d\.hadir \? 'user'/.test(fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8'))&&/PklInti\.layarSiswa\.pilihFoto\(/.test(src)&&/fotoTerlaluLama\(String\(f\.tipe\)/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/layarSiswa.ts',import.meta.url),'utf8')),null);
 const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8');
 const zOv=+((css.match(/\.aks-ov\{[^}]*z-index:(\d+)/)||[])[1]||0),zPick=+((css.match(/\.aks-ov~\.ui-ov\{z-index:(\d+)/)||[])[1]||0),zToast=+((css.match(/\.aks-ov~\.toast\{z-index:(\d+)/)||[])[1]||0);
 T('lembar pilihan (dropdown) dan toast tampil di atas lembar absen selfie',zOv>0&&zPick>zOv&&zToast>zOv,{zOv,zPick,zToast});
@@ -545,7 +545,7 @@ console.log('Lembar guru ringkas');
  T('kamera dalam aplikasi tampil DI ATAS lembar absen selfie (dulu z-index 1000 < 3000: kamera tersembunyi di belakang lembar)',zk>za&&zk>zl,{zl,za,zk});
  T('ganti jenis absen hadir (Masuk/Pulang) mengosongkan selfie: selfie Masuk tidak dipakai ulang untuk Pulang',/selfieSiswa\.aksi\(a,v,AKS,ALAT_SISWA\)/.test(src),null);
  const sw=fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8');
- T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/aksCatatGps\(\)\}\);/.test(src)&&/function aksCatatGps\(\)\{[^}]*aksRenderSiswa\(\)/.test(src)&&/data-aks-gps/.test(sw),null);
+ T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/layarSiswa\.gps\(AKS,[^;]*,aksCatatGps\);/.test(src)&&/function aksCatatGps\(\)\{[^}]*aksRenderSiswa\(\)/.test(src)&&/data-aks-gps/.test(sw),null);
  T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/if\(!o\.querySelector\('#aks-sw'\)\)o\.innerHTML/.test(src)&&/key=\{'ket-' \+ d\.tipe\}/.test(sw)&&/defaultValue=\{d\.cat\}/.test(sw),null);
  T('tombol Kirim terkunci dan berlabel "Mengirim…" selama proses (juga selama cek lokasi)',/st\.kirim = 1; st\.msg = ''; d\.gambar\(\)/.test(alur)&&/'Mengirim…'/.test(sw)&&/const gagal = \(m: string\) => \{ st\.kirim = 0;/.test(alur),null);
  T('pengiriman gagal membuka kunci dan merender ulang (tombol tidak macet)',/Absen gagal dikirim\. Coba lagi\.'\); d\.gambar\(\)/.test(alur),null);

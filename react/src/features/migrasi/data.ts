@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '30 Desember 2026';
-export const VERSI = 190;
+export const VERSI = 192;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 192: tahap B selesai dikerjakan: muat data siswa, GPS, buka dan tutup lembar, serta sisip kartu Beranda pindah ke TypeScript; JavaScript yang tersisa di bagian ini penyambung. Tahap C sampai F belum. v192 belum dicoba di HP.',
+  'Versi 191: tahap B berlanjut: ID catatan, pemilihan foto, dan buka lembar selfie siswa pindah ke TypeScript. Tahap B belum selesai; tahap C sampai F belum dikerjakan. v191 belum dicoba di HP.',
   'Versi 190: tahap B berlanjut: alur kirim absen selfie siswa pindah ke TypeScript. v190 belum dicoba di HP. v189 aman di HP.',
   'Versi 189: tahap B berlanjut: gabung dan muat data absen selfie (siswa, harian, daftar link, foto) pindah ke TypeScript. Tahap B belum selesai; v189 belum dicoba di HP. v188 aman di HP.',
   'Versi 188: tahap B berlanjut: kartu kehadiran siswa di Beranda (kelas dan PKL) pindah ke TypeScript. Tahap B belum selesai; v188 belum dicoba di HP. v187 aman di HP.',
@@ -213,7 +215,7 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Penyimpanan, arsip, dan peta ke TypeScript', status: 'selesai' },
   { nama: 'Tombol siswa ke TypeScript', status: 'selesai' },
   { nama: 'Tahap A · Selfie: aksi dan layar guru (±30 KB)', status: 'selesai' },
-  { nama: 'Tahap B · Selfie: sisa siswa dan data (±22 KB)', status: 'jalan' },
+  { nama: 'Tahap B · Selfie: sisa siswa dan data (±22 KB)', status: 'selesai' },
   { nama: 'Tahap C · Absensi: data dan aturan (±26 KB)', status: 'belum' },
   { nama: 'Tahap D · Absensi: layar dan tombol (±17 KB)', status: 'belum' },
   { nama: 'Tahap E · Absensi: pemindai barcode (±7 KB)', status: 'belum' },
