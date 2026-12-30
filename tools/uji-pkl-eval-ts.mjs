@@ -2,14 +2,13 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const baca = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 const baru = baca('../js/arsip-absen.js'), lama = baca('_arsip-hitung-lama.js');
-const potong = baru.slice(0, baru.indexOf('function arUji('));
 function dunia(kode) {
-  const c = { D: { absen: [] }, S: { users: [], observasi: [] } };
+  const c = { D: { absen: [] }, S: { users: [], observasi: [] }, document: { addEventListener() {} } };
   c.pkList = (k) => (k === 'absenkelas' ? [] : c.D.absen); c.pkNm = (a) => 'N' + a.sid.slice(1) % 3; c.pkKl = (a) => 'K' + a.sid; c.abPay = (r) => ({ rows: r.rows });
   vm.createContext(c); vm.runInContext(baca('../js/pkl-inti.js'), c); vm.runInContext(kode, c);
   return c;
 }
-const A = dunia(potong), B = dunia(lama);
+const A = dunia(baru), B = dunia(lama);
 let s = 7; const acak = (n) => (s = (s * 48271) % 2147483647) % n;
 const tgl = () => '2027-03-' + String(1 + acak(21)).padStart(2, '0');
 const id = () => 's' + acak(7);
@@ -25,7 +24,7 @@ for (let i = 0; i < 4000; i++) {
   data.obs = data.obs.filter((o, n, L) => L.findIndex((x) => x.tanggal === o.tanggal) === n);
   const sn = ['2027-03-01', '2027-03-08', '2027-03-15'][acak(3)];
   for (const c of [A, B]) { c.D.absen = data.absen; c.S.users = data.users; c.S.observasi = data.obs; }
-  for (const j of ['pkl', 'harian']) assert.equal(bersih(A.arHitung(j, sn)), bersih(B.arHitung(j, sn)), `${i} ${j}`);
-  const t = tgl(); assert.equal(A.arSenin(t), B.arSenin(t)); assert.equal(A.arAkhir(t), B.arAkhir(t)); assert.equal(A.arSenin(), B.arSenin());
+  for (const j of ['pkl', 'harian']) assert.equal(bersih(A.ArsipAbsen.hitung(j, sn)), bersih(B.arHitung(j, sn)), `${i} ${j}`);
+  const t = tgl(); assert.equal(A.ArsipAbsen.senin(t), B.arSenin(t)); assert.equal(A.ArsipAbsen.akhir(t), B.arAkhir(t)); assert.equal(A.ArsipAbsen.senin(), B.arSenin());
 }
 console.log('Evaluasi mingguan: 4.000 keadaan sama (harian dan PKL)');

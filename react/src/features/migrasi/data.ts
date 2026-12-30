@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '30 Desember 2026';
-export const VERSI = 200;
+export const VERSI = 201;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 201: tahap G selesai dikerjakan: penguncian absen serta arsip dan evaluasi mingguan pindah ke TypeScript; kartunya digambar React-TS. Tahap H sampai J belum. v200 aman di HP; v201 belum dicoba di HP.',
   'Versi 200: saringan tab Rekap dan Selfie disamakan dengan Isi absen; ketukan saringan ditangani React-TS. Data dan sebagian penyambung masih JavaScript. Belum dicoba di HP.',
   'Versi 199: Hapus sesi oleh admin ikut menghapus absen selfie; rekap bulanan punya rincian per tanggal dengan kolom nama terkunci. Belum dicoba di HP.',
   'Versi 198: admin bisa menghapus satu catatan absen selfie dari daftar harian. Belum dicoba di HP. v197 belum dicoba di HP.',
@@ -228,4 +229,8 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Tahap D · Absensi: layar dan tombol (±17 KB)', status: 'selesai' },
   { nama: 'Tahap E · Absensi: pemindai barcode (±7 KB)', status: 'selesai' },
   { nama: 'Tahap F · Kamera bersama selfie dan LKPD', status: 'selesai' },
+  { nama: 'Tahap G · Penguncian, arsip, dan evaluasi mingguan (±21 KB)', status: 'selesai' },
+  { nama: 'Tahap H · Absen selfie: sisa JavaScript (±38 KB)', status: 'belum' },
+  { nama: 'Tahap I · Absensi: sisa JavaScript dan penyambung UKK (±37 KB)', status: 'belum' },
+  { nama: 'Tahap J · Penutup: CSS, berkas lama, ukur ulang', status: 'belum' },
 ];

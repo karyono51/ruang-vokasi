@@ -237,7 +237,7 @@ console.log('Absen selfie di Absensi');
  ctx.pkList=k=>k==='absenkelas'?[{sid:'s1',tanggal:'2027-02-02',tipe:'masuk',jam:'06:50'},{sid:'s2',tanggal:'2027-02-03',tipe:'masuk',jam:'06:55'}]:[];
  const G=X.abRekapData(),g=id=>G.rec.filter(o=>o.u.id===id)[0];
  T('satu data: isian guru diutamakan, selfie mengisi hari lain, sumber dihitung',G.sess.length===2&&g('s1').c.S===1&&g('s1').c.H===0&&g('s2').c.H===2&&g('s2').dari.m===1&&g('s2').dari.f===1,[G.sess,G.rec.map(o=>[o.c,o.dari])]);
- vm.runInContext(fs.readFileSync(new URL('../js/arsip-absen.js',import.meta.url),'utf8').split('function arUji(')[0],ctx);
- const M=ctx.arHitung('harian','2027-02-01');
+ vm.runInContext(fs.readFileSync(new URL('../js/arsip-absen.js',import.meta.url),'utf8'),ctx);
+ const M=ctx.ArsipAbsen.hitung('harian','2027-02-01');
  T('evaluasi mingguan sama dengan rekap bulanan (selfie ikut)',M.length===2&&M.filter(x=>x.nama==='Budi')[0].H===2&&M.filter(x=>x.nama==='Andi')[0].S===1,M);
 }

@@ -1,3 +1,6 @@
+## 30 Des 2026 (v201): tahap G
+- Penguncian absen, arsip, dan evaluasi mingguan pindah ke TypeScript/React. v200 aman di HP.
+
 ## 30 Des 2026 (v200): saringan absensi seragam
 - Tab Rekap dan Selfie memakai tata letak saringan Isi absen; ketukan saringan ditangani React-TS.
 
