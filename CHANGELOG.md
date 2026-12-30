@@ -1,3 +1,7 @@
+## 30 Des 2026 (v195): tahap D
+- Layar Absensi, tombol dan isian, serta sisipan menu pindah ke TypeScript.
+- Tahap E dan F belum. v194 aman di HP; v195 belum dicoba.
+
 ## 30 Des 2026 (v194): tahap C bagian 2
 - Rekap bulanan, isi sheet Excel, pilihan rombel, dan aturan muat data absensi pindah ke TypeScript.
 - Tahap C selesai dikerjakan; D sampai F belum. v193 aman di HP; v194 belum dicoba.

@@ -1,7 +1,6 @@
 /* absensi.js: absensi kehadiran dan praktik lewat barcode (QR). Sesi disimpan di S.observasi (tipe "absen", satu dokumen per guru, rombel, tanggal, jenis).
    Rincian: docs/docs-ABSENSI.md. */
 var AB={rb:'',tgl:'',j:'h',ket:'',f:'all',tab:'sesi',sheet:null,log:[],rk:{bulan:'',rb:'',j:'h'},_last:{},_t:null,_ak:0};
-var AB_ST={H:['Hadir','ok'],S:['Sakit','warn'],I:['Izin','plain'],A:['Alpa','bad']};
 var AB_J={h:'Kehadiran',p:'Praktik'};
 ICO.barcode='<path d="M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/>';
 ICO.absensi='<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M16 9v6"/>';
@@ -128,8 +127,10 @@ function abMuatSelfie(paksa){
 /* kunci rombel sebuah dokumen: payload.rb; dokumen lama (hanya tingkat) = 'k'+kelas */
 function abKunci(r){return PklInti.rekapAbsensi.kunciSesi(r)}
 function abMapel(op,j,ket){return ((j==='p'?'Praktik'+(ket?': '+ket:''):'Kehadiran')+' · '+op.nama).slice(0,120)}
-function abJam(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2)}
-function abTglIndo(t){var b=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],p=String(t).split('-');return p.length===3?(+p[2])+' '+b[+p[1]-1]+' '+p[0]:t}
+/* format tanggal dan status di React-TS (features/absensi/layar.ts) */
+function abJam(t){return PklInti.layarAbsensi.jam(t)}
+function abTglIndo(t){return PklInti.layarAbsensi.tglIndo(t)}
+function abNamaSt(k){return PklInti.layarAbsensi.STATUS[k][0]}
 function abSimpan(){try{save()}catch(e){}clearTimeout(AB._t);AB._t=setTimeout(function(){try{persist()}catch(e){}},1200)}
 
 /* st null = hapus status siswa dari sesi. ex: {m:'s'|'m', c:'catatan'} */
@@ -253,7 +254,7 @@ function abProses(raw){
  var cur=abBaris(AB.rb,AB.tgl,AB.j)[sid];
  if(cur&&cur.s==='H')return {ok:true,dup:true,msg:u.nama+' sudah hadir '+(cur.m==='f'?'(selfie '+cur.jam+')':abJam(cur.t))};
  if(!abSet(AB.rb,AB.tgl,AB.j,sid,'H',{m:'s'}))return {ok:false,msg:'Gagal menyimpan'};
- return {ok:true,msg:u.nama+' hadir'+(cur?' (sebelumnya '+AB_ST[cur.s][0]+')':'')};
+ return {ok:true,msg:u.nama+' hadir'+(cur?' (sebelumnya '+abNamaSt(cur.s)+')':'')};
 }
 function abCatat(h){AB.log.unshift(h);AB.log=AB.log.slice(0,12)}
 
@@ -381,16 +382,11 @@ function abLembar(){
  var s=AB.sheet;if(!s)return '';
  var u=S.users.filter(function(x){return x.id===s.sid})[0];if(!u)return '';
  var R=abBaris(s.rb,s.tgl,s.j),cur=s.pilih!==undefined?s.pilih:(R[u.id]?R[u.id].s:null),cat=s.cat!==undefined?s.cat:(R[u.id]&&R[u.id].c)||'';
- abReact('lembar','ab-lembar',{judul:String(u.nama),id:String(u.id),nama:String(u.nama),rombel:String(abRombelNama(u)),username:String(unAngka(u.username)),qr:QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama}),tgl:s.tgl,jenis:s.j,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1],aktif:cur===k}}),catatan:String(cat)});
+ abReact('lembar','ab-lembar',{judul:String(u.nama),id:String(u.id),nama:String(u.nama),rombel:String(abRombelNama(u)),username:String(unAngka(u.username)),qr:QR.svg(abIsi(u),{px:116,label:'Barcode '+u.nama}),tgl:s.tgl,jenis:s.j,status:PklInti.layarAbsensi.daftarStatus().map(function(o){o.aktif=cur===o.k;return o}),catatan:String(cat)});
  return '<div id="ab-lembar" style="display:contents"></div>';
 }
-/* penyaring daftar sesi: Semua, Belum, atau satu status */
-var AB_FIL=[['all','Semua'],['B','Belum'],['H','Hadir'],['S','Sakit'],['I','Izin'],['A','Alpa']];
-var AB_HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-function abParse(t){var p=String(t).split('-');if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d.getTime())?null:d}
-function abHariIndo(t){var d=abParse(t);if(!d)return String(t||'');return AB_HARI[d.getDay()]+', '+abTglIndo(t)+(t===ymd(Date.now())?' · hari ini':'')}
-function abGeser(t,n){var d=abParse(t);if(!d)return t;return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime())}
-function abKelasSt(k){return k==='H'?'ok':k==='S'?'warn':k==='I'?'info':k==='A'?'bad':'none'}
+function abHariIndo(t){return PklInti.layarAbsensi.hariIndo(t,ymd(Date.now()))}
+function abGeser(t,n){return PklInti.layarAbsensi.geser(t,n)}
 /* bagian Absensi yang terbuka (Isi absen, Rekap, Selfie) bertahan saat halaman dimuat ulang */
 var AB_AWAL=null;
 try{if(JSON.parse(localStorage.getItem('tbsm-nav')||'{}').tab==='absensi')AB_AWAL=JSON.parse(sessionStorage.getItem('tbsm-abtab')||'null')}catch(e){}
@@ -410,26 +406,18 @@ function viewAbsensi(){
  if(AB.tab==='selfie'&&window.AKSX&&AKSX.boleh()){abHalaman({tab:'selfie'});muatMalas('js/absensi-react.js').then(function(){if(S.tab==='absensi'&&AB.tab==='selfie')AKSX.pasang()},function(){});return AB_HAL}
  if(AB.tab==='rekap')return abViewRekap();
  if(AB.j==='h'&&!abPunyaWali()){abHalaman({tab:'isi',tanpaWali:abTanpaWali()});return AB_HAL}
- var pt=AB.j==='h'?AB.tgl:'',diPkl=function(u){return !!pt&&abTanda(u.id,pt)};
+ var pt=AB.j==='h'?AB.tgl:'',diPkl=function(u){return !!pt&&abTanda(u.id,pt)},T=PklInti.layarAbsensi;
  var L=abSiswa(AB.rb),R=abBaris(AB.rb,AB.tgl,AB.j),c=abHitungSesi(R,L,pt),op=abOp(AB.rb),n=L.length,done=n-c.B-c.P;
- if(!AB_FIL.some(function(f){return f[0]===AB.f}))AB.f='all';
+ AB.f=T.saringSah(AB.f);
  var opsi=abPilihanJ(AB.j);
  var ketIsi=AB.j==='p'?String(abPay(abRec(AB.rb,AB.tgl,'p')||{payload:'{}'}).ket||AB.ket):'';
- var tampil=function(u){var x=R[u.id];if(AB.f==='all')return true;if(AB.f==='B')return !(x&&AB_ST[x.s])&&!diPkl(u);return !!x&&x.s===AB.f};
- var baris=[];
- L.forEach(function(u,i){
-  if(!tampil(u))return;
-  var x=R[u.id],st=x?x.s:null;
-  var info=String(unAngka(u.username))+(x?(x.m==='f'?' · selfie '+x.jam+(x.tl?' · terlambat':''):' · '+abJam(x.t)+(x.m==='s'?' · scan':'')+(x.oleh?' · oleh '+x.oleh:'')):'')+(x&&x.c?' · '+x.c:'')+(!x&&diPkl(u)?' · sedang PKL':'');
-  baris.push({id:String(u.id),no:i+1,nama:String(u.nama),info:info,st:st||'',nada:abKelasSt(st)});
- });
- var ket=AB.j==='p'?'<label class="f">Kegiatan praktik<input data-ab="ket" maxlength="100" value="'+esc(ketIsi)+'" placeholder="Contoh: Praktik mikrometer"></label>':'';
+ var baris=T.barisIsi(L,R,AB.f,diPkl,function(u){return unAngka(u.username)});
  abHalaman({tab:'isi',isi:{log:!!AB.log.length,saring:!!n,daftar:L.length?(baris.length?'baris':'saringKosong'):(abHubin()?'pkl':'kosong'),rombel:String(op.nama),selfie:n&&AB.j==='h'?{jumlah:L.filter(function(u){return R[u.id]&&R[u.id].m==='f'}).length,memuat:!!AB_SF.busy}:null,massal:!!(n&&c.B),bilah:!!n}});
  if(AB.log.length)abReact('log','ab-log',{baris:AB.log.slice(0,6).map(function(x){return {teks:(x.ok?(x.dup?'• ':'✓ '):'✗ ')+x.msg,gagal:!x.ok}})});
  abReact('atas','ab-atas',{rombel:opsi.map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(AB.rb),jenis:AB.j,praktik:!abHubin(),tgl:AB.tgl,hari:abHariIndo(AB.tgl),ket:ketIsi,scan:!n,ikon:svg(ICO.barcode,20)});
  if(n)abReact('bilah','ab-bilah',{sudah:done,wajib:n-c.P,pkl:c.P,belum:c.B});
- if(baris.length)abReact('isi','ab-isi',{baris:baris,status:Object.keys(AB_ST).map(function(k){return {k:k,label:AB_ST[k][0],nada:AB_ST[k][1]}}),ikon:svg(ICO.barcode,20)});
- if(n)abReact('saring','ab-saring',{chip:AB_FIL.map(function(f){var k=f[0];return {k:k,jml:k==='all'?n:c[k],label:f[1],nada:k==='all'?'':abKelasSt(k==='B'?'':k),aktif:AB.f===k}})});
+ if(baris.length)abReact('isi','ab-isi',{baris:baris,status:T.daftarStatus(),ikon:svg(ICO.barcode,20)});
+ if(n)abReact('saring','ab-saring',{chip:T.chipSaring(c,n,AB.f)});
  if(n&&c.B)abReact('massal','ab-massal',{belum:c.B});
  abReact('kaki','ab-kaki',{hapus:!!(L.length&&abRec(AB.rb,AB.tgl,AB.j)),tanpaPemindai:!abNative()});
  return AB_HAL+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
@@ -526,78 +514,23 @@ function abXls(){
 /* ---- tindakan ---- */
 /* hanya admin dan guru yang mencatat absensi (Kepala Sekolah hanya melihat data lain) */
 function abBoleh(){return !!S.user&&(actRole()==='hubin'||can('observasi')&&(actRole()==='admin'||actRole()==='guru'))}
-document.addEventListener('click',async function(e){
- var b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S.user)return;
- var a=b.dataset.act,v=b.dataset.v;
- if(a==='abme'){drOpen(false);abTampil(S.user);return}
- if(a==='abkartu'){var u0=S.users.filter(function(x){return x.id===v})[0];if(u0)abTampil(u0);return}
- if(!isStaff()&&a.indexOf('ab')!==0)return;
- if(a==='abjenis'){AB.j=v;AB.f='all';render();return}
- if(a==='abulang'){render();return}
- if(a==='absegar'){abMuatSelfie(true);toast('Memuat absen selfie…');render();return}
- if(a==='abf'){AB.f=(AB.f===v&&v!=='all')?'all':v;render();return}
- if(a==='abhari'){AB.tgl=abGeser(AB.tgl,+v||0);AB.f='all';render();return}
- if(a==='abhadir'){
-  var Lh=abSiswa(AB.rb),Rh=abBaris(AB.rb,AB.tgl,AB.j),kh=Lh.filter(function(u){return !Rh[u.id]&&!(AB.j==='h'&&abTanda(u.id,AB.tgl))});
-  if(!kh.length){toast('Semua siswa sudah punya status');return}
-  if(!(await uiConfirm('Tandai '+kh.length+' siswa yang belum punya status sebagai Hadir?',{ok:'Tandai Hadir'})))return;
-  kh.forEach(function(u){abSet(AB.rb,AB.tgl,AB.j,u.id,'H',{m:'m'})});render();toast(kh.length+' siswa ditandai Hadir');return;
- }
- if(a==='abrj'){AB.rk.j=v;render();return}
- if(a==='abrekap'){AB.tab='rekap';abIngat('rekap');render();window.scrollTo(0,0);return}
- if(a==='abback'){AB.tab='sesi';abIngat('sesi');render();return}
- if(a==='abscan'){abKamera();return}
- if(a==='abxls'){abXls();return}
- if(a==='ablogx'){AB.log=[];render();return}
- if(a==='abst'){
-  var p=String(v).split('|'),sid=p[0],st=p[1],cur=abBaris(AB.rb,AB.tgl,AB.j)[sid];
-  if(cur&&cur.oleh&&cur.s===st){toast('Diisi oleh '+cur.oleh+'. Pilih status lain untuk mengoreksi.');return}
-  abSet(AB.rb,AB.tgl,AB.j,sid,(cur&&cur.s===st)?null:st,{m:'m'});render();return;
- }
- if(a==='abkode'){
-  var us=S.users.filter(function(x){return x.id===v})[0];if(!us)return;
-  AB.sheet={sid:v,rb:AB.rb,tgl:AB.tgl,j:AB.j};render();return;
- }
- if(a==='abakun'){
-  var ua=S.users.filter(function(x){return x.id===v})[0];if(!ua)return;
-  abInit();AB.sheet={sid:v,rb:abRbSiswa(ua),tgl:AB.tgl,j:AB.j,via:'akun'};render();return;
- }
- if(a==='absx'||a==='absx2'){AB.sheet=null;render();return}
- if(a==='absp'){if(AB.sheet){AB.sheet.pilih=(AB.sheet.pilih===v)?null:v;render()}return}
- if(a==='abkosong'){
-  if(!AB.sheet)return;var s=AB.sheet;abSet(s.rb,s.tgl,s.j,s.sid,null);AB.sheet=null;render();toast('Status dihapus');return;
- }
- if(a==='absimpan'){
-  var s2=AB.sheet;if(!s2)return;
-  var R2=abBaris(s2.rb,s2.tgl,s2.j),st2=s2.pilih!==undefined?s2.pilih:(R2[s2.sid]?R2[s2.sid].s:null),cat=s2.cat!==undefined?s2.cat:(R2[s2.sid]&&R2[s2.sid].c)||'';
-  if(!st2){toast('Pilih status dulu');return}
-  var keep=R2[s2.sid];
-  if(abSet(s2.rb,s2.tgl,s2.j,s2.sid,st2,{m:keep&&keep.m||'m',c:cat})){AB.sheet=null;render();toast('Keterangan tersimpan')}
-  return;
- }
- if(a==='abalpa'){
-  var L=abSiswa(AB.rb),R=abBaris(AB.rb,AB.tgl,AB.j),kos=L.filter(function(u){return !R[u.id]&&!(AB.j==='h'&&abTanda(u.id,AB.tgl))});
-  if(!kos.length){toast('Semua siswa sudah punya status');return}
-  if(!(await uiConfirm('Tandai '+kos.length+' siswa yang belum punya status sebagai Alpa?',{ok:'Tandai Alpa'})))return;
-  kos.forEach(function(u){abSet(AB.rb,AB.tgl,AB.j,u.id,'A',{m:'m'})});render();toast(kos.length+' siswa ditandai Alpa');return;
- }
- if(a==='abhapus'){
-  var r=abRec(AB.rb,AB.tgl,AB.j);if(!r)return;
-  if(!(await uiConfirm('Hapus seluruh sesi '+AB_J[AB.j].toLowerCase()+' '+abOp(AB.rb).nama+' tanggal '+abTglIndo(AB.tgl)+'?\nTindakan ini tidak dapat dibatalkan.',{ok:'Hapus',danger:true})))return;
-  if(Cloud.on&&r.r){if(navigator.onLine===false){toast('Hapus hanya bisa saat online');return}if(!(await Cloud.remove('observasi',r.id)))return}
-  S.observasi=S.observasi.filter(function(x){return x.id!==r.id});persist();render();toast('Sesi dihapus');return;
- }
+/* tindakan tombol dan isian di React-TS (features/absensi/tombol.ts); di sini hanya penghubung ke data dan layar lama */
+function abUser(id){return S.users.filter(function(x){return x.id===id})[0]}
+/* kegiatan praktik yang diketik ikut disimpan ke sesi yang sudah ada */
+function abSimpanKet(ket){var r=abRec(AB.rb,AB.tgl,'p');if(!r)return;var p=abPay(r);p.ket=ket;r.payload=JSON.stringify(p);r.mapel=abMapel(abOp(AB.rb),'p',ket);if(r.r)r.d=1;abSimpan()}
+function abKonteks(){return {AB:AB,saya:function(){return S.user},user:abUser,siswa:abSiswa,baris:abBaris,tanda:abTanda,set:abSet,sesi:abRec,
+ render:function(){render()},toast:function(m){toast(m)},konfirmasi:uiConfirm,init:abInit,ingat:abIngat,rombelSiswa:abRbSiswa,simpanKet:abSimpanKet,
+ kartu:function(u){abTampil(u)},tutupLaci:function(){drOpen(false)},muatSelfie:abMuatSelfie,kamera:function(){abKamera()},xls:function(){abXls()},keAtas:function(){window.scrollTo(0,0)},
+ tgl:abTglIndo,namaJenis:function(j){return AB_J[j].toLowerCase()},namaRombel:function(rb){return abOp(rb).nama},
+ cloud:function(){return Cloud.on},online:function(){return navigator.onLine!==false},hapusServer:function(id){return Cloud.remove('observasi',id)},
+ buang:function(id){S.observasi=S.observasi.filter(function(x){return x.id!==id});persist();render()}}}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S.user||b.dataset.act.indexOf('ab')!==0)return;
+ PklInti.tombolAbsensi.klik(b.dataset.act,b.dataset.v,abKonteks());
 });
 document.addEventListener('change',function(e){
- var t=e.target,k=t&&t.dataset&&t.dataset.ab;if(!k)return;
- if(t.id==='abfile'||k==='file'){return}
- if(k==='rombel'){AB.rb=t.value;AB.f='all';render()}
- else if(k==='tgl'){if(t.value){AB.tgl=t.value;AB.f='all';render()}}
- else if(k==='ket'){AB.ket=t.value.trim();var rr=abRec(AB.rb,AB.tgl,'p');if(rr){var p=abPay(rr);p.ket=AB.ket;rr.payload=JSON.stringify(p);rr.mapel=abMapel(abOp(AB.rb),'p',AB.ket);if(rr.r)rr.d=1;abSimpan()}}
- else if(k==='rrombel'){AB.rk.rb=t.value;render()}
- else if(k==='rbulan'){if(t.value){AB.rk.bulan=t.value;render()}}
- else if(k==='stgl'&&AB.sheet){if(t.value){AB.sheet.tgl=t.value;AB.sheet.pilih=undefined;AB.sheet.cat=undefined;render()}}
- else if(k==='sj'&&AB.sheet){AB.sheet.j=t.value;AB.sheet.pilih=undefined;AB.sheet.cat=undefined;render()}
+ var t=e.target,k=t&&t.dataset&&t.dataset.ab;if(!k||t.id==='abfile'||k==='file')return;
+ PklInti.tombolAbsensi.ubah(k,t.value,abKonteks());
 });
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.ab==='cat'&&AB.sheet)AB.sheet.cat=t.value});
 document.addEventListener('change',function(e){
@@ -610,11 +543,7 @@ var _viewKatAb=viewKatalog;
 viewKatalog=function(){
  if(S.tab==='absensi'&&abBoleh())return viewAbsensi();
  var h=_viewKatAb.apply(this,arguments);
- try{
-  if(actRole()==='siswa'&&S.tab==='katalog'){
-   h='<div class="card"><div class="row sb"><div class="grow"><b>Barcode absensi saya</b><div class="note">Tunjukkan ke guru untuk absensi kehadiran dan praktik.</div></div><button type="button" class="btn small primary" data-act="abme">Tampilkan</button></div></div>'+h;
-  }
- }catch(err){}
+ try{if(actRole()==='siswa'&&S.tab==='katalog')h=PklInti.layarAbsensi.kartuBeranda()+h}catch(err){}
  return h;
 };
 if(typeof NAVTABS!=='undefined'&&NAVTABS.indexOf('absensi')<0)NAVTABS.push('absensi');
@@ -622,10 +551,9 @@ if(typeof NAVPERM!=='undefined')NAVPERM.absensi='observasi';
 if(typeof window.viewAkun==='function'){
  var _vAkAb=window.viewAkun;
  window.viewAkun=function(){
-  var h=_vAkAb.apply(this,arguments);
-  h=h.replace(/<button type="button" class="btn small" data-act="akunedit" data-v="([^"]+)">/g,function(m,id){
-   var u=S.users.filter(function(x){return x.id===id})[0];
-   return (u&&hasRole(u,'siswa')?'<button type="button" class="btn small abico" data-act="abakun" data-v="'+esc(id)+'" aria-label="Barcode dan absensi '+esc(u.nama)+'">'+svg(ICO.barcode,18)+'</button>':'')+m;
+  var h=PklInti.layarAbsensi.sisipTombolAkun(_vAkAb.apply(this,arguments),function(id){
+   var u=abUser(id);
+   return u&&hasRole(u,'siswa')?'<button type="button" class="btn small abico" data-act="abakun" data-v="'+esc(id)+'" aria-label="Barcode dan absensi '+esc(u.nama)+'">'+svg(ICO.barcode,18)+'</button>':'';
   });
   if(AB.sheet&&AB.sheet.via==='akun'&&S.tab==='akun')h+=abLembar();
   return h;
@@ -640,12 +568,12 @@ render=function(){
   var sb=document.querySelector('.sbody');if(!sb)return;
   var cur=V.mode==='list'?S.tab:'';
   if(abBoleh()&&!sb.querySelector('[data-v="absensi"]')){
-   var html='<button type="button" class="srow" data-act="menu" data-v="absensi"'+(cur==='absensi'?' aria-current="page"':'')+'><span class="ico">'+svg(ICO.absensi,22)+'</span><span class="st"><b>Absensi</b><small>Scan barcode, kehadiran dan praktik</small></span>'+svg(ICO.chev,18)+'</button>';
+   var html=PklInti.layarAbsensi.menuAbsensi(svg(ICO.absensi,22),svg(ICO.chev,18),cur==='absensi');
    var ref=sb.querySelector('[data-v="observasi"]');
    if(ref)ref.insertAdjacentHTML('beforebegin',html);else sb.insertAdjacentHTML('beforeend',html);
   }
   if(actRole()==='siswa'&&!sb.querySelector('[data-v="barcode"]')){
-   var h2='<button type="button" class="srow" data-act="abme" data-v="barcode"><span class="ico">'+svg(ICO.barcode,22)+'</span><span class="st"><b>Barcode saya</b><small>Kartu absensi kehadiran dan praktik</small></span>'+svg(ICO.chev,18)+'</button>';
+   var h2=PklInti.layarAbsensi.menuBarcode(svg(ICO.barcode,22),svg(ICO.chev,18));
    var first=sb.querySelector('.srow');
    if(first)first.insertAdjacentHTML('afterend',h2);else sb.insertAdjacentHTML('beforeend',h2);
   }

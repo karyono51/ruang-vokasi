@@ -102,7 +102,8 @@ T('soal sebelumnya berlabel Sebelumnya, bukan Kembali', !/data-bs="prev"[^>]*>(?
 const back = baca('js/back.js');
 for (const m of back.matchAll(/bkKlik\('(data-[a-z-]+)','([a-z-]+)'/g)) {
   const [, atr, nilai] = m;
-  const ok = semua.some(([f, s]) => f !== 'back.js' && (s.includes("a==='" + nilai + "'") || s.includes('a===\'' + nilai + '\'')));
+  const ok = semua.some(([f, s]) => f !== 'back.js' && (s.includes("a==='" + nilai + "'") || s.includes('a===\'' + nilai + '\'')))
+    || (nilai.startsWith('ab') && baca('react/src/features/absensi/tombol.ts').includes("case '" + nilai + "'"));
   T('handler untuk ' + atr + '=' + nilai + ' masih ada', ok);
 }
 const idx = baca('index.html');

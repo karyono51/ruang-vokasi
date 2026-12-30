@@ -126,3 +126,5 @@ export * as dataAbsensi from '../absensi/data';
 export * as rombelAbsensi from '../absensi/rombel';
 export * as rekapAbsensi from '../absensi/rekap';
 export * as muatAbsensi from '../absensi/muat';
+export * as layarAbsensi from '../absensi/layar';
+export * as tombolAbsensi from '../absensi/tombol';
