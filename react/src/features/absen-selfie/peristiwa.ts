@@ -21,7 +21,7 @@ export function klik(a: string, v: string, tombol: HTMLElement, d: AlatPeristiwa
   if (!a.startsWith('aks-')) return;
   if (a === 'aks-staf') return d.tindakan[a]?.(v);
   if (d.siswa(a, v) || !d.staf()) return;
-  if (Object.hasOwn(d.tindakan, a)) return d.tindakan[a]!(v);
+  if (Object.prototype.hasOwnProperty.call(d.tindakan, a)) return d.tindakan[a]!(v);
   d.guru(a, v, tombol);
 }
 

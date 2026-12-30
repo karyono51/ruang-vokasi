@@ -1,3 +1,7 @@
+## 30 Des 2026 (v204): tabel rekap dan hapus data
+- Tab Rekap: tabel No, Nama (terkunci), NIS, H, S, I, A, %; rincian per tanggal dihapus.
+- Hapus data absensi: centang tanggal, satu konfirmasi; ikut membaca catatan arsip.
+
 ## 30 Des 2026 (v201): tahap G
 - Penguncian absen, arsip, dan evaluasi mingguan pindah ke TypeScript/React. v200 aman di HP.
 

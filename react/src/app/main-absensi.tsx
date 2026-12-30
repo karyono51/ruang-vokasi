@@ -28,7 +28,7 @@ const tampil = (el: Element, isi: ReactNode) => flushSync(() => pasang(el, isi))
   segarArsip: (el: Element) => tampil(el, <SegarArsip />),
   arsipPkl: (el: Element, d: { gagal: boolean; teks: string }) => tampil(el, <ArsipPkl {...d} />),
   absenSaya: (el: Element, d: DataSaya) => tampil(el, <AbsenSaya {...d} />),
-  kelola: (el: Element, d: DataKelola) => tampil(el, <Kelola {...d} />),
+  kelola: (el: Element, d: DataKelola) => tampil(el, <Kelola key={d.rombel + d.bulan} {...d} />),
   atas: (el: Element, d: DataAtas) => tampil(el, <Atas {...d} />),
   bilah: (el: Element, d: DataBilah) => tampil(el, <Bilah {...d} />),
   rekapAtas: (el: Element, d: DataRekapAtas) => tampil(el, <RekapAtas {...d} />),

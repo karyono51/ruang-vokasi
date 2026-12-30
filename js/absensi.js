@@ -334,7 +334,7 @@ function abViewRekap(){
  abHalaman({tab:'rekap',rekap:{ada:!!D.rec.length,rombel:String(abOp(k).nama),tanpaSesi:D.sess.length?'':AB_J[AB.rk.j].toLowerCase()}});
  setTimeout(abKelola,0);
  abReact('rekapAtas','ab-rka',{aksi:abAksi,rombel:abPilihanJ(AB.rk.j).map(function(o){return {k:String(o.key),nama:String(o.nama)}}),rb:String(k),bulan:AB.rk.bulan,jenis:AB.rk.j,praktik:!abHubin(),sesi:D.sess.length,siswa:D.L.length});
- if(D.rec.length)abReact('rekap','ab-rk',{kunci:k+'|'+AB.rk.bulan+'|'+AB.rk.j,matriks:PklInti.rekapAbsensi.matriks(D.sess,D.rec,function(u){return String(u.nama)},abDihitung(AB.rk.j)),hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
+ if(D.rec.length)abReact('rekap','ab-rk',{kunci:k+'|'+AB.rk.bulan+'|'+AB.rk.j,hadir:AB.rk.j==='h',baris:D.rec.map(function(o){return {nama:String(o.u.nama),nis:abNis(o.u),kelas:String(abRombelNama(o.u)),dari:o.dari,c:o.c,tot:o.tot,pct:o.pct,pkl:o.pkl}})});
  return AB_HAL;
 }
 function abXls(){
@@ -357,7 +357,8 @@ function abXls(){
   '.abst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.abst-b{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:9px 2px;font-weight:700;font-size:13px;min-height:40px}'+
   '.abst-b.on{color:var(--onc);border-color:transparent}.abst-b.on::before{content:"✓ "}.abst-b.on.ok{background:var(--ok)}.abst-b.on.warn{background:var(--warn)}.abst-b.on.plain{background:var(--abinfo)}.abst-b.on.bad{background:var(--bad)}'+
   ':root{--abinfo:#1D5FB8;--abinfo-bg:#E3EEFB}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--abinfo:#7DB2FF;--abinfo-bg:#12233D}}'+
-  '.abk>summary{cursor:pointer;min-height:44px;font-weight:700}.abk>summary .note{display:block;margin:2px 0 0;font-weight:400}.abk-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}'+
+  '.abk>summary{cursor:pointer;min-height:44px;font-weight:700}.abk>summary .note{display:block;margin:2px 0 0;font-weight:400}.abk-r{display:flex;align-items:center;min-height:48px;gap:12px;padding:10px 0;border-top:1px solid var(--line)}'+
+  '.abk-r input{width:22px;height:22px;flex:none}.abk-r .note{display:block;margin:0}.abk-hapus{width:100%;min-height:46px;margin-top:8px}.abk-hapus:disabled{opacity:.5}'+
   '.abtab{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}'+
   '.abtab button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:700;font-size:14px}.abtab button[aria-current]{background:var(--accent);color:var(--onc)}'+
   '.abs-top{display:grid;gap:8px}body:has(.abtab) .jm-head .akd-ctx{display:none}.abs-r1{display:flex;gap:6px;align-items:center}.abs-r1 select{flex:1;min-width:0;min-height:44px}.abs-r1 .chips{flex:none;flex-wrap:nowrap;gap:4px}.abs-r1 .chips button{min-height:44px;padding-inline:10px}'+
@@ -401,7 +402,7 @@ function abSemuaHapus(){
  if(!abAdminSelfie())return null;
  var kat=AB.j==='p'?'praktik':'hadir',ids=abSiswa(AB.rb).map(function(u){return u.id});
  return {sesi:(S.observasi||[]).filter(function(r){return r.tipe==='absen'&&r.tanggal===AB.tgl&&r.kategori===kat&&PklInti.rekapAbsensi.kunciSesi(r)===AB.rb&&Object.keys(abPay(r).rows).length>0}),
-  selfie:AB.j==='p'?[]:(PK.D.absenkelas||[]).filter(function(x){return x.tanggal===AB.tgl&&ids.indexOf(x.sid)>-1})};
+  selfie:AB.j==='p'?[]:pkList('absenkelas').filter(function(x){return x.tanggal===AB.tgl&&ids.indexOf(x.sid)>-1})};
 }
 /* "Hapus data absensi" (Kelola.tsx): tanggal pada bulan dan rombel tab yang dibuka; hapusnya memakai alur "Hapus sesi" */
 function abKelola(){
@@ -413,11 +414,21 @@ function abKelola(){
  window.AbsensiReact.kelola(el,{rombel:abOp(rb).nama+' · '+AB_J[j],bulan:t==='rekap'?AB.rk.bulan:t==='selfie'?AKSX.state.bulan:String(AB.tgl).slice(0,7),tanggal:abTglIndo,
   hapus:function(d){abHapusTanggal(rb,j,d)},
   sesi:(S.observasi||[]).filter(function(r){return r.tipe==='absen'&&r.kategori===kat&&PklInti.rekapAbsensi.kunciSesi(r)===rb&&Object.keys(abPay(r).rows).length>0}),
-  selfie:admin&&j==='h'?(PK.D.absenkelas||[]).filter(function(x){return ids.indexOf(x.sid)>-1}):[]});
+  selfie:admin&&j==='h'&&typeof pkList==='function'?pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}):[]});
 }
-async function abHapusTanggal(rb,j,tgl){
- var lama={rb:AB.rb,j:AB.j,tgl:AB.tgl};AB.rb=rb;AB.j=j;AB.tgl=tgl;
- try{await PklInti.tombolAbsensi.klik('abhapus','',abKonteks())}finally{AB.rb=lama.rb;AB.j=lama.j;AB.tgl=lama.tgl;render()}
+async function abHapusTanggal(rb,j,L){
+ if(!(await uiConfirm('Hapus absensi '+abOp(rb).nama+' pada '+L.length+' tanggal?\n'+L.map(abTglIndo).join(', ')+'\n\nTindakan ini tidak dapat dibatalkan. Foto di Drive tidak ikut dihapus.',{ok:'Hapus',danger:true})))return;
+ var lama={rb:AB.rb,j:AB.j,tgl:AB.tgl},pesan='';AB.rb=rb;AB.j=j;
+ try{
+  for(var i=0;i<L.length;i++){
+   AB.tgl=L[i];var k=abKonteks(),hasil='';
+   /* sudah dikonfirmasi sekali di atas; berhenti pada kegagalan pertama */
+   k.konfirmasi=function(){return Promise.resolve(true)};k.toast=function(m){hasil=m};
+   await PklInti.tombolAbsensi.klik('abhapus','',k);
+   if(hasil!=='Absensi dihapus'&&hasil!=='Sesi dihapus'){pesan=hasil||'Belum semua terhapus. Coba lagi.';break}
+  }
+ }finally{AB.rb=lama.rb;AB.j=lama.j;AB.tgl=lama.tgl;render()}
+ toast(pesan||L.length+' tanggal dihapus');
 }
 async function abHapusSelfie(L){
  var sk=typeof schKode==='function'?schKode():'',ok=true;

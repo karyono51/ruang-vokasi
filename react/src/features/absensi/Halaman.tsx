@@ -18,7 +18,6 @@ export default function Halaman({ tab, selfie, tanpaWali, isi, rekap }: DataHala
       <nav className="abtab" aria-label="Bagian Absensi">
         {tabs.map(([k, a, label]) => <button key={k} type="button" data-act={a} aria-current={k === tab ? 'page' : undefined}>{label}</button>)}
       </nav>
-      {!tanpaWali && <div id="ab-kelola" style={{ display: 'contents' }} />}
       {tanpaWali && (
         <>
           <div className="chips" role="group" aria-label="Jenis absensi">
@@ -58,6 +57,7 @@ export default function Halaman({ tab, selfie, tanpaWali, isi, rekap }: DataHala
           {rekap.tanpaSesi && <p className="note">Belum ada sesi {rekap.tanpaSesi} pada bulan ini.</p>}
         </>
       )}
+      {!tanpaWali && <div id="ab-kelola" style={{ display: 'contents' }} />}
     </>
   );
 }
