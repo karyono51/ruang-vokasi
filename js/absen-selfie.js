@@ -48,20 +48,12 @@ function aksSets(){return pkList('selfiekelas').filter(function(x){return x.akti
 function aksSetSiswa(){var me=S.user&&S.user.id;return aksSets().filter(function(s){return (s.ids||[]).indexOf(me)>-1})[0]||null}
 /* t0 = waktu pembacaan dimulai. Catatan yang ditulis sesudah itu (ts >= t0) belum ada di hasil baca, jadi tidak boleh dibuang:
    dulu catatan yang baru terkirim ikut terhapus dari daftar lokal, jadi absen pulang tampak belum ada dan bisa dikirim lagi. */
-function aksGabung(k,docs,t0){
- var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
- PK.D[k]=neu.concat(PK.D[k].filter(function(x){return (!x.r||x.d||(t0&&(x.ts||0)>=t0-5000))&&!ada[x.id]}));
-}
+/* gabung dan muat data di React-TS (features/absen-selfie/muatData.ts) */
+function aksGabung(k,docs,t0){PK.D[k]=PklInti.dataSelfie.gabung(docs.map(pkParse),PK.D[k],t0)}
 /* hanya tempat milik siswa yang dibaca: perbarui itu saja, tempat lain di salinan HP tidak dibuang */
-function aksTambah(k,docs){
- var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
- PK.D[k]=neu.concat(PK.D[k].filter(function(x){return !ada[x.id]}));
-}
+function aksTambah(k,docs){PK.D[k]=PklInti.dataSelfie.tambah(docs.map(pkParse),PK.D[k])}
 /* koreksi hari ini milik siswa; koreksi hari lain tetap */
-function aksGabungKoreksi(docs,sid,tgl,t0){
- var neu=docs.map(pkParse),ada={};neu.forEach(function(o){ada[o.id]=1});
- PK.D.koreksi=neu.concat((PK.D.koreksi||[]).filter(function(x){return !ada[x.id]&&(x.sid!==sid||x.tanggal!==tgl||!x.r||x.d||(x.ts||0)>=t0-5000)}));
-}
+function aksGabungKoreksi(docs,sid,tgl,t0){PK.D.koreksi=PklInti.dataSelfie.gabungKoreksi(docs.map(pkParse),PK.D.koreksi||[],sid,tgl,t0)}
 /* hanya jurnal hari ini milik siswa yang diganti; jurnal hari lain dan yang belum terkirim tetap */
 function aksGabungJurnal(docs,sid,tgl,t0){
  PK.D.jurnal=PklInti.muatAbsen.gabungJurnal(docs.map(pkParse),PK.D.jurnal,sid,tgl,t0);
@@ -75,7 +67,7 @@ function aksDaftar(k,saring){return Cloud.list(k,Object.keys(saring).map(functio
 async function aksMuatSiswa(force){
  if(AKS.busy||AKS.kirim||!S.user||actRole()!=='siswa')return;
  /* hemat kuota baca: muat ulang paling cepat tiap aksJeda() (2 menit di jam padat, 10 menit di luar), atau segera bila tanggal berganti */
- if(!force&&AKS.hari===pkToday()&&Date.now()-AKS.t<aksJeda())return;
+ if(!force&&!PklInti.dataSelfie.perluMuat(AKS,pkToday(),Date.now(),aksJeda()))return;
  AKS.busy=1;
  try{
   if(!AKS.local){AKS.local=1;pkLoadLocal()}
@@ -322,13 +314,10 @@ function aksMulaiStaf(){
  akaMuat();
  if(!(AKS.tautanU===S.user.id&&Date.now()-(AKS.tautanT||0)<300000))aksMuatTautan();
 }
-async function aksMuatTautan(){
- if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined'){AKS.tautan=[];return}
- try{
-  var L=await Cloud.list('pkl_nilai',[Appwrite.Query.equal('jenis',['tautan'])]);
-  AKS.tautan=PklInti.muatAbsen.uraiTautan(L);
-  AKS.tautanMuat=1;AKS.tautanT=Date.now();AKS.tautanU=S.user.id;if(AKS.mode==='staf')aksRenderStaf();
- }catch(e){AKS.tautan=[];AKS.msg='Daftar link belum bisa dimuat: '+((e&&e.message)||e)}
+function aksMuatTautan(){
+ if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined'){AKS.tautan=[];return Promise.resolve()}
+ return PklInti.dataSelfie.muatTautan(AKS,{baca:function(){return Cloud.list('pkl_nilai',[Appwrite.Query.equal('jenis',['tautan'])])},
+  akun:function(){return S.user.id},gambar:aksRenderStaf});
 }
 function aksRbAktif(){return AKS.rb=PklInti.guruAturan.rombelAktif(aksOpsRombel(),AKS.rb,AKS_DEF)}
 function aksFormBawaan(rb){return PklInti.guruAturan.formBawaan(aksSetRb(rb)||{})}
@@ -340,26 +329,15 @@ function aksIdsRombel(rb){try{return abSiswa(rb).map(function(u){return u.id})}c
 /* jam dan tanggal absen berasal dari HP siswa. Bandingkan dengan waktu terima server ($createdAt, WIB): beda tanggal atau jam >15 menit diberi tanda untuk guru (HP offline saat absen atau jam HP diubah) */
 function aksTandaWaktu(a){var t=PklInti.guruAbsen.periksaWaktu(a);return t?'<div class="note aks-err">'+esc(t)+'</div>':''}
 /* baca langsung semua catatan absen kelas pada satu tanggal dari server (indeks jenis + tanggal), tanpa bergantung pada penanda pembacaan bertahap; catatan lokal yang belum terkirim tidak disentuh. Jumlah yang dikembalikan server ditampilkan agar selisih dengan laporan mudah dilacak. */
-async function aksMuatHari(t){
- if(!t||!Cloud.on||!Cloud.db||navigator.onLine===false)return;
- try{
-  var Q=Appwrite.Query;
-  if(Cloud.lcBersih)Cloud.lcBersih();
-  var rows=(await Cloud.list('pkl_catat',[Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[t])])).map(pkParse),ada={};
-  rows.forEach(function(o){ada[o.id]=o});
-  /* aturan gabung (yang belum terkirim dipertahankan) di React-TS */
-  PK.D.absenkelas=PklInti.guruAbsen.gabungHari(PK.D.absenkelas,rows,t);
-  pkSaveLocal();
-  AKS.hariErr='';
-  AKS.hariN={t:t,at:Date.now(),u:S.user.id,n:rows.length,m:rows.filter(function(o){return o.tipe==='masuk'}).length,p:rows.filter(function(o){return o.tipe==='pulang'}).length};
- }catch(e){AKS.hariN=null;AKS.hariErr='Catatan tanggal '+t+' gagal dibaca dari server: '+String((e&&e.message)||e)}
+function aksMuatHari(t){
+ if(!t||!Cloud.on||!Cloud.db||navigator.onLine===false)return Promise.resolve();
+ return PklInti.dataSelfie.muatHari(t,AKS,{akun:S.user.id,lokal:function(){return PK.D.absenkelas},
+  baca:async function(){var Q=Appwrite.Query;if(Cloud.lcBersih)Cloud.lcBersih();
+   return (await Cloud.list('pkl_catat',[Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[t])])).map(pkParse)},
+  pasang:function(L){PK.D.absenkelas=L;pkSaveLocal()}});
 }
 /* penyegaran lembar guru: pkLoad membaca bertahap (hanya dokumen yang berubah), jadi murah; waktu hanya dicatat bila semua koleksi berhasil dimuat */
-function aksCatatSegar(){
- var err=(PK.err||[]).length;
- if(err){AKS.segarMsg=(PK.err||[]).some(function(m){return /^Offline/.test(m)})?'Offline: menampilkan data terakhir di perangkat.':'Sebagian data gagal dimuat; yang tampil bisa belum terbaru.'}
- else{AKS.segarMsg='';AKS.segarT=Date.now()}
-}
+function aksCatatSegar(){PklInti.dataSelfie.catatSegar(AKS,PK.err||[])}
 function aksInfoSegar(){return PklInti.muatAbsen.infoSegar({sibuk:AKS.segarBusy,galatHari:AKS.hariErr,pesan:AKS.segarMsg,t:AKS.segarT,hari:AKS.hariN,jam:pkJam})}
 function aksSegar(){
  return PklInti.muatAbsen.segarkan(AKS,{sedangMuat:!!PK.loading,hariIni:pkToday(),muatSemua:function(){return pkLoad()},
@@ -425,12 +403,8 @@ function aksRenderStaf(){
 }
 /* selfie dari Drive diambil bertahap oleh pkFotoSrc; isi gambar yang sudah tiba tanpa merender ulang seluruh lembar */
 function aksIsiFoto(){
- var pending=0;
- ((AKS.ov||document).querySelectorAll?(AKS.ov||document).querySelectorAll('[data-aksimg]'):[]).forEach(function(im){
-  if(im.getAttribute('src'))return;
-  var a=pkById('absenkelas',im.getAttribute('data-aksimg'));if(!a)return;
-  var s=pkFotoSrc(a);if(s)im.setAttribute('src',s);else pending++;
- });
+ var akar=AKS.ov||document;
+ var pending=PklInti.dataSelfie.isiFoto(akar.querySelectorAll?akar.querySelectorAll('[data-aksimg]'):[],function(id){return pkById('absenkelas',id)},pkFotoSrc);
  if(pending&&AKS.tries++<20){if(AKS.tm)clearTimeout(AKS.tm);AKS.tm=setTimeout(aksIsiFoto,700)}
 }
 /* ---------- Titik sekolah: pilih di peta ----------

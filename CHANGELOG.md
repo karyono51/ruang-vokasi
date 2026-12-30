@@ -1,3 +1,7 @@
+## 30 Des 2026 (v189): tahap B bagian 4
+- Gabung dan muat data absen selfie (siswa, harian, daftar link, foto) pindah ke TypeScript.
+- v188 aman; v189 belum dicoba di HP.
+
 ## 30 Des 2026 (v188): tahap B bagian 3
 - Kartu kehadiran siswa di Beranda (kelas dan PKL) pindah ke TypeScript.
 - v187 aman; v188 belum dicoba di HP.
