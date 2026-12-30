@@ -1,3 +1,7 @@
+## 30 Des 2026 (v194): tahap C bagian 2
+- Rekap bulanan, isi sheet Excel, pilihan rombel, dan aturan muat data absensi pindah ke TypeScript.
+- Tahap C selesai dikerjakan; D sampai F belum. v193 aman di HP; v194 belum dicoba.
+
 ## 30 Des 2026 (v193): tahap C bagian 1
 - Barcode, ID sesi, gabungan isian, dan susunan sesi absensi pindah ke TypeScript.
 - Tahap C belum selesai; v193 belum dicoba di HP. v192 aman.

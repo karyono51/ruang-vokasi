@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '30 Desember 2026';
-export const VERSI = 193;
+export const VERSI = 194;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 194: tahap C selesai dikerjakan: rekap bulanan, isi sheet Excel, pilihan rombel, dan aturan muat data absensi pindah ke TypeScript. Tahap D sampai F belum. v194 belum dicoba di HP. v193 aman di HP.',
   'Versi 193: tahap C dimulai: barcode, ID sesi, gabungan isian, dan susunan sesi absensi pindah ke TypeScript. Tahap C belum selesai; v193 belum dicoba di HP. v192 aman di HP.',
   'Versi 192: tahap B selesai dikerjakan: muat data siswa, GPS, buka dan tutup lembar, serta sisip kartu Beranda pindah ke TypeScript; JavaScript yang tersisa di bagian ini penyambung. Tahap C sampai F belum. v192 belum dicoba di HP.',
   'Versi 191: tahap B berlanjut: ID catatan, pemilihan foto, dan buka lembar selfie siswa pindah ke TypeScript. Tahap B belum selesai; tahap C sampai F belum dikerjakan. v191 belum dicoba di HP.',
@@ -217,7 +218,7 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Tombol siswa ke TypeScript', status: 'selesai' },
   { nama: 'Tahap A · Selfie: aksi dan layar guru (±30 KB)', status: 'selesai' },
   { nama: 'Tahap B · Selfie: sisa siswa dan data (±22 KB)', status: 'selesai' },
-  { nama: 'Tahap C · Absensi: data dan aturan (±26 KB)', status: 'jalan' },
+  { nama: 'Tahap C · Absensi: data dan aturan (±26 KB)', status: 'selesai' },
   { nama: 'Tahap D · Absensi: layar dan tombol (±17 KB)', status: 'belum' },
   { nama: 'Tahap E · Absensi: pemindai barcode (±7 KB)', status: 'belum' },
   { nama: 'Tahap F · Kamera bersama selfie dan LKPD', status: 'belum' },
