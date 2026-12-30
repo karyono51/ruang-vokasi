@@ -17,7 +17,7 @@ import Kartu, { type DataKartu } from '../features/absensi/Kartu';
 import Lembar, { type DataLembar } from '../features/absensi/Lembar';
 import { SelfieHarian, SelfieLink, type DataLink, SelfieAtur, SelfiePeriksa, type DataAtur, DataPeriksa, SelfieKepalaHari, SelfieKepalaBulan, SelfieRekap, type SiswaHarian, type SiswaRekap } from '../features/absensi/Selfie';
 import { AbsenSaya, ArsipPkl, Evaluasi, SegarArsip, type DataEvaluasi, type DataSaya } from '../features/absensi/arsip/Kartu';
-import Rekap, { type Baris } from '../features/absensi/Rekap';
+import Rekap from '../features/absensi/Rekap';
 
 // Bundel Absensi: dimuat malas oleh js/absensi.js saat tab Isi absen, Rekap, Selfie, atau lembar Keterangan dibuka. Hitungan tetap dari js/absensi.js.
 // Digambar serentak (flushSync): tanpa HTML cadangan, daftar yang terlambat muncul membuat gulir melompat ke atas.
