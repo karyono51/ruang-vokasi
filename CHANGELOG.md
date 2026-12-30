@@ -1,3 +1,7 @@
+## 30 Des 2026 (v190): tahap B bagian 5
+- Alur kirim absen selfie siswa pindah ke TypeScript.
+- v189 aman; v190 belum dicoba di HP.
+
 ## 30 Des 2026 (v189): tahap B bagian 4
 - Gabung dan muat data absen selfie (siswa, harian, daftar link, foto) pindah ke TypeScript.
 - v188 aman; v189 belum dicoba di HP.

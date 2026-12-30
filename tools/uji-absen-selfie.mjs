@@ -189,6 +189,7 @@ T('menu Absensi: absen-selfie tidak lagi menumpuk kartu di atas isi (pintunya ta
 peran='siswa';
 T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-staf'),null);
 const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
+const alur=fs.readFileSync(new URL('../react/src/features/absen-selfie/alurKirim.ts',import.meta.url),'utf8');
 T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/if\(!aksStafBoleh\(\)\)return;\n if\(a==='aks-simpan'\)/.test(src),null);
 T('selfie hadir wajib dari kamera (capture=user) dan berkas lama >10 menit ditolak',/capture=\{d\.hadir \? 'user'/.test(fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8'))&&/kirimAbsen\.fotoTerlaluLama\(f\.tipe,file\.lastModified/.test(src),null);
 const css=fs.readFileSync(new URL('../css/absen-selfie.css',import.meta.url),'utf8');
@@ -402,8 +403,8 @@ console.log('Absen ganda (pulang dua kali)');
  T('selama pengiriman berjalan (AKS.kirim), muat ulang ditunda dan tidak membaca server',dibaca===false,null);
  X.state.kirim=0;
  /* pengiriman memakai ID tetap dan menangani duplikat dari perangkat lain */
- T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/selfieSiswa\.catatan\(\{id:aksId\(me\.id,t,tipe\),me:me,/.test(src),null);
- T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if\(o\.dup\)\{toast\(psn\);AKS\.t=0;aksTutup\(\);aksMuatSiswa\(true\)/.test(src),null);
+ T('Kirim memakai ID tetap per siswa+tanggal+jenis (bukan ID acak)',/id:function\(tipe\)\{return aksId\(me\.id,t,tipe\)\}/.test(src)&&/id: d\.id\(tipe\)/.test(alur),null);
+ T('Kirim: bila server menolak karena sudah ada (o.dup), siswa diberi tahu dan data dimuat ulang',/if \(o\.dup\) \{ st\.t = 0; d\.tutup\(\); d\.muatUlang\(\)/.test(alur)&&/muatUlang:function\(\)\{aksMuatSiswa\(true\)\}/.test(src),null);
  T('daftar guru menandai catatan Masuk/Pulang yang ganda dengan \"(ganda)\"',/ringkasCatatan\(A\)/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guruLayar.ts',import.meta.url),'utf8'))&&/' \(ganda\)'/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/guru.ts',import.meta.url),'utf8')),null);
 }
 
@@ -546,8 +547,8 @@ console.log('Lembar guru ringkas');
  const sw=fs.readFileSync(new URL('../react/src/features/absensi/SelfieSiswa.tsx',import.meta.url),'utf8');
  T('GPS tiba: hanya catatan lokasi yang diperbarui, lembar tidak dirender ulang (fokus Keterangan tidak hilang)',/aksCatatGps\(\)\}\);/.test(src)&&/function aksCatatGps\(\)\{[^}]*aksRenderSiswa\(\)/.test(src)&&/data-aks-gps/.test(sw),null);
  T('render lembar siswa memulihkan fokus dan kursor kolom Keterangan',/if\(!o\.querySelector\('#aks-sw'\)\)o\.innerHTML/.test(src)&&/key=\{'ket-' \+ d\.tipe\}/.test(sw)&&/defaultValue=\{d\.cat\}/.test(sw),null);
- T('tombol Kirim terkunci dan berlabel \"Mengirim…\" selama proses (juga selama cek lokasi)',/AKS\.kirim=1;AKS\.msg='';aksRenderSiswa\(\)/.test(src)&&/'Mengirim…'/.test(sw)&&/var gagal=function\(m\)\{AKS\.kirim=0;/.test(src),null);
- T('pengiriman gagal membuka kunci dan merender ulang (tombol tidak macet)',/Absen gagal dikirim\. Coba lagi\.'\);aksRenderSiswa\(\)/.test(src),null);
+ T('tombol Kirim terkunci dan berlabel "Mengirim…" selama proses (juga selama cek lokasi)',/st\.kirim = 1; st\.msg = ''; d\.gambar\(\)/.test(alur)&&/'Mengirim…'/.test(sw)&&/const gagal = \(m: string\) => \{ st\.kirim = 0;/.test(alur),null);
+ T('pengiriman gagal membuka kunci dan merender ulang (tombol tidak macet)',/Absen gagal dikirim\. Coba lagi\.'\); d\.gambar\(\)/.test(alur),null);
  T('jenis yang sudah tercatat hari ini bertanda ✓ dan Kirim dinonaktifkan ("sudah tercatat")',/' ✓'/.test(sw)&&/sudah tercatat`/.test(sw),null);
  T('Izin/Sakit: kolom Keterangan (wajib) di atas foto opsional',sw.indexOf('<textarea')>0&&sw.indexOf('<textarea')<sw.indexOf('className="aks-foto"'),null);
  T('siswa diberi tahu bila absen ditandai terlambat atau di luar zona',/selfieSiswa\.pesanHasil\(/.test(src)&&/Kamu tercatat terlambat/.test(fs.readFileSync(new URL('../react/src/features/absen-selfie/siswa.ts',import.meta.url),'utf8')),null);

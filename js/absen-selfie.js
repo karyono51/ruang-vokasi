@@ -186,34 +186,14 @@ function aksFotoDipilih(inp){
  });
 }
 /* AKS.kirim: penjaga ketukan ganda. Selama pengiriman berjalan, ketukan Kirim berikutnya diabaikan (sebelumnya bisa tercatat masuk 2-3 kali). */
+/* alur kirim di React-TS (features/absen-selfie/alurKirim.ts) */
 function aksKirim(){
- if(AKS.kirim)return;
- var f=AKS.f||{},me=S.user,st=aksSetSiswa(),t=pkToday(),tipe=f.tipe,hadir=tipe==='masuk'||tipe==='pulang';
- var gagal=function(m){AKS.kirim=0;AKS.msg=m;aksRenderSiswa()};
- /* aturan di React-TS (features/absen-selfie/kirim.ts) */
- var K=PklInti.kirimAbsen,salah=K.periksa(f,{peran:actRole(),aktif:!!st,pkl:!!pkSedangPkl(me.id),hariIni:t,tercatat:aksHariIni().map(function(x){return x.tipe})});
- if(salah){if(salah.buangFoto)f.foto='';return gagal(salah.pesan)}
- var zona=K.zonaWajib(tipe,st);
- var lanjut=function(){
-  var g=AKS.gps,L=K.nilaiLokasi(tipe,st,g,pkJarak),jarak=L.jarak,lok=L.lokasi;
-  if(L.tolak)return gagal(L.tolak);
-  var jam=pkJam();
-  var o=PklInti.selfieSiswa.catatan({id:aksId(me.id,t,tipe),me:me,st:st,tanggal:t,jam:jam,tipe:tipe,f:f,gps:g,jarak:jarak,lokasi:lok,telat:tipe==='masuk'&&aksTelat(jam,st.jamMasuk)});
-  /* pesan hasil (termasuk tanda terlambat / di luar zona) disusun di React-TS */
-  pkPut('absenkelas',o).then(function(ok){AKS.kirim=0;
-   var psn=PklInti.selfieSiswa.pesanHasil(AKS_TIPE[tipe],o,ok);
-   if(o.dup){toast(psn);AKS.t=0;aksTutup();aksMuatSiswa(true);return}
-   toast(psn);aksTutup()},function(e){AKS.kirim=0;toast('Absen gagal dikirim. Coba lagi.');aksRenderSiswa()});
- };
- /* kunci tombol sejak sekarang (cek lokasi bisa sampai 12 detik) dan tampilkan "Mengirim…"; gagal() membukanya lagi */
- AKS.kirim=1;AKS.msg='';aksRenderSiswa();
- if(zona&&PklInti.kirimAbsen.perluBacaUlang(AKS.gps,Date.now())){
-  if(!navigator.geolocation)return gagal('Perangkat tidak mendukung lokasi.');
-  AKS.gpsMsg='Memeriksa lokasi…';aksRenderSiswa();
-  PklInti.kirimAbsen.bacaLokasi(navigator.geolocation,0,function(g){AKS.gps=g;AKS.gpsMsg=g?'':'Lokasi tidak tersedia.';lanjut()});
-  return;
- }
- lanjut();
+ var me=S.user,st=aksSetSiswa(),t=pkToday();
+ return PklInti.alurKirim.kirim(AKS,{me:me,setelan:st,hariIni:t,jam:pkJam,peran:actRole(),pkl:!!pkSedangPkl(me.id),
+  tercatat:aksHariIni().map(function(x){return x.tipe}),geolokasi:navigator.geolocation,jarak:pkJarak,
+  susun:function(isi){return PklInti.selfieSiswa.catatan(isi)},telat:aksTelat,id:function(tipe){return aksId(me.id,t,tipe)},
+  simpan:function(o){return pkPut('absenkelas',o)},pesanHasil:function(tipe,o,ok){return PklInti.selfieSiswa.pesanHasil(AKS_TIPE[tipe],o,ok)},
+  gambar:aksRenderSiswa,tutup:aksTutup,muatUlang:function(){aksMuatSiswa(true)},toast:toast});
 }
 
 /* ---------- lembar guru/admin ---------- */
