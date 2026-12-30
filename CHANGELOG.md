@@ -1,3 +1,7 @@
+## 30 Des 2026 (v187): tahap B bagian 2
+- Rekap bulanan, form pengaturan, pilihan rombel, kartu catatan ganda, dan muat penempatan pindah ke TypeScript.
+- v186 aman; v187 belum dicoba di HP.
+
 ## 30 Des 2026 (v186): tahap B bagian 1
 - Baca arsip, gabung jurnal, Segarkan, dan status kartu PKL siswa pindah ke TypeScript.
 - Tahap B belum selesai; v186 belum dicoba di HP.

@@ -18,26 +18,12 @@ var AKG={keep:{},sibuk:false,hasil:''};/* alat rapikan catatan ganda (admin), li
 var AKS_HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],AKS_BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 /* tanggal ramah baca untuk siswa: "Senin, 7 Desember 2026" (nilai tersimpan tetap yyyy-mm-dd) */
 function aksTgl(t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));if(!m)return String(t||'');var d=new Date(+m[1],+m[2]-1,+m[3]);return AKS_HR[d.getDay()]+', '+(+m[3])+' '+AKS_BL[+m[2]-1]+' '+m[1]}
-function aksNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-function aksTelat(jam,batas){return !!(batas&&/^\d{2}:\d{2}$/.test(batas)&&/^\d{2}:\d{2}$/.test(jam||'')&&jam>batas)}
+function aksNorm(s){return PklInti.guruAturan.norm(s)}
+function aksTelat(jam,batas){return PklInti.guruAturan.telat(jam,batas)}
 /* Rekap bulanan: hari kelas = tanggal yang ada siswa masuk. Satu status per siswa per hari (masuk > izin > sakit). Alpa = hari kelas tanpa status. */
 /* libur(sid,tgl) (opsional): true bila siswa sedang PKL pada tanggal itu; hari itu absennya lewat Selfie PKL, jadi tidak dihitung alpa di rekap kelas. */
-function aksRekap(ids,recs,bulan,libur){
- var set={},st={},hari={},per={};
- ids.forEach(function(i){set[i]=1;per[i]={H:0,T:0,I:0,S:0,A:0}});
- var rank={masuk:3,izin:2,sakit:1};
- recs.forEach(function(r){
-  if(!set[r.sid]||String(r.tanggal).slice(0,7)!==bulan||!rank[r.tipe])return;
-  var k=r.sid+'|'+r.tanggal,c=st[k];
-  if(!c||rank[r.tipe]>rank[c.tipe]||(r.tipe==='masuk'&&c.tipe==='masuk'&&r.telat&&!c.telat))st[k]={tipe:r.tipe,telat:!!r.telat};
-  if(r.tipe==='masuk')hari[r.tanggal]=1;
- });
- var hk=Object.keys(hari);
- Object.keys(st).forEach(function(k){var sid=k.split('|')[0],c=st[k],p=per[sid];
-  if(c.tipe==='masuk'){p.H++;if(c.telat)p.T++}else if(c.tipe==='izin')p.I++;else p.S++});
- ids.forEach(function(i){var n=0;hk.forEach(function(t){if(libur&&libur(i,t))n++;else if(st[i+'|'+t])n++});per[i].A=hk.length-n});
- return {hari:hk.length,per:per};
-}
+/* rekap, form, rombel, dan kartu ganda di React-TS (features/absen-selfie/guruAturan.ts) */
+function aksRekap(ids,recs,bulan,libur){return PklInti.guruAturan.rekap(ids,recs,bulan,libur)}
 function aksToken(){
  var a=new Uint8Array(24),s='',i;
  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(i=0;i<24;i++)a[i]=Math.floor(Math.random()*256);
@@ -113,17 +99,12 @@ async function aksMuatSiswa(force){
 async function aksMuatTugas(){
  if(!Cloud.on||!Cloud.db||typeof Appwrite==='undefined')return false;
  if(!AKS.local){AKS.local=1;pkLoadLocal()}
- var t0=Date.now(),q=[Appwrite.Query.equal('jenis',['tugas'])];
- /* staf: setelah sekali penuh, hanya penempatan yang berubah dibaca (+1 hitungan untuk mendeteksi penghapusan) */
- if(typeof incMuat==='function'&&isStaff()){
-  var K='tbsm-pkl-tgs',u=S.user.id,x=null;try{x=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-  var sah=x&&x.u===u&&x.db===CFG.DB&&PK.D.tugas.length,
-   r=await incMuat(Cloud,'pkl_tugas',q,pkParse,sah?{c:{t:x.st},lim:INC_PENUH.staf}:null,PK.D.tugas,'t');
-  PK.D.tugas=r.inc?r.arr:r.arr.concat(PK.D.tugas.filter(function(o){return (!o.r||o.d)&&!r.arr.some(function(y){return y.id===o.id})}));
-  pkSaveLocal();try{localStorage.setItem(K,JSON.stringify({u:u,db:CFG.DB,st:r.st}))}catch(e){}
-  return true;
- }
- aksGabung('tugas',await Cloud.list('pkl_tugas',q),t0);pkSaveLocal();return true;
+ var t0=Date.now(),q=[Appwrite.Query.equal('jenis',['tugas'])],K='tbsm-pkl-tgs';
+ return PklInti.muatAbsen.muatTugas({staf:isStaff(),akun:S.user.id,db:CFG.DB,lokal:PK.D.tugas,
+  simpanan:function(){return localStorage.getItem(K)},tulisSimpanan:function(v){localStorage.setItem(K,v)},
+  inc:typeof incMuat==='function'?function(c){return incMuat(Cloud,'pkl_tugas',q,pkParse,c?{c:c.c,lim:INC_PENUH.staf}:null,PK.D.tugas,'t')}:null,
+  semua:function(){return Cloud.list('pkl_tugas',q)},gabung:function(d){aksGabung('tugas',d,t0)},
+  pasang:function(d){PK.D.tugas=d},simpanLokal:function(){pkSaveLocal()}});
 }
 /* jam padat selfie (masuk 06.30-07.00, pulang 14.00-14.30): muat ulang tiap 2 menit; di luar itu tiap 10 menit */
 function aksJeda(){return PklInti.muatAbsen.jeda(pkJam())}
@@ -284,7 +265,7 @@ function aksStatusHari(urut,hr,tgl){
    Arsip yang dibaca hanya ada di memori dan digabung saat rekap dibaca (tidak ikut sinkron). */
 var AKA={u:'',st:0,L:[],pesan:'',mg:'',sk:''};
 function aksYmd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function aksSenin(t,lalu){var d=new Date((t||pkToday())+'T00:00:00');if(lalu)d.setDate(d.getDate()-7);d.setDate(d.getDate()-(d.getDay()+6)%7);return aksYmd(d)}
+function aksSenin(t,lalu){return PklInti.guruAturan.senin(t||pkToday(),lalu)}
 function aksAkhirMg(m){var d=new Date(m+'T00:00:00');d.setDate(d.getDate()+6);return aksYmd(d)}
 function akaAkun(){var u=(S.user&&S.user.id)+'|'+(typeof actRole==='function'?actRole():'');if(AKA.u!==u)AKA={u:u,st:0,L:[],pesan:'',mg:AKA.mg||'',sk:''}}
 function akaMuat(paksa){
@@ -359,24 +340,11 @@ async function aksMuatTautan(){
   AKS.tautanMuat=1;AKS.tautanT=Date.now();AKS.tautanU=S.user.id;if(AKS.mode==='staf')aksRenderStaf();
  }catch(e){AKS.tautan=[];AKS.msg='Daftar link belum bisa dimuat: '+((e&&e.message)||e)}
 }
-function aksRbAktif(){
- var ops=aksOpsRombel();
- if(AKS.rb&&ops.some(function(o){return o.key===AKS.rb}))return AKS.rb;
- var d=ops.filter(function(o){return aksNorm(o.nama)===AKS_DEF})[0]||ops[0];
- AKS.rb=d?d.key:'';return AKS.rb;
-}
-function aksFormBawaan(rb){
- var s=aksSetRb(rb)||{};
- return {jamMasuk:s.jamMasuk||'07:00',lat:s.lat==null?'':s.lat,lng:s.lng==null?'':s.lng,radius:s.radius||150,tolak:s.tolak||'tandai'};
-}
+function aksRbAktif(){return AKS.rb=PklInti.guruAturan.rombelAktif(aksOpsRombel(),AKS.rb,AKS_DEF)}
+function aksFormBawaan(rb){return PklInti.guruAturan.formBawaan(aksSetRb(rb)||{})}
 /* Form pengaturan mengikuti data tersimpan. Saat lembar dibuka sebelum data selesai dimuat, form bawaan (kosong) jangan ikut "menempel":
    bila pengaturan tersimpan baru tiba (atau berubah) dan form belum diubah pengguna, form dibangun ulang dari data itu. */
-function aksFormSinkron(rb,s){
- var sg=rb+'|'+(s?[s.ts,s.lat,s.lng,s.radius,s.jamMasuk,s.tolak].join('|'):'');
- if(!AKS.dirty&&AKS.formSig!==sg)AKS.form=null;
- AKS.formSig=sg;
- return AKS.form||(AKS.form=aksFormBawaan(rb));
-}
+function aksFormSinkron(rb,s){return PklInti.guruAturan.formSinkron(AKS,rb,s)}
 function aksFormUbah(){AKS.dirty=1}
 function aksIdsRombel(rb){try{return abSiswa(rb).map(function(u){return u.id})}catch(e){return []}}
 /* jam dan tanggal absen berasal dari HP siswa. Bandingkan dengan waktu terima server ($createdAt, WIB): beda tanggal atau jam >15 menit diberi tanda untuk guru (HP offline saat absen atau jam HP diubah) */
@@ -423,12 +391,9 @@ function aksKelompokGanda(recs,sk){
 function aksGandaAdmin(){return !!S.user&&typeof actRole==='function'&&actRole()==='admin'&&!(typeof isLihat==='function'&&isLihat())}
 function aksKartuGanda(recs){
  if(!aksGandaAdmin()||!Cloud.on)return null;
- var sk=typeof schKode==='function'?schKode():'',G=aksKelompokGanda(recs,sk),n=0;G.forEach(function(k){n+=k.hapus.length});
- if(!G.length&&!AKG.hasil)return null;
- if(G.length&&AKS.buka.ganda===undefined)AKS.buka.ganda=true;
- return {buka:!!AKS.buka.ganda,ringkas:G.length?G.length+' kelompok · '+n+' akan dihapus':'tidak ada',jumlah:n,sibuk:!!AKG.sibuk,hasil:String(AKG.hasil||''),lebih:Math.max(0,G.length-30),
-  kelompok:G.slice(0,30).map(function(k){return {key:k.key,nama:String(aksNamaSiswa(k.sid)),info:AKS_TIPE[k.tipe]+' · '+aksTgl(k.tanggal),
-   baris:k.recs.map(function(x){var foto=!!(x.foto||x.fotoAda);return {id:String(x.id),teks:(x.jam||'-')+(x.cat?' · '+x.cat:''),foto:foto,src:foto&&typeof pkFotoSrc==='function'?String(pkFotoSrc(x)||''):'',tetap:x.id===k.keep}})}})};
+ var sk=typeof schKode==='function'?schKode():'';
+ return PklInti.guruAturan.kartuGanda(aksKelompokGanda(recs,sk),{alat:AKG,buka:AKS.buka,nama:aksNamaSiswa,tipe:function(t){return AKS_TIPE[t]},tanggal:aksTgl,
+  foto:function(x){return typeof pkFotoSrc==='function'?pkFotoSrc(x):''}});
 }
 function aksGandaRender(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()}
 /* pilih dan hapus: aturan di React-TS (features/absen-selfie/guruGanda.ts) */

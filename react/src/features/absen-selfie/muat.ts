@@ -100,3 +100,24 @@ export async function segarkan(st: { segarBusy?: unknown; segarT?: number; tgl?:
   await o.muatHari(st.tgl || o.hariIni);
   st.segarBusy = 0; o.catatSegar(); o.gambar();
 }
+
+/** Muat penempatan PKL. Staf: sesudah sekali penuh hanya yang berubah dibaca (`inc`). */
+export async function muatTugas(o: {
+  staf: boolean; akun: string; db: string; lokal: D[]; simpanan: () => string | null; tulisSimpanan: (isi: string) => void;
+  inc?: (sebelum: { c: { t: unknown } } | null) => Promise<{ inc: boolean; arr: D[]; st: unknown }>;
+  semua: () => Promise<D[]>; gabung: (docs: D[]) => void; pasang: (daftar: D[]) => void; simpanLokal: () => void;
+}) {
+  if (o.staf && o.inc) {
+    let x: { u?: string; db?: string; st?: unknown } | null = null;
+    try { x = JSON.parse(o.simpanan() || 'null'); } catch { /* simpanan rusak: baca penuh */ }
+    const sah = x && x.u === o.akun && x.db === o.db && o.lokal.length;
+    const r = await o.inc(sah ? { c: { t: x!.st } } : null);
+    const ada = new Set(r.arr.map((y) => y.id));
+    o.pasang(r.inc ? r.arr : r.arr.concat(o.lokal.filter((y) => (!y.r || y.d) && !ada.has(y.id))));
+    o.simpanLokal();
+    try { o.tulisSimpanan(JSON.stringify({ u: o.akun, db: o.db, st: r.st })); } catch { /* penyimpanan penuh */ }
+    return true;
+  }
+  o.gabung(await o.semua()); o.simpanLokal();
+  return true;
+}

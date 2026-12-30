@@ -111,6 +111,8 @@ export * as muatAbsen from '../absen-selfie/muat';
 /** Layar dan catatan absen selfie siswa, dipakai js/absen-selfie.js lewat PklInti.selfieSiswa. */
 export * as selfieSiswa from '../absen-selfie/siswa';
 /** Tombol guru absen selfie, dipakai js/absen-selfie.js lewat PklInti.guruAksi. */
+export * as guruAturan from '../absen-selfie/guruAturan';
+/** Tombol guru absen selfie */
 export * as guruAksi from '../absen-selfie/guruAksi';
 export * as guruSimpan from '../absen-selfie/guruSimpan';
 export * as guruGanda from '../absen-selfie/guruGanda';
