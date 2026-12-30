@@ -7,9 +7,10 @@ ICO.barcode='<path d="M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/>';
 ICO.absensi='<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M16 9v6"/>';
 
 /* ---- isi barcode: TBSM|id|cek ; cek mencegah QR sembarang terbaca sebagai siswa ---- */
-function abCek(id){var s='tbsm:'+id,h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36).slice(-4)}
-function abIsi(u){return 'TBSM|'+u.id+'|'+abCek(u.id)}
-function abUrai(t){var p=String(t||'').trim().split('|');return(p.length===3&&p[0]==='TBSM'&&p[1]&&abCek(p[1])===p[2])?p[1]:null}
+/* aturan data di React-TS (features/absensi/data.ts) */
+function abCek(id){return PklInti.dataAbsensi.cek(id)}
+function abIsi(u){return PklInti.dataAbsensi.isiKode(u.id)}
+function abUrai(t){return PklInti.dataAbsensi.uraiKode(t)}
 
 /* ---- rombel: rombongan belajar dari Administrasi Akademik (AKD.D.kelas); tanpa rombel, pilihan jatuh ke tingkat (Kelas X/XI/XII) ---- */
 function abTahunOk(k){
@@ -111,45 +112,15 @@ function abInit(){
  if(!AB.tgl)AB.tgl=ymd(Date.now());
  if(!AB.rk.bulan)AB.rk.bulan=ymd(Date.now()).slice(0,7);
 }
-function abHash(t){var h=5381,i;t=String(t);for(i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
-function abDocId(rb,t,j){return 'ab-'+String(t).replace(/-/g,'').slice(2)+'-'+j+'-'+abHash(rb)+'-'+abHash((S.user&&S.user.id)||'')}
-function abRec(rb,t,j){var id=abDocId(rb,t,j);return (S.observasi||[]).filter(function(r){return r.tipe==='absen'&&r.id===id})[0]||null}
-function abPay(r){try{var p=JSON.parse(r.payload||'{}');if(!p.rows)p.rows={};return p}catch(e){return {v:2,rows:{}}}}
-/* Absen selfie (koleksi pkl_catat, jenis absenkelas) ikut terhitung di Kehadiran sebagai data turunan: tidak disimpan ke sesi.
-   Prioritas: status dari scan/manual lebih utama; selfie hanya mengisi siswa yang belum punya status (masuk=Hadir, izin=Izin, sakit=Sakit; pulang saja tidak dihitung hadir). */
+function abHash(t){return PklInti.dataAbsensi.hash(t)}
 var AB_RANK={masuk:3,izin:2,sakit:1};
-function abSelfiePerSiswa(t){
- var out={};
- abCatatanSelfie().forEach(function(x){
-  if(String(x.tanggal)!==t||!AB_RANK[x.tipe])return;
-  var c=out[x.sid];
-  if(c&&!(AB_RANK[x.tipe]>AB_RANK[c.tipe]||(x.tipe===c.tipe&&String(x.jam||'')<String(c.jam||''))))return;
-  out[x.sid]={tipe:x.tipe,jam:x.jam||'',tl:!!x.telat,c:x.cat||''};
- });
- return out;
-}
-function abSelfiePakai(rows,L,t){
- var sf=abSelfiePerSiswa(t),out=Object.assign({},rows);
- L.forEach(function(u){var f=sf[u.id];if(out[u.id]||!f)return;out[u.id]={s:f.tipe==='masuk'?'H':f.tipe==='izin'?'I':'S',m:'f',jam:f.jam,tl:f.tl};if(f.c)out[u.id].c=f.c});
- return out;
-}
-/* isian Kehadiran dari semua sesi, dipakai lembar Absen selfie kelas */
-window.abManualHadir=function(){
- /* tidak disaring per sekolah: pemanggil sudah membatasi ke siswa rombel, dan guru dua sekolah jangan sampai hilang isiannya */
- var out=[];(S.observasi||[]).forEach(function(r){if(r.tipe!=='absen'||r.kategori!=='hadir')return;var rows=abPay(r).rows;for(var sid in rows)out.push({sid:sid,tanggal:String(r.tanggal),s:rows[sid].s,t:rows[sid].t||0})});
- return out;
-};
-/* Kehadiran: satu status per siswa per hari dari semua pengisi yang terbaca akun ini (sama dengan Rekap); isian terbaru menang.
-   Isian akun lain diberi "oleh" dan tidak disalin ke sesi sendiri. */
-function abGabungGuru(own,t){
- var out=Object.assign({},own),id=(S.user&&S.user.id)||'';
- (S.observasi||[]).forEach(function(r){
-  if(r.tipe!=='absen'||r.kategori!=='hadir'||String(r.tanggal)!==t||r.pengamatId===id)return;
-  var rows=abPay(r).rows;
-  for(var sid in rows)if(!out[sid]||(rows[sid].t||0)>(out[sid].t||0))out[sid]=Object.assign({oleh:r.guru||''},rows[sid]);
- });
- return out;
-}
+function abDocId(rb,t,j){return PklInti.dataAbsensi.idSesi(rb,t,j,(S.user&&S.user.id)||'')}
+function abRec(rb,t,j){var id=abDocId(rb,t,j);return (S.observasi||[]).filter(function(r){return r.tipe==='absen'&&r.id===id})[0]||null}
+function abPay(r){return PklInti.dataAbsensi.isi(r)}
+function abSelfiePakai(rows,L,t){return PklInti.dataAbsensi.pakaiSelfie(rows,L,abCatatanSelfie(),t)}
+/* isian Kehadiran dari semua sesi; tidak disaring per sekolah karena pemanggil sudah membatasi ke siswa rombel */
+window.abManualHadir=function(){return PklInti.dataAbsensi.manualHadir(S.observasi||[])};
+function abGabungGuru(own,t){return PklInti.dataAbsensi.gabungGuru(own,S.observasi||[],t,(S.user&&S.user.id)||'')}
 function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j==='h'?abSelfiePakai(abGabungGuru(rows,t),abSiswa(rb),t):rows}
 /* muat catatan selfie tanggal terpilih dari server (maks sekali per menit per tanggal; tombol Segarkan memaksa) */
 var AB_SF={w:{},busy:0,rk:0}; /* rk = waktu terakhir pkLoad dari rekap */
@@ -180,20 +151,14 @@ function abSet(rb,t,j,sid,st,ex){
  ex=ex||{};
  if(!abBolehRb(rb,j)){toast(abHubin()?'Hubin hanya mengisi Kehadiran siswa PKL':'Absen kelas khusus wali kelas');return false}
  if(abHubin()&&!abPkl(sid,t)){toast('Siswa ini tidak sedang PKL pada tanggal itu');return false}
- var op=abOp(rb),rec=abRec(rb,t,j),p=rec?abPay(rec):{v:2,j:j,rb:rb,rn:op.nama,ket:'',rows:{}},old=p.rows[sid]||{};
- if(st==null)delete p.rows[sid];
- else{
-  var c=ex.c!=null?String(ex.c).trim().slice(0,200):(old.c||'');
-  p.rows[sid]={s:st,t:Date.now(),m:ex.m||'m'};if(c)p.rows[sid].c=c;
- }
+ var op=abOp(rb),rec=abRec(rb,t,j),p=rec?abPay(rec):{v:2,j:j,rb:rb,rn:op.nama,ket:'',rows:{}};
  p.rb=rb;p.rn=op.nama;
  if(j==='p'&&AB.ket&&!p.ket)p.ket=AB.ket.slice(0,120);
- var h=0,key;for(key in p.rows)if(p.rows[key].s==='H')h++;
- var payload=JSON.stringify(p);
+ var u=PklInti.dataAbsensi.ubahSesi(p,sid,st,ex,Date.now()),h=u.hadir,payload=u.payload;
  if(payload.length>19000){toast('Sesi terlalu besar untuk disimpan');return false}
  var mapel=abMapel(op,j,p.ket);
  if(rec){rec.payload=payload;rec.skor=h;rec.mapel=mapel;rec.ts=Date.now();if(rec.r)rec.d=1}
- else if(Object.keys(p.rows).length){
+ else if(u.berisi){
   S.observasi=S.observasi||[];
   S.observasi.push({id:abDocId(rb,t,j),ts:Date.now(),tipe:'absen',guruId:S.user.id,guru:String(S.user.nama).slice(0,120),mapel:mapel,kelas:String(op.tingkat||'-').slice(0,8),tanggal:t,pengamat:String(S.user.nama).slice(0,120),pengamatId:S.user.id,skor:h,kategori:j==='p'?'praktik':'hadir',payload:payload});
  }

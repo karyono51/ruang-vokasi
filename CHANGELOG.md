@@ -1,3 +1,7 @@
+## 30 Des 2026 (v193): tahap C bagian 1
+- Barcode, ID sesi, gabungan isian, dan susunan sesi absensi pindah ke TypeScript.
+- Tahap C belum selesai; v193 belum dicoba di HP. v192 aman.
+
 ## 30 Des 2026 (v192): tahap B bagian 7
 - Muat data siswa, GPS, buka/tutup lembar, dan kartu Beranda pindah ke TypeScript.
 - Tahap B selesai dikerjakan; C sampai F belum. v192 belum dicoba di HP.
