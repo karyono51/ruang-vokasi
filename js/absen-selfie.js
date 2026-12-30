@@ -78,10 +78,7 @@ function aksGabungKoreksi(docs,sid,tgl,t0){
 }
 /* hanya jurnal hari ini milik siswa yang diganti; jurnal hari lain dan yang belum terkirim tetap */
 function aksGabungJurnal(docs,sid,tgl,t0){
- var neu=docs.map(pkParse),tunda={};PK.D.jurnal.forEach(function(x){if(!x.r||x.d)tunda[x.id]=1});
- neu=neu.filter(function(o){return !tunda[o.id]});
- var ada={};neu.forEach(function(o){ada[o.id]=1});
- PK.D.jurnal=neu.concat(PK.D.jurnal.filter(function(x){return !ada[x.id]&&(x.sid!==sid||x.tanggal!==tgl||!x.r||x.d||(x.ts||0)>=t0-5000)}));
+ PK.D.jurnal=PklInti.muatAbsen.gabungJurnal(docs.map(pkParse),PK.D.jurnal,sid,tgl,t0);
 }
 /* ID tetap per siswa, tanggal, dan jenis: server menolak (409) catatan kedua walau dikirim dari perangkat atau tab lain. */
 function aksId(sid,tgl,tipe){
@@ -146,7 +143,7 @@ function aksKartu(st){
 /* Selama PKL berjalan, kartu absen harian diganti kartu Selfie PKL; kembali sendiri setelah PKL selesai */
 function aksKartuPkl(g){
  var me=S.user.id,t=pkToday(),tp=pkById('tempat',g.tempatId),A=pkList('absen').filter(function(x){return x.sid===me&&x.tanggal===t&&!x.uji}),
-  pick=function(k){return A.filter(function(x){return x.tipe===k})[0]},m=pick('masuk'),p=pick('pulang'),iz=pick('izin')||pick('sakit'),
+  H=PklInti.selfieSiswa.hariPkl(A),m=H.masuk,p=H.pulang,iz=H.izin,
   s='<span class="pill plain">Belum absen hari ini</span>';
  if(m||p||iz)s=(m?'<span class="pill ok">Masuk '+esc(m.jam||'')+'</span> ':'')+(p?'<span class="pill ok">Pulang '+esc(p.jam||'')+'</span> ':'')+(iz?'<span class="pill warn">'+esc(PK_TIPE[iz.tipe])+'</span>':'');
  return '<section class="aks-kartu" aria-label="Kehadiran PKL">'+secHead('absensi','Kehadiran PKL')+
@@ -292,21 +289,15 @@ function aksAkhirMg(m){var d=new Date(m+'T00:00:00');d.setDate(d.getDate()+6);re
 function akaAkun(){var u=(S.user&&S.user.id)+'|'+(typeof actRole==='function'?actRole():'');if(AKA.u!==u)AKA={u:u,st:0,L:[],pesan:'',mg:AKA.mg||'',sk:''}}
 function akaMuat(paksa){
  akaAkun();if(!Cloud.on||!S.user)return Promise.resolve(false);
- if(paksa)AKA.st=0;if(AKA.st===1||AKA.st===2)return AKA.p||Promise.resolve(true);
- var X=AKA,hasil=[];X.st=1;X.pesan='';
- X.p=(function ambil(mulai){return ldCall({action:'baca-arsip-selfie',mulai:mulai}).then(function(r){
-  r.dokumen.forEach(function(d){var o=pkParse(d);o.arsip=true;hasil.push(o)});
-  return r.lanjut!=null?ambil(r.lanjut):null;
- })})(0).then(function(){if(AKA===X){X.L=hasil;X.st=2;X.pesan='';if(AKS.mode==='staf')aksRenderStaf()}return true})
-  .catch(function(e){if(AKA===X){X.st=3;X.pesan=e.message;if(AKS.mode==='staf')aksRenderStaf()}return false});
- return X.p;
+ var X=AKA;
+ return PklInti.muatAbsen.muatArsip(X,{panggil:function(mulai){return ldCall({action:'baca-arsip-selfie',mulai:mulai})},urai:pkParse,
+  masihSama:function(){return AKA===X},gambar:akaRender},paksa);
 }
 /* arsip yang dibaca ikut dihitung di rekap guru; catatan yang masih ada di Appwrite diutamakan */
 if(typeof pkList==='function'){var _akaPl=pkList;pkList=function(k){
  var L=_akaPl.apply(this,arguments);
  if(k!=='absenkelas'||!S.user||typeof isStaff!=='function'||!isStaff()||!AKA.L.length)return L;
- var ada={};L.forEach(function(x){ada[x.id]=1});
- return L.concat(AKA.L.filter(function(x){return !ada[x.id]}));
+ return PklInti.muatAbsen.tambahArsip(L,AKA.L);
 }}
 /* Status arsip per minggu dan sekolah. Arsip otomatis (cron Senin) ikut terbaca: minggu yang berkasnya sudah ada di Drive dianggap terarsip.
    'belum' | 'arsip' | 'ubah' (ada catatan baru/berubah sesudah diarsipkan) | 'hapus' | 'berjalan' (minggu belum selesai) | 'memuat' | 'gagal' (arsip tak terbaca).
@@ -412,15 +403,10 @@ function aksCatatSegar(){
  else{AKS.segarMsg='';AKS.segarT=Date.now()}
 }
 function aksInfoSegar(){return PklInti.muatAbsen.infoSegar({sibuk:AKS.segarBusy,galatHari:AKS.hariErr,pesan:AKS.segarMsg,t:AKS.segarT,hari:AKS.hariN,jam:pkJam})}
-async function aksSegar(){
- if(AKS.segarBusy)return;
- if(PK.loading){toast('Sedang memuat, tunggu sebentar.');return}
- if(AKS.segarT&&Date.now()-AKS.segarT<10000){toast('Baru saja diperbarui.');return}
- AKS.segarBusy=1;aksRenderStaf();
- try{await pkLoad()}catch(e){PK.err=(PK.err||[]).concat([String((e&&e.message)||e)])}
- await aksMuatHari(AKS.tgl||pkToday());
- AKS.segarBusy=0;aksCatatSegar();
- if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf();
+function aksSegar(){
+ return PklInti.muatAbsen.segarkan(AKS,{sedangMuat:!!PK.loading,hariIni:pkToday(),muatSemua:function(){return pkLoad()},
+  catatGalat:function(p){PK.err=(PK.err||[]).concat([p])},muatHari:aksMuatHari,catatSegar:aksCatatSegar,
+  gambar:function(){if(AKS.mode==='staf'&&AKS.ov)aksRenderStaf()},toast:toast});
 }
 /* bagian yang jarang dipakai dilipat supaya lembar guru tidak panjang; paksa=true membukanya (mis. ada pesan galat) */
 function aksLipat(key,judul,ringkas,isi,paksa){

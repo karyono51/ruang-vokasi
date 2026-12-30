@@ -105,3 +105,9 @@ export function fotoMini(catat: Foto[], src: (x: Foto) => string | null | undefi
   }).join('');
   return isi ? `<div class="note">Foto absen terlampir (ketuk untuk memperbesar)</div><div class="aks-bukti-baris">${isi}</div>` : '';
 }
+
+/** Catatan PKL hari ini untuk kartu beranda: jam masuk dan pulang, atau izin/sakit. */
+export function hariPkl<T extends { tipe: string }>(catatan: T[]) {
+  const cari = (t: string) => catatan.find((x) => x.tipe === t);
+  return { masuk: cari('masuk'), pulang: cari('pulang'), izin: cari('izin') || cari('sakit') };
+}

@@ -1,3 +1,7 @@
+## 30 Des 2026 (v186): tahap B bagian 1
+- Baca arsip, gabung jurnal, Segarkan, dan status kartu PKL siswa pindah ke TypeScript.
+- Tahap B belum selesai; v186 belum dicoba di HP.
+
 ## 29 Des 2026 (v185): tahap A, arsip dan layar guru
 - Arsip mingguan dan susunan layar guru pindah ke TypeScript.
 - Tahap A selesai dikerjakan; v185 belum dicoba di HP.

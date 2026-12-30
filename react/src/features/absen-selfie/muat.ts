@@ -48,3 +48,55 @@ export function infoSegar(o: {
   const h = o.hari;
   return 'Diperbarui pukul ' + o.jam(o.t) + (h ? ' · server mengembalikan ' + h.n + ' catatan tanggal ' + h.t + ' (' + h.m + ' masuk, ' + h.p + ' pulang)' : '') + '. Ketuk Segarkan untuk data terbaru.';
 }
+
+/** Jurnal hari ini dari server: catatan HP yang belum terkirim atau baru saja dibuat tetap dipertahankan. */
+export function gabungJurnal(docs: D[], lokal: D[], sid: string, tgl: string, t0: number): D[] {
+  const tunda = new Set(lokal.filter((x) => !x.r || x.d).map((x) => x.id));
+  const baru = docs.filter((x) => !tunda.has(x.id)), ada = new Set(baru.map((x) => x.id));
+  return baru.concat(lokal.filter((x) => !ada.has(x.id) && (x.sid !== sid || x.tanggal !== tgl || !x.r || x.d || (x.ts || 0) >= t0 - 5000)));
+}
+
+/** Catatan yang masih ada di Appwrite atau HP diutamakan di atas salinan arsip Drive. */
+export function tambahArsip<T extends { id: string }>(daftar: T[], arsip: T[]): T[] {
+  const ada = new Set(daftar.map((x) => x.id));
+  return daftar.concat(arsip.filter((x) => !ada.has(x.id)));
+}
+
+export type WadahArsip = { st: number; L: D[]; pesan: string; p?: Promise<boolean> };
+/** Baca arsip Drive bertahap ke wadah X. `masihSama` mencegah hasil akun lama menggambar ulang layar. */
+export function muatArsip(X: WadahArsip, o: {
+  panggil: (mulai: number) => Promise<{ dokumen: D[]; lanjut?: number | null }>; urai: (d: D) => D;
+  masihSama: () => boolean; gambar: () => void;
+}, paksa?: boolean): Promise<boolean> {
+  if (paksa) X.st = 0;
+  if (X.st === 1 || X.st === 2) return X.p || Promise.resolve(true);
+  const hasil: D[] = [];
+  X.st = 1; X.pesan = '';
+  const ambil = async (mulai: number): Promise<void> => {
+    const r = await o.panggil(mulai);
+    for (const d of r.dokumen) { const x = o.urai(d); x.arsip = true; hasil.push(x); }
+    if (r.lanjut != null) await ambil(r.lanjut);
+  };
+  X.p = ambil(0).then(() => {
+    if (o.masihSama()) { X.L = hasil; X.st = 2; X.pesan = ''; o.gambar(); }
+    return true;
+  }).catch((e: Error) => {
+    if (o.masihSama()) { X.st = 3; X.pesan = e.message; o.gambar(); }
+    return false;
+  });
+  return X.p;
+}
+
+/** Tombol Segarkan di layar guru. Ditahan 10 detik agar tidak membebani server. */
+export async function segarkan(st: { segarBusy?: unknown; segarT?: number; tgl?: string }, o: {
+  sedangMuat: boolean; hariIni: string; muatSemua: () => Promise<unknown>; catatGalat: (p: string) => void;
+  muatHari: (t: string) => Promise<unknown>; catatSegar: () => void; gambar: () => void; toast: (t: string) => void;
+}) {
+  if (st.segarBusy) return;
+  if (o.sedangMuat) { o.toast('Sedang memuat, tunggu sebentar.'); return; }
+  if (st.segarT && Date.now() - st.segarT < 10000) { o.toast('Baru saja diperbarui.'); return; }
+  st.segarBusy = 1; o.gambar();
+  try { await o.muatSemua(); } catch (e) { o.catatGalat(String((e as Error)?.message || e)); }
+  await o.muatHari(st.tgl || o.hariIni);
+  st.segarBusy = 0; o.catatSegar(); o.gambar();
+}
