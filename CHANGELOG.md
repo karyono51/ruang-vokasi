@@ -1,3 +1,9 @@
+## 31 Des 2026 (v211): tahap J selesai
+- Selektor CSS yang tidak dipakai kode dibuang (sekitar 3,6 KB). Tampilan tidak berubah.
+- tools/_ts-beranda.mjs dihapus karena tidak dirujuk.
+- Ukuran migrasi diukur ulang.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v210): tahap I selesai
 - Sambungan scan barcode Observasi UKK ke Absensi (abUrai, abKamera) diberi tipe. Perilaku tidak diubah.
 - Uji baru tools/uji-sambung-ukk.mjs memakai kode Absensi asli, bukan tiruan.

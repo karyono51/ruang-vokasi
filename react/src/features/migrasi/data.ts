@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '31 Desember 2026';
-export const VERSI = 210;
+export const VERSI = 211;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 211: tahap J selesai dikerjakan: CSS yang tidak terpakai dan satu alat lama dibuang, ukuran diukur ulang. Acuan Absensi selesai; modul lain masih banyak JavaScript. v210 aman di HP; v211 belum dicoba di HP.',
   'Versi 210: tahap I selesai dikerjakan: sambungan barcode Observasi UKK ke Absensi diberi tipe dan diuji dengan kode asli. Tahap J belum. v209 aman di HP; v210 belum dicoba di HP.',
   'Versi 209: tahap I dikerjakan sebagian: js/absensi.js kini dibangun dari TypeScript; penyambung UKK belum. v208 aman di HP; v209 belum dicoba di HP.',
   'Versi 208: tahap H2 selesai dikerjakan: layar dan sambungan absen selfie pindah ke TypeScript, dibangun ke nama berkas yang sama. v208 aman di HP.',
@@ -236,5 +237,5 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Tahap H1 · Absen selfie: ketukan dan isian di TypeScript', status: 'selesai' },
   { nama: 'Tahap H2 · Absen selfie: data, arsip, dan layar lama', status: 'selesai' },
   { nama: 'Tahap I · Absensi: sisa JavaScript dan penyambung UKK (±37 KB)', status: 'selesai' },
-  { nama: 'Tahap J · Penutup: CSS, berkas lama, ukur ulang', status: 'belum' },
+  { nama: 'Tahap J · Penutup: CSS, berkas lama, ukur ulang', status: 'selesai' },
 ];

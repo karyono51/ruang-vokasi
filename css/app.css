@@ -17,12 +17,11 @@ a{color:var(--accent)}
 .err{color:var(--bad);font-size:13px;background:var(--bad-bg);padding:8px 10px;border-radius:10px}
 
 header.top{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.brandrow{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{width:40px;height:40px;flex:none;border-radius:12px;background:#fff;border:1px solid var(--line);padding:3px;object-fit:contain}
 .logo.big{width:72px;height:72px;border-radius:20px;margin:0 auto 14px;display:block}
 .brand{display:flex;flex-direction:column;min-width:0}.brand b{font-weight:650;font-size:16px;letter-spacing:-.01em}.brand span{font-size:12px;color:var(--muted)}
-.who{display:flex;align-items:center;gap:10px}.whotxt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;max-width:150px}.whotxt b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-@media(max-width:520px){.brand span{display:none}.whotxt{display:none}}
+.who{display:flex;align-items:center;gap:10px}
+@media(max-width:520px){.brand span{display:none}}
 
 .stack{display:flex;flex-direction:column;gap:14px;padding-top:6px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--sh)}
@@ -271,9 +270,6 @@ fieldset.roles legend{font-size:13px;font-weight:500;color:var(--muted);padding:
  .tablewrap td{border:0;padding:5px 0}
  .tablewrap td:first-child{font-weight:600;color:var(--ink);padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
  .tablewrap td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
- .tablewrap td.tdchk{display:flex;align-items:center;gap:10px}
- .tablewrap td.tdchk::before{margin:0!important}
- .tablewrap td.tdchk{flex-direction:row-reverse;justify-content:flex-end}
 }
 
 /* LKPD: bilah aksi lengket, progres, detail terbaca, cetak */
@@ -346,7 +342,6 @@ h3.lk-grouplabel.big{font-size:13px;margin:16px 0 4px;color:var(--accent)}
 .obu-nil{font-size:15px}.obu-nil[aria-invalid="true"]{border-color:var(--bad)}.obu-nil:disabled{opacity:.55}
 
 /* v98: login dua sekolah dan profil pengembang */
-.auth .duo{display:flex;gap:14px;justify-content:center}.auth .duo .logo.big{margin:0 0 14px}
 .devcard{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .devcard .av{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
 .devcard b{display:block;font-size:14px}.devcard small{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
@@ -457,15 +452,8 @@ fieldset.roles .chk:has(input:focus-visible){outline:2px solid var(--accent);out
 }
 
 /* LKPD v2: bilah aksi ringkas (progres dan cadangan dilipat) */
-.lk2-more{border-top:1px solid var(--line);padding-top:4px}
-.lk2-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px;display:flex;justify-content:space-between;align-items:center}
-.lk2-more>summary::-webkit-details-marker{display:none}
-.lk2-more>summary::after{content:"\25B4";transition:transform .15s}
-.lk2-more[open]>summary::after{transform:rotate(180deg)}
-.lk2-more .lk-progress{margin:4px 0 8px}
 .lk2-bk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lk2-bk .btn{white-space:normal;text-align:center;font-size:13px;line-height:1.25;display:flex;align-items:center;justify-content:center;min-height:40px}
-.lk2-more .note{margin:8px 0 2px;font-size:12px}
 
 /* LKPD v2: rapatkan judul bagian dan isian pemeriksaan di ponsel */
 .lk2-p h4{margin:16px 0 6px}
