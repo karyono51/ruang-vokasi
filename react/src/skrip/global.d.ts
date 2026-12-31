@@ -66,3 +66,23 @@ declare var sgResolve: any;
 declare var lkRefreshModules: any;
 declare var lkioExport: any;
 declare var LKPD_MODULES: any;
+
+/* skrip lama yang belum dipindah */
+declare var AKD_DDO: any;
+declare var AKD_DDO_ELEMEN: any;
+declare var AKD_TSM: any;
+declare var AKD_TSM_ELEMEN: any;
+declare var AKD_PKL: any;
+declare var AKD_PKL_ELEMEN: any;
+declare var lkqRender: any;
+declare var lkqType: any;
+declare var lkqAnswered: any;
+declare var lkqPoint: any;
+declare var lk2Num: any;
+declare var lkqValid: any;
+declare var lkqAnsText: any;
+declare var lk2Fmt: any;
+declare var lk2Txt: any;
+declare var lkEsc: any;
+declare var lkqKeyText: any;
+declare var lkqVerdict: any;
