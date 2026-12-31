@@ -9,7 +9,7 @@
 (function(){var st=document.createElement('style');st.textContent=
 '.lkp-pandu{border-left:4px solid var(--ok,#1b7f3b);font-size:13.5px;line-height:1.5}.lkp-mandiri{border-left:4px solid var(--warn,#b8860b);font-size:13.5px;line-height:1.5}'+
 '.lkp-pandu ul,.lkp-mandiri ul{margin:6px 0 0;padding-left:18px}.lkp-b{display:block;margin-top:4px}.lkp-b>summary{cursor:pointer;color:var(--accent);font-size:12.5px}'+
-'.lkp-paket{display:grid;gap:6px}.job .pill{white-space:normal;max-width:100%}.lkp-sec{display:grid;gap:10px;border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;min-width:0}.lkp-sec>h4{display:flex;gap:8px;align-items:center;margin:0;font-size:15px}.lkp-no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--onc,#fff);display:inline-grid;place-items:center;font-size:12px;font-weight:700}.lkp-ring{background:var(--bg,#f4f7f4);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5}.lkp-ring ul{margin:6px 0 0;padding-left:18px}';
+'.lkp-paket{display:grid;gap:6px}.job .pill{white-space:normal;max-width:100%}.lkp-sec{display:grid;gap:10px;border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;min-width:0}.lkp-sec>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:32px}.lkp-sec>summary::-webkit-details-marker{display:none}.lkp-sec>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.lkp-sec[open]>summary::after{content:"▴"}.lkp-sec>summary~*{margin-top:10px}details.lkp-sec{display:block}.lkp-sec>h4,.lkp-sec>summary>h4{display:flex;gap:8px;align-items:center;margin:0;font-size:15px}.lkp-no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--onc,#fff);display:inline-grid;place-items:center;font-size:12px;font-weight:700}.lkp-ring{background:var(--bg,#f4f7f4);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5}.lkp-ring ul{margin:6px 0 0;padding-left:18px}';
 document.head.appendChild(st)})();
 
 function lkpKkm(){return Number(S.kkm)||75}
@@ -57,8 +57,13 @@ function lkpStaffTag(m,c){
 }
 
 /* ---- Panel Pengaturan: bagian bernomor yang mengikuti mode ---- */
-function lkpSec(no,judul,sub,isi){
- return '<section class="lkp-sec"><h4><span class="lkp-no">'+no+'</span>'+judul+'</h4>'+(sub?'<p class="note">'+sub+'</p>':'')+isi+'</section>';
+/* Bagian yang sedang terbuka; diingat karena panel digambar ulang tiap kali mode atau paket diganti. */
+var LKP_BUKA={'Paket dan mode':true};
+document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.lkpSec)LKP_BUKA[t.dataset.lkpSec]=t.open},true);
+function lkpSec(no,judul,sub,isi,tetap){
+ var h='<h4><span class="lkp-no">'+no+'</span>'+judul+'</h4>',b=(sub?'<p class="note">'+sub+'</p>':'')+isi;
+ if(tetap)return '<section class="lkp-sec">'+h+b+'</section>';
+ return '<details class="lkp-sec" data-lkp-sec="'+judul+'"'+(LKP_BUKA[judul]?' open':'')+'><summary>'+h+'</summary>'+b+'</details>';
 }
 function lkpCek(nama,jdl,ket,on){
  return '<label class="lk-check"><input type="checkbox" data-lkm="'+nama+'"'+(on?' checked':'')+'><span><b>'+jdl+'</b><small>'+ket+'</small></span></label>';
@@ -125,7 +130,7 @@ function lkpLayout(m,d){
  h+=lkpSec(no(),'Jadwal dan kunci pertemuan','',jadwal);
  h+=lkpSec(no(),'Foto bukti per komponen','Dipakai di Latihan maupun Ujian. Pada Ujian, opsi foto semua komponen di bagian Aturan Ujian menambah daftar ini.',lkpTanpaLabel(lkmFotoPanel(m,d)));
  h+=lkpSec(no(),'Terapkan dan simpan','',lkpCek('semua','Terapkan mode, kesempatan, dan pembahasan ke semua LKPD '+lkEsc(lkcKelasInfo(S.kelas).judul),'Status tampil, jadwal, dan prasyarat tidak ikut diubah.',d.semua)+
-  '<div class="row"><button type="button" class="btn" data-act="lkm-cancel">Batal</button><button type="button" class="btn primary grow" data-act="lkm-save">Simpan pengaturan</button></div>');
+  '<div class="row"><button type="button" class="btn" data-act="lkm-cancel">Batal</button><button type="button" class="btn primary grow" data-act="lkm-save">Simpan pengaturan</button></div>',true);
  return h+'</section>';
 }
 function lkpTerapkanPaket(d,jenis){

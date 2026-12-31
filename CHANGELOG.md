@@ -1,3 +1,8 @@
+## 31 Des 2026 (v225): Tata Kelola dan Pengaturan LKPD dirapikan
+- Panel Tata Kelola LKPD terbuka tepat di bawah tombolnya (sebelumnya sesudah daftar), dikelompokkan: tampil ke siswa, lalu Excel.
+- Pengaturan LKPD: bagian 1 terbuka, bagian lain dilipat; judul ganda dihilangkan.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v224): catatan v223 di menu React-TS
 - Riwayat memuat catatan v223 (tab Info) dan v224; hasil uji HP sampai v222 ditandai.
 - Tidak perlu deploy ulang fungsi Appwrite.

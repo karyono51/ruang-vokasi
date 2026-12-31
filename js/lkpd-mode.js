@@ -115,7 +115,7 @@ function lkmPanel(){
 function lkmPanelReactData(){
  var d=LKM.d,m=LKPD_MODULES.find(function(x){return x.id===LKM.edit});if(!m||!d)return null;
  return {modul:{title:m.title,checks:m.checks,fotoWajib:m.fotoWajib},draf:d,kkm:typeof lkpKkm==='function'?lkpKkm():(Number(S.kkm)||75),
-  kelasJudul:lkcKelasInfo(S.kelas).judul,kunci:typeof lkkReactData==='function'?lkkReactData(m,d):null};
+  kelasJudul:lkcKelasInfo(S.kelas).judul,buka:typeof LKP_BUKA==='object'?LKP_BUKA:{},kunci:typeof lkkReactData==='function'?lkkReactData(m,d):null};
 }
 function lkReactPanel(){
  var el=document.getElementById('lkm-panel');if(!el)return;

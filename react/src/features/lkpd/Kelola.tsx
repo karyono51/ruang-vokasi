@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 export type ItemKelola = { id: string; judul: string; unit: string; waktu: string; isi: string; mode: string; tampil: boolean; kumpul: number; koreksi: number; elemen: string; urut: number };
-export type DataKelola = { judul: string; sub: string; tata: boolean; item: ItemKelola[] };
+export type DataKelola = { judul: string; sub: string; tata: boolean; item: ItemKelola[]; /** Panel Tata Kelola buatan skrip lama; dipindahkan ke bawah tombolnya. */ panel?: Element | null };
 export type DataKepala = { id: string; judul: string; info: string; tampil: boolean; ekspor: boolean; reset: boolean; hapus: boolean };
 type Saring = 'semua' | 'koreksi' | 'sembunyi';
 
@@ -16,7 +16,7 @@ export function saringKelola(item: readonly ItemKelola[], cari: string, f: Sarin
 // Pilihan cari dan saring bertahan saat layar digambar ulang (mis. setelah Sembunyikan).
 const ingat: { cari: string; f: Saring } = { cari: '', f: 'semua' };
 
-export function DaftarKelola({ judul, sub, tata, item }: DataKelola) {
+export function DaftarKelola({ judul, sub, tata, item, panel }: DataKelola) {
   const [s, setS] = useState(ingat);
   const ubah = (x: Partial<typeof ingat>) => { Object.assign(ingat, x); setS({ ...ingat }); };
   const perlu = item.filter((m) => m.koreksi > 0).length;
@@ -29,8 +29,9 @@ export function DaftarKelola({ judul, sub, tata, item }: DataKelola) {
       <div className="lks-acts">
         <button type="button" className="btn primary small" data-act="lkc-new">+ LKPD baru</button>
         <button type="button" className="btn small" data-act="lkc-rekap">Rekap nilai</button>
-        <button type="button" className="btn small" data-act="lks-tata" aria-expanded={tata}>Impor, ekspor, tampilkan semua</button>
+        <button type="button" className="btn small" data-act="lks-tata" aria-expanded={tata}>{'Tata Kelola LKPD ' + (tata ? '▴' : '▾')}</button>
       </div>
+      {panel ? <div ref={(n) => { if (n && panel.parentNode !== n) n.replaceChildren(panel); }} /> : null}
       <input type="search" aria-label="Cari LKPD" placeholder="Cari judul atau unit" value={s.cari} onChange={(e) => ubah({ cari: e.target.value })} style={{ width: '100%', boxSizing: 'border-box', margin: '8px 0' }} />
       <div className="chips" role="group" aria-label="Saring LKPD">
         {pilihan.map(([v, l]) => <button key={v} type="button" aria-pressed={s.f === v} onClick={() => ubah({ f: v })}>{l}</button>)}

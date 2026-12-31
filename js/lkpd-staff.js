@@ -11,6 +11,8 @@ var LKS={id:null,tab:'kumpul',f:'ujian',tata:false};
 '.lks-tabs{position:sticky;top:0;z-index:2;background:var(--bg,var(--surface));padding:4px 0}'+
 '.lks-tabs .seg{display:flex}.lks-tabs .seg button{flex:1 1 0}'+
 '.lks-more{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.lks-more>summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none}.lks-more>summary::-webkit-details-marker{display:none}.lks-more[open]>summary{margin-bottom:10px}.lks-more .row{margin:6px 0}'+
+'.lks-more{display:grid;gap:8px;margin:8px 0;min-width:0}.lks-dua,.lks-excel>.row{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.lks-more .lks-dua .btn,.lks-excel>.row>.btn{width:100%;justify-content:center;text-align:center;margin:0}'+
+'[data-lks=kepala]~#lkm-panel>.row.sb:first-child{display:none}'+
 '.lks-sub{display:grid;gap:6px}.lks-hint{font-size:13px;color:var(--muted)}';
 document.head.appendChild(st)})();
 
@@ -37,14 +39,14 @@ function lksList(){
  });
  var cards=typeof lkElGroup==='function'?lkElGroup(mods,cardsArr):cardsArr.join('');
  var tataOpen=LKS.tata||(typeof LKIO!=='undefined'&&LKIO.imp);
- var more=tataOpen?'<section class="card lks-more"><div class="row sb"><h3>Tata Kelola LKPD</h3><button type="button" class="btn small" data-act="lks-tata">Tutup</button></div><p class="note">Tampilkan atau sembunyikan semua LKPD kelas ini, serta impor dan ekspor Excel.</p>'+
-  '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="lkm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="lkm-hideall">Sembunyikan semua</button></div>'+
-  (typeof lkioHtml==='function'?lkioHtml():'')+'</section>':'';
+ var more=tataOpen?'<section class="card lks-more" aria-label="Tata Kelola LKPD"><span class="label">Tampil ke siswa (semua LKPD kelas ini)</span>'+
+  '<div class="lks-dua"><button type="button" class="btn small" data-act="lkm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="lkm-hideall">Sembunyikan semua</button></div>'+
+  (typeof lkioHtml==='function'&&lkioHtml()?'<span class="label">Impor dan ekspor Excel</span><div class="lks-excel">'+lkioHtml()+'</div>':'')+'</section>':'';
  return '<div data-lks="daftar"><div class="row sb"><div><h2>'+lkEsc(k.judul)+'</h2><p class="note">'+lkEsc(k.sub)+'</p></div><span class="pill plain">'+mods.length+' LKPD</span></div>'+
   '<div class="lks-acts"><button type="button" class="btn primary small" data-act="lkc-new">+ LKPD baru</button><button type="button" class="btn small" data-act="lkc-rekap">Rekap Pengumpulan LKPD</button></div>'+
-  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-tata" aria-expanded="'+(!!tataOpen)+'">Tata Kelola LKPD</button></div>'+
+  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-tata" aria-expanded="'+(!!tataOpen)+'">Tata Kelola LKPD '+(tataOpen?'▴':'▾')+'</button></div>'+more+
   '<p class="lks-hint">Ketuk Kelola LKPD untuk melihat pengumpulan, analisis, pengaturan, dan mengedit isi LKPD dalam satu tempat.'+(kb.length>1?' Ganti kelas lewat menu di dasbor.':'')+'</p>'+
-  '<div class="jobs">'+(cards||'<div class="card muted">Belum ada LKPD untuk kelas ini.</div>')+'</div></div>'+more;
+  '<div class="jobs">'+(cards||'<div class="card muted">Belum ada LKPD untuk kelas ini.</div>')+'</div></div>';
 }
 
 /* ---------- Tingkat 2: kelola satu LKPD ---------- */

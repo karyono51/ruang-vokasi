@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '31 Desember 2026';
-export const VERSI = 224;
+export const VERSI = 225;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 225: panel Tata Kelola LKPD terbuka tepat di bawah tombolnya; bagian Pengaturan LKPD bisa dilipat. Belum dicoba di HP.',
   'Versi 224: catatan tab Info (v223) yang tertinggal kini tampil di Riwayat; hasil uji HP sampai versi 222 ditandai. Belum dicoba di HP.',
   'Versi 223: tab Info di Kelola LKPD (buat atau ubah LKPD) digambar React-TS. Tampilan dan perilaku sengaja sama. Belum dicoba di HP.',
   'Versi 222: E-LKPD Mandiri pindah ke layar LKPD baru (ID otomatis, salin LKPD, ambil Bank Soal); tab Mandiri dihapus. Sudah diuji di HP.',

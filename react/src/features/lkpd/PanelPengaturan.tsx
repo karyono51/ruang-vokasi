@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, type ReactNode } from 'react';
 import { ringkasanSiswa, type DrafPengaturan } from './pengaturan';
 
 // Isi panel Pengaturan LKPD (guru dan admin) yang digambar React menggantikan HTML lama dari js/lkpd-pandu.js (lkpLayout) dan js/lkpd-kunci.js (lkkPanel).
@@ -40,6 +40,8 @@ export type DataPanelLkpd = {
   kelasJudul: string;
   /** null bila LKPD bukan v2 atau pertemuannya tidak lebih dari satu. */
   kunci: DataKunci | null;
+  /** Bagian yang sedang terbuka (LKP_BUKA di js/lkpd-pandu.js). */
+  buka?: Record<string, boolean>;
 };
 
 const teks = (x: unknown): string => (x == null ? '' : String(x));
@@ -51,11 +53,15 @@ function Cek({ nama, judul, ket, aktif }: { nama: string; judul: ReactNode; ket:
   );
 }
 
-/** Bagian bernomor (lkpSec). */
-function Bagian({ no, judul, sub, children }: { no: number; judul: string; sub?: string; children: ReactNode }) {
-  return (
-    <section className="lkp-sec"><h4><span className="lkp-no">{no}</span>{judul}</h4>{sub ? <p className="note">{sub}</p> : null}{children}</section>
-  );
+const Terbuka = createContext<Record<string, boolean>>({});
+
+/** Bagian bernomor yang bisa dilipat (lkpSec); `tetap` tidak bisa dilipat. */
+function Bagian({ no, judul, sub, tetap, children }: { no: number; judul: string; sub?: string; tetap?: boolean; children: ReactNode }) {
+  const buka = useContext(Terbuka);
+  const kepala = <h4><span className="lkp-no">{no}</span>{judul}</h4>;
+  const isi = <>{sub ? <p className="note">{sub}</p> : null}{children}</>;
+  if (tetap) return <section className="lkp-sec">{kepala}{isi}</section>;
+  return <details className="lkp-sec" data-lkp-sec={judul} open={!!buka[judul]}><summary>{kepala}</summary>{isi}</details>;
 }
 
 const barisRapat = { gap: '6px', flexWrap: 'wrap' } as const;
@@ -163,12 +169,12 @@ function FotoBukti({ m, d }: { m: ModulPanel; d: DrafPengaturan }) {
 }
 
 /** Isi `#lkm-panel`: judul, ringkasan untuk siswa, dan bagian bernomor yang mengikuti mode (padanan lkpLayout). */
-export function PanelPengaturanLkpd({ modul, draf: d, kkm, kelasJudul, kunci }: DataPanelLkpd) {
+export function PanelPengaturanLkpd({ modul, draf: d, kkm, kelasJudul, kunci, buka }: DataPanelLkpd) {
   const uj = d.mode === 'ujian';
   let no = 0;
   const nomor = () => ++no;
   return (
-    <>
+    <Terbuka.Provider value={buka ?? {}}>
       <div className="row sb"><h3 className="grow">Pengaturan: {modul.title}</h3><button type="button" className="btn small" data-act="lkm-cancel">Batal</button></div>
       <div className="lkp-ring"><b>Ringkasan untuk siswa</b><div id="lkp-ring"><ul>{ringkasanSiswa(modul, d).map((s, i) => <ButirRingkas key={i} s={s} />)}</ul></div></div>
       <Bagian no={nomor()} judul="Paket dan mode">
@@ -189,10 +195,10 @@ export function PanelPengaturanLkpd({ modul, draf: d, kkm, kelasJudul, kunci }: 
         {kunci ? <Kunci d={d} k={kunci} /> : null}
       </Bagian>
       <Bagian no={nomor()} judul="Foto bukti per komponen" sub="Dipakai di Latihan maupun Ujian. Pada Ujian, opsi foto semua komponen di bagian Aturan Ujian menambah daftar ini."><FotoBukti m={modul} d={d} /></Bagian>
-      <Bagian no={nomor()} judul="Terapkan dan simpan">
+      <Bagian no={nomor()} judul="Terapkan dan simpan" tetap>
         <Cek nama="semua" judul={`Terapkan mode, kesempatan, dan pembahasan ke semua LKPD ${kelasJudul}`} ket="Status tampil, jadwal, dan prasyarat tidak ikut diubah." aktif={!!d.semua} />
         <div className="row"><button type="button" className="btn" data-act="lkm-cancel">Batal</button><button type="button" className="btn primary grow" data-act="lkm-save">Simpan pengaturan</button></div>
       </Bagian>
-    </>
+    </Terbuka.Provider>
   );
 }

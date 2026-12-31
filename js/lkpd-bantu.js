@@ -59,9 +59,9 @@
     isian.replaceWith(pilih);
   }
   new MutationObserver(pasang).observe(document.body, { childList: true, subtree: true });
-  function dataDaftar() {
+  function dataDaftar(el) {
     var k = w.lkcKelasInfo(w.S.kelas);
-    return { judul: k.judul, sub: k.sub, tata: !!(w.LKS.tata || w.LKIO && w.LKIO.imp), item: w.lkcModules(w.S.kelas, true).map(function(m) {
+    return { panel: el.querySelector(":scope > .lks-more"), judul: k.judul, sub: k.sub, tata: !!(w.LKS.tata || w.LKIO && w.LKIO.imp), item: w.lkcModules(w.S.kelas, true).map(function(m) {
       var uj = w.lkcRecs(m, true).filter(function(x) {
         return !w.lksIsLat(x);
       });
@@ -100,7 +100,7 @@
       var gambar = function() {
         if (!el.isConnected || !w.LkpdReact || !w.LkpdReact.kelola) return;
         el.setAttribute("data-siap", "1");
-        if (el.dataset.lks === "daftar") w.LkpdReact.kelola(el, dataDaftar());
+        if (el.dataset.lks === "daftar") w.LkpdReact.kelola(el, dataDaftar(el));
         else w.LkpdReact.kepala(el, dataKepala());
       };
       if (w.LkpdReact) gambar();
