@@ -29,9 +29,21 @@ if (fs.existsSync(path.join(root, 'js/pkl.js'))) {
     tahap[k] += Buffer.byteLength(b);
   }
 }
+/* Tahap E-LKPD: tiap berkas js/lkpd* masuk tepat satu tahap; yang belum terdaftar masuk `lain`. */
+const ELKPD = { siswa: 'lkpd lkpd-v2 lkpd-v2-soal lkpd-soal lkpd-pandu lkpd-timer lkpd-skala-gambar lkpd-gambar lkpd-format lkpd-elemen',
+  guru: 'lkpd-staff lkpd-analisis lkpd-integritas lkpd-rekap-kelas lkpd-rekap-mode lkpd-rekap-rapi lkpd-kelas lkpd-mode lkpd-hapus lkpd-samakan',
+  editor: 'lkpd-editor lkpd-v2-editor lkpd-v2-struktur lkpd-master lkpd-kode',
+  berkas: 'lkpd-cetak lkpd-io lkpd-drive lkpd-repo lkpd-kunci lkpd-modul',
+  isi: 'lkpd-v2-x06 lkpd-v2-x12 lkpd-v2-x18 lkpd-v2-xi17 lkpd-v2-xi18' };
+const elkpd = { siswa: 0, guru: 0, editor: 0, berkas: 0, isi: 0, lain: 0 };
+for (const f of JS.filter(f => /^js\/lkpd/.test(f))) {
+  const n = f.slice(3, -3);
+  elkpd[Object.keys(ELKPD).find(k => ELKPD[k].split(' ').includes(n)) || 'lain'] += besar([f]);
+}
 const semua = { ts: ts('') , js: besar(JS) };
 semua.ts = besar(daftar('react/src').filter(f => /\.tsx?$/.test(f) && !/\.test\.|features\/migrasi/.test(f)));
 export const isi = '// Dibuat oleh tools/ukur-migrasi.mjs. Jangan diubah manual.\n' +
   'export const SEMUA = ' + JSON.stringify(semua) + ';\nexport const UKURAN = ' + JSON.stringify(MODUL) + ';\n' +
-  'export const TAHAP_PKL = ' + JSON.stringify(tahap) + ' as const;\n';
+  'export const TAHAP_PKL = ' + JSON.stringify(tahap) + ' as const;\n' +
+  'export const TAHAP_ELKPD = ' + JSON.stringify(elkpd) + ';\n';
 if (process.argv[1] === fileURLToPath(import.meta.url)) fs.writeFileSync(path.join(root, 'react/src/features/migrasi/ukuran.ts'), isi);

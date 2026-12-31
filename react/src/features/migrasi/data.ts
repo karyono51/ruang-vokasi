@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '31 Desember 2026';
-export const VERSI = 213;
+export const VERSI = 214;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 214: acuan E-LKPD masuk tab Progres, lima tahap kode diukur otomatis dan tujuh mutu E-LKPD dicek manual. Fitur LKPD tidak berubah. Belum dicoba di HP.',
   'Versi 213: Hapus data absensi memuat semua tanggal yang dihitung Rekap; Isi absen menunggu daftar rombel. Belum dicoba di HP.',
   'Versi 212: fungsi Appwrite disiapkan untuk Node 26. Perlu deploy ulang di konsol Appwrite; belum dicoba di Appwrite asli.',
   'Versi 211: tahap J selesai dikerjakan: CSS yang tidak terpakai dan satu alat lama dibuang, ukuran diukur ulang. Acuan Absensi selesai; modul lain masih banyak JavaScript. v210 aman di HP; v211 belum dicoba di HP.',
@@ -240,4 +241,23 @@ export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum'
   { nama: 'Tahap H2 · Absen selfie: data, arsip, dan layar lama', status: 'selesai' },
   { nama: 'Tahap I · Absensi: sisa JavaScript dan penyambung UKK (±37 KB)', status: 'selesai' },
   { nama: 'Tahap J · Penutup: CSS, berkas lama, ukur ulang', status: 'selesai' },
+];
+
+/** Acuan E-LKPD. Sisa KB tiap tahap dihitung otomatis (ukuran.ts). `diuji` diisi true hanya setelah aman di HP guru dan siswa. */
+export const TAHAP_ELKPD_ACUAN: { kunci: 'siswa' | 'guru' | 'editor' | 'berkas' | 'isi'; nama: string; bila: string; diuji: boolean }[] = [
+  { kunci: 'siswa', nama: 'Layar siswa', bila: 'Siswa membuka Materi, mengisi Lembar Kerja dan Evaluasi, mengirim, dan draf lama tetap terbaca.', diuji: false },
+  { kunci: 'guru', nama: 'Penilaian dan rekap guru', bila: 'Guru memverifikasi, memberi nilai dan umpan balik; rekap kelas sama angkanya.', diuji: false },
+  { kunci: 'editor', nama: 'Editor LKPD', bila: 'Guru membuat, mengubah, dan menerbitkan LKPD tanpa menggeser jawaban siswa.', diuji: false },
+  { kunci: 'berkas', nama: 'Cetak, impor, ekspor, simpan', bila: 'PDF, Excel, foto, dan sinkron sama hasilnya dengan versi lama.', diuji: false },
+  { kunci: 'isi', nama: 'Data isi modul', bila: 'Lima modul v2 pindah ke data bertipe; isi dan urutan butir tidak berubah.', diuji: false },
+];
+/** Mutu E-LKPD. `ada` = sebagian sudah ada di aplikasi, belum memenuhi syarat penuh. */
+export const MUTU_ELKPD: { nama: string; bila: string; status: 'selesai' | 'sebagian' | 'belum' }[] = [
+  { nama: 'Asesmen awal', bila: 'Semua LKPD terbit punya soal awal dan hasilnya terbaca guru.', status: 'sebagian' },
+  { nama: 'Umpan balik formatif', bila: 'Sesudah kirim, siswa melihat penjelasan tiap soal dan catatan guru.', status: 'sebagian' },
+  { nama: 'Refleksi siswa', bila: 'Ada isian memahami, mengaplikasi, merefleksi di tiap LKPD terbit.', status: 'sebagian' },
+  { nama: 'Dimensi profil lulusan', bila: 'Tiap LKPD terbit menandai dimensi dari 8 yang dilatih, tampil di layar dan cetak.', status: 'belum' },
+  { nama: 'Tahan sinyal lemah', bila: 'Isian dan foto aman saat offline lalu terkirim sekali saat online, diuji di HP.', status: 'sebagian' },
+  { nama: 'Aksesibilitas HP', bila: 'Lebar 360 px tanpa geser samping, tombol minimal 44 px, semua isian berlabel.', status: 'belum' },
+  { nama: 'Uji kelayakan', bila: 'Ahli materi, ahli media, dan respons siswa terisi dan direkap.', status: 'belum' },
 ];

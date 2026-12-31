@@ -1,3 +1,8 @@
+## 31 Des 2026 (v214): acuan E-LKPD
+- Menu React-TS, tab Progres: target E-LKPD (lima tahap kode terukur otomatis, tujuh mutu).
+- Berkas sisa uji features/lkpd/__mutan_panel_19107.tsx dihapus.
+- Fitur LKPD tidak berubah. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v213): perbaikan absensi lintas rombel
 - Isi absen menunggu daftar rombel termuat, sehingga tidak ada lagi isian ke "Kelas X" sebelum rombel muncul.
 - Isi absen ikut menampilkan isian sendiri yang tersimpan di rombel lain, sama dengan Rekap.

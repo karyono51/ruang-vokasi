@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, RENCANA, TAHAP, TANGGAL, TARGET_ABSEN, TEKNOLOGI, TUJUAN, VERSI } from './data';
-import { SEMUA, TAHAP_PKL, UKURAN } from './ukuran';
+import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, RENCANA, TAHAP, TANGGAL, TAHAP_ELKPD_ACUAN, MUTU_ELKPD, TARGET_ABSEN, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import { SEMUA, TAHAP_ELKPD, TAHAP_PKL, UKURAN } from './ukuran';
 
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
 const kb = (n: number) => (n / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' KB';
@@ -17,6 +17,36 @@ function Pilihan<T extends string>({ label, isi, aktif, pilih }: { label: string
 const Bilah = ({ nilai, label }: { nilai: number; label: string }) =>
   <progress max={100} value={nilai} aria-label={label} style={{ display: 'block', width: '100%', height: 10, marginTop: 6, accentColor: 'var(--accent)' }} />;
 
+function Elkpd() {
+  const u = UKURAN.find(x => x.nama === 'LKPD')!;
+  const n = persen(u.ts, u.js);
+  const beres = TAHAP_ELKPD_ACUAN.filter(t => TAHAP_ELKPD[t.kunci] === 0 && t.diuji).length;
+  const mutu = MUTU_ELKPD.filter(m => m.status === 'selesai').length;
+  const butir = { marginTop: 12 } as const;
+  const kepala = { ...baris, marginTop: 0, alignItems: 'flex-start' } as const;
+  const tetap = { whiteSpace: 'nowrap', flexShrink: 0 } as const;
+  return <>
+    <Kartu judul="Target: E-LKPD React-TS" aksi={<Pill nada="warn">{`v${VERSI}`}</Pill>}>
+      <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{n}%</div>
+      <Bilah nilai={n} label="Porsi TypeScript E-LKPD" />
+      <div className="note">Sisa {kb(u.js)} JavaScript. Tahap lulus {beres} dari {TAHAP_ELKPD_ACUAN.length}; mutu terpenuhi {mutu} dari {MUTU_ELKPD.length}.</div>
+      <div className="note">Tahap lulus bila sisa 0 KB, uji lolos, dan aman di HP guru serta siswa.</div>
+    </Kartu>
+    <Kartu judul="Tahap kode E-LKPD">
+      {TAHAP_ELKPD_ACUAN.map((t, i) => <div key={t.kunci} style={butir}>
+        <div style={kepala}><b>{i + 1}. {t.nama}</b><span style={tetap}><Pill nada={TAHAP_ELKPD[t.kunci] ? 'plain' : t.diuji ? 'ok' : 'warn'}>{TAHAP_ELKPD[t.kunci] ? kb(TAHAP_ELKPD[t.kunci]) : t.diuji ? '✓ Lulus' : 'Uji HP'}</Pill></span></div>
+        <div className="note" style={{ marginTop: 2 }}>{t.bila}</div>
+      </div>)}
+    </Kartu>
+    <Kartu judul="Mutu E-LKPD">
+      {MUTU_ELKPD.map(m => <div key={m.nama} style={butir}>
+        <div style={kepala}><b>{m.nama}</b><span style={tetap}><Pill nada={m.status === 'selesai' ? 'ok' : m.status === 'sebagian' ? 'warn' : 'plain'}>{m.status === 'selesai' ? '✓ Selesai' : m.status === 'sebagian' ? 'Sebagian' : 'Belum'}</Pill></span></div>
+        <div className="note" style={{ marginTop: 2 }}>{m.bila}</div>
+      </div>)}
+    </Kartu>
+  </>;
+}
+
 function Progres() {
   const pkl = UKURAN.find(x => x.nama === 'PKL')!;
   const nilai = persen(pkl.ts, pkl.js);
@@ -25,6 +55,7 @@ function Progres() {
   const sisa = RENCANA.filter(r => TAHAP_PKL[r.kunci] > 0);
   const lanjut = sisa[0];
   return <div className="stack">
+    <Elkpd />
     <Kartu judul="Target: Absen selfie 100% React-TS" aksi={<Pill nada={absen.js ? 'warn' : 'ok'}>{`v${VERSI}`}</Pill>}>
       <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{porsi}%</div>
       <Bilah nilai={porsi} label="Porsi TypeScript Absen selfie" />
