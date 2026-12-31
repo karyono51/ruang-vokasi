@@ -41,7 +41,7 @@ if(window.PklInti&&PklInti.absen&&PklInti.absen.gabung){(function(A){
  aksGabungJurnal=function(docs,sid,tgl,t0){PK.D.jurnal=A.gabungJurnal(PK.D.jurnal,docs.map(pkParse),sid,tgl,t0)};
  aksId=function(sid,tgl,tipe){return A.idTetap(sid,tgl,tipe)||uid()};
 })(PklInti.absen)}
-window.AKSX={admin:function(){return aksGandaAdmin()},isiFoto:aksIsiFoto,isiFoto:aksIsiFoto,boleh:aksStafBoleh,pasang:aksPasang,buka:function(){aksBukaStaf()},muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,statusHari:aksStatusHari,kartuPkl:aksKartuPkl};
+window.AKSX={muatArsip:function(){return akaMuat()},hapus:aksHapusServer,hapusSatu:aksHapusSatu,admin:function(){return aksGandaAdmin()},isiFoto:aksIsiFoto,isiFoto:aksIsiFoto,boleh:aksStafBoleh,pasang:aksPasang,buka:function(){aksBukaStaf()},muatTugas:function(){return aksMuatTugas()},tgl:aksTgl,norm:aksNorm,telat:aksTelat,rekap:aksRekap,token:aksToken,url:aksUrl,tempel:aksTempel,sinkron:aksFormSinkron,arsip:function(){return AKA},gabung:aksGabung,id:aksId,status:akaStatus,tulisStatus:akkTulis,kartuArsip:aksKartuArsip,arsipAksi:aksArsipAksi,seninMg:aksSenin,pesanGrup:aksPesanGrup,peta:aksPeta,state:AKS,sets:aksSets,setSiswa:aksSetSiswa,muat:aksMuatSiswa,renderStaf:aksRenderStaf,tandaWaktu:aksTandaWaktu,muatHari:aksMuatHari,segar:aksSegar,catatSegar:aksCatatSegar,ganda:aksKelompokGanda,gandaHapus:aksGandaHapus,gandaPilih:aksGandaPilih,gandaState:AKG,kartuGanda:aksKartuGanda,bukaSiswa:aksBukaSiswa,statusHari:aksStatusHari,kartuPkl:aksKartuPkl};
 
 /* ---------- data ---------- */
 function aksSets(){return pkList('selfiekelas').filter(function(x){return x.aktif!==false})}
@@ -277,6 +277,8 @@ function aksTandaWaktu(a){var t=PklInti.guruAbsen.periksaWaktu(a);return t?'<div
 /* baca langsung semua catatan absen kelas pada satu tanggal dari server (indeks jenis + tanggal), tanpa bergantung pada penanda pembacaan bertahap; catatan lokal yang belum terkirim tidak disentuh. Jumlah yang dikembalikan server ditampilkan agar selisih dengan laporan mudah dilacak. */
 function aksMuatHari(t){
  if(!t||!Cloud.on||!Cloud.db||navigator.onLine===false)return Promise.resolve();
+ /* salinan HP dimuat dulu, agar catatan yang belum terkirim tidak tertimpa saat disimpan */
+ if(!AKS.local){AKS.local=1;pkLoadLocal()}
  return PklInti.dataSelfie.muatHari(t,AKS,{akun:S.user.id,lokal:function(){return PK.D.absenkelas},
   baca:async function(){var Q=Appwrite.Query;if(Cloud.lcBersih)Cloud.lcBersih();
    return (await Cloud.list('pkl_catat',[Q.equal('jenis',['absenkelas']),Q.equal('tanggal',[t])])).map(pkParse)},
@@ -316,14 +318,19 @@ function aksGandaPilih(id){
  PklInti.guruGanda.pilih(id,AKG,{admin:aksGandaAdmin(),kelompok:function(){return aksKelompokGanda(pkList('absenkelas'),sk)},gambar:aksGandaRender});
 }
 /* hapus satu catatan selfie (admin): aturan di guruGanda.ts */
-function aksCatatanSelfie(id){return (PK.D.absenkelas||[]).filter(function(x){return x.id===id})[0]}
+/* satu pintu hapus catatan selfie: Appwrite, arsip Drive, dan foto (features/absen-selfie/arsip.ts) */
+function aksHapusServer(id,tanggal){
+ var x=pkList('absenkelas').filter(function(y){return y.id===id})[0];
+ return PklInti.arsipAbsen.hapusCatatan({id:id,tanggal:tanggal||(x&&x.tanggal)||'',sekolah:typeof schKode==='function'?schKode():''},ldCall);
+}
+/* pkList: termasuk catatan yang tinggal ada di arsip Drive (pernah dihapus dari Appwrite saja) */
+function aksCatatanSelfie(id){return pkList('absenkelas').filter(function(x){return x.id===id})[0]}
 function aksHapusSatu(id){
  var sk=typeof schKode==='function'?schKode():'',x=aksCatatanSelfie(id);
  return PklInti.guruGanda.satu(x&&{id:x.id,r:x.r,tanggal:x.tanggal,label:(AKS_TIPE[x.tipe]||x.tipe)+' '+(x.jam||'')+' '+aksNamaSiswa(x.sid)},AKG,{admin:aksGandaAdmin(),online:!!Cloud.on,
   yakin:function(k,t){return typeof uiOk!=='function'||uiOk(k,t,function(){return aksHapusSatu(id)},{ok:'Hapus',cancel:'Batal',danger:true})},
-  buang:function(i){return Cloud.remove('pkl_catat',i)},
-  lepas:function(i){var ada=AKA.L.some(function(y){return y.id===i});
-   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(y){return y.id!==i});AKA.L=AKA.L.filter(function(y){return y.id!==i});return ada},
+  buang:function(i){return aksHapusServer(i,x&&x.tanggal)},
+  lepas:function(i){PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(y){return y.id!==i});AKA.L=AKA.L.filter(function(y){return y.id!==i});return false},
   simpanLokal:function(){if(typeof pkSaveLocal==='function')pkSaveLocal()},senin:function(t){return aksSenin(t)},tandaiUbah:function(m){akkTulis(sk,m,'ubah')},
   muatHari:aksMuatHari,toast:toast,gambar:aksGandaRender});
 }
@@ -332,9 +339,8 @@ function aksGandaHapus(){
  return PklInti.guruGanda.hapus(AKG,{admin:aksGandaAdmin(),online:!!Cloud.on,
   kelompok:function(){return aksKelompokGanda(pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}),sk)},
   yakin:function(k,t){return typeof uiOk!=='function'||uiOk(k,t,function(){return aksGandaHapus()},{ok:'Hapus',cancel:'Batal',danger:true})},
-  buang:function(id){return Cloud.remove('pkl_catat',id)},
-  lepas:function(id){var ada=AKA.L.some(function(x){return x.id===id});
-   PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return x.id!==id});AKA.L=AKA.L.filter(function(x){return x.id!==id});return ada},
+  buang:function(id){return aksHapusServer(id)},
+  lepas:function(id){PK.D.absenkelas=(PK.D.absenkelas||[]).filter(function(x){return x.id!==id});AKA.L=AKA.L.filter(function(x){return x.id!==id});return false},
   simpanLokal:function(){if(typeof pkSaveLocal==='function')pkSaveLocal()},senin:function(t){return aksSenin(t)},tandaiUbah:function(m){akkTulis(sk,m,'ubah')},
   muatHari:aksMuatHari,pesan:function(o,g,s,m){return PklInti.arsipAbsen.pesanGanda(o,g,s,m)},toast:toast,gambar:aksGandaRender});
 }

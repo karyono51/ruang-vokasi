@@ -112,7 +112,7 @@ function abBaris(rb,t,j){var r=abRec(rb,t,j),rows=r?abPay(r).rows:{};return j===
 var AB_SF={w:{},busy:0,rk:0}; /* rk = waktu terakhir pkLoad dari rekap */
 function abMuatSelfie(paksa){
  var k=AB.tgl,w=((S.user&&S.user.id)||'')+'|'+k;
- if(AB_SF.busy||!(window.AKSX&&window.AKSX.muatHari)||navigator.onLine===false)return;
+ if(AB_SF.busy||!(window.AKSX&&window.AKSX.muatHari)||typeof Cloud==='undefined'||!Cloud.on||!Cloud.db||navigator.onLine===false)return;
  /* hemat baca: tiap tanggal dibaca ulang paling cepat 5 menit sekali (sama dengan lembar Selfie); tombol Segarkan tetap membaca */
  if(!PklInti.muatAbsensi.perluSelfie(paksa,AB_SF.w[w]||0,Date.now()))return;
  var H=window.AKSX.state&&window.AKSX.state.hariN;
@@ -123,6 +123,12 @@ function abMuatSelfie(paksa){
   AB_SF.w[w]=PklInti.muatAbsensi.catatSelfie(ok,Date.now());
   if(S.tab==='absensi'&&AB.tab!=='rekap'&&AB.j==='h')render();
  });
+}
+/* minggu yang sudah selesai bisa tinggal ada di arsip Drive; dibaca sekali */
+function abMuatArsip(){
+ if(!(window.AKSX&&AKSX.muatArsip&&AKSX.arsip)||AKSX.arsip().st||navigator.onLine===false||typeof Cloud==='undefined'||!Cloud.on)return;
+ if(AKSX.seninMg(AB.tgl)>=AKSX.seninMg(ymd(Date.now())))return;
+ AKSX.muatArsip().then(function(ok){if(ok&&S.tab==='absensi'&&AB.tab!=='rekap'&&AB.j==='h')render()});
 }
 /* kunci rombel sebuah dokumen: payload.rb; dokumen lama (hanya tingkat) = 'k'+kelas */
 function abKunci(r){return PklInti.rekapAbsensi.kunciSesi(r)}
@@ -292,6 +298,8 @@ function viewAbsensi(){
  if(n)abReact('saring','ab-saring',{chip:T.chipSaring(c,n,AB.f),pilih:function(k){abAksi.klik('abf',k)}});
  if(n&&c.B)abReact('massal','ab-massal',{belum:c.B});
  setTimeout(abKelola,0);
+ /* isian selfie tanggal ini dimuat sendiri, tidak menunggu tab Selfie dibuka */
+ if(AB.j==='h')setTimeout(function(){abMuatSelfie();abMuatArsip()},0);
  abReact('kaki','ab-kaki',{hapus:!!(L.length&&(function(A){return A?A.sesi.length+A.selfie.length:abRec(AB.rb,AB.tgl,AB.j)})(abSemuaHapus())),tanpaPemindai:!abNative()});
  return AB_HAL+(AB.sheet&&AB.sheet.via!=='akun'?abLembar():'');
 }
@@ -417,7 +425,7 @@ function abKelola(){
   selfie:admin&&j==='h'&&typeof pkList==='function'?pkList('absenkelas').filter(function(x){return ids.indexOf(x.sid)>-1}):[]});
 }
 async function abHapusTanggal(rb,j,L){
- if(!(await uiConfirm('Hapus absensi '+abOp(rb).nama+' pada '+L.length+' tanggal?\n'+L.map(abTglIndo).join(', ')+'\n\nTindakan ini tidak dapat dibatalkan. Foto di Drive tidak ikut dihapus.',{ok:'Hapus',danger:true})))return;
+ if(!(await uiConfirm('Hapus absensi '+abOp(rb).nama+' pada '+L.length+' tanggal?\n'+L.map(abTglIndo).join(', ')+'\n\nTindakan ini tidak dapat dibatalkan. Foto selfie di Drive ikut dihapus.',{ok:'Hapus',danger:true})))return;
  var lama={rb:AB.rb,j:AB.j,tgl:AB.tgl},pesan='';AB.rb=rb;AB.j=j;
  try{
   for(var i=0;i<L.length;i++){
@@ -428,19 +436,19 @@ async function abHapusTanggal(rb,j,L){
    if(hasil!=='Absensi dihapus'&&hasil!=='Sesi dihapus'){pesan=hasil||'Belum semua terhapus. Coba lagi.';break}
   }
  }finally{AB.rb=lama.rb;AB.j=lama.j;AB.tgl=lama.tgl;render()}
- toast(pesan||L.length+' tanggal dihapus');
+ toast(abGalatHapus?'Belum terhapus: '+abGalatHapus:pesan||L.length+' tanggal dihapus');abGalatHapus='';
 }
+var abGalatHapus='';
 async function abHapusSelfie(L){
- var sk=typeof schKode==='function'?schKode():'',ok=true;
+ var ok=true;abGalatHapus='';
  for(var i=0;i<L.length;i++){
   var o=L[i];
-  try{if(o.r&&Cloud.on&&!(await Cloud.remove('pkl_catat',o.id))){ok=false;continue}}catch(e){ok=false;continue}
-  var A=AKSX.arsip(),arsip=A.L.some(function(y){return y.id===o.id});
+  try{if(o.r&&Cloud.on&&!(await AKSX.hapus(o.id,o.tanggal))){ok=false;continue}}catch(e){ok=false;abGalatHapus=String(e&&e.message||e);continue}
+  var A=AKSX.arsip();
   PK.D.absenkelas=PK.D.absenkelas.filter(function(y){return y.id!==o.id});A.L=A.L.filter(function(y){return y.id!==o.id});
-  if(arsip)AKSX.tulisStatus(sk,AKSX.seninMg(o.tanggal),'ubah');
  }
  if(typeof pkSaveLocal==='function')pkSaveLocal();
- render();return ok;
+ render();if(abGalatHapus)setTimeout(function(){toast('Belum terhapus: '+abGalatHapus)},0);return ok;
 }
 function abKonteks(){return {AB:AB,semua:abSemuaHapus,hapusSelfie:abHapusSelfie,saya:function(){return S.user},user:abUser,siswa:abSiswa,baris:abBaris,tanda:abTanda,set:abSet,sesi:abRec,
  render:function(){render()},toast:function(m){toast(m)},konfirmasi:uiConfirm,init:abInit,ingat:abIngat,rombelSiswa:abRbSiswa,simpanKet:abSimpanKet,

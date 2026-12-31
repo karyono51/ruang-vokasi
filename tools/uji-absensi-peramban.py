@@ -131,6 +131,16 @@ with sync_playwright() as p:
     T('excel mingguan: kolom tanggal Senin-Sabtu per kelas',bool(f) and f[0][:4]==['No','NIS','Nama Lengkap','Kelas'] and len(f[0])>=14,m and list(m.keys()) and f[:2])
     ev("window.XLSX=window.__X;0")
     T('tanpa galat',not g,g[:3]);ctx.close()
+    # Isi absen memuat selfie sendiri: tab Selfie tidak pernah dibuka
+    ctx=konteks(b,False);g=[];pg=buka(ctx,g);ke_absensi(pg)
+    pg.evaluate("""()=>{window.__baca=0;Cloud.on=true;Cloud.db=Cloud.db||{};window.Appwrite=window.Appwrite||{};Appwrite.Query={equal:(k,v)=>[k,v]};
+      Cloud.list=async c=>{if(c!=='pkl_catat')return [];window.__baca++;return [{$id:'srv1',jenis:'absenkelas',sid:'s1',tanggal:pkToday(),sekolah:'MEDINA',ts:Date.now(),payload:JSON.stringify({rb:'k1',tipe:'masuk',jam:'06:50'})}]};
+      AB.tab='sesi';AB.j='h';AB.rb='k1';AB.tgl=pkToday();PK.D.absenkelas=[];S.tab='absensi';render()}""");pg.wait_for_timeout(1500)
+    n1=pg.evaluate("Object.values(abBaris('k1',pkToday(),'h')).filter(r=>r.m==='f').length")
+    T('isi absen: selfie dari server tampil tanpa membuka tab Selfie',n1==1 and pg.evaluate('window.__baca')==1,[n1,pg.evaluate('window.__baca')])
+    pg.evaluate("render()");pg.wait_for_timeout(600)
+    T('isi absen: digambar ulang tidak membaca server lagi',pg.evaluate('window.__baca')==1,pg.evaluate('window.__baca'))
+    T('isi absen: tanpa galat',not g,g[:3]);ctx.close()
     ctx=konteks(b,False);ctx.route('**/js/absensi-react.js*',lambda r:r.abort());g=[];pg=buka(ctx,g);ke_absensi(pg)
     T('modul gagal: muncul tombol Coba lagi',pg.locator('#ab-hal [data-act=abulang]').count()==1)
     ctx.unroute('**/js/absensi-react.js*');pg.locator('#ab-hal [data-act=abulang]').click();pg.wait_for_timeout(1500)

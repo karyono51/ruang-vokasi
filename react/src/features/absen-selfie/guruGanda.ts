@@ -21,7 +21,7 @@ export async function hapus(st: Alat, d: {
   if (st.sibuk || !d.online) return;
   const G = d.kelompok(), n = G.reduce((j, k) => j + k.hapus.length, 0);
   if (!n) { d.toast('Tidak ada catatan ganda.'); return; }
-  if (!d.yakin('aksghapus' + n + '-' + G.length, `Hapus ${n} catatan ganda (${G.length} kelompok)?\nSatu catatan per kelompok dipertahankan. Penghapusan dari Appwrite tidak bisa dibatalkan; foto selfie di Drive tidak ikut dihapus.`)) return;
+  if (!d.yakin('aksghapus' + n + '-' + G.length, `Hapus ${n} catatan ganda (${G.length} kelompok)?\nSatu catatan per kelompok dipertahankan. Penghapusan dari Appwrite tidak bisa dibatalkan; foto selfie catatan yang dibuang ikut dihapus dari Drive.`)) return;
   st.sibuk = true; st.hasil = 'Menghapus…'; d.gambar();
   let ok = 0, gagal = 0;
   const tgl = new Set<string>(), arsip = new Set<string>();
@@ -38,6 +38,7 @@ export async function hapus(st: Alat, d: {
     st.hasil = d.pesan(ok, gagal, d.kelompok().length, [...arsip]);
     st.keep = {};
   } catch (e) {
+    d.simpanLokal(); // yang sudah terhapus tidak tertinggal di salinan HP
     st.hasil = 'Hapus berhenti: ' + String((e as Error)?.message || e) + ' (' + ok + ' sudah terhapus).';
   }
   st.sibuk = false; d.gambar();
@@ -51,7 +52,7 @@ export async function satu(o: { id: string; r?: unknown; tanggal: string; label:
   if (!d.admin) { d.toast('Hanya admin yang boleh menghapus absen.'); return; }
   if (!o || st.sibuk) return;
   if (!d.online) { d.toast('Hapus hanya bisa saat online.'); return; }
-  if (!d.yakin('akshapus' + o.id, `Hapus absen ${o.label} tanggal ${o.tanggal}?\nTindakan ini tidak dapat dibatalkan. Foto selfie di Drive tidak ikut dihapus.`)) return;
+  if (!d.yakin('akshapus' + o.id, `Hapus absen ${o.label} tanggal ${o.tanggal}?\nTindakan ini tidak dapat dibatalkan. Foto selfie di Drive ikut dihapus.`)) return;
   st.sibuk = true;
   try {
     if (o.r && !(await d.buang(o.id))) d.toast('Absen belum terhapus. Coba lagi.');

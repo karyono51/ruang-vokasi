@@ -93,6 +93,39 @@ globalThis.fetch = async (url, o = {}) => {
 r = await panggil('adm', { ...H, sekolah: 'DF' }); ok(r.c === 200 && r.o.id === 'a1' && !hidup, 'hapus-dok-arsip: admin berhasil ' + JSON.stringify(r.o));
 globalThis.fetch = dasar;
 
+/* hapus-dok-arsip selfie: hilang dari Appwrite dan arsip Drive, fotonya ikut dihapus kecuali dipakai catatan lain */
+{
+  let berkas = { dokumen: [{ $id: 'k1', jenis: 'absenkelas', sid: 'as1', sekolah: 'DF', payload: '{"foto":"drive:foto1234567890"}' }, { $id: 'k2', jenis: 'absenkelas', sid: 'as1', sekolah: 'DF', payload: '{}' }] };
+  let ada = true, hapusFoto = false, pemakai = [];
+  globalThis.fetch = async (url, o = {}) => {
+    const u = String(url);
+    if (u.includes('/pkl_catat/documents/k1')) {
+      if (o.method === 'DELETE') { ada = false; return jawab({}); }
+      return ada ? jawab(berkas.dokumen[0]) : jawab({}, 404);
+    }
+    if (u.includes('www.googleapis.com/drive/v3/files?q=')) return jawab({ files: [{ id: 'arsipselfie', name: 'arsip-absen_selfie_2026-12-21_DF_x.json' }] });
+    if (u.includes('/upload/drive/v3/files/arsipselfie')) { berkas = JSON.parse(o.body); return jawab({}); }
+    if (u.includes('/drive/v3/files/arsipselfie?alt=media')) return jawab(berkas);
+    if (u.includes('/pkl_catat/documents?')) return jawab({ documents: pemakai });
+    if (u.includes('foto1234567890')) {
+      if (o.method === 'DELETE') { hapusFoto = true; return jawab({}); }
+      return jawab({ mimeType: 'image/jpeg', parents: ['folder'], appProperties: { uid: 's1' } });
+    }
+    return dasar(url, o);
+  };
+  r = await panggil('adm', { ...H, id: 'k1', jenis: 'selfie', sekolah: 'DF' });
+  ok(r.c === 200 && r.o.jenis === 'selfie' && !ada && berkas.dokumen.map((d) => d.$id).join() === 'k2' && hapusFoto, 'hapus-dok-arsip selfie beserta foto ' + JSON.stringify(r.o));
+  /* salinan ganda menunjuk foto yang sama: fotonya dipertahankan */
+  berkas = { dokumen: [] }; ada = true; hapusFoto = false;
+  pemakai = [{ $id: 'k9', payload: '{"foto":"drive:foto1234567890"}' }];
+  const dulu = globalThis.fetch;
+  globalThis.fetch = async (url, o = {}) => (String(url).includes('/pkl_catat/documents/k1') && o.method !== 'DELETE' && ada
+    ? jawab({ $id: 'k1', jenis: 'absenkelas', sid: 'as1', sekolah: 'DF', payload: '{"foto":"drive:foto1234567890"}' }) : dulu(url, o));
+  r = await panggil('adm', { ...H, id: 'k1', jenis: 'selfie', sekolah: 'DF' });
+  ok(r.c === 200 && !ada && !hapusFoto && r.o.foto === 0, 'hapus-dok-arsip selfie: foto yang masih dipakai tetap ' + JSON.stringify(r.o));
+  globalThis.fetch = dasar;
+}
+
 /* ping */
 r = await panggil('g1', { action: 'ping' }); ok(r.o.google && r.o.folder, 'ping');
 

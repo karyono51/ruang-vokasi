@@ -85,6 +85,17 @@ export async function hapusBertahap(o: {
   }
 }
 
+/** Hapus satu catatan selfie lewat fungsi foto-drive: catatan di Appwrite, salinan di arsip Drive, dan fotonya sekaligus. */
+export async function hapusCatatan(
+  o: { id: string; tanggal: string; sekolah: string },
+  fungsi: (isi: Record<string, string>) => Promise<{ jenis?: string }>,
+): Promise<boolean> {
+  const r = await fungsi({ action: 'hapus-dok-arsip', jenis: 'selfie', id: o.id, tanggal: o.tanggal, sekolah: o.sekolah });
+  // fungsi versi lama mengabaikan jenis dan membalas "berhasil" tanpa menyentuh arsip selfie
+  if (r.jenis !== 'selfie') throw new Error('Fungsi foto-drive di Appwrite belum diperbarui, data belum terhapus tuntas.');
+  return true;
+}
+
 /** Ringkasan sesudah merapikan catatan ganda. */
 export function pesanGanda(ok: number, gagal: number, sisa: number, mingguArsip: string[]): string {
   return `${ok} catatan ganda dihapus` + (gagal ? `, ${gagal} GAGAL dihapus (cek izin hapus akun admin)` : '') + '. '

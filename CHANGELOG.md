@@ -1,3 +1,12 @@
+## 31 Des 2026 (v207): foto ikut terhapus, Isi absen memuat selfie
+- Hapus catatan selfie (termasuk catatan ganda) juga menghapus fotonya di Drive.
+- Tab Isi absen memuat absen selfie sendiri, tanpa harus membuka tab Selfie.
+- Wajib deploy ulang fungsi foto-drive (foto-drive.tar.gz).
+
+## 30 Des 2026 (v206): hapus absen selfie tidak muncul lagi
+- Hapus catatan selfie minggu lalu atau lebih lama ikut membuang salinannya di arsip Drive.
+- Wajib deploy ulang fungsi foto-drive (foto-drive.tar.gz).
+
 ## 30 Des 2026 (v205): rekap dan Excel per tanggal
 - Tab Rekap: tabel kembali memuat status per tanggal.
 - Excel bulanan: lembar pertama memuat kolom tiap tanggal dan jumlahnya.

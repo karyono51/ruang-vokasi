@@ -23,7 +23,7 @@ export function KartuGanda(d: DataGanda) {
       <Kepala k="ganda" judul="Catatan ganda" ringkas={d.ringkas} buka={d.buka} />
       {d.buka && (
         <div className="aks-lb">
-          <div className="note">Siswa, tanggal, dan jenis yang sama tercatat lebih dari sekali. Satu catatan dipertahankan per kelompok (bawaan: yang paling awal); ketuk <b>Pertahankan ini</b> untuk memilih yang lain. Foto selfie di Drive tidak ikut dihapus.</div>
+          <div className="note">Siswa, tanggal, dan jenis yang sama tercatat lebih dari sekali. Satu catatan dipertahankan per kelompok (bawaan: yang paling awal); ketuk <b>Pertahankan ini</b> untuk memilih yang lain. Foto selfie catatan yang dibuang ikut dihapus dari Drive.</div>
           {d.kelompok.map((g) => (
             <div className="aks-g" key={g.key}>
               <b>{g.nama}</b>

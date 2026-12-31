@@ -587,6 +587,9 @@ console.log('Rapikan catatan ganda (khusus admin)');
  ctx.schKode=()=>sk;ctx.schNama=()=>'SMK DF';ctx.isStaff=()=>true;
  ctx.abPilihan=()=>[{key:'rb1',nama:'X TSM 1',ids:['s1','s2']}];st.rb='rb1';st.mode='';
  ctx.pkUser=id=>({nama:'Siswa '+id.toUpperCase()});ctx.pkToday=()=>'2026-12-07';
+ /* catatan minggu lalu dihapus lewat fungsi foto-drive (Appwrite dan arsip Drive) */
+ const lewatFungsi=[];
+ ctx.ldCall=async p=>{if(p.action!=='hapus-dok-arsip')throw new Error('aksi tak dikenal '+p.action);if(p.id===gagalId)throw new Error('ditolak');lewatFungsi.push(p.id);panggil.push('pkl_catat:'+p.id);terhapus.push(p.id);serverDocs=serverDocs.filter(d=>d.id!==p.id);return {ok:true,id:p.id,jenis:p.jenis}};
  ctx.Appwrite={Query:{equal:(a,v)=>({m:'equal',a,v})}};ctx.navigator.onLine=true;
  let gagalId=null,serverDocs=[];
  ctx.Cloud={on:true,db:{},lcBersih(){},remove:async(col,id)=>{panggil.push(col+':'+id);if(id===gagalId)return false;terhapus.push(id);serverDocs=serverDocs.filter(d=>d.id!==id);return true},list:async()=>serverDocs.map(d=>({$id:d.id,jenis:'absenkelas',sid:d.sid,tanggal:d.tanggal,ts:d.ts,sekolah:d.sekolah,payload:JSON.stringify({tipe:d.tipe,jam:d.jam})}))};
@@ -650,7 +653,7 @@ console.log('Rapikan catatan ganda (khusus admin)');
  /* gagal hapus di server */
  reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;gagalId='h2';
  await X.gandaHapus();await tekanOk();
- T('gagal di server: tetap ada di data lokal, dilaporkan GAGAL, tombol tidak macet',ctx.PK.D.absenkelas.some(x=>x.id==='h2')&&/1 GAGAL dihapus/.test(X.gandaState.hasil)&&!X.gandaState.sibuk&&/1 kelompok masih ganda/.test(X.gandaState.hasil),X.gandaState.hasil);
+ T('gagal di server: tetap ada di data lokal, dilaporkan GAGAL, tombol tidak macet',ctx.PK.D.absenkelas.some(x=>x.id==='h2')&&/Hapus berhenti: ditolak/.test(X.gandaState.hasil)&&!X.gandaState.sibuk,X.gandaState.hasil);
 
  /* klik ganda saat proses */
  reset();ctx.PK.D.absenkelas=data();serverDocs=data();dlg=null;
@@ -671,9 +674,14 @@ console.log('Rapikan catatan ganda (khusus admin)');
  ctx.pkToday=()=>'2026-12-20';/* minggu 7 Des sudah selesai */
  T('sebelum: minggu 7 Des sudah terarsip (Arsipkan terkunci)',X.status('2026-12-07',sk)==='arsip',X.status('2026-12-07',sk));
  await X.gandaHapus();await tekanOk();
- T('sesudah: status minggu itu "ubah" (Arsipkan terbuka lagi, Hapus terkunci)',X.status('2026-12-07',sk)==='ubah',X.status('2026-12-07',sk));
- T('salinan ganda juga dibuang dari arsip yang dibaca di memori; minggu lain tidak terpengaruh',!A.L.some(x=>x.id==='h2')&&A.L.some(x=>x.id==='lama')&&X.status('2026-11-30',sk)!=='ubah',A.L.map(x=>x.id));
- T('hasil mengingatkan arsip ulang',/diarsipkan ulang/.test(X.gandaState.hasil),X.gandaState.hasil);
+ T('minggu lama dihapus lewat fungsi agar arsip Drive ikut bersih',lewatFungsi.includes('h2'),lewatFungsi);
+ T('arsip tidak perlu diulang: status minggu tetap terarsip',X.status('2026-12-07',sk)==='arsip',X.status('2026-12-07',sk));
+ T('salinan ganda juga dibuang dari arsip yang dibaca di memori; minggu lain tidak terpengaruh',!A.L.some(x=>x.id==='h2')&&A.L.some(x=>x.id==='lama'),A.L.map(x=>x.id));
+ T('tidak ada pengingat arsip ulang',!/diarsipkan ulang/.test(X.gandaState.hasil),X.gandaState.hasil);
+ /* catatan yang tinggal ada di arsip Drive (sudah dihapus dari Appwrite) tetap bisa dihapus per baris */
+ reset();dlg=null;ctx.PK.D.absenkelas=[];serverDocs=[];A.st=2;A.L=[R('sisa','s1','2026-12-07','masuk','13:51',{arsip:true})];lewatFungsi.length=0;
+ X.hapusSatu('sisa');await tekanOk();await new Promise(r=>setTimeout(r,60));
+ T('hapus per baris untuk catatan arsip saja: lewat fungsi, hilang dari daftar',lewatFungsi.join()==='sisa'&&!A.L.length,{lewatFungsi,L:A.L});
  ctx.pkToday=()=>'2026-12-07';A.L=[];
 
  /* kode: tombol hanya dapat dipakai admin, bukan hanya disembunyikan */

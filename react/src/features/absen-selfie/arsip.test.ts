@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bacaTanda, hapusBertahap, statusArsip } from './arsip';
+import { bacaTanda, hapusBertahap, statusArsip, hapusCatatan } from './arsip';
 import { susunSetelan, susunTautan } from './simpan';
 
 const dasar = { minggu: '2026-12-07', sekolah: 'DF', hariIni: '2026-12-29', muat: 2, tanda: '', arsip: [{ id: 'a', tanggal: '2026-12-08' }], lokal: [] };
@@ -27,5 +27,17 @@ describe('arsip dan penyimpanan absen selfie', () => {
     expect(susunSetelan({ lat: '-6.9' }).pesan).toMatch(/Lintang/);
     const d = susunTautan({ rb: 'r', rn: 'X', ids: ['s1'], nama: () => 'Ani', kini: 0, durasiHari: 1, oleh: 'g', tanggal: 't' });
     expect(JSON.parse(d.payload)).toMatchObject({ exp: 86400000, ids: [{ id: 's1', nama: 'Ani' }] });
+  });
+});
+
+describe('hapusCatatan', () => {
+  const o = { id: 'k1', sekolah: 'MEDINA', tanggal: '2026-12-29' };
+  it('selalu lewat fungsi, juga untuk minggu berjalan', async () => {
+    const kirim: Record<string, string>[] = [];
+    await hapusCatatan(o, async (isi) => { kirim.push(isi); return { jenis: 'selfie' }; });
+    expect(kirim).toEqual([{ action: 'hapus-dok-arsip', jenis: 'selfie', ...o }]);
+  });
+  it('fungsi lama dianggap gagal', async () => {
+    await expect(hapusCatatan(o, async () => ({}))).rejects.toThrow('belum diperbarui');
   });
 });
