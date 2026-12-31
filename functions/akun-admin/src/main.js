@@ -90,6 +90,19 @@ export default async ({ req, res, error }) => {
       return res.json({ ok: true, doc });
     }
 
+    /* Nama guru aktif satu sekolah, untuk pilihan Guru/instruktur di LKPD. Hanya nama yang dikirim. */
+    if (body.action === 'daftarGuru') {
+      if (tolakVerif) return res.json({ ok: false, error: 'Email akun belum terverifikasi.' }, 403);
+      const db = new Databases(client);
+      const DB = process.env.DB_ID || 'tbsm';
+      const saya = (await db.listDocuments(DB, 'akun', [Query.equal('email', [String(caller.email || '').toLowerCase()]), Query.limit(1)])).documents[0];
+      if (!saya || saya.aktif === false) return res.json({ ok: false, error: 'Akun tidak aktif.' }, 403);
+      const semuaAkun = (await db.listDocuments(DB, 'akun', [Query.limit(5000)])).documents;
+      const guru = semuaAkun.filter((u) => u.aktif !== false && String(u.peran || '').split(/[,\s]+/).includes('guru')
+        && [saya.sekolah, 'ALL'].includes(u.sekolah)).map((u) => String(u.nama)).sort((a, b) => a.localeCompare(b, 'id'));
+      return res.json({ ok: true, guru });
+    }
+
     if (!(caller.labels || []).includes('admin')) return res.json({ ok: false, error: 'Hanya admin yang boleh mengatur sandi.' }, 403);
     /* Aksi "setlabel" (admin): samakan label Auth (admin, guru, proktor) dengan kolom peran di daftar akun.
        Kiriman: { email, peran } atau { items: [{ email, peran }, ...] } (maks 200). Label lain (bukan admin/guru/proktor) dibiarkan.

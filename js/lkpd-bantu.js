@@ -1,0 +1,82 @@
+/* Hasil build. Sumber: react/src/skrip/lkpd-bantu.ts */
+(function() {
+  var w = window, KUNCI = "tbsm-daftar-guru", minta = false;
+  function hitung() {
+    var kartu = document.getElementById("lk2-gate");
+    if (!kartu) return;
+    var m = w.LKPD_MODULES.find(function(x) {
+      return x.id === w.LK.module;
+    });
+    if (!m || !m.v2) return;
+    var g = w.lk2Gate(m, w.lkRead());
+    var ringkas = "Terjawab " + g.n + " dari " + g.total + (g.auto ? " · nilai " + g.nilai + " (KKM " + g.kkm + ")" : "");
+    var kecil = kartu.querySelector("summary small");
+    if (kecil) kecil.textContent = ringkas;
+    kartu.querySelectorAll("p.note").forEach(function(p) {
+      if (/^Terjawab /.test(p.textContent || "")) p.textContent = ringkas + (g.lulus ? ". Lembar Kerja terbuka." : ". Lembar Kerja masih terkunci.");
+    });
+  }
+  function jadwal(e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("#lk2-gate")) setTimeout(hitung, 0);
+  }
+  document.addEventListener("change", jadwal);
+  document.addEventListener("input", jadwal);
+  function tersimpan() {
+    try {
+      return JSON.parse(localStorage.getItem(KUNCI + ":" + w.S.user.sekolah) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+  async function ambil() {
+    if (minta || !w.Cloud || !w.Cloud.on || !w.Cloud.acc) return;
+    minta = true;
+    try {
+      var ex = await new w.Appwrite.Functions(w.Cloud.acc.client).createExecution(w.CFG.FN_AKUN || "akun-admin", JSON.stringify({ action: "daftarGuru" }), false, "/", "POST", { "content-type": "application/json" });
+      var j = JSON.parse(ex.responseBody || "{}");
+      if (j.ok && j.guru.length) {
+        localStorage.setItem(KUNCI + ":" + w.S.user.sekolah, JSON.stringify(j.guru));
+        pasang();
+      }
+    } catch (e) {
+      minta = false;
+    }
+  }
+  function pasang() {
+    var isian = document.querySelector('input[data-lk-field="teacher"]');
+    if (!isian || !w.S || !w.S.user) return;
+    ambil();
+    var guru = tersimpan();
+    if (!guru.length) return;
+    var pilih = document.createElement("select");
+    pilih.setAttribute("data-lk-field", "teacher");
+    pilih.add(new Option("Pilih guru pengampu", ""));
+    guru.forEach(function(n) {
+      pilih.add(new Option(n, n));
+    });
+    pilih.value = guru.indexOf(isian.value) > -1 ? isian.value : "";
+    isian.replaceWith(pilih);
+  }
+  new MutationObserver(pasang).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", function(e) {
+    var t = e.target, kotak = t && t.closest ? t.closest(".skg") : null;
+    if (!kotak || kotak.closest(".skg-zoom, label, .lke, #lk-editor-form")) return;
+    var svg = kotak.querySelector("svg");
+    if (!svg) return;
+    var lapis = document.createElement("div");
+    lapis.className = "skg-zoom";
+    lapis.setAttribute("role", "dialog");
+    lapis.setAttribute("aria-label", "Gambar skala diperbesar");
+    lapis.innerHTML = '<div class="skg"></div><button type="button" class="btn">Tutup</button>';
+    lapis.firstChild.appendChild(svg.cloneNode(true));
+    lapis.lastChild.onclick = function() {
+      lapis.remove();
+    };
+    document.body.appendChild(lapis);
+    lapis.lastChild.focus();
+  });
+  var gaya = document.createElement("style");
+  gaya.textContent = ".skg{cursor:zoom-in}.skg-zoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:16px}.skg-zoom .skg{overflow:auto;background:#fff;border-radius:8px;cursor:grab}.skg-zoom .skg svg{width:max(100%,900px);max-width:none;height:auto;display:block}";
+  document.head.appendChild(gaya);
+})();
