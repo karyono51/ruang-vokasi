@@ -1,3 +1,7 @@
+## 31 Des 2026 (v224): catatan v223 di menu React-TS
+- Riwayat memuat catatan v223 (tab Info) dan v224; hasil uji HP sampai v222 ditandai.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v223): tab Info LKPD baru di React-TS
 - Tampilan dan perilaku sama. Bila bundel React gagal dimuat, layar lama tetap dipakai.
 - Tidak perlu deploy ulang fungsi Appwrite.

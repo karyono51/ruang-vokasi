@@ -20,3 +20,6 @@ describe('menu React-TS', () => {
     expect(Object.values(TAHAP_PKL).reduce((a: number, b) => a + b, 0)).toBe(UKURAN.find(x => x.nama === 'PKL')!.js - 0);
   });
 });
+
+import { CATATAN as C_, VERSI as V_ } from './data';
+it('Riwayat memuat catatan untuk versi berjalan', () => { expect(C_[0]!.startsWith(`Versi ${V_}:`)).toBe(true); });
