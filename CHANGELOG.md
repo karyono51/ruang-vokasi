@@ -1,3 +1,7 @@
+## 31 Des 2026 (v227): perbaikan deploy v226
+- Progres E-LKPD di menu React-TS diukur ulang (`tools/ukur-migrasi.mjs`) dan bundel React dibangun ulang. v226 gagal terbit karena uji `uji-ukur-migrasi`.
+- Isi aplikasi sama dengan v226. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v226): salin LKPD membawa pertemuan, prasyarat, dan tabel
 - Salinan LKPD v2 mempertahankan rencana pertemuan, soal prasyarat, tabel data, dan observasi.
 - Kode lama dan jadwal LKPD asal tidak ikut.
