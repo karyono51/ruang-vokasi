@@ -10,7 +10,7 @@ Aplikasi memakai Appwrite Auth. Dari peramban, admin tidak boleh membuat akun lo
 - Dasbor: baris **Ganti sandi** untuk semua pengguna (sandi lama, lalu sandi baru).
 
 ## Memasang fungsi (sekali saja, di Appwrite Console)
-1. Functions > Create function > Runtime **Node.js 18 atau lebih baru**. Function ID: `akun-admin`.
+1. Functions > Create function > Runtime **Node.js 26**. Function ID: `akun-admin`.
 2. Unggah isi folder `functions/akun-admin` (berkas `src/main.js` dan `package.json`). Entrypoint: `src/main.js`. Build command: `npm install`.
 3. Settings > **Execute access**: Users.
 4. Settings > **Scopes**: `users.read` dan `users.write`.

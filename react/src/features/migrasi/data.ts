@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '31 Desember 2026';
-export const VERSI = 211;
+export const VERSI = 212;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 212: fungsi Appwrite disiapkan untuk Node 26. Perlu deploy ulang di konsol Appwrite; belum dicoba di Appwrite asli.',
   'Versi 211: tahap J selesai dikerjakan: CSS yang tidak terpakai dan satu alat lama dibuang, ukuran diukur ulang. Acuan Absensi selesai; modul lain masih banyak JavaScript. v210 aman di HP; v211 belum dicoba di HP.',
   'Versi 210: tahap I selesai dikerjakan: sambungan barcode Observasi UKK ke Absensi diberi tipe dan diuji dengan kode asli. Tahap J belum. v209 aman di HP; v210 belum dicoba di HP.',
   'Versi 209: tahap I dikerjakan sebagian: js/absensi.js kini dibangun dari TypeScript; penyambung UKK belum. v208 aman di HP; v209 belum dicoba di HP.',

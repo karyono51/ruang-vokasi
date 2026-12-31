@@ -1,3 +1,8 @@
+## 31 Des 2026 (v212): fungsi Appwrite ke Node 26
+- akun-admin memakai node-appwrite 33.0.0. Versi 14 gagal (fetch failed) di Node 26.
+- foto-drive tidak berubah kodenya.
+- Wajib: ubah runtime kedua fungsi ke node-26, lalu deploy ulang akun-admin.tar.gz dan foto-drive.tar.gz.
+
 ## 31 Des 2026 (v211): tahap J selesai
 - Selektor CSS yang tidak dipakai kode dibuang (sekitar 3,6 KB). Tampilan tidak berubah.
 - tools/_ts-beranda.mjs dihapus karena tidak dirujuk.
