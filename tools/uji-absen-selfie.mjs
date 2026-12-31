@@ -188,7 +188,7 @@ T('guru tidak mendapat kartu siswa di Beranda',!ctx.viewBeranda().includes('Keha
 T('menu Absensi: absen-selfie tidak lagi menumpuk kartu di atas isi (pintunya tab Selfie)',ctx.viewAbsensi()==='<div>ABSEN</div>',null);
 peran='siswa';
 T('menu Absensi siswa: tidak ada kartu guru',!ctx.viewAbsensi().includes('aks-staf'),null);
-const src=fs.readFileSync(new URL('../js/absen-selfie.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../react/src/features/absen-selfie/app/index.ts',import.meta.url),'utf8');
 const per=fs.readFileSync(new URL('../react/src/features/absen-selfie/peristiwa.ts',import.meta.url),'utf8');
 const alur=fs.readFileSync(new URL('../react/src/features/absen-selfie/alurKirim.ts',import.meta.url),'utf8');
 T('hanya aksi aks-* yang ditangani; aksi guru dijaga peran',/d\.siswa\(a, v\) \|\| !d\.staf\(\)\) return;/.test(per),null);

@@ -8,7 +8,7 @@
 #
 # Seluruh isi dibungkus fungsi utama() agar terbaca habis sebelum dijalankan: zip ikut mengganti up.sh ini.
 
-HASIL='^(index\.html|service-worker\.js|js/pkl-inti\.js|js/[a-z0-9-]+-react\.js|js/kunci-absen\.js|js/arsip-absen\.js|functions/foto-drive/src/aturan-hadir\.js)$'
+HASIL='^(index\.html|service-worker\.js|js/pkl-inti\.js|js/[a-z0-9-]+-react\.js|js/kunci-absen\.js|js/arsip-absen\.js|js/absen-selfie\.js|functions/foto-drive/src/aturan-hadir\.js)$'
 DATA_VERSI=react/src/features/migrasi/data.ts
 SEMENTARA=''
 FOTO=''

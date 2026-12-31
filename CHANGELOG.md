@@ -1,3 +1,7 @@
+## 31 Des 2026 (v208): tahap H2
+- js/absen-selfie.js kini dibangun dari TypeScript (react/src/features/absen-selfie/app). Tampilan dan perilaku tidak diubah.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v207): foto ikut terhapus, Isi absen memuat selfie
 - Hapus catatan selfie (termasuk catatan ganda) juga menghapus fotonya di Drive.
 - Tab Isi absen memuat absen selfie sendiri, tanpa harus membuka tab Selfie.
