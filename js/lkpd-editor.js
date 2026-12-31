@@ -62,7 +62,7 @@ function lkeInit(d){
  try{
   var raw=JSON.parse(localStorage.getItem(LKE.DKEY)||'null'),k=d.id||'(baru)';
   if(raw&&raw.k===k&&raw.S&&JSON.stringify(raw.S)!==d.snap&&Date.now()-raw.ts<14*864e5)d.rec=raw;
-  if(d.auto&&d.rec){d.S=d.rec.S;d.rec=null;d.auto=false}
+  if(d.auto&&d.rec){d.S=d.rec.S;lkeSumberPulih(d);d.rec=null;d.auto=false}
  }catch(e){}
  return s;
 }
@@ -464,7 +464,7 @@ document.addEventListener('click',function(e){
   if(badIx>-1){d.jsonText=ta3.value;d.jsonErr='Soal no. '+(badIx+1)+' tidak sesuai format (PG: q, o, a. Kompleks: t, q, o, a[]. Kategori: t, q, rows).';lkeRe();return}
   s.quiz=arr2.map(function(x){x=lkeCp(x);if(!x.e)x.e='';return x});d.json=false;d.jsonErr='';d.qi=-1;lkeRe();toast(arr2.length+' soal diterapkan');
  }
- else if(a==='rec-use'){d.S=d.rec.S;d.rec=null;d.qi=-1;lkeRe();toast('Draf dipulihkan')}
+ else if(a==='rec-use'){d.S=d.rec.S;lkeSumberPulih(d);d.rec=null;d.qi=-1;lkeRe();toast('Draf dipulihkan')}
  else if(a==='rec-drop'){d.rec=null;lkeDraftClear();lkeRe()}
 },true);
 
@@ -530,6 +530,15 @@ function lkeDariBank(b){
  if(k.length===1&&b.tipe!=='kompleks'){q.a=k[0];return q}
  q.t='kompleks';q.a=k.slice();return q;
 }
+/* Sumber salinan LKPD v2: objek v2 (pertemuan, prasyarat, tabel) dipertahankan saat simpan oleh lkpd-v2-editor.js.
+   Kode lama (alias) dan jadwal milik LKPD asal tidak ikut. */
+function lkeSumberSalin(id){
+ var m=(LKPD_MODULES||[]).filter(function(x){return x.id===id})[0];
+ if(!m||!m.v2||m.v2.ver!==2)return null;
+ var x=lkeCp(lkSerialize(m));['alias','buka','tutup','updatedAt','updatedBy','payload'].forEach(function(k){delete x[k]});
+ return x;
+}
+function lkeSumberPulih(d){if(d.isNew&&d.S.salinDari)d.src=lkeSumberSalin(d.S.salinDari)||undefined}
 function lkeBankSiap(){
  var isi=[];try{isi=typeof bsSoalAll==='function'?bsSoalAll():(window.SOAL_TKA||[])}catch(e){}
  return isi.filter(function(b){return b&&b.aktif!==false}).map(lkeDariBank).filter(Boolean);
@@ -545,7 +554,7 @@ lkeTabInfo=function(d){
  var h=_lkeInfoA.apply(this,arguments);if(!d.isNew)return h;
  return '<section class="card"><label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
   (LKPD_MODULES||[]).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
-  '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Pertemuan dan tabel data belum ikut tersalin.</p></section>'+h;
+  '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Rencana pertemuan, prasyarat, dan tabel data ikut tersalin.</p></section>'+h;
 };
 var _lkeSoalA=lkeTabSoal;
 lkeTabSoal=function(d){
@@ -566,8 +575,10 @@ document.addEventListener('change',function(e){
   var m=(LKPD_MODULES||[]).filter(function(x){return x.id===el.value})[0];if(!m)return;
   if(s.title&&!confirm('Isian yang sudah ada akan diganti. Lanjutkan?')){el.value='';return}
   var asal=lkeCp(lkSerialize(m)),t=Object.assign({},lkeCp(asal),{src:asal,S:null,sekolah:s.sekolah});
-  var n=_lkeInitA(t);n.id=s.id;n.title=m.title+' (salinan)';n.sekolah=s.sekolah;
+  var v2=lkeSumberSalin(m.id),n=_lkeInitA(t);n.id=s.id;n.salinDari=m.id;n.title=m.title+' (salinan)';n.sekolah=s.sekolah;
   /* LKPD v2 tidak menyimpan menit per langkah: isi perkiraan agar bisa disunting guru. */
+  d.src=v2;
+  if(v2){n.gate=lkeCp((v2.v2.gate&&v2.v2.gate.qs)||[]);d.S=n;d.qi=-1;lkeRe();lkeDraftSoon();return}
   if(!(+n.duration>=1&&+n.duration<=600))n.duration=Math.min(600,Math.max(1,+n.duration||90));
   var rata=Math.max(1,Math.floor(n.duration/(n.steps.length||1)));
   n.steps.forEach(function(x){if(!(+x.m>0))x.m=rata;if(!x.i)x.i=x.t});

@@ -1,3 +1,8 @@
+## 31 Des 2026 (v226): salin LKPD membawa pertemuan, prasyarat, dan tabel
+- Salinan LKPD v2 mempertahankan rencana pertemuan, soal prasyarat, tabel data, dan observasi.
+- Kode lama dan jadwal LKPD asal tidak ikut.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v225): Tata Kelola dan Pengaturan LKPD dirapikan
 - Panel Tata Kelola LKPD terbuka tepat di bawah tombolnya (sebelumnya sesudah daftar), dikelompokkan: tampil ke siswa, lalu Excel.
 - Pengaturan LKPD: bagian 1 terbuka, bagian lain dilipat; judul ganda dihilangkan.
