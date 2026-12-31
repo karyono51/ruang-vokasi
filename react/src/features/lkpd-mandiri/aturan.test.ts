@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boleh, geser, kekurangan, kosong, salin, type Akun } from './aturan';
+import { boleh, bolehKoreksi, geser, kekurangan, kosong, salin, type Akun } from './aturan';
 import { skemaLkpd, type Lkpd } from './skema';
 
 let n = 0;
@@ -41,4 +41,9 @@ describe('E-LKPD Mandiri', () => {
     expect(skemaLkpd.safeParse(l).success).toBe(false);
     expect(skemaLkpd.safeParse(kosong(a, buat)).success).toBe(true);
   });
+});
+
+it('koreksi: pemilik, guru kelas, admin', () => {
+  const l = { ...terbit(), kelas: 'XI' };
+  expect([bolehKoreksi(a, l), bolehKoreksi(b, l), bolehKoreksi(b, l, ['XI']), bolehKoreksi(df, l, ['XI'])]).toEqual([true, false, true, false]);
 });

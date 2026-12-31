@@ -48,3 +48,10 @@ export function kekurangan(l: Lkpd): { bagian: Daftar | 'identitas'; pesan: stri
   }
   return hasil;
 }
+
+/** Yang boleh mengoreksi: admin, pemilik, dan guru yang mengajar kelas itu (sekolah sama). */
+export function bolehKoreksi(a: Akun, l: Lkpd, kelasAjar: string[] = []): boolean {
+  if (a.peran === 'admin') return true;
+  if (a.peran !== 'guru') return false;
+  return l.pemilik === a.id || (l.sekolah === a.sekolah && kelasAjar.includes(l.kelas));
+}

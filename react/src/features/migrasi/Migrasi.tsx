@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
 import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, TAHAP, TAHAP_ELKPD_ACUAN, MUTU_ELKPD, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import Editor from '../lkpd-mandiri/Editor';
 import { MANDIRI } from '../lkpd-mandiri/acuan';
 import { SEMUA, TAHAP_ELKPD, UKURAN } from './ukuran';
 
@@ -107,11 +108,11 @@ function Rencana() {
   </div>;
 }
 
-const TAB = ['Rencana', 'Progres', 'Riwayat', 'Acuan'] as const;
+const TAB = ['Rencana', 'Progres', 'Riwayat', 'Acuan', 'Mandiri'] as const;
 export default function Migrasi() {
   const [tab, setTab] = useState<(typeof TAB)[number]>(TAB[0]);
   return <div className="stack">
     <Pilihan label="Bagian" isi={TAB} aktif={tab} pilih={setTab} />
-    {tab === 'Progres' ? <Progres /> : tab === 'Rencana' ? <Rencana /> : tab === 'Riwayat' ? <Riwayat /> : <Acuan />}
+    {tab === 'Mandiri' ? <Editor /> : tab === 'Progres' ? <Progres /> : tab === 'Rencana' ? <Rencana /> : tab === 'Riwayat' ? <Riwayat /> : <Acuan />}
   </div>;
 }

@@ -1,3 +1,8 @@
+## 31 Des 2026 (v221): editor E-LKPD Mandiri
+- Menu React-TS, tab Mandiri: buat LKPD kosong atau salin draf, urutkan butir, cek sebelum terbit. Draf di perangkat saja.
+- Aturan hak koreksi: pemilik, guru kelas, admin.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v220): rancangan E-LKPD Mandiri
 - react/src/features/lkpd-mandiri: skema data, hak akses, salin, urutkan, cek sebelum terbit, beserta uji.
 - Menu React-TS, tab Acuan: ringkasan rancangan. LKPD yang sekarang tidak diubah.
