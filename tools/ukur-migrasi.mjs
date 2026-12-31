@@ -9,7 +9,7 @@ const baca = f => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r/g, '')
 const daftar = d => fs.existsSync(path.join(root, d)) ? fs.readdirSync(path.join(root, d), { recursive: true }).map(f => d + '/' + String(f).replace(/\\/g, '/')) : [];
 const besar = L => L.reduce((n, f) => n + Buffer.byteLength(baca(f)), 0);
 const ts = m => besar(daftar('react/src/features/' + m).filter(f => /\.tsx?$/.test(f) && !/\.test\./.test(f)));
-const JS = daftar('js').filter(f => f.endsWith('.js') && !/^js\/(vendor|soal-lkpd)\//.test(f) && !/-react\.js$|pkl-inti\.js$|^js\/(kunci|arsip)-absen\.js$|^js\/absen-selfie\.js$/.test(f));
+const JS = daftar('js').filter(f => f.endsWith('.js') && !/^js\/(vendor|soal-lkpd)\//.test(f) && !/-react\.js$|pkl-inti\.js$|^js\/(kunci|arsip)-absen\.js$|^js\/absen-selfie\.js$|^js\/absensi\.js$/.test(f));
 const MODUL = [['PKL', 'pkl', /^js\/pkl/], ['LKPD', 'lkpd', /^js\/lkpd/], ['Observasi', 'observasi', /^js\/observasi/], ['Akademik', 'akademik', /^js\/akademik/],
   ['Alumni', 'alumni', /^js\/alumni/], ['Bank soal', 'banksoal', /^js\/banksoal/], ['CBT', 'cbt', /^js\/cbt/], ['Absen selfie', 'absen-selfie', /^js\/absen/]]
   .map(([nama, dir, pola]) => ({ nama, ts: (dir ? ts(dir) : 0) + (dir === 'absen-selfie' ? ts('absensi') : 0), js: besar(JS.filter(f => pola.test(f))) }));

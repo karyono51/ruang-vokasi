@@ -1,3 +1,8 @@
+## 31 Des 2026 (v209): tahap I, bagian Absensi
+- js/absensi.js kini dibangun dari TypeScript (react/src/skrip/absensi.ts). Tampilan dan perilaku tidak diubah.
+- Tahap H2 ditandai selesai di menu React-TS.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v208): tahap H2
 - js/absen-selfie.js kini dibangun dari TypeScript (react/src/features/absen-selfie/app). Tampilan dan perilaku tidak diubah.
 - Tidak perlu deploy ulang fungsi Appwrite.

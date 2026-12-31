@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"strict":false,"types":[]},"include":["src/skrip"],"exclude":[]}
