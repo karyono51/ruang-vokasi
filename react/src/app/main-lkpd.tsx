@@ -7,6 +7,8 @@ import { Pemeriksaan, type DataPemeriksaan } from '../features/lkpd/Pemeriksaan'
 import { Analisa, Langkah, type DataAnalisa, type DataLangkah } from '../features/lkpd/Analisa';
 import { PanelPengaturanLkpd, type DataPanelLkpd } from '../features/lkpd/PanelPengaturan';
 
+import { DaftarKelola, KepalaKelola, type DataKelola, type DataKepala } from '../features/lkpd/Kelola';
+
 // E5c: kartu hanya diganti bila hasil React sama persis dengan DOM tersaring yang sedang tampil; bila tidak, HTML lama dibiarkan.
 function bilaSama(el: Element, isi: ReactNode) {
   const t = document.createElement('div');
@@ -26,6 +28,8 @@ function bilaSama(el: Element, isi: ReactNode) {
 // js/lkpd-mode.js memberi data mentah (lkmReactData untuk kartu, lkmPanelReactData untuk panel Pengaturan); kartu dan penanda dihitung di features/lkpd/daftar.ts.
 (window as unknown as { LkpdReact: object }).LkpdReact = {
   saring: true,
+  kelola: (el: Element, d: DataKelola) => pasang(el, <DaftarKelola {...d} />),
+  kepala: (el: Element, d: DataKepala) => pasang(el, <KepalaKelola {...d} />),
   daftar: (el: Element, d: DataDaftarLkpd) => pasang(el, <DaftarKartuLkpd {...d} />),
   panel: (el: Element, d: DataPanelLkpd) => pasang(el, <PanelPengaturanLkpd {...d} />),
   // E4: kartu Pemeriksaan di Lembar Kerja (js/lkpd-v2.js, lk2ReactCek)

@@ -59,6 +59,56 @@
     isian.replaceWith(pilih);
   }
   new MutationObserver(pasang).observe(document.body, { childList: true, subtree: true });
+  function dataDaftar() {
+    var k = w.lkcKelasInfo(w.S.kelas);
+    return { judul: k.judul, sub: k.sub, tata: !!(w.LKS.tata || w.LKIO && w.LKIO.imp), item: w.lkcModules(w.S.kelas, true).map(function(m) {
+      var uj = w.lkcRecs(m, true).filter(function(x) {
+        return !w.lksIsLat(x);
+      });
+      var id = w.lkElOf && w.lkElOf(m), e = id && w.lkElById(id);
+      return {
+        id: m.id,
+        judul: m.title,
+        unit: m.unit,
+        waktu: w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + " menit",
+        isi: m.steps.length + " langkah, " + m.quiz.length + " soal",
+        mode: w.lkmCfg(m).mode === "latihan" ? "Latihan" : "Ujian",
+        tampil: !!w.lkmPub(m),
+        kumpul: uj.length,
+        koreksi: uj.filter(function(x) {
+          return !w.lkHasK(x);
+        }).length,
+        elemen: e ? w.lkElLabel(id) : "",
+        urut: e ? e.urut : 999
+      };
+    }) };
+  }
+  function dataKepala() {
+    var m = w.lksMod(), bawaan = !!w.lkBuiltin(m.id);
+    return {
+      id: m.id,
+      judul: m.title,
+      tampil: !!w.lkmPub(m),
+      ekspor: !!(w.lkioOk && w.lkioOk()),
+      reset: bawaan && w.lkzHasCopy(m.id),
+      hapus: !bawaan,
+      info: [m.unit, w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + " menit", w.lkmCfg(m).mode === "latihan" ? "Latihan" : "Ujian"].join(", ")
+    };
+  }
+  function kelola() {
+    document.querySelectorAll("[data-lks]:not([data-siap])").forEach(function(el) {
+      var gambar = function() {
+        if (!el.isConnected || !w.LkpdReact || !w.LkpdReact.kelola) return;
+        el.setAttribute("data-siap", "1");
+        if (el.dataset.lks === "daftar") w.LkpdReact.kelola(el, dataDaftar());
+        else w.LkpdReact.kepala(el, dataKepala());
+      };
+      if (w.LkpdReact) gambar();
+      else if (w.muatMalas && w.MALAS_PETA && w.MALAS_PETA["js/lkpd-react.js"]) w.muatMalas("js/lkpd-react.js").then(gambar, function() {
+      });
+    });
+  }
+  new MutationObserver(kelola).observe(document.body, { childList: true, subtree: true });
   document.addEventListener("click", function(e) {
     var t = e.target, kotak = t && t.closest ? t.closest(".skg") : null;
     if (!kotak || kotak.closest(".skg-zoom, label, .lke, #lk-editor-form")) return;

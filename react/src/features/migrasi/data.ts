@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '31 Desember 2026';
-export const VERSI = 218;
+export const VERSI = 219;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 219: Kelola LKPD disederhanakan dalam React-TS (cari, saring, koreksi didahulukan, Tindakan lain). Belum dicoba di HP.',
   'Versi 218: perbaikan tiga uji otomatis yang gagal di GitHub (kontrak fungsi, urutan muat skrip, ukuran progres).',
   'Versi 217: tahap 1 E-LKPD, gambar skala, elemen LKPD, dan soal v2 kini dibangun dari TypeScript. Perilaku tidak diubah. Belum dicoba di HP.',
   'Versi 216: hitungan prasyarat langsung diperbarui, guru dipilih dari daftar akun, gambar skala bisa diperbesar. Belum dicoba di HP.',

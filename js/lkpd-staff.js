@@ -40,11 +40,11 @@ function lksList(){
  var more=tataOpen?'<section class="card lks-more"><div class="row sb"><h3>Tata Kelola LKPD</h3><button type="button" class="btn small" data-act="lks-tata">Tutup</button></div><p class="note">Tampilkan atau sembunyikan semua LKPD kelas ini, serta impor dan ekspor Excel.</p>'+
   '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small" data-act="lkm-showall">Tampilkan semua</button><button type="button" class="btn small" data-act="lkm-hideall">Sembunyikan semua</button></div>'+
   (typeof lkioHtml==='function'?lkioHtml():'')+'</section>':'';
- return '<div class="row sb"><div><h2>'+lkEsc(k.judul)+'</h2><p class="note">'+lkEsc(k.sub)+'</p></div><span class="pill plain">'+mods.length+' LKPD</span></div>'+
+ return '<div data-lks="daftar"><div class="row sb"><div><h2>'+lkEsc(k.judul)+'</h2><p class="note">'+lkEsc(k.sub)+'</p></div><span class="pill plain">'+mods.length+' LKPD</span></div>'+
   '<div class="lks-acts"><button type="button" class="btn primary small" data-act="lkc-new">+ LKPD baru</button><button type="button" class="btn small" data-act="lkc-rekap">Rekap Pengumpulan LKPD</button></div>'+
-  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-tata" aria-expanded="'+(!!tataOpen)+'">Tata Kelola LKPD</button></div>'+more+
+  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-tata" aria-expanded="'+(!!tataOpen)+'">Tata Kelola LKPD</button></div>'+
   '<p class="lks-hint">Ketuk Kelola LKPD untuk melihat pengumpulan, analisis, pengaturan, dan mengedit isi LKPD dalam satu tempat.'+(kb.length>1?' Ganti kelas lewat menu di dasbor.':'')+'</p>'+
-  '<div class="jobs">'+(cards||'<div class="card muted">Belum ada LKPD untuk kelas ini.</div>')+'</div>';
+  '<div class="jobs">'+(cards||'<div class="card muted">Belum ada LKPD untuk kelas ini.</div>')+'</div></div>'+more;
 }
 
 /* ---------- Tingkat 2: kelola satu LKPD ---------- */
@@ -90,10 +90,10 @@ function lksHub(){
   if(LKS.tab==='atur'){lksOpenAtur(m);body=lkmPanel()}
   else body=lksKumpul(m)}
  var xp=(typeof lkioOk==='function'&&lkioOk())?'<button type="button" class="btn small" data-lkio="exp-one" data-v="'+lkEsc(m.id)+'">Ekspor</button>':'';
- return '<section class="card lks-card"><div class="row sb"><h2 class="grow">'+lkEsc(m.title)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
+ return '<div data-lks="kepala"><section class="card lks-card"><div class="row sb"><h2 class="grow">'+lkEsc(m.title)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
   '<div class="meta"><span>'+lkEsc(m.unit)+'</span><span class="mono">'+lkEsc(typeof lkmWaktuLabel==='function'?lkmWaktuLabel(m):m.duration+' menit')+'</span><span>'+(c.mode==='latihan'?'Latihan':'Ujian')+'</span></div>'+
   '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button><button type="button" class="btn small" data-act="lks-edit" data-v="'+lkEsc(m.id)+'">Edit isi</button>'+xp+
-  '<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button></div></section>'+
+  '<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button></div></section></div>'+
   lksTabs()+body;
 }
 
