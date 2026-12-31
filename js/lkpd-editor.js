@@ -513,3 +513,65 @@ document.addEventListener('change',function(e){
   };
  }
 })();
+
+/* ---------- E-LKPD Mandiri: ID otomatis, salin LKPD, ambil Bank Soal (hanya LKPD baru) ---------- */
+function lkeDariBank(b){
+ var bersih=function(x){return String(x==null?'':x).replace(/<\/?[a-z][^>]*>/gi,' ').replace(/\s+/g,' ').trim()};
+ if(b.tipe&&b.tipe!=='pg'&&b.tipe!=='kompleks')return null;
+ var o=(b.opts||[]).map(bersih),oi=(b.oi||[]).slice(0,o.length);
+ /* Form Bank Soal menyimpan kunci PG sebagai angka, PG kompleks sebagai daftar. */
+ var k=typeof b.kunci==='number'?[b.kunci]:(Array.isArray(b.kunci)?b.kunci:[]);
+ while(o.length&&!o[o.length-1]&&!oi[o.length-1])o.pop();
+ if(!bersih(b.q)||o.length<2||!k.length||o.some(function(x,i){return !x&&!oi[i]})||!k.every(function(i){return typeof i==='number'&&i>=0&&i<o.length}))return null;
+ var q={q:bersih(b.q),o:o,e:bersih(b.bahas)};
+ if(oi.some(Boolean))q.oi=o.map(function(x,i){return oi[i]||''});
+ if(b.qi)q.qi=b.qi;
+ if(b.gs&&(b.st||b.si)){q.gs=b.gs;if(b.st)q.st=b.st;if(b.si)q.si=b.si}
+ if(k.length===1&&b.tipe!=='kompleks'){q.a=k[0];return q}
+ q.t='kompleks';q.a=k.slice();return q;
+}
+function lkeBankSiap(){
+ var isi=[];try{isi=typeof bsSoalAll==='function'?bsSoalAll():(window.SOAL_TKA||[])}catch(e){}
+ return isi.filter(function(b){return b&&b.aktif!==false}).map(lkeDariBank).filter(Boolean);
+}
+var _lkeInitA=lkeInit;
+lkeInit=function(d){
+ var baru=!d.S,s=_lkeInitA.apply(this,arguments);
+ if(baru&&d.isNew&&!s.id){s.id='LKPD-'+Date.now().toString(36).toUpperCase();d.snap=JSON.stringify(s)}
+ return s;
+};
+var _lkeInfoA=lkeTabInfo;
+lkeTabInfo=function(d){
+ var h=_lkeInfoA.apply(this,arguments);if(!d.isNew)return h;
+ return '<section class="card"><label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
+  (LKPD_MODULES||[]).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
+  '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Pertemuan dan tabel data belum ikut tersalin.</p></section>'+h;
+};
+var _lkeSoalA=lkeTabSoal;
+lkeTabSoal=function(d){
+ var h=_lkeSoalA.apply(this,arguments);if(d.json)return h;
+ var bank=lkeBankSiap();
+ return '<section class="card"><label class="f">Ambil dari Bank Soal ('+bank.length+' soal pilihan ganda)<select data-lke-x="bank"><option value="">Pilih soal</option>'+
+  bank.map(function(q,i){return '<option value="'+i+'">'+esc(q.q.slice(0,90))+'</option>'}).join('')+
+  '</select></label>'+(bank.length?'':'<p class="note">Bank Soal belum termuat. Buka menu Bank Soal dulu, lalu kembali.</p>')+'</section>'+h;
+};
+document.addEventListener('change',function(e){
+ var el=e.target,d=LK.editor;if(!el||!el.dataset||!el.dataset.lkeX||!d||!d.S||el.value==='')return;
+ var s=d.S;
+ if(el.dataset.lkeX==='bank'){
+  var q=lkeBankSiap()[+el.value];if(!q)return;
+  if(s.quiz.length===1&&!s.quiz[0].q)s.quiz=[];
+  s.quiz.push(q);d.qi=-1;
+ }else{
+  var m=(LKPD_MODULES||[]).filter(function(x){return x.id===el.value})[0];if(!m)return;
+  if(s.title&&!confirm('Isian yang sudah ada akan diganti. Lanjutkan?')){el.value='';return}
+  var asal=lkeCp(lkSerialize(m)),t=Object.assign({},lkeCp(asal),{src:asal,S:null,sekolah:s.sekolah});
+  var n=_lkeInitA(t);n.id=s.id;n.title=m.title+' (salinan)';n.sekolah=s.sekolah;
+  /* LKPD v2 tidak menyimpan menit per langkah: isi perkiraan agar bisa disunting guru. */
+  if(!(+n.duration>=1&&+n.duration<=600))n.duration=Math.min(600,Math.max(1,+n.duration||90));
+  var rata=Math.max(1,Math.floor(n.duration/(n.steps.length||1)));
+  n.steps.forEach(function(x){if(!(+x.m>0))x.m=rata;if(!x.i)x.i=x.t});
+  if(n.steps.length)n.duration=n.steps.reduce(function(a,x){return a+(+x.m)},0);d.S=n;d.qi=-1;
+ }
+ lkeRe();lkeDraftSoon();
+});

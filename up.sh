@@ -127,7 +127,7 @@ Unduh ulang zip terbaru. Kalau memang ingin kembali ke versi lama: TURUN=1 sh up
   DB_LAMA=$(sed -n "s/.*CBT_DB:'\([a-z]*\)'.*/\1/p" js/config.js | head -n 1)
   unzip -oq "$Z" -d "$(dirname "$PWD")"
   # Berkas mati yang sudah dibuang dari proyek (zip tidak bisa menghapus): tidak dimuat index.html dan tidak dirujuk berkas lain.
-  rm -f js/lkpd-v2-banner.js js/lkpd-v2-x07.js tools/uji-lkpd-banner.mjs assets/logo.jpg assets/og-pakar1501.jpg js/pindai.js tools/uji-pindai.mjs docs-PINDAI.md js/pkl.js js/pkl-repo.js js/pkl-pdf.js js/pkl-mingguan.js js/pkl-xls.js js/ukk-tunjuk.js tools/uji-ukk-tunjuk.mjs docs-UKK-DITUNJUK.md js/form-draft.js tools/_ts-beranda.mjs react/src/features/lkpd/__mutan_panel_19107.tsx
+  rm -f js/lkpd-v2-banner.js js/lkpd-v2-x07.js tools/uji-lkpd-banner.mjs assets/logo.jpg assets/og-pakar1501.jpg js/pindai.js tools/uji-pindai.mjs docs-PINDAI.md js/pkl.js js/pkl-repo.js js/pkl-pdf.js js/pkl-mingguan.js js/pkl-xls.js js/ukk-tunjuk.js tools/uji-ukk-tunjuk.mjs docs-UKK-DITUNJUK.md js/form-draft.js tools/_ts-beranda.mjs react/src/features/lkpd/__mutan_panel_19107.tsx react/src/features/lkpd-mandiri/Editor.tsx react/src/features/lkpd-mandiri/Editor.test.tsx
   rm -f docs-*.md
   if [ -n "$DB_LAMA" ] && [ -z "${CBT_DB_PAKSA:-}" ]; then
     DB_BARU=$(sed -n "s/.*CBT_DB:'\([a-z]*\)'.*/\1/p" js/config.js | head -n 1)

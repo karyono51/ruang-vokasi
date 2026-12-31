@@ -1,3 +1,9 @@
+## 31 Des 2026 (v222): LKPD baru menjadi dasar E-LKPD Mandiri
+- ID LKPD dibuat otomatis, salin dari LKPD yang ada, ambil soal pilihan ganda dari Bank Soal.
+- Tab Mandiri di menu React-TS dihapus.
+- Ambil dari Bank Soal: soal PG buatan guru ikut muncul, stimulus dan gambar ikut tersalin.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v221): editor E-LKPD Mandiri
 - Menu React-TS, tab Mandiri: buat LKPD kosong atau salin draf, urutkan butir, cek sebelum terbit. Draf di perangkat saja.
 - Aturan hak koreksi: pemilik, guru kelas, admin.

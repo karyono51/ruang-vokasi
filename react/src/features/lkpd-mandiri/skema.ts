@@ -13,12 +13,13 @@ export const skemaLkpd = z.object({
   dibagikan: z.boolean(), // boleh dilihat dan disalin sekolah lain
   master: z.boolean(),
   status: z.enum(['draf', 'terbit', 'sembunyi']),
-  asal: z.object({ id, nama: z.string() }).optional(),
+  asal: z.object({ id: z.string(), nama: z.string() }).optional(),
   judul: teks, kelas: teks, mapel: teks,
+  guru: teks.optional(), elemen: z.string().optional(), // dari data aplikasi
   tujuan: z.array(butir),
   k3: z.array(butir),
   langkah: z.array(butir.extend({ pertemuan: z.number().int().min(1) })),
-  soal: z.array(butir.extend({ skor: z.number().min(0).max(100) })),
+  soal: z.array(butir.extend({ skor: z.number().min(0).max(100), opsi: z.array(teks).optional(), kunci: z.array(z.number().int().min(0)).optional(), sumber: z.string().optional() })),
   rubrik: z.array(butir),
   refleksi: z.array(butir),
   // Bagian pilihan: tidak wajib untuk topik apa pun.
