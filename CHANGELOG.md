@@ -1,3 +1,10 @@
+## 31 Des 2026 (v213): perbaikan absensi lintas rombel
+- Isi absen menunggu daftar rombel termuat, sehingga tidak ada lagi isian ke "Kelas X" sebelum rombel muncul.
+- Isi absen ikut menampilkan isian sendiri yang tersimpan di rombel lain, sama dengan Rekap.
+- Hapus data absensi (admin) memuat semua tanggal yang dihitung Rekap; dari isian rombel lain hanya siswa rombel terpilih yang dihapus.
+- Wali kelas hanya ditawari sesi yang memang boleh ia hapus.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v212): fungsi Appwrite ke Node 26
 - akun-admin memakai node-appwrite 33.0.0. Versi 14 gagal (fetch failed) di Node 26.
 - foto-drive tidak berubah kodenya.

@@ -48,10 +48,10 @@ export function manualHadir(obs: D[]) {
     .map(([sid, x]) => ({ sid, tanggal: String(r.tanggal), s: x.s, t: x.t || 0 })));
 }
 /** Isian pengisi lain ikut tampil; yang terbaru menang dan tidak disalin ke sesi sendiri. */
-export function gabungGuru(milik: D, obs: D[], t: string, akun: string): D {
+export function gabungGuru(milik: D, obs: D[], t: string, lewati: string): D {
   const out: D = { ...milik };
   obs.forEach((r) => {
-    if (!hadirKelas(r) || String(r.tanggal) !== t || r.pengamatId === akun) return;
+    if (!hadirKelas(r) || String(r.tanggal) !== t || r.id === lewati) return;
     Object.entries<D>(isi(r).rows).forEach(([sid, x]) => {
       if (!out[sid] || (x.t || 0) > (out[sid].t || 0)) out[sid] = { oleh: r.guru || '', ...x };
     });

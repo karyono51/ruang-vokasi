@@ -170,13 +170,18 @@ function abRombelNama(u) {
   }
   return n || u.kelas || "-";
 }
+function abRombelTunggu() {
+  if (typeof AKD === "undefined" || typeof akKelasAll !== "function" || akKelasAll().length) return "";
+  if (!AKD.loaded) return "Memuat daftar rombel…";
+  return AKD.err && AKD.err.length ? "Daftar rombel belum berhasil dimuat. Periksa sambungan, lalu buka lagi Absensi." : "";
+}
 function abInit() {
   if (abHubin()) {
     AB.j = "h";
     AB.rk.j = "h";
   }
-  if (typeof akLoad === "function" && typeof AKD !== "undefined" && !AKD.loaded && !AB._ak) {
-    AB._ak = 1;
+  if (typeof akLoad === "function" && typeof AKD !== "undefined" && (!AKD.loaded && !AB._ak || abRombelTunggu() && AKD.loaded && Date.now() - AB._ak > 3e4)) {
+    AB._ak = Date.now();
     try {
       akLoad().then(function() {
         if (S.tab === "absensi" || S.tab === "akun") render();
@@ -217,12 +222,19 @@ function abSelfiePakai(rows, L, t) {
 window.abManualHadir = function() {
   return PklInti.dataAbsensi.manualHadir(S.observasi || []);
 };
-function abGabungGuru(own, t) {
-  return PklInti.dataAbsensi.gabungGuru(own, S.observasi || [], t, S.user && S.user.id || "");
+function abGabungGuru(own, t, id) {
+  return PklInti.dataAbsensi.gabungGuru(own, S.observasi || [], t, id || "");
 }
 function abBaris(rb, t, j) {
   var r = abRec(rb, t, j), rows = r ? abPay(r).rows : {};
-  return j === "h" ? abSelfiePakai(abGabungGuru(rows, t), abSiswa(rb), t) : rows;
+  if (j !== "h") return rows;
+  var L = abSiswa(rb), semua = abGabungGuru(rows, t, r && r.id), out = {};
+  Object.keys(semua).forEach(function(sid) {
+    if (rows[sid] || L.some(function(u) {
+      return u.id === sid;
+    })) out[sid] = semua[sid];
+  });
+  return abSelfiePakai(out, L, t);
 }
 var AB_SF = { w: {}, busy: 0, rk: 0 };
 function abMuatSelfie(paksa) {
@@ -282,6 +294,10 @@ function abSimpan() {
 }
 function abSet(rb, t, j, sid, st, ex) {
   ex = ex || {};
+  if (abRombelTunggu()) {
+    toast(abRombelTunggu());
+    return false;
+  }
   if (!abBolehRb(rb, j)) {
     toast(abHubin() ? "Hubin hanya mengisi Kehadiran siswa PKL" : "Absen kelas khusus wali kelas");
     return false;
@@ -574,6 +590,10 @@ function viewAbsensi() {
     return AB_HAL;
   }
   if (AB.tab === "rekap") return abViewRekap();
+  if (abRombelTunggu()) {
+    abHalaman({ tab: "isi", tanpaWali: abRombelTunggu() });
+    return AB_HAL;
+  }
   if (AB.j === "h" && !abPunyaWali()) {
     abHalaman({ tab: "isi", tanpaWali: abTanpaWali() });
     return AB_HAL;
@@ -609,7 +629,7 @@ function viewAbsensi() {
     abMuatArsip();
   }, 0);
   abReact("kaki", "ab-kaki", { hapus: !!(L.length && (function(A) {
-    return A ? A.sesi.length + A.selfie.length : abRec(AB.rb, AB.tgl, AB.j);
+    return A ? A.sesi.length + (A.pangkas || []).length + A.selfie.length : abRec(AB.rb, AB.tgl, AB.j);
   })(abSemuaHapus())), tanpaPemindai: !abNative() });
   return AB_HAL + (AB.sheet && AB.sheet.via !== "akun" ? abLembar() : "");
 }
@@ -742,19 +762,51 @@ function abSimpanKet(ket) {
 function abAdminSelfie() {
   return !!(window.AKSX && AKSX.admin && AKSX.admin());
 }
-function abSemuaHapus() {
-  if (!abAdminSelfie()) return null;
-  var kat = AB.j === "p" ? "praktik" : "hadir", ids = abSiswa(AB.rb).map(function(u) {
+function abSesiHapus(rb, j) {
+  var kat = j === "p" ? "praktik" : "hadir", admin = abAdminSelfie(), ids = abSiswa(rb).map(function(u) {
     return u.id;
+  }), utuh = [], pangkas = [];
+  var obs = typeof schObsList === "function" ? schObsList(S.observasi || []) : S.observasi || [];
+  obs.forEach(function(r) {
+    if (r.tipe !== "absen" || r.kategori !== kat) return;
+    var kunci = PklInti.rekapAbsensi.kunciSesi(r), isian = Object.keys(abPay(r).rows), milik = admin || r.pengamatId === S.user.id;
+    if (!isian.length || kunci !== rb && (kat !== "hadir" || !isian.some(function(s) {
+      return ids.indexOf(s) > -1;
+    }))) return;
+    if (milik && (kunci === rb || isian.every(function(s) {
+      return ids.indexOf(s) > -1;
+    }))) utuh.push(r);
+    else if (admin) pangkas.push(r);
   });
-  return {
-    sesi: (S.observasi || []).filter(function(r) {
-      return r.tipe === "absen" && r.tanggal === AB.tgl && r.kategori === kat && PklInti.rekapAbsensi.kunciSesi(r) === AB.rb && Object.keys(abPay(r).rows).length > 0;
-    }),
-    selfie: AB.j === "p" ? [] : pkList("absenkelas").filter(function(x) {
-      return x.tanggal === AB.tgl && ids.indexOf(x.sid) > -1;
-    })
-  };
+  return { utuh, pangkas, ids };
+}
+function abPangkas(id) {
+  var r = (S.observasi || []).filter(function(x) {
+    return x.tipe === "absen" && x.id === id;
+  })[0];
+  if (!r) return;
+  var p = abPay(r);
+  abSiswa(AB.rb).forEach(function(u) {
+    delete p.rows[u.id];
+  });
+  r.payload = JSON.stringify(p);
+  r.skor = Object.keys(p.rows).filter(function(s) {
+    return p.rows[s].s === "H";
+  }).length;
+  r.ts = Date.now();
+  if (r.r) r.d = 1;
+  abSimpan();
+}
+function abSemuaHapus() {
+  var A = abSesiHapus(AB.rb, AB.j), hari = function(r) {
+    return r.tanggal === AB.tgl;
+  }, utuh = A.utuh.filter(hari);
+  if (!abAdminSelfie()) return utuh.some(function(r) {
+    return PklInti.rekapAbsensi.kunciSesi(r) !== AB.rb;
+  }) ? { sesi: utuh, pangkas: [], selfie: [] } : null;
+  return { sesi: utuh, pangkas: A.pangkas.filter(hari), selfie: AB.j === "p" ? [] : pkList("absenkelas").filter(function(x) {
+    return x.tanggal === AB.tgl && A.ids.indexOf(x.sid) > -1;
+  }) };
 }
 function abKelola() {
   var el = document.getElementById("ab-kelola");
@@ -768,9 +820,7 @@ function abKelola() {
   }
   var t = AB.tab, rb = t === "rekap" ? AB.rk.rb : t === "selfie" ? window.AKSX && AKSX.state.rb : AB.rb, j = t === "rekap" ? AB.rk.j : t === "selfie" ? "h" : AB.j;
   if (!rb) return;
-  var kat = j === "p" ? "praktik" : "hadir", ids = abSiswa(rb).map(function(u) {
-    return u.id;
-  }), admin = abAdminSelfie();
+  var H = abSesiHapus(rb, j), ids = H.ids, admin = abAdminSelfie();
   window.AbsensiReact.kelola(el, {
     rombel: abOp(rb).nama + " · " + AB_J[j],
     bulan: t === "rekap" ? AB.rk.bulan : t === "selfie" ? AKSX.state.bulan : String(AB.tgl).slice(0, 7),
@@ -778,9 +828,7 @@ function abKelola() {
     hapus: function(d) {
       abHapusTanggal(rb, j, d);
     },
-    sesi: (S.observasi || []).filter(function(r) {
-      return r.tipe === "absen" && r.kategori === kat && PklInti.rekapAbsensi.kunciSesi(r) === rb && Object.keys(abPay(r).rows).length > 0;
-    }),
+    sesi: H.utuh.concat(H.pangkas),
     selfie: admin && j === "h" && typeof pkList === "function" ? pkList("absenkelas").filter(function(x) {
       return ids.indexOf(x.sid) > -1;
     }) : []
@@ -861,6 +909,7 @@ function abKonteks() {
     tanda: abTanda,
     set: abSet,
     sesi: abRec,
+    pangkas: abPangkas,
     render: function() {
       render();
     },

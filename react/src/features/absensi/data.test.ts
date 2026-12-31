@@ -12,8 +12,9 @@ describe('data absensi', () => {
     expect(pakaiSelfie({ a: { s: 'A' } }, [{ id: 'a' }, { id: 'b' }], c, 't')).toEqual({ a: { s: 'A' } });
   });
   it('isian terbaru pengisi lain menang; hapus mengurangi hadir', () => {
-    const obs = [{ tipe: 'absen', kategori: 'hadir', tanggal: 't', pengamatId: 'g2', guru: 'G', payload: '{"rows":{"a":{"s":"S","t":2}}}' }];
-    expect(gabungGuru({ a: { s: 'H', t: 1 } }, obs, 't', 'g1').a.oleh).toBe('G');
+    const obs = [{ id: 'lain', tipe: 'absen', kategori: 'hadir', tanggal: 't', pengamatId: 'g2', guru: 'G', payload: '{"rows":{"a":{"s":"S","t":2}}}' }];
+    expect(gabungGuru({ a: { s: 'H', t: 1 } }, obs, 't', 'ini').a.oleh).toBe('G');
+    expect(gabungGuru({}, obs, 't', 'lain').a).toBeUndefined();
     const p = { rows: {} };
     expect(ubahSesi(p, 'a', 'H', { c: ' x ' }, 5).hadir).toBe(1);
     expect(ubahSesi(p, 'a', null, {}, 6).berisi).toBe(false);
