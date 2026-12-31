@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
 import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, TAHAP, TAHAP_ELKPD_ACUAN, MUTU_ELKPD, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import { MANDIRI } from '../lkpd-mandiri/acuan';
 import { SEMUA, TAHAP_ELKPD, UKURAN } from './ukuran';
 
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
@@ -85,6 +86,7 @@ function Acuan() {
     </Kartu>
     <Kartu judul="Tahapan"><ol className="note">{TAHAP.map(x => <li key={x}>{x}</li>)}</ol></Kartu>
     {ATURAN.map(a => <Kartu key={a.judul} judul={a.judul}><details><summary className="note">Lihat rincian</summary><ul className="note">{a.butir.map(x => <li key={x}>{x}</li>)}</ul></details></Kartu>)}
+    {MANDIRI.map(a => <Kartu key={a.judul} judul={`E-LKPD Mandiri: ${a.judul}`}><details><summary className="note">Lihat rincian</summary><ul className="note">{a.butir.map(x => <li key={x}>{x}</li>)}</ul></details></Kartu>)}
   </div>;
 }
 

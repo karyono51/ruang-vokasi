@@ -1,3 +1,8 @@
+## 31 Des 2026 (v220): rancangan E-LKPD Mandiri
+- react/src/features/lkpd-mandiri: skema data, hak akses, salin, urutkan, cek sebelum terbit, beserta uji.
+- Menu React-TS, tab Acuan: ringkasan rancangan. LKPD yang sekarang tidak diubah.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v215): tahap 1 E-LKPD, gambar soal
 - js/lkpd-gambar.js dibangun dari react/src/skrip/lkpd-gambar.ts. Perilaku tidak diubah.
 - Menu React-TS: kartu target Absen selfie, target PKL, dan acuan Absensi Selfie dihapus.
