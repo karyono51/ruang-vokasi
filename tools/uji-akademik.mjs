@@ -25,7 +25,7 @@ function boot(opt = {}) {
     S: { user: { id: peran === 'admin' ? 'adm' : 'g1', role: peran }, users, tab: 'akd-guru' },
     CFG: { DB: 'tbsm' },
     SCH_LIST: { DF: { pendek: 'Darul Fatwa' }, MEDINA: { pendek: 'Medina' } }, SCH_URUT: ['DF', 'MEDINA'],
-    can: () => true, actRole: () => peran, isStaff: () => true,
+    can: () => true, lkTampil: () => true, actRole: () => peran, isStaff: () => true,
     hasRole: (u, r) => (u.roles || []).indexOf(r) > -1,
     esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     toast(m) { log.toast.push(m); }, render() { log.render = (log.render || 0) + 1; },

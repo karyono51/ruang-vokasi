@@ -29,7 +29,7 @@ export function buatDunia(opsi = {}) {
   function isStaff(){return STAFF}function kelasBoleh(){return BOLEH}
   function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function lkEsc(x){return esc(x)}
-  function toast(){}function render(){}function lkRefreshModules(){}
+  function toast(){}function render(){}function lkRefreshModules(){}function lkTampil(){return true}
     function lkBuildModule(){}function lkSubmit(){}function persist(){}
   function schAkunOk(m){return !ASING[m.id]}
   function schHasilList(L){return (L||[]).filter(function(r){return !r.asing})}

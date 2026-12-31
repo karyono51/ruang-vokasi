@@ -37,7 +37,7 @@
   var p=peran();
   if(p==='siswa'&&window.S&&S.user){
    try{if(typeof lkRefreshModules==='function')lkRefreshModules()}catch(e){}
-   var mods=typeof LKPD_MODULES!=='undefined'?LKPD_MODULES:[];
+   var mods=(typeof LKPD_MODULES!=='undefined'?LKPD_MODULES:[]).filter(function(m){return typeof lkTampil!=='function'||lkTampil(m)});
    var recs=(S.lkpd||[]).filter(function(r){return r&&r.sid===S.user.id});
    return bangunSiswa(S.user.kelas,mods,recs);
   }

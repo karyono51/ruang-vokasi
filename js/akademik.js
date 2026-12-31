@@ -535,7 +535,7 @@ function akModulTerkait(m){
   if(m.induk&&typeof lkElModulOf==='function'){var n0=lkElModulOf(m.id).length;if(n0)return n0}
   var ks=(m.kata||[]).map(akNorm).filter(Boolean);if(!ks.length||typeof LKPD_MODULES==='undefined')return 0;
   var tk=m.tingkat||[];
-  return LKPD_MODULES.filter(function(x){if(tk.length&&tk.indexOf(x.kelas)<0)return false;var t=' '+akNorm((x.title||'')+' '+(x.unit||''))+' ';return ks.some(function(k){return akKataCocok(t,k)})}).length;
+  return LKPD_MODULES.filter(lkTampil).filter(function(x){if(tk.length&&tk.indexOf(x.kelas)<0)return false;var t=' '+akNorm((x.title||'')+' '+(x.unit||''))+' ';return ks.some(function(k){return akKataCocok(t,k)})}).length;
  }catch(e){return 0}
 }
 function akMapelCards(){
@@ -567,10 +567,10 @@ function akLkpdAgg(){var o={};akLkpdData().forEach(function(x){var a=o[x.kl]=o[x
 function akLkpdTanpaPadan(){
  var pakai={};if(typeof AKD_LKPD_PADAN!=='undefined')Object.keys(AKD_LKPD_PADAN).forEach(function(k){AKD_LKPD_PADAN[k].forEach(function(p){pakai[p[0]]=1})});
  var L=typeof LKPD_DEFAULT_MODULES!=='undefined'?LKPD_DEFAULT_MODULES:((typeof LKPD_MODULES!=='undefined'&&LKPD_MODULES)||[]);
- return L.filter(function(m){return /^(X|XI|XII)-\d+$|^LKPD-/.test(String(m.id||''))&&!pakai[m.id]})
+ return L.filter(lkTampil).filter(function(m){return /^(X|XI|XII)-\d+$|^LKPD-/.test(String(m.id||''))&&!pakai[m.id]})
 }
 function akLkpdCard(x){
- var pd=akLkpdPadan(x.k),sk=x.sk.length?'Unit SKKNI '+x.sk.map(akSkkniKode).join(', '):(x.skt||'');
+ var pd=akLkpdPadan(x.k).filter(function(p){return lkTampil({id:p[0]})}),sk=x.sk.length?'Unit SKKNI '+x.sk.map(akSkkniKode).join(', '):(x.skt||'');
  var ada=pd.map(function(p){var m=akLkpdModul(p[0]);return '<div class=\"note\"><span class=\"mono\">'+esc(p[0])+'</span> '+esc(m?m.title:'(modul tidak ditemukan)')+' · '+esc(p[1])+'</div>'}).join('');
  return '<div class=\"card\"><div class=\"row sb\"><b>'+esc(x.j)+'</b><span class=\"mono note\">'+esc(x.k)+'</span></div>'+
   '<div class=\"row\">'+akPill('Kelas '+x.kl,'ok')+akPill(x.jn)+akPill(x.sm)+akPill(x.jp+' JP','ok')+akPill(x.st,'plain')+(pd.length?akPill('Ada di aplikasi','ok'):'')+'</div>'+

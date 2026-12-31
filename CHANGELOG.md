@@ -1,3 +1,8 @@
+## 1 Jan 2027 (v228): LKPD bawaan hanya untuk admin
+- LKPD bawaan hanya tampil untuk peran aktif admin: daftar LKPD per kelas, pilihan salin, tugas di beranda siswa, Peta LKPD, dan ekspor.
+- Guru dan siswa hanya melihat LKPD buatan atau salinan (ID baru). Riwayat pengerjaan lama tidak diubah.
+- Pembatasan ada di tampilan; isi modul bawaan tetap ikut terkirim bersama aplikasi. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v227): perbaikan deploy v226
 - Progres E-LKPD di menu React-TS diukur ulang (`tools/ukur-migrasi.mjs`) dan bundel React dibangun ulang. v226 gagal terbit karena uji `uji-ukur-migrasi`.
 - Isi aplikasi sama dengan v226. Tidak perlu deploy ulang fungsi Appwrite.

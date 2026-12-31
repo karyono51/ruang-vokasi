@@ -156,7 +156,7 @@ function lkioExport(scope,id){
  lkRefreshModules();
  var mods,tag;
  if(scope==='one'){var m=LKPD_MODULES.find(function(x){return x.id===id});if(!m){toast('Modul tidak ditemukan');return}mods=[m];tag=m.id}
- else if(scope==='all'){mods=LKPD_MODULES.slice();tag='semua'}
+ else if(scope==='all'){mods=LKPD_MODULES.filter(lkTampil);tag='semua'}
  else{mods=lkcModules(S.kelas,true);tag='kelas-'+S.kelas}
  if(!mods.length){toast('Tidak ada LKPD untuk diekspor');return}
  var lossy=lkioWrite(mods,'lkpd-modul-'+tag+'-'+ymd(Date.now())+'.xlsx');
@@ -570,7 +570,7 @@ async function lkioApply(){
 function lkioOk(){return !!S.user&&isStaff()}
 function lkioHtml(){
  if(!lkioOk())return '';
- var n=lkcModules(S.kelas,true).length,N=(LKPD_MODULES||[]).length;
+ var n=lkcModules(S.kelas,true).length,N=(LKPD_MODULES||[]).filter(lkTampil).length;
  var h='<div class="row" style="flex-wrap:wrap;gap:6px"><label class="btn small filebtn">Impor LKPD<input id="lkioimp" type="file" accept=".xlsx,.xls,.csv" hidden></label>'+
   '<button type="button" class="btn small" data-lkio="tpl">Template</button>'+
   '<button type="button" class="btn small" data-lkio="exp-kelas"'+(n?'':' disabled')+'>Ekspor '+lkEsc(lkcKelasInfo(S.kelas).judul)+' ('+n+')</button>'+
