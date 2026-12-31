@@ -1,3 +1,9 @@
+## 31 Des 2026 (v210): tahap I selesai
+- Sambungan scan barcode Observasi UKK ke Absensi (abUrai, abKamera) diberi tipe. Perilaku tidak diubah.
+- Uji baru tools/uji-sambung-ukk.mjs memakai kode Absensi asli, bukan tiruan.
+- Tahap I ditandai selesai di menu React-TS.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v209): tahap I, bagian Absensi
 - js/absensi.js kini dibangun dari TypeScript (react/src/skrip/absensi.ts). Tampilan dan perilaku tidak diubah.
 - Tahap H2 ditandai selesai di menu React-TS.

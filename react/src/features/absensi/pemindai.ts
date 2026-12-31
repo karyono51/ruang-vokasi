@@ -136,6 +136,10 @@ export function tutupKamera(k: Konteks): void {
   k.selesai();
 }
 
+/** Sambungan untuk menu lain (Observasi UKK): `kait` menerima isi barcode mentah dan menentukan pesannya. */
+export type HasilKait = { ok: boolean; msg: string; selesai?: boolean; dup?: boolean };
+export type OpsiPindai = { judul?: string; sub?: string; pesan?: string; kait?: (raw: string) => HasilKait };
+
 export async function kamera(opt: D, k: Konteks): Promise<void> {
   const cam = k.cam, AB = k.AB;
   if (!(await k.muat()) || !k.buatDet()) { tolak(k); return; }

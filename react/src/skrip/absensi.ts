@@ -12,7 +12,8 @@ ICO.absensi='<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 
 /* aturan data di React-TS (features/absensi/data.ts) */
 function abCek(id){return PklInti.dataAbsensi.cek(id)}
 function abIsi(u){return PklInti.dataAbsensi.isiKode(u.id)}
-function abUrai(t){return PklInti.dataAbsensi.uraiKode(t)}
+// abUrai dan abKamera juga dipakai js/observasi-ukk.js (scan barcode siswa); nama dan bentuknya jangan diubah.
+function abUrai(t: unknown): string | null {return PklInti.dataAbsensi.uraiKode(t)}
 
 /* ---- rombel: rombongan belajar dari Administrasi Akademik (AKD.D.kelas); tanpa rombel, pilihan jatuh ke tingkat (Kelas X/XI/XII) ---- */
 /* aturan pilihan rombel di React-TS (features/absensi/rombel.ts) */
@@ -251,7 +252,7 @@ function abNative(){return PklInti.pemindaiAbsensi.native()}
 function abMuat(){return PklInti.pemindaiAbsensi.muat()}
 function abBuatDet(){return PklInti.pemindaiAbsensi.buatDet()}
 function abProses(raw){return PklInti.pemindaiAbsensi.proses(raw,abKontekPindai())}
-function abKamera(opt?: any){return PklInti.pemindaiAbsensi.kamera(opt||{},abKontekPindai())}
+function abKamera(opt?: import('../features/absensi/pemindai').OpsiPindai){return PklInti.pemindaiAbsensi.kamera(opt||{},abKontekPindai())}
 function abTutupKamera(){PklInti.pemindaiAbsensi.tutupKamera(abKontekPindai())}
 function abGaleri(files){return PklInti.pemindaiAbsensi.galeri(files,abKontekPindai())}
 
