@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Kartu from '../../components/ui/Kartu';
 import Pill from '../../components/ui/Pill';
-import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, RENCANA, TAHAP, TANGGAL, TAHAP_ELKPD_ACUAN, MUTU_ELKPD, TARGET_ABSEN, TEKNOLOGI, TUJUAN, VERSI } from './data';
-import { SEMUA, TAHAP_ELKPD, TAHAP_PKL, UKURAN } from './ukuran';
+import { ACUAN_UTAMA, ATURAN, ATURAN_URUTAN, CATATAN, GELOMBANG, GERBANG, TAHAP, TAHAP_ELKPD_ACUAN, MUTU_ELKPD, TEKNOLOGI, TUJUAN, VERSI } from './data';
+import { SEMUA, TAHAP_ELKPD, UKURAN } from './ukuran';
 
 export const persen = (ts: number, js: number) => Math.round((ts / (ts + js || 1)) * 100);
 const kb = (n: number) => (n / 1024).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' KB';
@@ -48,33 +48,8 @@ function Elkpd() {
 }
 
 function Progres() {
-  const pkl = UKURAN.find(x => x.nama === 'PKL')!;
-  const nilai = persen(pkl.ts, pkl.js);
-  const absen = UKURAN.find(x => x.nama === 'Absen selfie')!;
-  const porsi = persen(absen.ts, absen.js);
-  const sisa = RENCANA.filter(r => TAHAP_PKL[r.kunci] > 0);
-  const lanjut = sisa[0];
   return <div className="stack">
     <Elkpd />
-    <Kartu judul="Target: Absen selfie 100% React-TS" aksi={<Pill nada={absen.js ? 'warn' : 'ok'}>{`v${VERSI}`}</Pill>}>
-      <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{porsi}%</div>
-      <Bilah nilai={porsi} label="Porsi TypeScript Absen selfie" />
-      <div className="note">Sisa {kb(absen.js)} JavaScript (absen selfie dan menu Absensi).</div>
-    </Kartu>
-    <Kartu judul="Target: PKL 100% React-TS" aksi={<Pill nada={pkl.js ? 'warn' : 'ok'}>{`v${VERSI}`}</Pill>}>
-      <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1, marginTop: 8 }}>{nilai}%</div>
-      <Bilah nilai={nilai} label="Porsi TypeScript PKL" />
-      <div className="note">{pkl.js ? `Sisa ${kb(pkl.js)} JavaScript dalam ${sisa.length} tahap.` : 'Tidak ada JavaScript tersisa.'} Diukur dari ukuran kode per {TANGGAL}, bukan jumlah baris.</div>
-    </Kartu>
-    {lanjut && <Kartu judul={'Berikutnya: ' + lanjut.nama} nada="warn">
-      <div className="note">Isinya {kb(TAHAP_PKL[lanjut.kunci])} JavaScript. Cek di HP sesudahnya: {lanjut.uji}</div>
-    </Kartu>}
-    <Kartu judul="Acuan target: Absensi Selfie">
-      {TARGET_ABSEN.map((t, i) => <div key={t.nama} style={baris}>
-        <span>{i + 1}. {t.nama}</span>
-        <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}><Pill nada={t.status === 'selesai' ? 'ok' : 'plain'}>{t.status === 'selesai' ? '✓ Selesai' : t.status === 'jalan' ? 'Berjalan' : 'Belum'}</Pill></span>
-      </div>)}
-    </Kartu>
     <Kartu judul={`Seluruh aplikasi: ${persen(SEMUA.ts, SEMUA.js)}%`}>
       {UKURAN.map(x => <div key={x.nama} style={{ marginTop: 12 }}>
         <div style={{ ...baris, marginTop: 0 }}><span>{x.nama}</span><b>{persen(x.ts, x.js)}%</b></div>

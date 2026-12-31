@@ -49,3 +49,20 @@ declare var viewKatalog: any;
 declare var ymd: any;
 interface Window { abManualHadir: any; AbsensiReact: any; viewAkun: any }
 interface EventTarget { closest: any; dataset: any; id: any; value: any; files: any }
+
+/* lkpd-gambar.ts */
+interface SoalGambar { q?: string; qi?: string; o?: string[]; oi?: string[] }
+declare var sgRefs: any;
+declare var sgImg: any;
+declare var sgPilih: any;
+declare var uid: any;
+declare var sgPut: any;
+declare var LK: any;
+declare var lkeRe: any;
+declare var sgUploadRef: any;
+declare var sgSlug: any;
+declare var isStaff: any;
+declare var sgResolve: any;
+declare var lkRefreshModules: any;
+declare var lkioExport: any;
+declare var LKPD_MODULES: any;

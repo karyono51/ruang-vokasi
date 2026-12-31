@@ -1,3 +1,8 @@
+## 31 Des 2026 (v215): tahap 1 E-LKPD, gambar soal
+- js/lkpd-gambar.js dibangun dari react/src/skrip/lkpd-gambar.ts. Perilaku tidak diubah.
+- Menu React-TS: kartu target Absen selfie, target PKL, dan acuan Absensi Selfie dihapus.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v214): acuan E-LKPD
 - Menu React-TS, tab Progres: target E-LKPD (lima tahap kode terukur otomatis, tujuh mutu).
 - Berkas sisa uji features/lkpd/__mutan_panel_19107.tsx dihapus.

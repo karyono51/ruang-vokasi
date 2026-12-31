@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '31 Desember 2026';
-export const VERSI = 214;
+export const VERSI = 215;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,8 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 215: kartu target Absen selfie, target PKL, dan acuan Absensi Selfie dihapus dari tab Progres.',
+  'Versi 215: tahap 1 E-LKPD dimulai: gambar soal evaluasi (lkpd-gambar.js) kini dibangun dari TypeScript. Perilaku tidak diubah. Belum dicoba di HP.',
   'Versi 214: acuan E-LKPD masuk tab Progres, lima tahap kode diukur otomatis dan tujuh mutu E-LKPD dicek manual. Fitur LKPD tidak berubah. Belum dicoba di HP.',
   'Versi 213: Hapus data absensi memuat semua tanggal yang dihitung Rekap; Isi absen menunggu daftar rombel. Belum dicoba di HP.',
   'Versi 212: fungsi Appwrite disiapkan untuk Node 26. Perlu deploy ulang di konsol Appwrite; belum dicoba di Appwrite asli.',
@@ -215,33 +217,6 @@ export const GERBANG = [
 export const ACUAN_UTAMA = 'Rencana ini acuan utama migrasi. Bila catatan lain berbeda, ikuti rencana ini.';
 export const ATURAN_URUTAN = 'Modul belum React (gelombang 5) baru dimulai setelah gelombang 0, 1, dan 2 selesai. PKL yang sedang berjalan boleh dituntaskan.';
 
-/** Target Absensi Selfie. Status diisi manual; ubah hanya bila sudah terbukti. */
-export const TARGET_ABSEN: { nama: string; status: 'selesai' | 'jalan' | 'belum' }[] = [
-  { nama: 'Rekap satu data dan Excel', status: 'selesai' },
-  { nama: 'Menu Isi absen, Rekap, Selfie', status: 'selesai' },
-  { nama: 'Akses wali kelas dan Hubin (di layar)', status: 'selesai' },
-  { nama: 'Aturan hitung ke TypeScript', status: 'selesai' },
-  { nama: 'Penguncian di server', status: 'selesai' },
-  { nama: 'Laporan orangtua dan arsip ikut data terkunci', status: 'selesai' },
-  { nama: 'Tampilan Absensi ke React-TS', status: 'selesai' },
-  { nama: 'Tampilan Absen selfie ke React-TS', status: 'selesai' },
-  { nama: 'Aturan kirim siswa ke TypeScript', status: 'selesai' },
-  { nama: 'GPS dan aturan foto ke TypeScript', status: 'selesai' },
-  { nama: 'Data harian, rekap, link, dan catatan ganda ke TypeScript', status: 'selesai' },
-  { nama: 'Penyimpanan, arsip, dan peta ke TypeScript', status: 'selesai' },
-  { nama: 'Tombol siswa ke TypeScript', status: 'selesai' },
-  { nama: 'Tahap A · Selfie: aksi dan layar guru (±30 KB)', status: 'selesai' },
-  { nama: 'Tahap B · Selfie: sisa siswa dan data (±22 KB)', status: 'selesai' },
-  { nama: 'Tahap C · Absensi: data dan aturan (±26 KB)', status: 'selesai' },
-  { nama: 'Tahap D · Absensi: layar dan tombol (±17 KB)', status: 'selesai' },
-  { nama: 'Tahap E · Absensi: pemindai barcode (±7 KB)', status: 'selesai' },
-  { nama: 'Tahap F · Kamera bersama selfie dan LKPD', status: 'selesai' },
-  { nama: 'Tahap G · Penguncian, arsip, dan evaluasi mingguan (±21 KB)', status: 'selesai' },
-  { nama: 'Tahap H1 · Absen selfie: ketukan dan isian di TypeScript', status: 'selesai' },
-  { nama: 'Tahap H2 · Absen selfie: data, arsip, dan layar lama', status: 'selesai' },
-  { nama: 'Tahap I · Absensi: sisa JavaScript dan penyambung UKK (±37 KB)', status: 'selesai' },
-  { nama: 'Tahap J · Penutup: CSS, berkas lama, ukur ulang', status: 'selesai' },
-];
 
 /** Acuan E-LKPD. Sisa KB tiap tahap dihitung otomatis (ukuran.ts). `diuji` diisi true hanya setelah aman di HP guru dan siswa. */
 export const TAHAP_ELKPD_ACUAN: { kunci: 'siswa' | 'guru' | 'editor' | 'berkas' | 'isi'; nama: string; bila: string; diuji: boolean }[] = [
