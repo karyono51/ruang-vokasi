@@ -1,3 +1,7 @@
+## 31 Des 2026 (v223): tab Info LKPD baru di React-TS
+- Tampilan dan perilaku sama. Bila bundel React gagal dimuat, layar lama tetap dipakai.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 31 Des 2026 (v222): LKPD baru menjadi dasar E-LKPD Mandiri
 - ID LKPD dibuat otomatis, salin dari LKPD yang ada, ambil soal pilihan ganda dari Bank Soal.
 - Tab Mandiri di menu React-TS dihapus.

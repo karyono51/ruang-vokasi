@@ -575,3 +575,28 @@ document.addEventListener('change',function(e){
  }
  lkeRe();lkeDraftSoon();
 });
+
+/* ---------- Tab Info digambar React-TS (react/src/features/lkpd/InfoEditor.tsx); HTML lama tetap jadi cadangan ---------- */
+function lkeOpsi(html){var t=document.createElement('select');t.innerHTML=html;return [].map.call(t.options,function(o){return [o.value,o.textContent]})}
+function lkeInfoData(d){
+ var s=d.S,p=document.createElement('div');p.innerHTML=lkeProdiCp(s);var q=p.querySelectorAll('select');
+ var ops=function(el){return el?lkeOpsi(el.innerHTML):[]};
+ var t=function(x){return String(x==null?'':x)};
+ return {isNew:!!d.isNew,id:t(s.id),title:t(s.title),unit:t(s.unit),duration:t(s.duration),fase:t(s.fase),skkni:t(s.skkni),terbit:s.status==='published',active:!!s.active,calc:lkeCalc(d),
+  kelas:t(s.kelas),prodi:t(s.prodi),cp:t(s.cp),elemen:t(s.elemen),sekolah:t(s.sekolah).toUpperCase(),
+  opsi:{kelas:lkeOpsi(lkKelasOpts(s.kelas)),prodi:q.length?ops(q[0]):null,cp:ops(q[1]),elemen:lkeOpsi(lkElOpts(s.kelas,s.elemen)),sekolah:lkeOpsi(schOptModul(s.sekolah))}};
+}
+function lkeInfoReact(){
+ var d=LK.editor,el=document.getElementById('lke-info');
+ if(!el||!d||!d.S||d.tab!=='info')return;
+ var gambar=function(){var e=document.getElementById('lke-info'),x=LK.editor;if(e&&x&&x.S&&!e.contains(document.activeElement)&&window.LkpdReact&&window.LkpdReact.info)window.LkpdReact.info(e,lkeInfoData(x))};
+ if(window.LkpdReact){gambar();return}
+ if(typeof muatMalas!=='function'||typeof MALAS_PETA==='undefined'||!MALAS_PETA['js/lkpd-react.js'])return;
+ muatMalas('js/lkpd-react.js').then(gambar,function(){});
+}
+var _lkeInfoR=lkeTabInfo;
+lkeTabInfo=function(d){
+ var h=_lkeInfoR.apply(this,arguments),i=h.lastIndexOf('<section class="card">');
+ return h.slice(0,i)+'<div id="lke-info">'+h.slice(i)+'</div>';
+};
+if(typeof render==='function'){var _lkeRender=render;render=function(){var h=_lkeRender.apply(this,arguments);try{lkeInfoReact()}catch(e){}return h}}
