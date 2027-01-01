@@ -37,6 +37,7 @@ run(src('lkpd-soal.js').split('/* ---------- Pemasangan ke mesin LKPD ----------
 run(src('lkpd-v2-x06.js'), 'x07');
 run(`LKPD_MODULES=JSON.parse(JSON.stringify(LKPD_EXTRA_MODULES));`, 'modul');
 run(src('lkpd-v2.js'), 'v2');
+run(src('lkpd-siswa.js'), 'lkpd-siswa.js');
 run(src('lkpd-v2-soal.js'), 'v2soal');
 run(src('lkpd-kunci.js'), 'kunci');
 run(src('lkpd-timer.js'), 'timer');

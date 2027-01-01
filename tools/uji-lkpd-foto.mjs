@@ -86,7 +86,7 @@ ok('lkvMateriImg: foto tampil, bisa diperbesar', run("lkvMateriImg(['T','U','dat
 ok('lkvMateriImg: tanpa foto kosong', run("lkvMateriImg(['T','U'])")==='' && run("lkvMateriImg(['T','U',''])")==='');
 ok('lkvMateriImg: penanda sembarang ditolak', run("lkvMateriImg(['T','U','javascript:alert(1)'])")==='');
 ok('Materi siswa (lkpd.js) memanggil lkvMateriImg', /lkvMateriImg\(x\)/.test(lkpd));
-ok('Materi siswa v2 memanggil lkvMateriImg', /lkvMateriImg\(x\)/.test(baca('js/lkpd-v2.js')));
+ok('Materi siswa v2 memanggil lkvMateriImg', /lkvMateriImg\(x\)/.test(baca('js/lkpd-siswa.js')));
 ok('Cetak memanggil lkvMateriImg', /lkvMateriImg\(x\)/.test(baca('js/lkpd-format.js')));
 
 console.log('Unggah foto materi');

@@ -50,6 +50,7 @@ run(src('lkpd-soal.js').split('/* ---------- Pemasangan ke mesin LKPD ----------
 for (const f of ['lkpd-modul.js', 'lkpd-v2-x06.js', 'lkpd-v2-xi17.js', 'lkpd-v2-xi18.js', 'lkpd-v2-x12.js', 'lkpd-v2-x18.js']) run(src(f), f);
 run('LKPD_MODULES=JSON.parse(JSON.stringify(LKPD_EXTRA_MODULES));', 'jalur-modul');
 run(src('lkpd-v2.js'), 'lkpd-v2.js');
+run(src('lkpd-siswa.js'), 'lkpd-siswa.js');
 run(src('lkpd-v2-soal.js'), 'lkpd-v2-soal.js');
 const G = (e) => vm.runInContext(e, ctx);
 const MODUL = G('LKPD_MODULES').filter((m) => m.v2 && m.v2.ver === 2);

@@ -86,3 +86,17 @@ declare var lk2Txt: any;
 declare var lkEsc: any;
 declare var lkqKeyText: any;
 declare var lkqVerdict: any;
+
+// Dipakai lkpd-siswa.ts
+declare var LK2: any;
+declare var LK2_GOFF: number;
+declare var lk2Gate: any;
+declare var lk2Bn: any;
+declare var lk2Rencana: any;
+declare var lkvMateriImg: any;
+declare var lk2GPG: any;
+declare var lk2K3: any;
+declare var lk2Status: any;
+declare var lkqQuizHtml: any;
+declare var lk2Det: any;
+declare var lk2PertPraktik: any;

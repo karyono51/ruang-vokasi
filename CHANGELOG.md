@@ -1,3 +1,7 @@
+## 1 Jan 2027 (v236): layar siswa, tab Materi dan Evaluasi ke TypeScript
+- Sumber baru `react/src/skrip/lkpd-siswa.ts` (hasil build `js/lkpd-siswa.js`), HTML sama dengan versi lama (`tools/uji-lkpd-siswa.mjs`).
+- Lembar Kerja dan soal Evaluasi belum dipindah. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v235): pemilik LKPD
 - Draf hanya tampil untuk pemilik dan admin. LKPD terbit milik guru lain hanya bisa dipratinjau dan diduplikat.
 - LKPD lama: pemilik diambil dari pengubah terakhir; admin bisa memindahkan di halaman Kelola LKPD.
