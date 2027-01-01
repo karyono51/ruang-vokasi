@@ -1,3 +1,7 @@
+## 1 Jan 2027 (v232): tambah pertemuan dan kegiatan
+- Tab Rencana pertemuan: tombol + Pertemuan dan + Kegiatan; yang terakhir bisa dihapus bila masih kosong.
+- Jumlah kegiatan paling banyak sama dengan jumlah langkah. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v231): struktur lengkap untuk LKPD dari kosong
 - Tab Info LKPD baru: tombol Aktifkan (setelah Langkah, K3, dan Pemeriksaan diisi) membuka tab Rencana pertemuan, Prasyarat masuk, Tabel data, dan Syarat kirim. Sesudah aktif, jumlah dan urutan butirnya terkunci.
 - Bawaan: 1 pertemuan, 1 kegiatan. Analisis, refleksi, dan aspek observasi memakai teks umum yang belum bisa disunting. Butir Diagnosis (ya/tidak) tidak tampil pada LKPD berstruktur ini.

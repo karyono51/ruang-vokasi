@@ -272,9 +272,12 @@ function lksTabRencana(d){
  var v=lksV(d),s=d.S,h='';
  h+='<section class="card"><div><h3>Rencana pertemuan</h3><p class="note">Tampil di tab Materi siswa sebagai daftar lipat, dan menentukan kartu di Lembar Kerja. Total JP dan menit modul mengikuti pertemuan di bawah. Satu kegiatan hanya boleh di satu pertemuan.</p></div><div class="lke-calc" id="lke-calc">'+lksCalc(d)+'</div>';
  h+='<div class="lke-list">'+v.pertemuan.map(function(p,i){return lksPItem(d,v,p,i)}).join('')+'</div>';
+ h+='<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn small primary" data-lks-a="p-add">+ Pertemuan</button>'+(lksBisaHapusP(v)?'<button type="button" class="btn small danger" data-lks-a="p-del">Hapus pertemuan terakhir</button>':'')+'</div>';
  h+='<div><button type="button" class="btn small" data-lks-a="p-samakan-semua">Samakan semua target praktik dengan menit langkah</button></div></section>';
- h+='<section class="card"><div><h3>Nama kegiatan</h3><p class="note">Jumlah kegiatan tetap karena terhubung ke tabel dan komponen pemeriksaan. Namanya bisa diubah.</p></div><div class="lke-list">'+
-  v.kegiatan.map(function(n,i){return lksIn('v2s.kegiatan.'+i,n,'Nama kegiatan',false,'Kegiatan '+(i+1)+' · '+lksKegMenit(v,i+1)+' menit')}).join('')+'</div></section>';
+ h+='<section class="card"><div><h3>Nama kegiatan</h3><p class="note">Kegiatan baru ditambahkan di urutan terakhir. Setelah itu centang di sebuah pertemuan dan pindahkan minimal satu langkah ke dalamnya.</p></div><div class="lke-list">'+
+  v.kegiatan.map(function(n,i){return lksIn('v2s.kegiatan.'+i,n,'Nama kegiatan',false,'Kegiatan '+(i+1)+' · '+lksKegMenit(v,i+1)+' menit')}).join('')+'</div>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn small primary" data-lks-a="k-add"'+(v.kegiatan.length>=v.langkah.length?' disabled':'')+'>+ Kegiatan</button>'+(lksBisaHapusK(v)?'<button type="button" class="btn small danger" data-lks-a="k-del">Hapus kegiatan terakhir</button>':'')+'</div>'+
+  (v.kegiatan.length>=v.langkah.length?'<p class="lks-hint">Tiap kegiatan perlu minimal satu langkah, dan LKPD ini punya '+v.langkah.length+' langkah.</p>':'')+'</section>';
  h+='<section class="card"><div><h3>Langkah tiap kegiatan</h3><p class="note">Pilih kegiatan, isi menit, dan tandai langkah yang disaksikan guru. Judul dan isi langkah diubah di tab Langkah. Jumlah dan urutan langkah tetap.</p></div>';
  v.kegiatan.forEach(function(n,k0){
   var k=k0+1,ls=v.langkah.filter(function(l){return lksNum(l.k)===k});
@@ -411,6 +414,25 @@ function lksTabKirim(d){
 }
 
 /* ---------- Aksi ---------- */
+/* v232: tambah hanya di ujung (nomor lama tidak bergeser); hapus hanya yang terakhir dan masih kosong. */
+function lksAddP(v){
+ var n=v.pertemuan.reduce(function(a,p){return Math.max(a,Number(p.n)||0)},0)+1;
+ v.pertemuan.push({n:n,jp:1,menit:45,judul:'',kegiatan:[],sembunyi:true});
+}
+function lksBisaHapusP(v){var p=v.pertemuan[v.pertemuan.length-1];return v.pertemuan.length>1&&!(p.kegiatan||[]).length&&!(p.latihan||[]).length}
+function lksAddK(v){if(v.kegiatan.length<v.langkah.length)v.kegiatan.push('Kegiatan tambahan')}
+function lksBisaHapusK(v){
+ var k=v.kegiatan.length;
+ function pakai(x){return Number(x)===k}
+ return k>1&&!v.langkah.some(function(l){return pakai(l.k)})&&!v.tabel.some(function(t){return pakai(t.k)})&&!v.cekK.some(pakai);
+}
+function lksDelK(v){
+ if(!lksBisaHapusK(v))return;
+ var k=v.kegiatan.length;
+ lksMoveK(v,k,null);
+ v.pertemuan.forEach(function(p){if(p.kartu&&p.kartu.per){delete p.kartu.per[k];if((p.kegiatan||[]).length<2)delete p.kartu.per}});
+ v.kegiatan.pop();
+}
 function lksMoveK(v,k,to){
  v.pertemuan.forEach(function(p){p.kegiatan=(p.kegiatan||[]).map(Number).filter(function(x){return x!==k})});
  if(to){var t=to.kegiatan=(to.kegiatan||[]).map(Number);t.push(k);t.sort(function(a,b){return a-b})}
@@ -422,6 +444,16 @@ document.addEventListener('click',function(e){
  var v=lksV(d),a=b.dataset.lksA,i=+b.dataset.i,j=+b.dataset.j,vv=b.dataset.v,p,t;
  if(a==='p-open'){d.pi=d.pi===i?-1:i;lkeRe()}
  else if(a==='t-open'){d.ti=d.ti===i?-1:i;lkeRe()}
+ else if(a==='p-add'){lksAddP(v);d.pi=v.pertemuan.length-1;lksSync(d);lkeRe();lkeDraftSoon()}
+ else if(a==='p-del'||a==='k-del'){
+  var isP=a==='p-del';
+  uiConfirm(isP?'Hapus pertemuan terakhir?':'Hapus kegiatan terakhir?',{ok:'Hapus',danger:true}).then(function(ok){
+   if(!ok||LK.editor!==d)return;
+   if(!isP)lksDelK(v);else if(lksBisaHapusP(v)){v.pertemuan.pop();d.pi=-1}
+   lksSync(d);lkeRe();lkeDraftSoon();
+  });
+ }
+ else if(a==='k-add'){lksAddK(v);lkeRe();lkeDraftSoon()}
  else if(a==='p-samakan'){
   p=v.pertemuan[i];if(!p)return;
   p.praktik=(p.kegiatan||[]).map(Number).reduce(function(s,k){return s+lksKegMenit(v,k)},0)||'';lkeRe();
@@ -475,7 +507,7 @@ document.addEventListener('change',function(e){
  var c=ds.lksC;if(!c)return;
  if(c==='p-keg'){
   p=v.pertemuan[i];var k=+ds.k;
-  if(t.checked)lksMoveK(v,k,p);else lksMoveK(v,k,null);
+  if(t.checked){lksMoveK(v,k,p);delete p.sembunyi}else lksMoveK(v,k,null);
   if(p&&lksPisah(p)&&p.kegiatan.length<2)delete p.kartu.per;
   lkeRe();
  }

@@ -1,0 +1,21 @@
+/* v232: tambah dan hapus pertemuan/kegiatan tidak menggeser nomor lama. */
+import fs from 'node:fs';
+import vm from 'node:vm';
+const src = fs.readFileSync(new URL('../js/lkpd-v2-struktur.js', import.meta.url), 'utf8');
+const ambil = src.slice(src.indexOf('/* v232:'), src.indexOf("document.addEventListener('click'", src.indexOf('/* v232:')));
+const c = vm.createContext({});
+vm.runInContext(ambil, c);
+let gagal = 0;
+const cek = (n, ok) => { console.log((ok ? 'ok    ' : 'GAGAL ') + n); if (!ok) gagal++; };
+const v = { pertemuan: [{ n: 1, kegiatan: [1] }], kegiatan: ['A'], langkah: [{ k: 1 }, { k: 1 }], tabel: [], cekK: [1] };
+cek('satu pertemuan tidak bisa dihapus', !c.lksBisaHapusP(v) && !c.lksBisaHapusK(v));
+c.lksAddP(v); c.lksAddK(v); c.lksAddK(v);
+cek('pertemuan baru bernomor 2 dan tanpa kartu', v.pertemuan[1].n === 2 && v.pertemuan[1].sembunyi);
+cek('kegiatan dibatasi jumlah langkah', v.kegiatan.length === 2);
+v.langkah[1].k = 2;
+cek('kegiatan berisi langkah tidak bisa dihapus', !c.lksBisaHapusK(v));
+v.langkah[1].k = 1; v.pertemuan[1].kegiatan = [2];
+c.lksDelK(v);
+cek('kegiatan kosong terhapus dari pertemuan', v.kegiatan.length === 1 && v.pertemuan[1].kegiatan.length === 0);
+cek('pertemuan kosong bisa dihapus', c.lksBisaHapusP(v));
+process.exit(gagal ? 1 : 0);
