@@ -6,6 +6,7 @@
 'use strict';
 var KEY='tbsm.modulajar.v1';
 var DIM=[['iman','Keimanan dan ketakwaan kepada Tuhan YME'],['warga','Kewargaan'],['nalar','Penalaran kritis'],['kreatif','Kreativitas'],['kolab','Kolaborasi'],['mandiri','Kemandirian'],['sehat','Kesehatan'],['komun','Komunikasi']];
+var BAHAN=[['teori','Teori ringkas'],['alat','Alat dan bahan'],['k3','K3']];
 var PRIN=['Berkesadaran','Bermakna','Menggembirakan'];
 var LANGKAH=[['awal','Awal'],['memahami','Memahami'],['aplikasi','Mengaplikasi'],['refleksi','Merefleksi'],['penutup','Penutup']];
 var PED={praktik:'Pembelajaran berbasis praktik (job sheet): demonstrasi, praktik terbimbing, saksi guru',kasus:'Pembelajaran berbasis masalah (studi kasus diagnosis)',projek:'Pembelajaran berbasis projek',eksperimen:'Inkuiri melalui eksperimen terbimbing',gambar:'Demonstrasi dan latihan menggambar terbimbing',analisis:'Inkuiri dan diskusi analisis kasus'};
@@ -44,6 +45,7 @@ function defEdit(x){
           'Murid '+KATA[jn]+' pada topik "'+x.j+'" secara mandiri dan kolaboratif sesuai acuan kerja yang berlaku.',
           'Murid merefleksikan hasil kerja, kesalahan, dan perbaikannya untuk meningkatkan mutu'+(k3?' dan keselamatan kerja':'')+'.'],
   topik:x.j,ped:PED[jn],mitra:'Guru pengampu, teknisi atau instruktur bengkel mitra, dan rekan sekelompok praktik.',
+  teori:'',alat:'',k3:'',
   lingk:'Bengkel praktik (area kerja, alat, K3), ruang kelas, dan ruang virtual aplikasi pembelajaran sekolah.',
   digital:'LKPD digital di aplikasi pembelajaran sekolah (isian, foto bukti, pewaktu pertemuan, rekap nilai).',
   per:ps.map(function(jp,i){return defPer(x,jn,i,ps.length,jp)}),
@@ -57,7 +59,7 @@ function uniq(v,i,a){return a.indexOf(v)===i}
 function rapikan(s,d){
  if(!s||typeof s!=='object'||Array.isArray(s))return d;
  var o={},tj;
- ['penyusun','sekolah','kesiapan','materi','cp','topik','ped','mitra','lingk','digital'].forEach(function(f){o[f]=Str(s[f],d[f])});
+ ['penyusun','sekolah','kesiapan','materi','cp','topik','ped','mitra','lingk','digital','teori','alat','k3'].forEach(function(f){o[f]=Str(s[f],d[f])});
  o.dim=Array.isArray(s.dim)?s.dim.filter(function(v){return DIM.some(function(q){return q[0]===v})}).filter(uniq):d.dim;
  tj=Array.isArray(s.tujuan)?s.tujuan.slice(0,12).map(function(v){return Str(v,'')}):null;
  o.tujuan=tj&&tj.length?tj:d.tujuan;
@@ -94,6 +96,7 @@ function teks(d){
  o.push('','B. IDENTIFIKASI','Kesiapan murid: '+e.kesiapan,'Karakteristik materi: '+e.materi,'Dimensi profil lulusan: '+dimNama(e).join('; '),'');
  o.push('C. DESAIN PEMBELAJARAN','Tujuan pembelajaran:');e.tujuan.filter(isi).forEach(function(t,i){o.push((i+1)+'. '+t)});
  o.push('Praktik pedagogis: '+e.ped,'Kemitraan pembelajaran: '+e.mitra,'Lingkungan pembelajaran: '+e.lingk,'Pemanfaatan digital: '+e.digital,'');
+ BAHAN.forEach(function(b){if(isi(e[b[0]]))o.push(b[1]+':',e[b[0]],'')});
  o.push('D. PENGALAMAN BELAJAR');
  e.per.forEach(function(p,i){o.push('Pertemuan '+(i+1)+' ('+p.jp+' JP)');LANGKAH.forEach(function(l){o.push('- '+l[1]+(p.pr[l[0]]&&p.pr[l[0]].length?' ['+p.pr[l[0]].join(', ')+']':'')+': '+p[l[0]])})});
  o.push('','E. ASESMEN','Awal: '+e.as.awal,'Proses: '+e.as.proses,'Akhir: '+e.as.akhir);
@@ -104,7 +107,7 @@ function pratinjau(d){
  function tr(a,b){return '<tr><th>'+E(a)+'</th><td>'+E(b)+'</td></tr>'}
  h+='<h3>A. Identitas</h3><table>'+tr('Satuan pendidikan',e.sekolah)+tr('Penyusun',e.penyusun)+tr('Kode LKPD',m.k)+tr('Topik',e.topik)+tr('Kelas / Fase',m.kl+' / '+m.fase+' ('+m.sm+')')+tr('Elemen CP',e.cp)+tr('Kode TP',m.tp)+tr('Jenis LKPD',m.jn)+tr('Alokasi waktu',m.jp+' JP ('+m.jps.length+' pertemuan: '+m.jps.join(' + ')+' JP)')+(m.sk.length?tr('Unit SKKNI',m.sk.join('; ')):'')+'</table>';
  h+='<h3>B. Identifikasi</h3><table>'+tr('Kesiapan murid',e.kesiapan)+tr('Karakteristik materi',e.materi)+tr('Dimensi profil lulusan',dimNama(e).join('; '))+'</table>';
- h+='<h3>C. Desain pembelajaran</h3><table><tr><th>Tujuan pembelajaran</th><td><ol>'+e.tujuan.filter(isi).map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ol></td></tr>'+tr('Praktik pedagogis',e.ped)+tr('Kemitraan pembelajaran',e.mitra)+tr('Lingkungan pembelajaran',e.lingk)+tr('Pemanfaatan digital',e.digital)+'</table>';
+ h+='<h3>C. Desain pembelajaran</h3><table><tr><th>Tujuan pembelajaran</th><td><ol>'+e.tujuan.filter(isi).map(function(t){return '<li>'+E(t)+'</li>'}).join('')+'</ol></td></tr>'+tr('Praktik pedagogis',e.ped)+tr('Kemitraan pembelajaran',e.mitra)+tr('Lingkungan pembelajaran',e.lingk)+tr('Pemanfaatan digital',e.digital)+BAHAN.map(function(b){return isi(e[b[0]])?'<tr><th>'+b[1]+'</th><td style="white-space:pre-line">'+E(e[b[0]])+'</td></tr>':''}).join('')+'</table>';
  h+='<h3>D. Pengalaman belajar</h3>';
  e.per.forEach(function(p,i){h+='<table><tr><th colspan="3">Pertemuan '+(i+1)+' · '+p.jp+' JP</th></tr><tr><th>Tahap</th><th>Kegiatan</th><th>Prinsip</th></tr>'+LANGKAH.map(function(l){return '<tr><td>'+l[1]+'</td><td>'+E(p[l[0]])+'</td><td>'+E((p.pr[l[0]]||[]).join(', '))+'</td></tr>'}).join('')+'</table>'});
  h+='<h3>E. Asesmen</h3><table>'+tr('Awal',e.as.awal)+tr('Proses',e.as.proses)+tr('Akhir',e.as.akhir)+'</table></div>';
@@ -142,6 +145,7 @@ function langkahHtml(){
   h+=ti('e.cp','Capaian pembelajaran (elemen CP)',e.cp)+ti('e.topik','Topik pembelajaran',e.topik);
   h+='<div class="card"><b>Tujuan pembelajaran</b><div class="note">Wajib. Pakai kata kerja yang dapat diamati.</div>'+e.tujuan.map(function(t,i){return tf('e.tujuan.'+i,'Tujuan '+(i+1),t,2)}).join('')+'<button type="button" class="btn small" data-mach="tj+">Tambah tujuan</button> '+(e.tujuan.length>1?'<button type="button" class="btn small" data-mach="tj-">Hapus tujuan terakhir</button>':'')+'</div>';
   h+=tf('e.ped','Praktik pedagogis (model, strategi, metode)',e.ped,2)+tf('e.mitra','Kemitraan pembelajaran',e.mitra,2)+tf('e.lingk','Lingkungan pembelajaran',e.lingk,2)+tf('e.digital','Pemanfaatan digital',e.digital,2);
+  h+='<div class="card"><b>Bahan untuk LKPD (opsional)</b><div class="note">Satu butir per baris. Terisi ke E-LKPD saat modul ini dilampirkan.</div>'+tf('e.teori','Teori ringkas (Topik | Penjelasan)',e.teori,4)+tf('e.alat','Alat dan bahan',e.alat,4)+tf('e.k3','Keselamatan dan kesehatan kerja (K3)',e.k3,4)+'</div>';
  }else if(ST.step===2){
   h+='<div class="note" style="margin-bottom:8px">Satu kartu per pertemuan sesuai JP pada matriks. Beri prinsip pada tiap tahap.</div>';
   e.per.forEach(function(p,i){

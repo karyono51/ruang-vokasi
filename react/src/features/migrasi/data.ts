@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '1 Januari 2027';
-export const VERSI = 236;
+export const VERSI = 237;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 237: E-LKPD mengambil Kode LKPD dari Daftar LKPD berkode dan Modul ajar (opsional); ID disembunyikan. Diuji di simulasi, belum dicoba di HP.',
   'Versi 236: tahap Layar siswa dimulai: tampilan tab Materi dan Evaluasi LKPD v2 kini dibangun dari TypeScript. Perilaku tidak diubah. Belum dicoba di HP.',
   'Versi 235: pemilik LKPD. Draf hanya untuk pemilik dan admin; LKPD terbit milik guru lain hanya bisa dilihat dan disalin. Izin server per dokumen disiapkan; perlu deploy fungsi dan ubah izin koleksi. Belum dicoba di HP.',
   'Versi 234: alur salinan LKPD (mengerjakan, verifikasi, nilai, Evaluasi) diuji di simulasi; prasyarat kosong di rincian Ujian dan judul rincian Evaluasi diperbaiki. Belum dicoba di HP.',

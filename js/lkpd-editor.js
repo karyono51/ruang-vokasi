@@ -214,13 +214,29 @@ function lkeProdiCp(s){
   '<label class="f">CP (singkatan kode)<select data-lke="cp" data-lke-r="1"'+(s.prodi?'':' disabled')+'>'+co+'</select></label></div>'+
   '<p class="note">Kode LKPD mengikuti Prodi dan CP. Kelas (tingkat) disimpan terpisah, jadi LKPD bisa dipindah naik atau turun tingkat tanpa mengubah kode.</p>';
 }
+/* Kode LKPD dan Modul ajar (data dari js/lkpd-sinkron.js). Markup harus sama dengan InfoEditor.tsx. */
+function lkeKodeHtml(k){
+ if(!k)return '';
+ return '<label class="f">Kode LKPD (dari Daftar LKPD berkode)<select data-sin="kode"><option value=""'+(k.kode?'':' selected')+'>Tanpa kode, isi sendiri</option>'+
+  k.grup.map(function(g){return '<optgroup label="'+esc(g[0])+'">'+g[1].map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===k.kode?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</optgroup>'}).join('')+
+  '</select></label>'+(k.ringkas?'<p class="note">'+esc(k.ringkas)+'</p>':'');
+}
+function lkeModulHtml(k){
+ if(!k||!k.kode)return '';
+ var h=k.adaModul?'<label class="f">Modul ajar (opsional)<select data-sin="modul"><option value=""'+(k.modul?'':' selected')+'>Tanpa modul</option><option value="1"'+(k.modul?' selected':'')+'>'+esc('Lampirkan Modul ajar '+k.kode)+'</option></select></label>':
+  '<p class="note">'+(k.cek?'Memeriksa Modul ajar…':'Belum ada Modul ajar untuk kode ini. Buat di Peta LKPD, tombol Modul ajar.')+'</p>';
+ if(k.pesan)h+='<p class="note" role="status">'+esc(k.pesan)+'</p>';
+ if(k.bisaGanti)h+='<button type="button" class="btn small" data-sin-ganti="1">Ganti dengan isi sumber</button>';
+ return h;
+}
 function lkeTabInfo(d){
- var s=d.S,ro=!d.isNew;
- return '<section class="card"><div class="two"><label class="f">ID LKPD'+(ro?' (tidak bisa diubah)':' (unik)')+'<input data-lke="id" value="'+esc(s.id)+'" placeholder="contoh: LKPD-TSM-ENG-08"'+(ro?' readonly':'')+' autocapitalize="characters"></label>'+
-  '<label class="f">Kelas<select data-lke="kelas" data-lke-r="1">'+lkKelasOpts(s.kelas)+'</select></label></div>'+
-  lkeProdiCp(s)+'<label class="f">Elemen CP (LKPD bagian dari elemen ini)<select data-lke="elemen">'+lkElOpts(s.elemen?s.kelas:s.kelas,s.elemen)+'</select></label>'+
+ var s=d.S,k=typeof lksnData==='function'?lksnData(d):null;
+ var kelas='<label class="f">Kelas<select data-lke="kelas" data-lke-r="1">'+lkKelasOpts(s.kelas)+'</select></label>';
+ return '<section class="card">'+lkeKodeHtml(k)+kelas+
+  (k&&k.kode?'':lkeProdiCp(s))+'<label class="f">Elemen CP (LKPD bagian dari elemen ini)<select data-lke="elemen">'+lkElOpts(s.elemen?s.kelas:s.kelas,s.elemen)+'</select></label>'+
   '<label class="f">Sekolah<select data-lke="sekolah">'+schOptModul(s.sekolah)+'</select></label>'+
   '<label class="f">Judul LKPD<input data-lke="title" value="'+esc(s.title)+'" placeholder="contoh: Pemeriksaan Busi dan Sistem Pengapian"></label>'+
+  lkeModulHtml(k)+
   '<label class="f">Unit/objek praktik<input data-lke="unit" value="'+esc(s.unit)+'" placeholder="contoh: Sepeda motor 4 langkah injeksi"></label>'+
   '<div class="two"><label class="f">Alokasi waktu (menit)<input type="number" inputmode="numeric" min="1" max="600" data-lke="duration" value="'+esc(s.duration)+'"></label>'+
   '<label class="f">Fase<input data-lke="fase" value="'+esc(s.fase)+'" maxlength="8"></label></div>'+
@@ -330,7 +346,7 @@ function lkeTabSoal(d){
 lkEditorForm=function(d){
  var s=lkeInit(d),idx=LKE.TABS.map(function(t){return t[0]}).indexOf(d.tab),h='';
  if(d.rec)h+='<section class="card lke-rec"><b>Ada draf yang belum tersimpan</b><p class="note">Dari '+new Date(d.rec.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulihkan untuk melanjutkan pekerjaan sebelumnya.</p><div class="row"><button type="button" class="btn small" data-lke-a="rec-drop">Buang draf</button><button type="button" class="btn small primary" data-lke-a="rec-use">Pulihkan</button></div></section>';
- h+='<div class="lke-top"><div><h2>'+(d.isNew?'LKPD baru':'Edit LKPD')+'</h2><p class="note">'+(lkeT(s.id)?esc(lkeT(s.id))+' · ':'')+'Disimpan otomatis di perangkat ini sebagai draf.</p></div><div class="row"><button type="button" class="btn small" data-lke-a="cancel">Kembali</button><button type="button" class="btn small primary" data-lke-a="save">Simpan LKPD</button></div></div>';
+ h+='<div class="lke-top"><div><h2>'+(d.isNew?'LKPD baru':'Edit LKPD')+'</h2><p class="note">'+(s.kode?esc(s.kode)+' · ':'')+'Disimpan otomatis di perangkat ini sebagai draf.</p></div><div class="row"><button type="button" class="btn small" data-lke-a="cancel">Kembali</button><button type="button" class="btn small primary" data-lke-a="save">Simpan LKPD</button></div></div>';
  h+='<div id="lke-bar">'+lkeBar(d)+'</div>';
  if(d.tab==='info')h+=lkeTabInfo(d);
  else if(d.tab==='tujuan')h+=lkeSimple(d,'objectives','Tujuan pembelajaran','Apa yang harus dicapai siswa setelah praktik. Satu butir per baris.','Contoh: Mengukur tegangan baterai dengan multimeter','Tambah tujuan')+lkePairs(d,'theory','Teori ringkas','Materi singkat yang dibaca siswa sebelum praktik (disembunyikan pada mode Ujian bila diatur).','Topik','Penjelasan','Tambah topik',true);
@@ -553,7 +569,7 @@ var _lkeInfoA=lkeTabInfo;
 lkeTabInfo=function(d){
  var h=_lkeInfoA.apply(this,arguments);if(!d.isNew)return h;
  return '<section class="card"><label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
-  (LKPD_MODULES||[]).filter(function(m){return typeof lkBolehLihat!=='function'||lkBuiltin(m.id)||lkBolehLihat(m)}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
+  (LKPD_MODULES||[]).filter(function(m){return typeof lkBolehLihat!=='function'||lkBuiltin(m.id)||lkBolehLihat(m)}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.kode||m.alias||(/^LKPD-[A-Z0-9]{3}-/.test(m.id)?m.id:''))+' · '+m.title).replace(/^ · /,'')+'</option>'}).join('')+
   '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Rencana pertemuan, prasyarat, dan tabel data ikut tersalin.</p></section>'+h;
 };
 var _lkeSoalA=lkeTabSoal;
@@ -593,7 +609,7 @@ function lkeInfoData(d){
  var s=d.S,p=document.createElement('div');p.innerHTML=lkeProdiCp(s);var q=p.querySelectorAll('select');
  var ops=function(el){return el?lkeOpsi(el.innerHTML):[]};
  var t=function(x){return String(x==null?'':x)};
- return {isNew:!!d.isNew,id:t(s.id),title:t(s.title),unit:t(s.unit),duration:t(s.duration),fase:t(s.fase),skkni:t(s.skkni),terbit:s.status==='published',active:!!s.active,calc:lkeCalc(d),
+ return {sinkron:typeof lksnData==='function'?lksnData(d):null,title:t(s.title),unit:t(s.unit),duration:t(s.duration),fase:t(s.fase),skkni:t(s.skkni),terbit:s.status==='published',active:!!s.active,calc:lkeCalc(d),
   kelas:t(s.kelas),prodi:t(s.prodi),cp:t(s.cp),elemen:t(s.elemen),sekolah:t(s.sekolah).toUpperCase(),
   opsi:{kelas:lkeOpsi(lkKelasOpts(s.kelas)),prodi:q.length?ops(q[0]):null,cp:ops(q[1]),elemen:lkeOpsi(lkElOpts(s.kelas,s.elemen)),sekolah:lkeOpsi(schOptModul(s.sekolah))}};
 }

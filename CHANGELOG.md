@@ -1,3 +1,10 @@
+## 1 Jan 2027 (v237): E-LKPD sinkron dengan Peta LKPD dan Modul ajar
+- ID LKPD disembunyikan (tetap unik, dibuat otomatis). Pilihan Kode LKPD mengisi judul, kelas, fase, elemen, JP (menit), dan standar kompetensi.
+- Modul ajar (opsional) di bawah Judul LKPD mengisi tujuan, teori, alat dan bahan, K3, serta langkah per pertemuan. Isian guru tidak ditimpa tanpa tombol "Ganti dengan isi sumber".
+- Modul ajar punya isian baru: Teori ringkas, Alat dan bahan, K3. Peta LKPD menandai LKPD berkode sebagai "Ada di aplikasi". Tidak perlu deploy ulang fungsi Appwrite.
+
+- Anggaran JS muat awal dinaikkan dari 920 ke 925 KB gzip (`tools/uji-anggaran-muat.mjs`).
+
 ## 1 Jan 2027 (v236): layar siswa, tab Materi dan Evaluasi ke TypeScript
 - Sumber baru `react/src/skrip/lkpd-siswa.ts` (hasil build `js/lkpd-siswa.js`), HTML sama dengan versi lama (`tools/uji-lkpd-siswa.mjs`).
 - Lembar Kerja dan soal Evaluasi belum dipindah. Tidak perlu deploy ulang fungsi Appwrite.
