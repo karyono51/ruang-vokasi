@@ -270,7 +270,7 @@ function lkeCalc(d){
  return '';
 }
 function lkeCalc2(d){var pr=lkeNum(d.S.w.practice);pr=pr>=0&&pr<=100?pr:0;return '<div class="row sb"><b>Praktik '+pr+'%</b><b>Teori '+(100-pr)+'%</b></div><div class="lke-bar2"><i style="width:'+pr+'%"></i></div>'}
-var LKE_GRUP=[['info','Info',['info']],['materi','Materi',['tujuan','rencana','gerbang','bahan']],['kerja','Lembar Kerja',['langkah','tabel','cek','kirim']],['nilai','Evaluasi',['soal','nilai']]];
+var LKE_GRUP=[['info','Info',['info']],['materi','Materi',['tujuan','rencana','gerbang','bahan']],['kerja','Lembar Kerja',['langkah','tabel','cek','ana','kirim']],['nilai','Evaluasi',['soal','nilai']]];
 function lkeBar(d){
  var I=lkeIssues(d),cnt={};I.forEach(function(x){cnt[x.tab]=(cnt[x.tab]||0)+1});
  var ada={};LKE.TABS.forEach(function(t){ada[t[0]]=t[1]});

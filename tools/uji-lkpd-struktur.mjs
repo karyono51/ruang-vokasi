@@ -81,7 +81,7 @@ for (const m of mods) {
 console.log('Urutan tab mengikuti form siswa');
 buka('LKPD-DDO-ALT-02');
 const f0 = form('info');
-ok('tab v2: info, tujuan, rencana, gerbang, bahan, langkah, tabel, cek, kirim, soal, nilai', G("LKE.TABS.map(function(t){return t[0]}).join()") === 'info,tujuan,rencana,gerbang,bahan,langkah,tabel,cek,kirim,soal,nilai');
+ok('tab v2: info, tujuan, rencana, gerbang, bahan, langkah, tabel, cek, ana, kirim, soal, nilai', G("LKE.TABS.map(function(t){return t[0]}).join()") === 'info,tujuan,rencana,gerbang,bahan,langkah,tabel,cek,ana,kirim,soal,nilai');
 ok('bilah editor berkelompok: Info, Materi, Lembar Kerja, Evaluasi, dengan sub-tab bagian aktif', ['Info', 'Materi', 'Lembar Kerja', 'Evaluasi'].every((n) => f0.includes('<span class="lke-gt">' + n + '</span>')));
 ok('sub-tab Materi: tujuan, rencana, gerbang, bahan', (() => { const m = form('tujuan'); return m.includes('aria-label="Bagian Materi"') && ['Tujuan & teori', 'Rencana pertemuan', 'Prasyarat masuk', 'Alat & K3'].every((n) => m.includes(n)); })());
 ok('Materi sebelum Lembar Kerja sebelum Evaluasi', f0.indexOf('>Materi<') < f0.indexOf('>Lembar Kerja<') && f0.indexOf('>Lembar Kerja<') < f0.indexOf('>Evaluasi<'));
@@ -89,7 +89,7 @@ G("var nv=lkeCp(__m0);delete nv.v2;var dn=lkEditorDefaults(nv);dn.src=nv;lkeInit
 ok('LKPD biasa tetap memakai tab lama (7 tab)', G("LKE.TABS.map(function(t){return t[0]}).join()") === 'info,tujuan,bahan,langkah,cek,soal,nilai');
 ok('LKPD biasa tidak memuat bagian struktur v2', G("lkEditorForm(dn).indexOf('lks-grp')<0&&!dn.S.v2s"));
 G("LK.editor=dg;lkEditorForm(dg)");
-ok('kembali ke editor v2: tab v2 dipulihkan', G("LKE.TABS.length") === 11);
+ok('kembali ke editor v2: tab v2 dipulihkan', G("LKE.TABS.length") === 12);
 
 console.log('Tab Rencana pertemuan');
 let h = form('rencana');

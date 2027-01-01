@@ -1,3 +1,7 @@
+## 1 Jan 2027 (v233): sunting analisis, refleksi, dan observasi
+- Tab baru Analisis & observasi di grup Lembar Kerja. Pertanyaan bisa diubah, ditambah, dan dihapus dari bawah.
+- Aspek observasi: nama, bobot (jumlah 100), keterangan, dan rubrik skor. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v232): tambah pertemuan dan kegiatan
 - Tab Rencana pertemuan: tombol + Pertemuan dan + Kegiatan; yang terakhir bisa dihapus bila masih kosong.
 - Jumlah kegiatan paling banyak sama dengan jumlah langkah. Tidak perlu deploy ulang fungsi Appwrite.

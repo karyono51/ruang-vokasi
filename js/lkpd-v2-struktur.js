@@ -17,9 +17,9 @@
    Bergantung pada: lkpd-editor.js (lke*), lkpd-v2-editor.js (lkv*). */
 var LKS=Object.assign(window.LKS||{},{
  BASE:LKE.TABS.slice(),
- TABS:[['info','Info'],['tujuan','Tujuan & teori'],['rencana','Rencana pertemuan'],['gerbang','Prasyarat masuk'],['bahan','Alat & K3'],['langkah','Langkah'],['tabel','Tabel data'],['cek','Pemeriksaan'],['kirim','Syarat kirim'],['soal','Soal evaluasi'],['nilai','Penilaian']],
+ TABS:[['info','Info'],['tujuan','Tujuan & teori'],['rencana','Rencana pertemuan'],['gerbang','Prasyarat masuk'],['bahan','Alat & K3'],['langkah','Langkah'],['tabel','Tabel data'],['cek','Pemeriksaan'],['ana','Analisis & observasi'],['kirim','Syarat kirim'],['soal','Soal evaluasi'],['nilai','Penilaian']],
  GRP:{tujuan:'Materi',langkah:'Lembar Kerja',soal:'Evaluasi'},
- NEW:{rencana:1,gerbang:1,tabel:1,kirim:1}
+ NEW:{rencana:1,gerbang:1,tabel:1,ana:1,kirim:1}
 });
 (function(){var st=document.createElement('style');st.textContent=
 '.lks-grp{flex:none;align-self:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0 2px 0 8px}'+
@@ -34,13 +34,20 @@ function lksN(v){var n=lkeNum(v);return isFinite(n)&&n>0?n:0}
 function lksNum(v){return Number(v)}
 /* Salinan kerja struktur v2: dibuat dari d.src bila belum ada (juga untuk draf lama yang dipulihkan) */
 function lksV(d){
- var s=d.S;if(s.v2s)return s.v2s;
+ var s=d.S;if(s.v2s)return lksTeks(s.v2s,(d.src||{}).v2||{});
  var src=d.src||{},V=src.v2||{},n=(src.safety||[]).length,all=[],i;
  for(i=0;i<n;i++)all.push(i);
  s.v2s={pertemuan:lksCp(V.pertemuan,[]),langkah:lksCp(V.langkah,[]),kegiatan:lksCp(V.kegiatan,[]),
   k3grup:lksCp(V.k3grup,[{judul:'',i:all}]),apd:lksCp(V.apd,[]),cekK:lksCp(V.cekK,[]),cekAuto:lksCp(V.cekAuto,{}),
   tabel:lksCp(V.tabel,[]),foto:lksCp(src.fotoWajib,[])};
- return s.v2s;
+ return lksTeks(s.v2s,V);
+}
+/* v233: analisis, refleksi, dan aspek observasi ikut salinan kerja (draf lama dilengkapi dari sumbernya) */
+function lksTeks(v,V){
+ if(!v.analisis)v.analisis=lksCp(V.analisis,[]);
+ if(!v.refleksi)v.refleksi=lksCp(V.refleksi,[]);
+ if(v.obs===undefined)v.obs=lksCp(V.obs,null);
+ return v;
 }
 function lksKegMenit(v,k){return v.langkah.reduce(function(t,l){if(lksNum(l.k)!==k)return t;var n=lkeNum(l.menit);return t+(n>0?n:0)},0)}
 function lksPisah(p){return !!(p&&p.kartu&&p.kartu.per&&(p.kegiatan||[]).length>1)}
@@ -121,6 +128,9 @@ function lksCleanT(t){
   V.cekK=v.cekK.map(Number);
   if(src.v2.cekAuto!==undefined||Object.keys(v.cekAuto).length)V.cekAuto=lksCp(v.cekAuto,{});
   V.tabel=v.tabel.map(lksCleanT);
+  if(v.analisis.length)V.analisis=v.analisis.map(lkeT);
+  if(v.refleksi.length)V.refleksi=v.refleksi.map(lkeT);
+  if(v.obs){V.obs=lksCp(v.obs,{});(V.obs.aspek||[]).forEach(function(a){a.n=lkeT(a.n);a.b=lksN(a.b)})}
   t=lksTotals(v);
   V.jp=t.jp;if(t.menit>0)m.duration=t.menit;
   if(Array.isArray(src.fotoWajib)||v.foto.length){
@@ -161,6 +171,7 @@ function lksIssues(d){
   if(!(kk>=1&&kk<=nk))add('rencana','Langkah no. '+(i+1)+': pilih kegiatan');
   if(!(mn>=0))add('rencana','Langkah no. '+(i+1)+': menit harus angka 0 atau lebih');
  });
+ lksTeksIssues(v,add);
  /* K3 */
  var cnt={};
  v.k3grup.forEach(function(g,gi){
@@ -237,6 +248,7 @@ function lksAutoOk(v,A){
  var c0=lkeCalc;
  lkeCalc=function(d){
   if(lkvIs(d)&&d.S&&d.tab==='rencana')return lksCalc(d);
+  if(lkvIs(d)&&d.S&&d.tab==='ana')return lksCalcAna(d);
   var h=c0.apply(this,arguments);
   if(lkvIs(d)&&d.tab==='langkah')h=h.replace(/\.<\/span>$/,'. Kegiatan, menit, dan saksi guru tiap langkah diatur di tab Rencana pertemuan.</span>');
   return h;
@@ -253,6 +265,7 @@ function lksTab(d){
  if(d.tab==='rencana')return lksTabRencana(d);
  if(d.tab==='gerbang')return d.S.gate?lkvGateHtml(d):'<section class="card"><p class="note">LKPD ini tidak punya soal prasyarat masuk.</p></section>';
  if(d.tab==='tabel')return lksTabTabel(d);
+ if(d.tab==='ana')return lksTabAna(d);
  return lksTabKirim(d);
 }
 
@@ -397,6 +410,41 @@ function lksTItem(d,v,t,i){
  return '<div class="lke-q open'+(bad?' err':'')+'">'+head+b+'</div>';
 }
 
+/* ---------- Analisis, refleksi, dan aspek observasi ---------- */
+var LKS_TANYA={analisis:'Analisis',refleksi:'Refleksi'};
+function lksTeksIssues(v,add){
+ Object.keys(LKS_TANYA).forEach(function(key){v[key].forEach(function(q,i){if(!lkeT(q))add('ana',LKS_TANYA[key]+' no. '+(i+1)+': pertanyaan masih kosong')})});
+ var A=v.obs&&v.obs.aspek;if(!A)return;
+ A.forEach(function(a,i){
+  if(!lkeT(a.n))add('ana','Aspek '+(i+1)+': nama belum diisi');
+  if(!(lksN(a.b)>0))add('ana','Aspek '+(i+1)+': bobot harus lebih dari 0');
+ });
+ var t=lksBobot(v);if(Math.abs(t-100)>0.01)add('ana','Jumlah bobot aspek observasi harus 100, sekarang '+t);
+}
+function lksBobot(v){return ((v.obs&&v.obs.aspek)||[]).reduce(function(t,a){return t+lksN(a.b)},0)}
+function lksCalcAna(d){
+ var v=lksV(d),t=lksBobot(v);
+ return '<div class="row sb"><b>'+v.analisis.length+' analisis · '+v.refleksi.length+' refleksi</b>'+(v.obs?'<span class="pill '+(Math.abs(t-100)<=0.01?'ok':'warn')+'">Bobot '+t+'</span>':'')+'</div>';
+}
+function lksTanyaHtml(v,key,ket){
+ return '<section class="card"><div><h3>'+LKS_TANYA[key]+'</h3><p class="note">'+ket+'</p></div>'+v[key].map(function(q,i){
+  return '<label class="f">Pertanyaan '+(i+1)+'<textarea rows="3" data-lksp="v2s.'+key+'.'+i+'">'+esc(q)+'</textarea></label>';
+ }).join('')+'<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn small primary" data-lks-a="a-add" data-v="'+key+'">+ Pertanyaan</button>'+
+ (v[key].length>1?'<button type="button" class="btn small danger" data-lks-a="a-del" data-v="'+key+'">Hapus yang terakhir</button>':'')+'</div></section>';
+}
+function lksTabAna(d){
+ var v=lksV(d),h='<div class="lke-calc" id="lke-calc">'+lksCalcAna(d)+'</div>';
+ h+=lksTanyaHtml(v,'analisis','Dijawab siswa di Lembar Kerja, minimal 15 karakter. Memengaruhi nilai praktik. Pertanyaan baru ditambahkan di urutan terakhir.');
+ h+=lksTanyaHtml(v,'refleksi','Dijawab siswa di akhir Lembar Kerja.');
+ if(v.obs&&v.obs.aspek)h+='<section class="card"><div><h3>Aspek observasi</h3><p class="note">Dipakai guru saat menilai. Jumlah aspek tetap, jumlah bobot harus 100. Mengubah bobot ikut mengubah hitungan observasi yang sudah diisi.</p></div>'+v.obs.aspek.map(function(a,i){
+  var q='v2s.obs.aspek.'+i;
+  return '<div class="lks-sub"><h4>Aspek '+(i+1)+(a.stop?' · penghenti':'')+'</h4>'+lksIn(q+'.n',a.n,'Nama aspek',false,'Nama')+lksIn(q+'.b',a.b,'25',true,'Bobot (%)')+
+   '<label class="f">Yang dinilai<textarea rows="2" data-lksp="'+q+'.ket">'+esc(a.ket||'')+'</textarea></label>'+
+   [4,3,2,1].map(function(n){return a.d?lksIn(q+'.d.'+n,a.d[n],'',false,'Skor '+n):''}).join('')+'</div>';
+ }).join('')+'</section>';
+ return h;
+}
+
 /* ---------- Syarat kirim ---------- */
 function lksTabKirim(d){
  var v=lksV(d),s=d.S,kkm=typeof lk2KkmGerbang==='function'?lk2KkmGerbang():75,gate=(s.gate||[]).length;
@@ -451,6 +499,13 @@ document.addEventListener('click',function(e){
    if(!ok||LK.editor!==d)return;
    if(!isP)lksDelK(v);else if(lksBisaHapusP(v)){v.pertemuan.pop();d.pi=-1}
    lksSync(d);lkeRe();lkeDraftSoon();
+  });
+ }
+ else if(a==='a-add'){v[vv].push('');lkeRe();lkeDraftSoon()}
+ else if(a==='a-del'){
+  uiConfirm('Hapus pertanyaan terakhir? Jawaban siswa untuk pertanyaan ini tidak akan terbaca.',{ok:'Hapus',danger:true}).then(function(ok){
+   if(!ok||LK.editor!==d||v[vv].length<2)return;
+   v[vv].pop();lkeRe();lkeDraftSoon();
   });
  }
  else if(a==='k-add'){lksAddK(v);lkeRe();lkeDraftSoon()}
@@ -564,7 +619,7 @@ document.addEventListener('change',function(e){
 
 /* ---------- v231: LKPD dari kosong bisa memakai rencana pertemuan, prasyarat, dan tabel data ----------
    Diaktifkan lewat tombol di tab Info setelah Langkah, K3, dan Pemeriksaan diisi (sesudah aktif jumlah butirnya terkunci, sama seperti salinan).
-   Analisis, refleksi, dan lembar observasi memakai teks umum. Penanda S.v2baru ikut draf agar sumbernya bisa dibangun lagi saat dipulihkan. */
+   Analisis, refleksi, dan lembar observasi mulai dari teks umum, disunting di tab Analisis & observasi. Penanda S.v2baru ikut draf agar sumbernya bisa dibangun lagi saat dipulihkan. */
 var LKS_OBS=[['k3','Persiapan dan K3',20,'APD terpasang, area dan alat diperiksa sebelum bekerja',true],['prosedur','Prosedur kerja',35,'Urutan langkah benar dan alat dipakai sesuai fungsinya'],['hasil','Hasil kerja dan data',35,'Data tercatat jujur, keputusan sesuai standar, bukti ada'],['sikap','5R, sikap, dan kerja sama',10,'Area bersih, limbah dipisah, aktif dan membantu teman']];
 function lksObsUmum(judul){
  return {judul:'Observasi '+(judul||'LKPD Praktik'),
