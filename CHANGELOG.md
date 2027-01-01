@@ -1,3 +1,7 @@
+## 1 Jan 2027 (v229): siswa mengerjakan, guru menyalin
+- Melonggarkan v228: siswa kembali melihat LKPD bawaan yang terbit; guru bisa memilih LKPD bawaan di "Mulai dari LKPD yang sudah ada".
+- LKPD bawaan tetap tidak tampil di daftar guru dan staf selain admin. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v228): LKPD bawaan hanya untuk admin
 - LKPD bawaan hanya tampil untuk peran aktif admin: daftar LKPD per kelas, pilihan salin, tugas di beranda siswa, Peta LKPD, dan ekspor.
 - Guru dan siswa hanya melihat LKPD buatan atau salinan (ID baru). Riwayat pengerjaan lama tidak diubah.

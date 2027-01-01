@@ -553,7 +553,7 @@ var _lkeInfoA=lkeTabInfo;
 lkeTabInfo=function(d){
  var h=_lkeInfoA.apply(this,arguments);if(!d.isNew)return h;
  return '<section class="card"><label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
-  (LKPD_MODULES||[]).filter(lkTampil).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
+  (LKPD_MODULES||[]).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
   '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Rencana pertemuan, prasyarat, dan tabel data ikut tersalin.</p></section>'+h;
 };
 var _lkeSoalA=lkeTabSoal;
@@ -572,7 +572,7 @@ document.addEventListener('change',function(e){
   if(s.quiz.length===1&&!s.quiz[0].q)s.quiz=[];
   s.quiz.push(q);d.qi=-1;
  }else{
-  var m=(LKPD_MODULES||[]).filter(function(x){return x.id===el.value&&lkTampil(x)})[0];if(!m)return;
+  var m=(LKPD_MODULES||[]).filter(function(x){return x.id===el.value})[0];if(!m)return;
   if(s.title&&!confirm('Isian yang sudah ada akan diganti. Lanjutkan?')){el.value='';return}
   var asal=lkeCp(lkSerialize(m)),t=Object.assign({},lkeCp(asal),{src:asal,S:null,sekolah:s.sekolah});
   var v2=lkeSumberSalin(m.id),n=_lkeInitA(t);n.id=s.id;n.salinDari=m.id;n.title=m.title+' (salinan)';n.sekolah=s.sekolah;

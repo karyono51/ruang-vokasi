@@ -1,4 +1,4 @@
-/* LKPD bawaan hanya tampil untuk peran aktif admin (v228); buatan/salinan tidak terpengaruh. */
+/* LKPD bawaan tampil di daftar admin dan siswa, tidak di daftar guru/staf lain (v229); buatan/salinan tidak terpengaruh. */
 import fs from 'node:fs';
 import vm from 'node:vm';
 const baca = (f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8');
@@ -9,7 +9,7 @@ var S={user:{id:'u'}},peran='admin';function actRole(){return peran}function sch
 vm.runInContext(ambil('lkpd.js', 'lkBuiltin') + '\n' + ambil('lkpd.js', 'lkTampil'), ctx);
 vm.runInContext(baca('lkpd-kelas.js').match(/function lkcNum[\s\S]*?\n}\nfunction lkcRecs/)[0].replace(/\nfunction lkcRecs$/, ''), ctx);
 let gagal = 0;
-for (const [peran, staf, harap] of [['admin', true, 'B1,S1'], ['guru', true, 'S1'], ['siswa', false, 'S1'], ['proktor', false, 'S1']]) {
+for (const [peran, staf, harap] of [['admin', true, 'B1,S1'], ['guru', true, 'S1'], ['siswa', false, 'B1,S1'], ['proktor', false, 'S1']]) {
   const ada = vm.runInContext(`peran='${peran}';lkcModules('X',${staf}).map(m=>m.id).sort().join()`, ctx);
   console.log((ada === harap ? 'ok    ' : 'GAGAL ') + peran + ': ' + ada);
   if (ada !== harap) gagal++;
