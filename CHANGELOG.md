@@ -1,3 +1,8 @@
+## 1 Jan 2027 (v238): pemeriksaan dan soal otomatis
+- Memilih Kode LKPD mengisi tabel pemeriksaan (Modul ajar, atau LKPD contoh berkode sama) dan soal dari Bank Soal yang cocok dengan judul kode (paling banyak 6 PG, 2 PG kompleks, 2 PG kategori).
+- Modul ajar punya isian Tabel pemeriksaan. Tab Soal punya tombol "Isi otomatis dari Bank Soal". Isian dan soal buatan guru tidak ditimpa.
+- Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v237): E-LKPD sinkron dengan Peta LKPD dan Modul ajar
 - ID LKPD disembunyikan (tetap unik, dibuat otomatis). Pilihan Kode LKPD mengisi judul, kelas, fase, elemen, JP (menit), dan standar kompetensi.
 - Modul ajar (opsional) di bawah Judul LKPD mengisi tujuan, teori, alat dan bahan, K3, serta langkah per pertemuan. Isian guru tidak ditimpa tanpa tombol "Ganti dengan isi sumber".

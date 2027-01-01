@@ -79,6 +79,7 @@ with sync_playwright() as pw:
     p.fill('[data-maf="e.teori"]', 'Celah katup | Jarak antara pelatuk dan batang katup\nTanpa pemisah')
     p.fill('[data-maf="e.alat"]', 'Feeler gauge\nKunci ring 10')
     p.fill('[data-maf="e.k3"]', 'Mesin dingin\nPakai wearpack')
+    p.fill('[data-maf="e.periksa"]', 'Celah katup IN | 0,10 mm\nCelah katup EX | 0,15 mm')
     potret(p, '2-modul', '#ma-ov')
     p.click('[data-mach=tutup]'); p.wait_for_timeout(400)
     baru(p)
@@ -94,6 +95,7 @@ with sync_playwright() as pw:
     cek('K3 dari modul', S(p, 'safety') == ['Mesin dingin', 'Pakai wearpack'])
     cek('langkah = pertemuan, jumlah menit cocok', sum(s['m'] for s in S(p, 'steps')) == S(p, 'duration'), S(p, 'steps'))
     cek('React sama dengan HTML (modul)', react(p))
+    cek('pemeriksaan dari modul', S(p, 'checks') == [['Celah katup IN', '0,10 mm'], ['Celah katup EX', '0,15 mm']], S(p, 'checks'))
     potret(p, '3-lampir')
     pilih(p, '[data-sin=modul]', '')
     cek('lepas modul: isi modul dicabut', S(p, 'safety') == [''] and S(p, 'tools') == [''] and S(p, 'steps') == [{'t': '', 'm': '', 'i': ''}])
@@ -120,6 +122,30 @@ with sync_playwright() as pw:
     c0 = p.evaluate("()=>LKPD_DEFAULT_MODULES.find(m=>m.id==='LKPD-DDO-ALT-02')")
     cek('contoh: teori dan alat dan K3', len(S(p, 'theory')) == len(c0['theory']) and S(p, 'tools') == c0['tools'] and S(p, 'safety') == c0['safety'])
     cek('contoh: unit', S(p, 'unit') == c0['unit'])
+    cek('contoh: pemeriksaan', S(p, 'checks') == [r[:2] for r in c0['checks']])
+
+    # soal otomatis: bank tiruan berisi soal cocok, tidak cocok, dan kelas lain
+    x = p.evaluate("()=>AKD_LKPD_MATRIKS.find(x=>x.k==='LKPD-TSM-ENG-03')")
+    p.evaluate("""(x)=>{var T=window.__bank=[];function b(id,tipe,topik,kelas){var o={id:id,tipe:tipe,mapel:'Uji',topik:topik,kelas:kelas,q:'Pertanyaan '+id,aktif:true};
+      if(tipe==='kategori')o.rows=[['a',true],['b',false]];else{o.opts=['A','B','C'];o.kunci=tipe==='kompleks'?[0,1]:0}T.push(o)}
+      for(var i=0;i<9;i++)b('pg'+i,'pg',x.j,x.kl);for(var i=0;i<3;i++){b('km'+i,'kompleks',x.j,'');b('kt'+i,'kategori',x.j,x.kl)}
+      b('lain','pg','Sejarah Indonesia',x.kl);b('salahkelas','pg',x.j,'X');window.bsSoalAll=function(){return __bank}}""", x)
+    baru(p); pilih(p, '[data-sin=kode]', x['k'])
+    q = S(p, 'quiz'); teks = [y['q'] for y in q]
+    cek('soal otomatis 6+2+2', [len([y for y in q if y.get('t', 'pg') == t]) for t in ('pg', 'kompleks', 'kategori')] == [6, 2, 2], teks)
+    cek('soal tak cocok dan kelas lain ditolak', not any('lain' in t or 'salahkelas' in t for t in teks), teks)
+    p.evaluate("()=>{LK.editor.tab='soal';render()}"); p.wait_for_timeout(500)
+    cek('tombol isi otomatis ada', p.locator('[data-sin-soal]').count() == 1)
+    cek('360 px tab Soal', lebar(p) <= 360, lebar(p))
+    potret(p, '4-soal', '#app')
+    p.click('[data-sin-soal]'); p.wait_for_timeout(600)
+    cek('klik ulang tidak menggandakan', S(p, 'quiz.length') == 10)
+    p.evaluate("()=>{LK.editor.S.quiz=[{q:'Soal buatan guru',o:['a','b','c'],a:0,e:''}];render()}"); p.wait_for_timeout(300)
+    p.click('[data-sin-soal]'); p.wait_for_timeout(600)
+    cek('soal guru dipertahankan, lainnya ditambah', S(p, 'quiz.length') == 11 and S(p, 'quiz')[0]['q'] == 'Soal buatan guru', S(p, 'quiz.length'))
+    p.evaluate("()=>{window.__bank=[]}")
+    baru(p); pilih(p, '[data-sin=kode]', x['k'])
+    cek('tanpa soal cocok, soal tetap kosong', S(p, 'quiz.length') == 1 and S(p, 'quiz')[0]['q'] == '')
     baru(p)
     pilih(p, '[data-lke-x=salin]', 'LKPD-DDO-ALT-02', 1200)
     cek('salin membawa kode', S(p, 'kode') == 'LKPD-DDO-ALT-02' and p.input_value('[data-sin=kode]') == 'LKPD-DDO-ALT-02')

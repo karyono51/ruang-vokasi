@@ -5,8 +5,8 @@
 // Sebuah isian hanya diganti bila masih kosong atau masih sama dengan hasil isi otomatis sebelumnya.
 declare const AKD_LKPD_MATRIKS: any[];
 
-const LKSN_NAMA: Record<string, string> = { title: 'Judul', duration: 'Alokasi waktu', skkni: 'Kode standar kompetensi', unit: 'Unit/objek praktik', objectives: 'Tujuan', theory: 'Teori', tools: 'Alat dan bahan', safety: 'K3', steps: 'Langkah' };
-const LKSN_KOSONG: Record<string, any> = { title: '', duration: 45, skkni: '', unit: '', objectives: [''], theory: [['', '']], tools: [''], safety: [''], steps: [{ t: '', m: '', i: '' }] };
+const LKSN_NAMA: Record<string, string> = { title: 'Judul', duration: 'Alokasi waktu', skkni: 'Kode standar kompetensi', unit: 'Unit/objek praktik', objectives: 'Tujuan', theory: 'Teori', tools: 'Alat dan bahan', safety: 'K3', steps: 'Langkah', checks: 'Tabel pemeriksaan', quiz: 'Soal' };
+const LKSN_KOSONG: Record<string, any> = { title: '', duration: 45, skkni: '', unit: '', objectives: [''], theory: [['', '']], tools: [''], safety: [''], steps: [{ t: '', m: '', i: '' }], checks: [['', '']], quiz: [{ q: '', o: ['', '', ''], a: -1, e: '' }] };
 
 function lksnPeta(): any[] { return typeof AKD_LKPD_MATRIKS !== 'undefined' ? AKD_LKPD_MATRIKS : []; }
 function lksnCari(k: string): any { return lksnPeta().filter((x) => x.k === k || x.ka === k)[0] || null; }
@@ -37,6 +37,48 @@ function lksnElemen(x: any): string {
   const id = 'm_' + String(x.pr).toLowerCase() + '_' + no;
   return f(x.kl).some((y: any) => y.id === id) ? id : '';
 }
+/* Soal otomatis: dipilih dari Bank Soal menurut kata kunci judul kode. Topik dan mapel bernilai 3, isi soal 1. */
+const LKSN_UMUM = ' dan pada serta yang di ke dari untuk atau dengan perawatan perbaikan pemeriksaan sistem sepeda motor dasar komponen lkpd ';
+const LKSN_KOMPOSISI: Record<string, number> = { pg: 6, kompleks: 2, kategori: 2 };
+function lksnKata(s: unknown): string[] { return String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter((k) => k.length > 2 && LKSN_UMUM.indexOf(' ' + k + ' ') < 0); }
+function lksnSoal(x: any): any[] {
+  const w = window as any, kunci = lksnKata(x.j).filter((k, i, a) => a.indexOf(k) === i);
+  let bank: any[] = [];
+  try { bank = typeof w.bsSoalAll === 'function' ? w.bsSoalAll() : w.SOAL_TKA || []; } catch { /* Bank Soal belum siap */ }
+  const nilai = (b: any) => {
+    const t = lksnKata(b.topik + ' ' + b.mapel), q = lksnKata(b.q);
+    return kunci.reduce((n, k) => n + (t.indexOf(k) > -1 ? 3 : q.indexOf(k) > -1 ? 1 : 0), 0);
+  };
+  const cocok = bank.filter((b) => b && b.aktif !== false && (!b.kelas || b.kelas === x.kl))
+    .map((b) => ({ b, n: nilai(b) })).filter((y) => y.n >= Math.min(2, kunci.length || 2))
+    .sort((a, c) => c.n - a.n || String(a.b.id).localeCompare(String(c.b.id)));
+  const sisa: Record<string, number> = Object.assign({}, LKSN_KOMPOSISI), hasil: any[] = [];
+  cocok.forEach((y) => {
+    const b = y.b, tipe = b.tipe || 'pg';
+    if (!sisa[tipe]) return;
+    let q: any = null;
+    if (tipe !== 'kategori') q = w.lkeDariBank(b);
+    else if (b.q && b.rows && b.rows.length >= 2 && b.rows.every((r: any) => r[0] && typeof r[1] === 'boolean')) q = w.lkqConv(b);
+    if (!q) return;
+    delete q.src; sisa[tipe]--; hasil.push(q);
+  });
+  return hasil;
+}
+function lksnAdaSoal(q: any[]): boolean { return (q || []).some((y) => String(y.q || '').trim() !== ''); }
+/* Tombol di tab Soal: mengganti soal kosong atau soal otomatis, selain itu hanya menambah soal yang belum ada. */
+function lksnTambahSoal(d: any): number {
+  const s = d.S, x = lksnCari(s.kode), auto: Record<string, string> = s.auto || {};
+  if (!x) return 0;
+  const baru = lksnSoal(x);
+  if (!baru.length) return 0;
+  if (!lksnAdaSoal(s.quiz) || auto.quiz === JSON.stringify(s.quiz)) {
+    s.quiz = baru; auto.quiz = JSON.stringify(baru); s.auto = auto;
+    return baru.length;
+  }
+  const tambah = baru.filter((q) => !s.quiz.some((y: any) => y.q === q.q));
+  s.quiz = s.quiz.concat(tambah); delete auto.quiz; s.auto = auto;
+  return tambah.length;
+}
 /* Isi yang ditawarkan Peta LKPD, lalu LKPD contoh berkode sama, lalu Modul ajar (bila dilampirkan). */
 function lksnSumber(x: any, pakaiModul: boolean): Record<string, any> {
   const c = lksnContoh(x.k), m = pakaiModul ? lksnModul(x.k) : null, MA = (window as any).MA;
@@ -51,7 +93,9 @@ function lksnSumber(x: any, pakaiModul: boolean): Record<string, any> {
     theory: salin((c && c.theory) || []),
     tools: salin((c && c.tools) || []),
     safety: salin((c && c.safety) || []),
-    steps: []
+    steps: [],
+    checks: ((c && c.checks) || []).map((r: any) => [r[0], r[1]]),
+    quiz: lksnSoal(x)
   };
   if (m) {
     const tj = m.tujuan.filter((t: string) => String(t).trim());
@@ -60,6 +104,8 @@ function lksnSumber(x: any, pakaiModul: boolean): Record<string, any> {
     if (teori.length) isi.theory = teori;
     if (lksnBaris(m.alat).length) isi.tools = lksnBaris(m.alat);
     if (lksnBaris(m.k3).length) isi.safety = lksnBaris(m.k3);
+    const periksa = lksnBaris(m.periksa).map((l) => { const a = l.split('|'); return [a[0].trim(), a.slice(1).join('|').trim()]; });
+    if (periksa.length) isi.checks = periksa;
     isi.steps = m.per.map((p: any, i: number) => ({ t: 'Pertemuan ' + (i + 1), m: p.jp * 45, i: p.aplikasi }));
   }
   return isi;
@@ -76,17 +122,18 @@ function lksnIsi(d: any, paksa?: boolean): void {
     else if (!s.elemen) s.elemen = el;
   }
   Object.keys(LKSN_KOSONG).forEach((f) => {
-    if (kunci && (f === 'safety' || f === 'steps' || f === 'duration')) return;
+    if (kunci && (f === 'safety' || f === 'steps' || f === 'duration' || f === 'checks')) return;
     const kini = JSON.stringify(s[f]), baru = isi[f];
     const otomatis = auto[f] === kini;
-    const kosong = !lksnTerisi(s[f]) || (f === 'duration' && d.isNew && +s[f] === 45);
-    if (baru !== undefined && lksnTerisi(baru)) {
+    const kosong = (f === 'quiz' ? !lksnAdaSoal(s[f]) : !lksnTerisi(s[f])) || (f === 'duration' && d.isNew && +s[f] === 45);
+    if (baru !== undefined && (f === 'quiz' ? lksnAdaSoal(baru) : lksnTerisi(baru))) {
       if (JSON.stringify(baru) === kini) { auto[f] = kini; return; }
       if (kosong || otomatis || paksa) { s[f] = baru; auto[f] = JSON.stringify(baru); diisi.push(LKSN_NAMA[f]); }
       else tetap.push(LKSN_NAMA[f]);
     } else if (otomatis) { s[f] = JSON.parse(JSON.stringify(LKSN_KOSONG[f])); delete auto[f]; }
   });
   s.auto = auto;
+  d.qi = -1;
   d.lksn = { diisi, tetap };
 }
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dipanggil js/lkpd-editor.js
@@ -177,6 +224,15 @@ function lksnIdBaru(): string { return 'LKPD-' + Date.now().toString(36).toUpper
     const selesai = () => { d.lksnCek = false; if (editor() === d && d.S.kode === kode && d.tab === 'info') w.lkeRe(); };
     Promise.resolve(MA.tarik(kode)).then(selesai, selesai);
   }
+  if (typeof w.lkeTabSoal === 'function') {
+    const soal0 = w.lkeTabSoal;
+    w.lkeTabSoal = function (d: any) {
+      const h = soal0.apply(this, arguments);
+      if (d.json || !lksnCari(d.S.kode || '')) return h;
+      return '<section class="card"><button type="button" class="btn" data-sin-soal="1">Isi otomatis dari Bank Soal</button>' +
+        '<p class="note">Dipilih menurut judul kode ' + w.esc(d.S.kode) + ', paling banyak 6 PG, 2 PG kompleks, dan 2 PG kategori. Periksa soal dan kuncinya sebelum diterbitkan.</p></section>' + h;
+    };
+  }
   document.addEventListener('change', (e) => {
     const el = e.target as HTMLSelectElement, d = editor();
     if (!d || !el || !el.dataset) return;
@@ -198,7 +254,15 @@ function lksnIdBaru(): string { return 'LKPD-' + Date.now().toString(36).toUpper
   });
   document.addEventListener('click', (e) => {
     const t = e.target as Element, d = editor();
-    if (!d || !t.closest || !t.closest('[data-sin-ganti]')) return;
+    if (!d || !t.closest) return;
+    if (t.closest('[data-sin-soal]')) {
+      const n = lksnTambahSoal(d);
+      d.qi = -1;
+      w.toast(n ? n + ' soal dimasukkan dari Bank Soal' : 'Tidak ada soal baru yang cocok. Buka Bank Soal, lalu isi Topik sesuai judul kode.');
+      if (n) gambarUlang();
+      return;
+    }
+    if (!t.closest('[data-sin-ganti]')) return;
     lksnIsi(d, true);
     gambarUlang();
   });

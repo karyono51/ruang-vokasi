@@ -1,6 +1,6 @@
 /* Hasil build. Sumber: react/src/skrip/lkpd-sinkron.ts */
-const LKSN_NAMA = { title: "Judul", duration: "Alokasi waktu", skkni: "Kode standar kompetensi", unit: "Unit/objek praktik", objectives: "Tujuan", theory: "Teori", tools: "Alat dan bahan", safety: "K3", steps: "Langkah" };
-const LKSN_KOSONG = { title: "", duration: 45, skkni: "", unit: "", objectives: [""], theory: [["", ""]], tools: [""], safety: [""], steps: [{ t: "", m: "", i: "" }] };
+const LKSN_NAMA = { title: "Judul", duration: "Alokasi waktu", skkni: "Kode standar kompetensi", unit: "Unit/objek praktik", objectives: "Tujuan", theory: "Teori", tools: "Alat dan bahan", safety: "K3", steps: "Langkah", checks: "Tabel pemeriksaan", quiz: "Soal" };
+const LKSN_KOSONG = { title: "", duration: 45, skkni: "", unit: "", objectives: [""], theory: [["", ""]], tools: [""], safety: [""], steps: [{ t: "", m: "", i: "" }], checks: [["", ""]], quiz: [{ q: "", o: ["", "", ""], a: -1, e: "" }] };
 function lksnPeta() {
   return typeof AKD_LKPD_MATRIKS !== "undefined" ? AKD_LKPD_MATRIKS : [];
 }
@@ -38,6 +38,57 @@ function lksnElemen(x) {
   const id = "m_" + String(x.pr).toLowerCase() + "_" + no;
   return f(x.kl).some((y) => y.id === id) ? id : "";
 }
+const LKSN_UMUM = " dan pada serta yang di ke dari untuk atau dengan perawatan perbaikan pemeriksaan sistem sepeda motor dasar komponen lkpd ";
+const LKSN_KOMPOSISI = { pg: 6, kompleks: 2, kategori: 2 };
+function lksnKata(s) {
+  return String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((k) => k.length > 2 && LKSN_UMUM.indexOf(" " + k + " ") < 0);
+}
+function lksnSoal(x) {
+  const w = window, kunci = lksnKata(x.j).filter((k, i, a) => a.indexOf(k) === i);
+  let bank = [];
+  try {
+    bank = typeof w.bsSoalAll === "function" ? w.bsSoalAll() : w.SOAL_TKA || [];
+  } catch {
+  }
+  const nilai = (b) => {
+    const t = lksnKata(b.topik + " " + b.mapel), q = lksnKata(b.q);
+    return kunci.reduce((n, k) => n + (t.indexOf(k) > -1 ? 3 : q.indexOf(k) > -1 ? 1 : 0), 0);
+  };
+  const cocok = bank.filter((b) => b && b.aktif !== false && (!b.kelas || b.kelas === x.kl)).map((b) => ({ b, n: nilai(b) })).filter((y) => y.n >= Math.min(2, kunci.length || 2)).sort((a, c) => c.n - a.n || String(a.b.id).localeCompare(String(c.b.id)));
+  const sisa = Object.assign({}, LKSN_KOMPOSISI), hasil = [];
+  cocok.forEach((y) => {
+    const b = y.b, tipe = b.tipe || "pg";
+    if (!sisa[tipe]) return;
+    let q = null;
+    if (tipe !== "kategori") q = w.lkeDariBank(b);
+    else if (b.q && b.rows && b.rows.length >= 2 && b.rows.every((r) => r[0] && typeof r[1] === "boolean")) q = w.lkqConv(b);
+    if (!q) return;
+    delete q.src;
+    sisa[tipe]--;
+    hasil.push(q);
+  });
+  return hasil;
+}
+function lksnAdaSoal(q) {
+  return (q || []).some((y) => String(y.q || "").trim() !== "");
+}
+function lksnTambahSoal(d) {
+  const s = d.S, x = lksnCari(s.kode), auto = s.auto || {};
+  if (!x) return 0;
+  const baru = lksnSoal(x);
+  if (!baru.length) return 0;
+  if (!lksnAdaSoal(s.quiz) || auto.quiz === JSON.stringify(s.quiz)) {
+    s.quiz = baru;
+    auto.quiz = JSON.stringify(baru);
+    s.auto = auto;
+    return baru.length;
+  }
+  const tambah = baru.filter((q) => !s.quiz.some((y) => y.q === q.q));
+  s.quiz = s.quiz.concat(tambah);
+  delete auto.quiz;
+  s.auto = auto;
+  return tambah.length;
+}
 function lksnSumber(x, pakaiModul) {
   const c = lksnContoh(x.k), m = pakaiModul ? lksnModul(x.k) : null, MA = window.MA;
   const dasar = MA ? MA.defEdit(x) : null;
@@ -51,7 +102,9 @@ function lksnSumber(x, pakaiModul) {
     theory: salin(c && c.theory || []),
     tools: salin(c && c.tools || []),
     safety: salin(c && c.safety || []),
-    steps: []
+    steps: [],
+    checks: (c && c.checks || []).map((r) => [r[0], r[1]]),
+    quiz: lksnSoal(x)
   };
   if (m) {
     const tj = m.tujuan.filter((t) => String(t).trim());
@@ -63,6 +116,11 @@ function lksnSumber(x, pakaiModul) {
     if (teori.length) isi.theory = teori;
     if (lksnBaris(m.alat).length) isi.tools = lksnBaris(m.alat);
     if (lksnBaris(m.k3).length) isi.safety = lksnBaris(m.k3);
+    const periksa = lksnBaris(m.periksa).map((l) => {
+      const a = l.split("|");
+      return [a[0].trim(), a.slice(1).join("|").trim()];
+    });
+    if (periksa.length) isi.checks = periksa;
     isi.steps = m.per.map((p, i) => ({ t: "Pertemuan " + (i + 1), m: p.jp * 45, i: p.aplikasi }));
   }
   return isi;
@@ -82,11 +140,11 @@ function lksnIsi(d, paksa) {
     } else if (!s.elemen) s.elemen = el;
   }
   Object.keys(LKSN_KOSONG).forEach((f) => {
-    if (kunci && (f === "safety" || f === "steps" || f === "duration")) return;
+    if (kunci && (f === "safety" || f === "steps" || f === "duration" || f === "checks")) return;
     const kini = JSON.stringify(s[f]), baru = isi[f];
     const otomatis = auto[f] === kini;
-    const kosong = !lksnTerisi(s[f]) || f === "duration" && d.isNew && +s[f] === 45;
-    if (baru !== void 0 && lksnTerisi(baru)) {
+    const kosong = (f === "quiz" ? !lksnAdaSoal(s[f]) : !lksnTerisi(s[f])) || f === "duration" && d.isNew && +s[f] === 45;
+    if (baru !== void 0 && (f === "quiz" ? lksnAdaSoal(baru) : lksnTerisi(baru))) {
       if (JSON.stringify(baru) === kini) {
         auto[f] = kini;
         return;
@@ -102,6 +160,7 @@ function lksnIsi(d, paksa) {
     }
   });
   s.auto = auto;
+  d.qi = -1;
   d.lksn = { diisi, tetap };
 }
 function lksnData(d) {
@@ -208,6 +267,14 @@ function lksnIdBaru() {
     };
     Promise.resolve(MA.tarik(kode)).then(selesai, selesai);
   }
+  if (typeof w.lkeTabSoal === "function") {
+    const soal0 = w.lkeTabSoal;
+    w.lkeTabSoal = function(d) {
+      const h = soal0.apply(this, arguments);
+      if (d.json || !lksnCari(d.S.kode || "")) return h;
+      return '<section class="card"><button type="button" class="btn" data-sin-soal="1">Isi otomatis dari Bank Soal</button><p class="note">Dipilih menurut judul kode ' + w.esc(d.S.kode) + ", paling banyak 6 PG, 2 PG kompleks, dan 2 PG kategori. Periksa soal dan kuncinya sebelum diterbitkan.</p></section>" + h;
+    };
+  }
   document.addEventListener("change", (e) => {
     const el = e.target, d = editor();
     if (!d || !el || !el.dataset) return;
@@ -236,7 +303,15 @@ function lksnIdBaru() {
   });
   document.addEventListener("click", (e) => {
     const t = e.target, d = editor();
-    if (!d || !t.closest || !t.closest("[data-sin-ganti]")) return;
+    if (!d || !t.closest) return;
+    if (t.closest("[data-sin-soal]")) {
+      const n = lksnTambahSoal(d);
+      d.qi = -1;
+      w.toast(n ? n + " soal dimasukkan dari Bank Soal" : "Tidak ada soal baru yang cocok. Buka Bank Soal, lalu isi Topik sesuai judul kode.");
+      if (n) gambarUlang();
+      return;
+    }
+    if (!t.closest("[data-sin-ganti]")) return;
     lksnIsi(d, true);
     gambarUlang();
   });
