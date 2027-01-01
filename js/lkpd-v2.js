@@ -144,7 +144,7 @@ function lk2Status(m){
 }
 function lk2EvalBuka(m){return isStaff()||LK.preview||!!LK2.cetak||lk2Status(m).lulus}
 function lk2EvalSoal(m,d){
- if(lk2EvalBuka(m))return '<section class="card"><h2>Latihan membaca skala</h2><p class="note">Hitung dari soal, lalu isi angkanya. Dinilai otomatis dengan toleransi pembulatan kecil.</p>'+lkqQuizHtml(m,d)+'</section>';
+ if(lk2EvalBuka(m))return '<section class="card"><h2>'+(m.v2.umum?'Soal evaluasi':'Latihan membaca skala')+'</h2><p class="note">'+(m.v2.umum?'Jawab semua soal. Dinilai otomatis.':'Hitung dari soal, lalu isi angkanya. Dinilai otomatis dengan toleransi pembulatan kecil.')+'</p>'+lkqQuizHtml(m,d)+'</section>';
  var s=lk2Status(m);
  return '<section class="card"><h2>Evaluasi terkunci</h2><p>'+(!s.ada?'Kirim Lembar Kerja (Kirim LKPD) dulu. Evaluasi terbuka setelah guru memverifikasi praktikmu dengan nilai minimal '+s.kkm+'.':!s.verif?'Lembar Kerja sudah terkirim. Menunggu verifikasi dan penilaian guru. Evaluasi terbuka bila nilai praktik terverifikasi minimal '+s.kkm+'.':'Nilai praktik terverifikasimu '+s.praktik+', belum mencapai KKM '+s.kkm+'. Perbaiki praktik sesuai arahan guru, lalu kirim ulang Lembar Kerja.')+'</p></section>';
 }
@@ -613,7 +613,7 @@ function lk2Detail(z,p,m){
     (l.saksi?(staff?'<label class="lk2-sw"><input type="checkbox" data-lk2v="s'+l.i+'" '+(vs[l.i]?'checked':'')+'><span>Disaksikan</span></label>':chipS(!!vs[l.i],'Disaksikan guru','Menunggu saksi guru')):'')+'</div></div>'+lk2ExDetail(z,p,m,l.i,P)}).join('')+
   V.tabel.filter(function(t){return t.k===k}).map(function(t){return lk2TabelDetail(t,p,calc)}).join('')+(P.bebas[k]||[]).map(function(i){return lk2CekDetail(z,p,m,i)}).join('')+'</div>'}).join('')+W.tambah.map(function(x){return '<p class="note lk2-wkt">'+x+'</p>'}).join('')+'<p class="note">Waktu diisi siswa; hanya catatan, tidak masuk nilai.</p>');
  h+='</div>';
- h+=lk2DetB('dl',T('Latihan membaca skala'),''+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join(''));
+ h+=lk2DetB('dl',T(V.umum?'Soal evaluasi':'Latihan membaca skala'),''+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join(''));
  h+=lk2DetB('an',T('Analisis dan refleksi'),''+P.sisa.map(function(i){return '<p><b>'+(i+1)+'. '+lkEsc(V.analisis[i])+'</b><br><span class="lk-text">'+lkEsc(p['ana'+i]||'-')+'</span></p>'}).join('')+V.refleksi.map(function(q,i){return '<p><b>R'+(i+1)+'. '+lkEsc(q)+'</b><br><span class="lk-text">'+lkEsc(p['ref'+i]||'-')+'</span></p>'}).join(''));
  h+=lk2NilaiCard(p,m,vf,staff);
  return h;

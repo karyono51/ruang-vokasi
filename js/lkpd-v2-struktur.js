@@ -529,3 +529,70 @@ document.addEventListener('change',function(e){
   return s;
  };
 })();
+
+/* ---------- v231: LKPD dari kosong bisa memakai rencana pertemuan, prasyarat, dan tabel data ----------
+   Diaktifkan lewat tombol di tab Info setelah Langkah, K3, dan Pemeriksaan diisi (sesudah aktif jumlah butirnya terkunci, sama seperti salinan).
+   Analisis, refleksi, dan lembar observasi memakai teks umum. Penanda S.v2baru ikut draf agar sumbernya bisa dibangun lagi saat dipulihkan. */
+var LKS_OBS=[['k3','Persiapan dan K3',20,'APD terpasang, area dan alat diperiksa sebelum bekerja',true],['prosedur','Prosedur kerja',35,'Urutan langkah benar dan alat dipakai sesuai fungsinya'],['hasil','Hasil kerja dan data',35,'Data tercatat jujur, keputusan sesuai standar, bukti ada'],['sikap','5R, sikap, dan kerja sama',10,'Area bersih, limbah dipisah, aktif dan membantu teman']];
+function lksObsUmum(judul){
+ return {judul:'Observasi '+(judul||'LKPD Praktik'),
+  aspek:LKS_OBS.map(function(a){var o={id:a[0],n:a[1],b:a[2],ket:'Yang dinilai: '+a[3]+'.',d:{4:'Tercapai penuh tanpa diingatkan',3:'Tercapai dengan 1 kali arahan',2:'Tercapai sebagian, perlu beberapa kali arahan',1:'Belum tercapai'}};if(a[4])o.stop=true;return o}),
+  indikator:[{t:'Bekerja sesuai K3',bukti:'Daftar K3'},{t:'Melaksanakan langkah kerja',bukti:'Langkah yang dicentang dan disaksikan'},{t:'Mencatat dan menilai hasil',bukti:'Pemeriksaan, tabel, dan analisis'}],
+  panduan:[],henti:'Hentikan praktik bila siswa mengabaikan K3 (skor 1 pada Persiapan dan K3).'};
+}
+/* Isi yang masih kurang sebelum bisa diaktifkan (kosong = siap) */
+function lksSiapBaru(s){
+ var k=[];
+ if(!(s.steps||[]).some(function(x){return lkeT(x.t)}))k.push('Langkah');
+ if(!(s.safety||[]).some(function(x){return lkeT(x)}))k.push('K3');
+ if(!(s.checks||[]).some(function(x){return !lkeBlank(x)}))k.push('Pemeriksaan');
+ return k;
+}
+/* Sumber v2 dibangun dari isian yang ada (baris kosong sudah dibuang oleh pemanggil) */
+function lksSrcBaru(s){
+ var n=s.steps.length,dur=lkeNum(s.duration);dur=dur>0?dur:90;
+ var rata=Math.max(1,Math.floor(dur/(n||1))),
+  lk=s.steps.map(function(x,i){var m=lkeNum(x.m);return {i:i,k:1,saksi:false,menit:m>0?m:rata}}),
+  praktik=lk.reduce(function(t,l){return t+l.menit},0),menit=Math.max(dur,praktik),jp=Math.max(1,Math.round(menit/45)),
+  U=typeof LK2_UMUM!=='undefined'?LK2_UMUM:{};
+ return {version:2,safety:s.safety.slice(),v2:{ver:2,umum:true,jp:jp,
+  pertemuan:[{n:1,jp:jp,menit:menit,judul:lkeT(s.title)||'Pertemuan 1',praktik:praktik,kegiatan:[1]}],
+  kegiatan:['Kegiatan praktik'],langkah:lk,gate:{qs:[]},apd:[],cekK:s.checks.map(function(){return 1}),cekAuto:{},tabel:[],
+  analisis:[U.analStandar||'Bagian mana yang tidak sesuai standar, dan apa dugaan penyebabnya?',U.analWaktu||'Di langkah mana waktu terbuang?'],
+  refleksi:[U.refBeda||'Apa yang akan kamu lakukan berbeda pada praktik berikutnya?',U.refKelompok||'Bagaimana kerja kelompok membantu atau menghambat?'],
+  obs:lksObsUmum(lkeT(s.title))}};
+}
+function lksAktifkan(d){
+ var s=d.S,kurang=lksSiapBaru(s);
+ if(kurang.length){toast('Isi dulu: '+kurang.join(', '));return false}
+ s.steps=s.steps.filter(function(x){return lkeT(x.t)});
+ s.safety=s.safety.filter(function(x){return lkeT(x)});
+ s.checks=s.checks.filter(function(x){return !lkeBlank(x)});
+ d.src=lksSrcBaru(s);s.v2baru=true;s.gate=[];delete s.v2s;lksV(d);d.pi=-1;d.ti=-1;d.gi=-1;
+ return true;
+}
+(function(){
+ var t0=lkeTabInfo;
+ lkeTabInfo=function(d){
+  var h=t0.apply(this,arguments);
+  if(!d.isNew||!d.S)return h;
+  if(d.S.v2baru)return '<section class="card"><p class="note">Rencana pertemuan, prasyarat, dan tabel data sudah aktif. Lengkapi tab <b>Prasyarat masuk</b> (minimal 3 soal). Prasyarat hanya mengunci pada mode Latihan; atur modenya di Pengaturan LKPD setelah menyimpan.</p></section>'+h;
+  if(d.src)return h;
+  var k=lksSiapBaru(d.S);
+  return '<section class="card"><h3>Rencana pertemuan, prasyarat, dan tabel data</h3><p class="note">Opsional. Isi dulu Langkah, K3, dan Pemeriksaan: setelah diaktifkan, jumlah dan urutan butirnya terkunci. Prasyarat masuk (minimal 3 soal) wajib diisi, tetapi hanya mengunci Lembar Kerja pada mode Latihan.'+(k.length?' Belum diisi: '+k.join(', ')+'.':'')+'</p><button type="button" class="btn small" data-lks-baru="1">Aktifkan</button></section>'+h;
+ };
+ var p0=lkeSumberPulih;
+ lkeSumberPulih=function(d){
+  if(d.isNew&&d.S&&d.S.v2baru){d.src=lksSrcBaru(d.S);return}
+  return p0.apply(this,arguments);
+ };
+})();
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-lks-baru]');if(!b)return;
+ var d=LK.editor;if(!d||!d.S||!d.isNew||d.src||!isStaff())return;
+ if(lksSiapBaru(d.S).length){toast('Isi dulu: '+lksSiapBaru(d.S).join(', '));return}
+ uiConfirm('Aktifkan? Jumlah dan urutan Langkah, K3, dan Pemeriksaan tidak bisa diubah lagi (teksnya tetap bisa).',{ok:'Aktifkan'}).then(function(ok){
+  if(!ok||LK.editor!==d)return;
+  if(lksAktifkan(d)){lkeRe();lkeDraftSoon()}
+ });
+});

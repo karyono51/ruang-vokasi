@@ -1,3 +1,8 @@
+## 1 Jan 2027 (v231): struktur lengkap untuk LKPD dari kosong
+- Tab Info LKPD baru: tombol Aktifkan (setelah Langkah, K3, dan Pemeriksaan diisi) membuka tab Rencana pertemuan, Prasyarat masuk, Tabel data, dan Syarat kirim. Sesudah aktif, jumlah dan urutan butirnya terkunci.
+- Bawaan: 1 pertemuan, 1 kegiatan. Analisis, refleksi, dan aspek observasi memakai teks umum yang belum bisa disunting. Butir Diagnosis (ya/tidak) tidak tampil pada LKPD berstruktur ini.
+- Prasyarat hanya mengunci Lembar Kerja pada mode Latihan. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v230): nama baris tabel data
 - Tabel data yang ditambahkan di editor: bila "label kolom baris" kosong tetapi barisnya bernama, kolomnya diberi judul "Bagian" sehingga nama baris tampil.
 - LKPD yang sudah tersimpan dengan masalah ini cukup dibuka lalu disimpan ulang. Tidak perlu deploy ulang fungsi Appwrite.
