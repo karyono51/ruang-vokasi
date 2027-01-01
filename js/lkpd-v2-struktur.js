@@ -101,6 +101,8 @@ function lksCleanT(t){
  if(lkeT(t.cat))c.cat=lkeT(t.cat);else delete c.cat;
  if(t.labelBaris!==undefined)c.labelBaris=lkeT(t.labelBaris);
  c.baris=(t.baris||[]).map(lkeT);
+ /* v230: nama baris hanya tampil bila kolom labelnya berjudul; isi judul bawaan agar nama yang diketik guru tidak hilang */
+ if(!c.labelBaris&&c.baris.some(Boolean))c.labelBaris='Bagian';
  if(t.nolSekali)c.nolSekali=true;else delete c.nolSekali;
  c.kol=(t.kol||[]).map(function(k){var x=lksCp(k,{});x.l=lkeT(k.l);return x});
  return c;

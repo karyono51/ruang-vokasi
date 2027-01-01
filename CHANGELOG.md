@@ -1,3 +1,7 @@
+## 1 Jan 2027 (v230): nama baris tabel data
+- Tabel data yang ditambahkan di editor: bila "label kolom baris" kosong tetapi barisnya bernama, kolomnya diberi judul "Bagian" sehingga nama baris tampil.
+- LKPD yang sudah tersimpan dengan masalah ini cukup dibuka lalu disimpan ulang. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v229): siswa mengerjakan, guru menyalin
 - Melonggarkan v228: siswa kembali melihat LKPD bawaan yang terbit; guru bisa memilih LKPD bawaan di "Mulai dari LKPD yang sudah ada".
 - LKPD bawaan tetap tidak tampil di daftar guru dan staf selain admin. Tidak perlu deploy ulang fungsi Appwrite.
