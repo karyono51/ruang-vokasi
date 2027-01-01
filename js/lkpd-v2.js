@@ -537,7 +537,7 @@ function lk2KeyBlock(m,d,on){
 /* ---------- Detail guru: verifikasi prasyarat, saksi langkah, paraf APD ---------- */
 /* Detail kiriman Evaluasi (jawaban latihan; nilai = praktik terverifikasi x bobot + teori x bobot). */
 function lk2DetailEval(p,m){
- var staff=isStaff(),h='<h3>Evaluasi (latihan membaca skala)</h3><div class="lk-kv">'+[['Tanggal praktik',lk2Tgl(p.date)],['Nilai praktik terverifikasi',p.v2&&p.v2.praktik]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1]==null?'-':x[1])+'</b></div>'}).join('')+'</div>';
+ var staff=isStaff(),h='<h3>'+(m.v2.umum?'Soal evaluasi':'Evaluasi (latihan membaca skala)')+'</h3><div class="lk-kv">'+[['Tanggal praktik',lk2Tgl(p.date)],['Nilai praktik terverifikasi',p.v2&&p.v2.praktik]].map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1]==null?'-':x[1])+'</b></div>'}).join('')+'</div>';
  return h+m.quiz.map(function(q,i){return lkqDetail(q,i,p['q'+i])+(staff?'<small class="lk2-key">Kunci: '+lkEsc(lkqKeyText(q))+(q.e?' · '+lkEsc(q.e):'')+'</small>':'')}).join('');
 }
 /* Kartu penilaian praktik: nilai analisis oleh guru, rincian praktik terverifikasi, dan tombol simpan verifikasi (guru). */
@@ -590,12 +590,13 @@ function lk2Detail(z,p,m){
  var idl=[['Tanggal praktik',lk2Tgl(p.date)],['Kelompok',p.group],['Guru/instruktur',p.teacher],['Alat ukur',p.meter]].filter(function(x){return x[1]});
  if(idl.length)h+='<div class="lk-kv lk2-info">'+idl.map(function(x){return '<div><span>'+x[0]+'</span><b>'+lkEsc(x[1])+'</b></div>'}).join('')+'</div>';
  var G=lk2Gate(m,p); /* prasyarat dinilai otomatis (acuan TKA); guru melihat poin tiap soal, bukan lagi kotak Jawaban benar */
- h+='<div id="lk2-verif">'+lk2DetB('dg',T('Prasyarat masuk'),''+V.gate.qs.map(function(x,i){
+ /* Kiriman Ujian tidak punya prasyarat masuk: bagiannya tidak digambar, nomor bagian berikutnya ikut maju. */
+ h+='<div id="lk2-verif">'+(p.mode==='ujian'?'':lk2DetB('dg',T('Prasyarat masuk'),''+V.gate.qs.map(function(x,i){
   var pg=lk2GPG(x),a=p[lk2GKey(i)],v=pg?lkqVerdict(x,a):null,txt=pg?lkqAnsText(x,a):(p['gate'+i]||'-');
   return '<p><b>'+(i+1)+'. '+lkEsc(x.q)+'</b>'+(x.lvl?' <span class="pill plain">'+lkEsc(x.lvl)+'</span>':'')+'<br><span class="lk-text">'+lkEsc(txt||'-')+'</span>'+(pg&&v[1]!=='Belum dijawab'?' · <b>'+lkEsc(v[1].toLowerCase())+'</b>':'')+
    (pg?'<br><small class="note">Poin: '+lkqFmt(lk2GPoin(x,i,p))+' dari 1</small>':'')+
    (staff?'<br><small class="lk2-key">Kunci: '+lkEsc(pg?lkqKeyText(x):x.kunci)+'</small>'+(pg&&x.e?'<br><small class="lk2-key">'+lkEsc(x.e)+'</small>':''):'')+'</p>';
- }).join('')+(G.auto?'<p class="note">Nilai prasyarat (acuan TKA): <b>'+G.nilai+'</b> dari 100 · poin '+lkqFmt(G.poin)+' dari '+G.total+' · KKM '+G.kkm+': <b>'+(G.lulus?'lulus':'belum lulus')+'</b></p>':'<p class="note">Soal prasyarat isian: '+G.n+' dari '+G.total+' terjawab. Penilaian otomatis tidak tersedia untuk bentuk soal ini.</p>'));
+ }).join('')+(G.auto?'<p class="note">Nilai prasyarat (acuan TKA): <b>'+G.nilai+'</b> dari 100 · poin '+lkqFmt(G.poin)+' dari '+G.total+' · KKM '+G.kkm+': <b>'+(G.lulus?'lulus':'belum lulus')+'</b></p>':'<p class="note">Soal prasyarat isian: '+G.n+' dari '+G.total+' terjawab. Penilaian otomatis tidak tersedia untuk bentuk soal ini.</p>')));
  LK2.open=LK2.open||{};if(LK2.open.da===undefined)LK2.open.da=!!staff;if(LK2.open.dk===undefined)LK2.open.dk=!!staff;if(LK2.open.an===undefined)LK2.open.an=!!staff;
  var nApdAda=V.apd.filter(function(i){return p['safe'+i]}).length,nApdParaf=V.apd.filter(function(i){return va[i]}).length,
   nLSel=V.langkah.filter(function(l){return p['step'+l.i]}).length,saksiL=V.langkah.filter(function(l){return l.saksi}),nSaksi=saksiL.filter(function(l){return vs[l.i]}).length,

@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
-export const TANGGAL = '31 Desember 2026';
-export const VERSI = 233;
+export const TANGGAL = '1 Januari 2027';
+export const VERSI = 234;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 234: alur salinan LKPD (mengerjakan, verifikasi, nilai, Evaluasi) diuji di simulasi; prasyarat kosong di rincian Ujian dan judul rincian Evaluasi diperbaiki. Belum dicoba di HP.',
   'Versi 233: pertanyaan analisis, refleksi, dan aspek observasi LKPD v2 bisa disunting di tab Analisis & observasi. Belum dicoba di HP.',
   'Versi 232: editor LKPD v2 bisa menambah pertemuan dan kegiatan, serta menghapus yang terakhir bila masih kosong. Belum dicoba di HP.',
   'Versi 231: LKPD yang dibuat dari kosong bisa mengaktifkan rencana pertemuan, prasyarat, dan tabel data lewat tombol di tab Info. Lembar observasinya masih teks umum. Belum dicoba di HP.',

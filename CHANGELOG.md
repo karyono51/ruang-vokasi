@@ -1,3 +1,8 @@
+## 1 Jan 2027 (v234): rincian hasil LKPD diperbaiki
+- Rincian kiriman Ujian tidak lagi memuat Prasyarat masuk yang kosong; kiriman Latihan tetap memuatnya.
+- Rincian Evaluasi LKPD berstruktur umum berjudul "Soal evaluasi", bukan "latihan membaca skala".
+- Uji baru `tools/uji-lkpd-alur-salin-peramban.py`: salin, terbitkan, kerjakan, verifikasi, nilai, Evaluasi, dan observasi. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 1 Jan 2027 (v233): sunting analisis, refleksi, dan observasi
 - Tab baru Analisis & observasi di grup Lembar Kerja. Pertanyaan bisa diubah, ditambah, dan dihapus dari bawah.
 - Aspek observasi: nama, bobot (jumlah 100), keterangan, dan rubrik skor. Tidak perlu deploy ulang fungsi Appwrite.

@@ -222,10 +222,3 @@ if(_lkpScore3)lkScore=function(d){
  if(m&&lkpFaseView(m)==='latihan'&&typeof lk2Is==='function'&&lk2Is(m)){r.final=r.practice;r.theory=0}
  return r;
 };
-/* Detail guru untuk kiriman Ujian: tidak ada prasyarat masuk yang perlu diperiksa. */
-var _lkpDetail2=typeof lk2Detail==='function'?lk2Detail:null;
-if(_lkpDetail2)lk2Detail=function(z,p,m){
- var h=_lkpDetail2(z,p,m);
- if(p&&p.mode==='ujian'&&!(p.v2&&p.v2.evaluasi))h=String(h).replace(/<h3>Prasyarat masuk<\/h3>[\s\S]*?(?=<h3>Daftar APD<\/h3>)/,'');
- return h;
-};
