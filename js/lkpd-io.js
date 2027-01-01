@@ -556,7 +556,7 @@ async function lkioApply(){
  }
  LKIO.busy=true;render();
  try{
-  m.add.concat(m.upd).forEach(function(x){lkModuleStore(x.m)});
+  m.add.concat(m.upd).forEach(function(x){if(lkModuleStore(x.m)===false)tot--});
  }catch(e){toast('Gagal menyimpan: '+((e&&e.message)||e))}
  finally{LKIO.busy=false;LKIO.imp=null}
  toast(tot+' LKPD diproses');

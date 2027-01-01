@@ -369,9 +369,9 @@
       "documentSecurity": true,
       "$permissions": [
         "create(\"label:lkpdeditor\")",
-        "read(\"label:lkpdeditor\")",
-        "update(\"label:lkpdeditor\")",
-        "delete(\"label:lkpdeditor\")"
+        "read(\"label:admin\")",
+        "update(\"label:admin\")",
+        "delete(\"label:admin\")"
       ],
       "attributes": [
         {

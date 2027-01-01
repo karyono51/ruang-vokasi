@@ -177,7 +177,7 @@ function lkeSave(prev){
  if(iss.length){d.tab=iss[0].tab;lkeRe();toast(iss[0].msg+(iss.length>1?' (dan '+(iss.length-1)+' lainnya)':''));return}
  var m=lkeBuild(d),err=lkValidateModule(m);
  if(err){toast(err);return}
- lkModuleStore(m);lkeDraftClear();
+ if(lkModuleStore(m)===false)return;lkeDraftClear();
  LK.editor=null;LK.module=m.id;
  if(prev){LK.tab='materi';LK.preview=true;LK.open=true}else LK.tab='editor';
  render();window.scrollTo(0,0);toast(prev?'LKPD tersimpan, membuka pratinjau':'LKPD tersimpan');
@@ -553,7 +553,7 @@ var _lkeInfoA=lkeTabInfo;
 lkeTabInfo=function(d){
  var h=_lkeInfoA.apply(this,arguments);if(!d.isNew)return h;
  return '<section class="card"><label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
-  (LKPD_MODULES||[]).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
+  (LKPD_MODULES||[]).filter(function(m){return typeof lkBolehLihat!=='function'||lkBuiltin(m.id)||lkBolehLihat(m)}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.alias||m.id)+' · '+m.title)+'</option>'}).join('')+
   '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Rencana pertemuan, prasyarat, dan tabel data ikut tersalin.</p></section>'+h;
 };
 var _lkeSoalA=lkeTabSoal;

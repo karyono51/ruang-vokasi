@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-export type ItemKelola = { id: string; judul: string; unit: string; waktu: string; isi: string; mode: string; tampil: boolean; kumpul: number; koreksi: number; elemen: string; urut: number };
+export type ItemKelola = { id: string; judul: string; unit: string; waktu: string; isi: string; mode: string; tampil: boolean; kumpul: number; koreksi: number; elemen: string; urut: number; ubah?: boolean };
 export type DataKelola = { judul: string; sub: string; tata: boolean; item: ItemKelola[]; /** Panel Tata Kelola buatan skrip lama; dipindahkan ke bawah tombolnya. */ panel?: Element | null };
-export type DataKepala = { id: string; judul: string; info: string; tampil: boolean; ekspor: boolean; reset: boolean; hapus: boolean };
+export type DataKepala = { id: string; judul: string; info: string; tampil: boolean; ekspor: boolean; reset: boolean; hapus: boolean; ubah?: boolean };
 type Saring = 'semua' | 'koreksi' | 'sembunyi';
 
 /** Saring menurut kata cari dan status, lalu urut elemen; yang menunggu koreksi didahulukan. */
@@ -46,7 +46,7 @@ export function DaftarKelola({ judul, sub, tata, item, panel }: DataKelola) {
               <p className="note">{m.kumpul ? m.kumpul + ' pengumpulan' : 'Belum ada pengumpulan'}{m.koreksi ? <> <span className="pill bad">{m.koreksi} perlu dikoreksi</span></> : null}</p>
               <div className="lks-acts">
                 <button type="button" className="btn primary small grow" data-act="lks-open" data-v={m.id}>{m.koreksi ? 'Koreksi' : 'Kelola'}</button>
-                <button type="button" className="btn small" data-act="lk-toggle" data-v={m.id}>{m.tampil ? 'Sembunyikan' : 'Tampilkan'}</button>
+                {m.ubah === false ? null : <button type="button" className="btn small" data-act="lk-toggle" data-v={m.id}>{m.tampil ? 'Sembunyikan' : 'Tampilkan'}</button>}
               </div>
             </article>
           </div>
@@ -64,9 +64,9 @@ export function KepalaKelola(d: DataKepala) {
       <div className="row sb"><h2 className="grow">{d.judul}</h2><span className={'pill ' + (d.tampil ? 'ok' : 'warn')}>{d.tampil ? 'Tampil' : 'Tersembunyi'}</span></div>
       <p className="note">{d.info}</p>
       <div className="lks-acts">
-        {tombol('lks-edit', 'Edit isi', 'primary')}
+        {d.ubah === false ? null : tombol('lks-edit', 'Edit isi', 'primary')}
         {tombol('lks-preview', 'Pratinjau')}
-        {tombol('lk-toggle', d.tampil ? 'Sembunyikan' : 'Tampilkan')}
+        {d.ubah === false ? null : tombol('lk-toggle', d.tampil ? 'Sembunyikan' : 'Tampilkan')}
       </div>
       <details>
         <summary className="note">Tindakan lain</summary>

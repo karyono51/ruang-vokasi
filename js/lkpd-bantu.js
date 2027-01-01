@@ -78,6 +78,7 @@
         koreksi: uj.filter(function(x) {
           return !w.lkHasK(x);
         }).length,
+        ubah: !w.lkBolehUbah || w.lkBolehUbah(m),
         elemen: e ? w.lkElLabel(id) : "",
         urut: e ? e.urut : 999
       };
@@ -85,14 +86,17 @@
   }
   function dataKepala() {
     var m = w.lksMod(), bawaan = !!w.lkBuiltin(m.id);
+    const ubah = !w.lkBolehUbah || w.lkBolehUbah(m);
+    const pemilik = !bawaan && w.lkNamaPemilik ? w.lkNamaPemilik(m) : "";
     return {
       id: m.id,
       judul: m.title,
       tampil: !!w.lkmPub(m),
       ekspor: !!(w.lkioOk && w.lkioOk()),
-      reset: bawaan && w.lkzHasCopy(m.id),
-      hapus: !bawaan,
-      info: [m.unit, w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + " menit", w.lkmCfg(m).mode === "latihan" ? "Latihan" : "Ujian"].join(", ")
+      reset: ubah && bawaan && w.lkzHasCopy(m.id),
+      hapus: !bawaan && ubah,
+      ubah,
+      info: [m.unit, w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + " menit", w.lkmCfg(m).mode === "latihan" ? "Latihan" : "Ujian"].join(", ") + (pemilik ? ". Pemilik: " + pemilik : "")
     };
   }
   function kelola() {

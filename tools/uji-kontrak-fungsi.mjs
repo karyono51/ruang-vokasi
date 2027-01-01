@@ -33,7 +33,7 @@ globalThis.__D = { listDocuments: async () => ({ total: 0, documents: [] }), cre
 
 /* akun-admin: aksi baru wajib didaftarkan di sini. */
 const a = await muat('akun-admin');
-const UMUM = ['nilaiSimpan', 'absenSimpan', 'absenBaca', 'absenHapus', 'claim', 'profil', 'daftarGuru'], ADMIN = ['setlabel', 'hapusLogin', 'setpw'];
+const UMUM = ['nilaiSimpan', 'absenSimpan', 'absenBaca', 'absenHapus', 'claim', 'profil', 'daftarGuru'], ADMIN = ['lkpdIzin', 'setlabel', 'hapusLogin', 'setpw'];
 const ada = [...a.src.matchAll(/body\.action [!=]== '([^']+)'/g)].map((m) => m[1]);
 ok([...UMUM, ...ADMIN].sort().join() === [...new Set(ada)].sort().join(), 'akun-admin: daftar aksi berubah: ' + ada);
 for (const x of [...UMUM, ...ADMIN]) ok((await a.panggil('', { action: x })).c === 401, x + ': tanpa login ditolak');

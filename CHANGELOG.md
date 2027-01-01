@@ -1,3 +1,8 @@
+## 1 Jan 2027 (v235): pemilik LKPD
+- Draf hanya tampil untuk pemilik dan admin. LKPD terbit milik guru lain hanya bisa dipratinjau dan diduplikat.
+- LKPD lama: pemilik diambil dari pengubah terakhir; admin bisa memindahkan di halaman Kelola LKPD.
+- Server, berurutan: (1) tunggu deploy hijau; (2) deploy ulang fungsi akun-admin; (3) admin: Tata Kelola LKPD, Rapikan izin server (tiap kelas cukup sekali untuk semua); (4) Console, koleksi lkpd_modules: create label:lkpdeditor, sedangkan read, update, delete hanya label:admin.
+
 ## 1 Jan 2027 (v234): rincian hasil LKPD diperbaiki
 - Rincian kiriman Ujian tidak lagi memuat Prasyarat masuk yang kosong; kiriman Latihan tetap memuatnya.
 - Rincian Evaluasi LKPD berstruktur umum berjudul "Soal evaluasi", bukan "latihan membaca skala".

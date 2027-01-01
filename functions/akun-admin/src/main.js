@@ -6,6 +6,7 @@ import { cbtHandle, CBT_AKSI } from './cbt.js';   /* salinan functions/cbt/src/m
 import { maHandle, MA_AKSI } from './modul-ajar.js';   /* modul ajar guru di Neon; berkas mandiri, tidak ikut tertimpa gabung-cbt */
 import { nilaiSimpan } from './nilai.js';
 import { absenSimpan, absenHapus, absenBaca } from './absen.js';
+import { lkpdIzin } from './lkpd-izin.js';
 
 export default async ({ req, res, error }) => {
   try {
@@ -107,6 +108,11 @@ export default async ({ req, res, error }) => {
     /* Aksi "setlabel" (admin): samakan label Auth (admin, guru, proktor) dengan kolom peran di daftar akun.
        Kiriman: { email, peran } atau { items: [{ email, peran }, ...] } (maks 200). Label lain (bukan admin/guru/proktor) dibiarkan.
        Admin tidak bisa mencabut label admin dari akunnya sendiri. Perlu scope users.read dan users.write. */
+    if (body.action === 'lkpdIzin') {
+      if (!(caller.labels || []).includes('admin')) return res.json({ ok: false, error: 'Khusus admin.' }, 403);
+      return res.json(await lkpdIzin({ db: new Databases(client), users, Query, DB: process.env.DB_ID || 'tbsm' }, body));
+    }
+
     if (body.action === 'setlabel') {
       const KELOLA = ['admin', 'guru', 'proktor'];
       const items = Array.isArray(body.items) ? body.items : [{ email: body.email, peran: body.peran }];

@@ -147,7 +147,7 @@ function lkmSave(){
  setTimeout(function(){try{lkRepoSinkron()}catch(e){}},1500);
 }
 function lkmBulk(show){
- var ms=lkcModules(S.kelas,true);if(!ms.length)return;
+ var ms=lkcModules(S.kelas,true).filter(function(m){return typeof lkBolehUbah!=='function'||lkBolehUbah(m)});if(!ms.length){toast('Tidak ada LKPD milikmu di kelas ini');return}
  uiConfirm((show?'Tampilkan':'Sembunyikan')+' semua '+ms.length+' LKPD '+lkcKelasInfo(S.kelas).judul+' untuk siswa?',{ok:show?'Tampilkan':'Sembunyikan'}).then(function(ok){
   if(!ok)return;
   ms.forEach(function(m){var cp=lkSerialize(m);cp.status=show?'published':'draft';cp.active=show;lkModuleStore(cp)});

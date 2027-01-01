@@ -35,7 +35,7 @@ function lksList(){
    '<div class="meta"><span>'+lkEsc(m.unit)+'</span><span class="mono">'+lkEsc(typeof lkmWaktuLabel==='function'?lkmWaktuLabel(m):m.duration+' menit')+'</span><span>'+m.steps.length+' langkah, '+m.quiz.length+' soal</span></div>'+
    '<div class="lkm-tags"><span class="pill '+(c.mode==='latihan'?'ok':'warn')+'">'+(c.mode==='latihan'?'Latihan':'Ujian')+'</span><span class="pill plain">'+lkEsc(sum)+'</span>'+(belum?'<span class="pill bad">'+belum+' perlu dikoreksi</span>':'')+'</div>'+
    '<div class="lks-acts"><button type="button" class="btn primary small grow" data-act="lks-open" data-v="'+lkEsc(m.id)+'">Kelola LKPD</button>'+
-   '<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button></div></article>';
+   (lkBolehUbah(m)?'<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button>':'')+'</div></article>';
  });
  var cards=typeof lkElGroup==='function'?lkElGroup(mods,cardsArr):cardsArr.join('');
  var tataOpen=LKS.tata||(typeof LKIO!=='undefined'&&LKIO.imp);
@@ -51,7 +51,7 @@ function lksList(){
 
 /* ---------- Tingkat 2: kelola satu LKPD ---------- */
 function lksTabs(){
- return '<div class="lks-tabs"><div class="seg" role="tablist" aria-label="Kelola LKPD">'+[['kumpul','Pengumpulan'],['analisis','Analisis'],['atur','Pengaturan']].map(function(t){
+ return '<div class="lks-tabs"><div class="seg" role="tablist" aria-label="Kelola LKPD">'+[['kumpul','Pengumpulan'],['analisis','Analisis'],['atur','Pengaturan']].filter(function(t){return t[0]!=='atur'||!lksMod()||lkBolehUbah(lksMod())}).map(function(t){
   return '<button type="button" role="tab" data-act="lks-tab" data-v="'+t[0]+'" aria-pressed="'+(LKS.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div></div>';
 }
 function lksKumpul(m){
@@ -89,13 +89,13 @@ function lksHub(){
  var c=lkmCfg(m),pub=lkmPub(m),body='';
  if(LKS.tab==='analisis'){body=lksAnalisis(m)}
  else{LKA.id=null;
-  if(LKS.tab==='atur'){lksOpenAtur(m);body=lkmPanel()}
+  if(LKS.tab==='atur'&&lkBolehUbah(m)){lksOpenAtur(m);body=lkmPanel()}
   else body=lksKumpul(m)}
  var xp=(typeof lkioOk==='function'&&lkioOk())?'<button type="button" class="btn small" data-lkio="exp-one" data-v="'+lkEsc(m.id)+'">Ekspor</button>':'';
  return '<div data-lks="kepala"><section class="card lks-card"><div class="row sb"><h2 class="grow">'+lkEsc(m.title)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
   '<div class="meta"><span>'+lkEsc(m.unit)+'</span><span class="mono">'+lkEsc(typeof lkmWaktuLabel==='function'?lkmWaktuLabel(m):m.duration+' menit')+'</span><span>'+(c.mode==='latihan'?'Latihan':'Ujian')+'</span></div>'+
-  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button><button type="button" class="btn small" data-act="lks-edit" data-v="'+lkEsc(m.id)+'">Edit isi</button>'+xp+
-  '<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button></div></section></div>'+
+  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button>'+(lkBolehUbah(m)?'<button type="button" class="btn small" data-act="lks-edit" data-v="'+lkEsc(m.id)+'">Edit isi</button>':'')+xp+
+  (lkBolehUbah(m)?'<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button>':'')+'</div></section></div>'+
   lksTabs()+body;
 }
 
@@ -104,7 +104,7 @@ function lksHub(){
    LKPD itu kembali memakai versi bawaan (tampil). Tandai agar izin baca ikut diperbarui saat sinkron berikutnya. */
 function lksHeal(){
  try{
-  if(LKS.healed||!Cloud.on||!S.user||!isStaff())return;
+  if(LKS.healed||!Cloud.on||!S.user||!isStaff()||(typeof lkAdmin==='function'&&!lkAdmin()))return;
   var ms=S.lkpdModules||[];if(!ms.length)return;
   LKS.healed=true;   /* sekali per sesi: murah, dan tidak bergantung pada penanda lama di perangkat */
   var n=0;ms.forEach(function(m){if(lkBuiltin(m.id)&&(m.status!=='published'||m.active===false)&&m.r){m.d=1;n++}});

@@ -74,7 +74,7 @@ cek('koleksi yang dibuat siswa memakai izin per dokumen', Object.keys(koleksi).f
   Object.keys(koleksi).filter((id) => boleh(id, 'create', 'siswa') && !koleksi[id].ds).join(','));
 cek('uid_map tidak bisa dibuat atau diubah lewat izin koleksi oleh siswa', !boleh('uid_map', 'create', 'siswa') && !boleh('uid_map', 'update', 'siswa'));
 cek('observasi: siswa tidak menulis, tidak membaca', !boleh('observasi', 'create', 'siswa') && !boleh('observasi', 'read', 'siswa'));
-cek('lkpd_modules hanya untuk label lkpdeditor', Object.keys(koleksi).every((id) => id !== 'lkpd_modules' || koleksi[id].izin.every((p) => /label:lkpdeditor/.test(p))));
+cek('lkpd_modules: buat oleh lkpdeditor, baca/ubah/hapus koleksi hanya admin (pemilik lewat izin dokumen)', koleksi.lkpd_modules.izin.every((p) => (/^create/.test(p) ? /label:lkpdeditor/ : /label:admin/).test(p)));
 
 console.log('2. Pengecekan peran di klien (js/core.js)');
 {

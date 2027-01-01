@@ -60,13 +60,16 @@
    var id = w.lkElOf && w.lkElOf(m), e = id && w.lkElById(id);
    return { id: m.id, judul: m.title, unit: m.unit, waktu: w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + ' menit', isi: m.steps.length + ' langkah, ' + m.quiz.length + ' soal',
     mode: w.lkmCfg(m).mode === 'latihan' ? 'Latihan' : 'Ujian', tampil: !!w.lkmPub(m), kumpul: uj.length, koreksi: uj.filter(function(x: any){ return !w.lkHasK(x); }).length,
-    elemen: e ? w.lkElLabel(id) : '', urut: e ? e.urut : 999 };
+    ubah: !w.lkBolehUbah || w.lkBolehUbah(m), elemen: e ? w.lkElLabel(id) : '', urut: e ? e.urut : 999 };
   }) };
  }
  function dataKepala(): any {
   var m = w.lksMod(), bawaan = !!w.lkBuiltin(m.id);
-  return { id: m.id, judul: m.title, tampil: !!w.lkmPub(m), ekspor: !!(w.lkioOk && w.lkioOk()), reset: bawaan && w.lkzHasCopy(m.id), hapus: !bawaan,
-   info: [m.unit, w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + ' menit', w.lkmCfg(m).mode === 'latihan' ? 'Latihan' : 'Ujian'].join(', ') };
+    const ubah = !w.lkBolehUbah || w.lkBolehUbah(m);
+    const pemilik = !bawaan && w.lkNamaPemilik ? w.lkNamaPemilik(m) : '';
+  return { id: m.id, judul: m.title, tampil: !!w.lkmPub(m), ekspor: !!(w.lkioOk && w.lkioOk()), reset: ubah && bawaan && w.lkzHasCopy(m.id), hapus: !bawaan && ubah,
+      ubah,
+   info: [m.unit, w.lkmWaktuLabel ? w.lkmWaktuLabel(m) : m.duration + ' menit', w.lkmCfg(m).mode === 'latihan' ? 'Latihan' : 'Ujian'].join(', ') + (pemilik ? ". Pemilik: " + pemilik : "") };
  }
  function kelola(): void {
   document.querySelectorAll<HTMLElement>('[data-lks]:not([data-siap])').forEach(function(el){
