@@ -1,7 +1,7 @@
 // Angka ukuran ada di ukuran.ts (otomatis). Di sini hanya catatan dan rencana; perbarui tiap versi.
 // Bundel ini dapat diunduh siapa saja: jangan memuat rincian keamanan atau data sekolah.
 export const TANGGAL = '1 Januari 2027';
-export const VERSI = 242;
+export const VERSI = 243;
 export type KunciTahap = 'formulir' | 'absen' | 'data' | 'cetak' | 'layar' | 'menu';
 /** Urutan pengerjaan sisa pkl.js. `uji` = yang dicek di HP sesudah tahap itu. */
 export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
@@ -15,6 +15,7 @@ export const RENCANA: { kunci: KunciTahap; nama: string; uji: string }[] = [
 
 /** Kemajuan PKL dirinci karena baris JS hampir tidak berkurang walau layarnya sudah React. */
 export const CATATAN = [
+  'Versi 243: butir sepeda motor dan oli bekas hanya untuk LKPD yang menyangkut motor. Belum dicoba di HP.',
   'Versi 242: tampilan siswa dan cetakan LKPD mengikuti lembar observasi A-D. Belum dicoba di HP.',
   'Versi 241: Observasi LKPD bisa beberapa job sekaligus, tiap job dengan siswanya sendiri. Belum dicoba di HP.',
   'Versi 240: Kelas jadi saringan utama E-LKPD Mandiri; tampilan observasi LKPD disamakan dengan Observasi UKK. Belum dicoba di HP.',

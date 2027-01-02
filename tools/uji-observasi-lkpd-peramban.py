@@ -102,6 +102,11 @@ with sync_playwright() as pw:
     cek('siswa: lembar A-D', 'A. Persiapan' in r[0] and 'Bongkar' in r[0] and 'Bobot' not in r[0])
     cek('cetak: lembar A-D', 'D. Hasil dan waktu' in r[1] and 'Bobot' not in r[1])
     cek('bawaan tetap rubrik', r[2] == '' and r[3] == '')
+    r = p.evaluate("""()=>{var g={id:'G',title:'Gambar Proyeksi',duration:45,tools:['Jangka','Penggaris'],steps:[['Buat garis tepi',10,'Gunakan pensil']]};
+      var a=oblSusun(g).aspek,o=oblSusun({id:'M',title:'Ganti Oli',steps:[['Kuras',10,'x']]}).aspek;return [a.map(x=>x.id),a.map(x=>x.n).join('|'),o.map(x=>x.n).join('|')]}""")
+    cek('non-motor: dua butir hilang', len(r[0]) == 9 and 'sepeda motor' not in r[1] and 'oli bekas' not in r[1], r)
+    cek('non-motor: id butir lain tetap', 'c3' in r[0] and 'c1' in r[0])
+    cek('motor: dua butir ada', 'sepeda motor' in r[2] and 'oli bekas' in r[2])
 
     # PDF dan Excel bila pustaka lokal tersedia
     hasil = p.evaluate("""()=>{var n=[];var r=S.observasi[0];try{if(window.jspdf){var P=window.jspdf.jsPDF.API,s=P.save;P.save=function(f){n.push(f);return this};obsPdf(r.id);P.save=s}}catch(e){return 'ERR '+e.message}return n}""")

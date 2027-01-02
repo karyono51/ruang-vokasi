@@ -8,7 +8,13 @@ function oblPendek(s: unknown, n: number): string {
   return t.length > n ? t.slice(0, n - 1).trim() + '…' : t;
 }
 function oblLangkah(m: any): any[] { return (m.steps || []).filter((x: any) => oblPendek(x && x[0], 140) !== ''); }
+/* Butir sepeda motor dan oli bekas hanya untuk LKPD yang menyangkut motor: dikenali dari judul, unit, alat, dan langkah. */
+const OBL_MOTOR = /\b(motor|mesin|engine|oli|busi|karburator|injeksi|rem|kopling|cvt|transmisi|rantai|roda|ban|aki|sasis|suspensi|knalpot|radiator|pengapian|piston|silinder|katup|klep)\b/i;
+function oblMotor(m: any): boolean {
+  return OBL_MOTOR.test([m.title, m.unit, ...(m.tools || []), ...(m.steps || []).map((x: any) => x && x[0] + ' ' + x[2])].join(' '));
+}
 function oblSusun(m: any): any {
+  const motor = oblMotor(m);
   const gabung = (a: any[]) => oblPendek((a || []).map((x) => String(x).trim()).filter(Boolean).join('; '), 160);
   const periksa = gabung((m.checks || []).map((r: any) => r && r[0]));
   const standar = gabung((m.checks || []).filter((r: any) => r && r[1]).map((r: any) => r[0] + ': ' + r[1]));
@@ -30,6 +36,8 @@ function oblSusun(m: any): any {
   ];
   const aspek: any[] = [];
   grup.forEach(([p, g, t]) => t.forEach(([n, ket], i) => {
+    /* nomor id tetap, butir yang tidak berlaku dilewati */
+    if (!motor && ((p === 'a' && i === 3) || (p === 'c' && i === 1))) return;
     aspek.push({ id: p + (i + 1), g, n, ket, d: {}, ...(p === 'c' && i === 0 ? { stop: true } : {}) });
   }));
   aspek.forEach((a) => { a.b = 100 / aspek.length; });

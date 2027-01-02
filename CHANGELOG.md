@@ -1,3 +1,6 @@
+## 2 Jan 2027 (v243): butir observasi menyesuaikan jenis LKPD
+- Lembar A-D: "Memposisikan sepeda motor" dan "Menangani oli bekas" hanya muncul bila judul, unit, alat, atau langkah LKPD menyangkut motor (dikenali dari kata kunci). Catatan lama tidak berubah. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 2 Jan 2027 (v242): tampilan siswa dan cetakan selaras dengan observasi
 - LKPD guru berstruktur yang observasinya memakai lembar A-D kini menampilkan lembar itu di tab penilaian siswa dan di cetakan, bukan rubrik berbobot. LKPD bawaan dan rubrik yang diubah guru tetap seperti semula. Tidak perlu deploy ulang fungsi Appwrite.
 
