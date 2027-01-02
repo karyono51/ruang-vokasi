@@ -1,3 +1,7 @@
+## 2 Jan 2027 (v245): rekap nilai observasi praktik per kelas
+- Tombol "Rekap per kelas" di Observasi LKPD Praktik: satu tabel siswa × job untuk kelas yang dipilih, nilai dari observasi terbaru, rata-rata per siswa, unduh Excel dan PDF. Siswa yang belum dinilai ikut tampil.
+- Modul `js/observasi-rekap.js` dimuat malas (tidak menambah berkas muat awal) dan tersedia offline. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 2 Jan 2027 (v244): draf observasi LKPD tersimpan otomatis
 - Observasi LKPD baru (semua tab job) disimpan di perangkat per akun selama 24 jam dan dipulihkan saat menu dibuka lagi. Dihapus setelah disimpan atau dibatalkan. Mengubah catatan lama tidak memakai draf.
 - Anggaran muat awal dinaikkan dari 928 ke 929 KB gzip. Tidak perlu deploy ulang fungsi Appwrite.

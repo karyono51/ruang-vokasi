@@ -125,6 +125,37 @@ with sync_playwright() as pw:
     p.wait_for_timeout(600)
     cek('batal semua menghapus draf', p.evaluate("()=>OB.mode==='list'&&!localStorage.getItem('tbsm-obl-draf:g1')"))
 
+    # rekap nilai per kelas: siswa x job, nilai terbaru, siswa belum dinilai ikut tampil
+    kls = p.evaluate("""()=>{OB.mode='list';OB.d=null;var k=S.observasi[0].kelas;
+      S.users.push({id:'s9',nama:'Zaki Belum Dinilai',username:'zaki',role:'siswa',peran:['siswa'],kelas:k,aktif:true});
+      var a=S.observasi.find(o=>o.mapel.indexOf('Servis Rem')>-1);
+      S.observasi.push(Object.assign({},a,{id:'lama-uji',skor:11,tanggal:'2020-01-01',ts:1}));
+      var q=JSON.parse(a.payload);q.mod='LKPD-UJI2';S.observasi.push(Object.assign({},a,{id:'job2-uji',mapel:'Ganti Oli',skor:90,payload:JSON.stringify(q)}));render();return k}""")
+    p.wait_for_timeout(700)
+    klik(p, '[data-act=obr-buka]', 1200)
+    cek('rekap terbuka, modul dimuat malas', p.locator('.obr').count() == 1 and p.input_value('#obr-kelas') == kls)
+    D = p.evaluate("(k)=>{var D=obrTabel(k);return {head:D.head,body:D.body}}", kls)
+    nama = [b[1] for b in D['body']]
+    cek('siswa belum dinilai ikut', 'Zaki Belum Dinilai' in nama and D['body'][nama.index('Zaki Belum Dinilai')][-1] == '', nama)
+    cek('dua job jadi dua kolom', D['head'][2:4] == ['J1', 'J2'], D['head'])
+    cek('nilai lama tidak menimpa yang terbaru', all(11 not in b[2:-2] for b in D['body']), D['body'])
+    cek('rata-rata dari job terisi', all(b[-1] == '' or abs(b[-1] - sum(x for x in b[2:-2] if x != '') / len([x for x in b[2:-2] if x != ''])) <= .5 for b in D['body']), D['body'])
+    cek('rekap muat 360 px', p.evaluate("()=>document.documentElement.scrollWidth") <= 360)
+    potret(p, '4-rekap')
+    hx = p.evaluate("""()=>{if(!window.XLSX)return null;var w=XLSX.writeFile,r=null;XLSX.writeFile=function(wb,n){r=[n,wb.SheetNames,XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1})]};obrXls();XLSX.writeFile=w;return r}""")
+    if hx: cek('Excel rekap', hx[1] == ['Rekap Kelas ' + kls, 'Daftar job'] and len(hx[2]) == len(D['body']) + 1 and 'Servis Rem' in hx[2][0][2], hx)
+    else: print('  Excel rekap: pustaka tidak dimuat, dilewati')
+    kosong = [k for k in ('X', 'XI', 'XII') if k != kls][0]
+    p.select_option('#obr-kelas', kosong); p.wait_for_timeout(500)
+    cek('kelas tanpa observasi', 'Belum ada observasi praktik' in p.inner_text('body'))
+    p.select_option('#obr-kelas', kls); p.wait_for_timeout(500)
+    p.locator('button.obr-n').first.click(); p.wait_for_timeout(700)
+    cek('ketuk nilai membuka lembar', p.evaluate("()=>OB.mode") == 'view')
+    p.evaluate("()=>bkBack()"); p.wait_for_timeout(700)
+    cek('kembali ke rekap', p.evaluate("()=>OB.mode") == 'rekap' and p.locator('.obr').count() == 1)
+    p.evaluate("()=>bkBack()"); p.wait_for_timeout(700)
+    cek('kembali ke daftar', p.evaluate("()=>OB.mode") == 'list' and p.locator('[data-act=obr-buka]').count() == 1)
+    p.evaluate("()=>{S.observasi=S.observasi.filter(o=>o.id!=='lama-uji'&&o.id!=='job2-uji');render()}")
     # PDF dan Excel bila pustaka lokal tersedia
     hasil = p.evaluate("""()=>{var n=[];var r=S.observasi[0];try{if(window.jspdf){var P=window.jspdf.jsPDF.API,s=P.save;P.save=function(f){n.push(f);return this};obsPdf(r.id);P.save=s}}catch(e){return 'ERR '+e.message}return n}""")
     cek('PDF tanpa galat', not str(hasil).startswith('ERR'), hasil)

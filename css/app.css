@@ -727,3 +727,13 @@ body:has(.btn-row.pk-aksi){padding-bottom:calc(84px + env(safe-area-inset-bottom
 .libur details textarea{margin:6px 0}
 
 .card.job[role=status]>p{white-space:pre-line;overflow-wrap:anywhere}
+/* rekap nilai observasi per kelas: nama tetap terlihat saat kolom job digeser */
+.obr-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.obr{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.obr th,.obr td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;min-width:46px}
+.obr tbody tr:last-child>*{border-bottom:0}
+.obr .obr-nama{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;padding-left:10px;min-width:112px;max-width:136px;border-right:1px solid var(--line)}
+.obr-n{min-width:44px;min-height:44px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.obr-rata{font-weight:700}.obr-kosong{color:var(--muted)}
+.obr-ket{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px;font-size:13px}
+.obr-n{background:var(--accent-soft);color:var(--accent)}.obr-n.ok{background:var(--ok-bg);color:var(--ok)}.obr-n.warn{background:var(--warn-bg);color:var(--warn)}.obr-n.bad{background:var(--bad-bg);color:var(--bad)}

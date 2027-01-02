@@ -238,3 +238,12 @@ window.addEventListener("pagehide", oblDrafSimpan);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) oblDrafSimpan();
 });
+document.addEventListener("click", (ev) => {
+  const w = window;
+  if (!ev.target.closest('[data-act="obr-buka"]') || !w.can("observasi")) return;
+  w.muatMalas("js/observasi-rekap.js").then(() => {
+    w.OB.mode = "rekap";
+    w.render();
+    window.scrollTo(0, 0);
+  }, (x) => w.toast(x.message));
+});

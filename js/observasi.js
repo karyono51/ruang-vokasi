@@ -63,6 +63,7 @@ function viewObservasi(){
  if(OB.tipe!==t0){OB.tipe=t0;OB.mode='list';OB.d=null;OB.view=null;OB.q=''}
  if(OB.mode==='form'&&OB.d)return obsFormView();
  if(OB.mode==='view'&&OB.view)return obsDetailView();
+ if(OB.mode==='rekap'&&t0==='siswa'&&typeof obrView==='function')return obrView();
  return obsListView();
 }
 /* Daftar digambar React-TS (js/observasi-react.js, dimuat malas). HTML lama tetap menjadi isi awal dan cadangan. */
@@ -98,7 +99,7 @@ function obsListView(){
  }).join('');
  return '<div class="row sb"><div><h2>'+D.judul+'</h2><p class="note">'+D.sub+'</p></div></div>'+
   '<div class="stats" id="obs-statistik"><div class="card"><span class="label">Observasi</span><b class="mono">'+L.length+'</b></div><div class="card"><span class="label">Rata-rata</span><b class="mono">'+avg+'</b></div><div class="card"><span class="label">'+D.unit+'</span><b class="mono">'+Object.keys(gset).length+'</b></div></div>'+
-  '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="ob-new">+ Observasi baru</button>'+(L.length?'<button type="button" class="btn small" data-act="ob-xls">Unduh Excel</button>':'')+'</div>'+
+  '<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn small primary" data-act="ob-new">+ Observasi baru</button>'+(L.length?'<button type="button" class="btn small" data-act="ob-xls">Unduh Excel</button>':'')+(L.length&&T==='siswa'?'<button type="button" class="btn small" data-act="obr-buka">Rekap per kelas</button>':'')+'</div>'+
   (L.length>3?'<label class="f">Cari<input id="obq" type="search" value="'+esc(OB.q)+'" placeholder="Nama, mata pelajaran/unit, kelas"></label>':'')+
   '<div class="jobs" id="obs-daftar">'+(cards||'<div class="card"><p class="muted">'+(L.length?'Tidak ada observasi yang cocok.':obsKosong())+'</p></div>')+'</div>'+
   '<p class="note">'+obsCatatan(admin)+' '+(Cloud.on?'Data tersinkron ke Appwrite.':'Data tersimpan di peramban ini.')+'</p>';
@@ -355,8 +356,8 @@ document.addEventListener('click',function(e){
  if(!can('observasi'))return;
  if(a==='ob-new'){OB.sq='';OB.d=obsBaru(OB.tipe);OB.mode='form';render();window.scrollTo(0,0)}
  else if(a==='ob-edit'){var r=(S.observasi||[]).find(function(x){return x.id===v});if(!r||!obsBoleh(r))return;OB.sq='';OB.d=obsDraftDari(r);OB.mode='form';render();window.scrollTo(0,0)}
- else if(a==='ob-view'){var r2=(S.observasi||[]).find(function(x){return x.id===v});if(!r2)return;OB.view=r2;OB.mode='view';render();window.scrollTo(0,0)}
- else if(a==='ob-back'){OB.mode='list';OB.view=null;render();window.scrollTo(0,0)}
+ else if(a==='ob-view'){var r2=(S.observasi||[]).find(function(x){return x.id===v});if(!r2)return;OB.balik=OB.mode==='rekap'?'rekap':'';OB.view=r2;OB.mode='view';render();window.scrollTo(0,0)}
+ else if(a==='ob-back'){OB.mode=OB.mode==='view'&&OB.balik||'list';OB.balik='';OB.view=null;render();window.scrollTo(0,0)}
  else if(a==='ob-cancel'){if(OB.d&&obsAnyDone(OB.d)&&!uiOk('obcancel','Batalkan observasi?\nIsian yang belum disimpan akan hilang.',b,{ok:'Batalkan',cancel:'Kembali',danger:true}))return;if(!(OB.d&&OB.d.v2&&typeof oblLanjut==='function'&&oblLanjut())){OB.mode='list';OB.d=null}render();window.scrollTo(0,0)}
  else if(a==='ob-rate'){var s=parseInt(v,10),card=b.closest('.item');OB.d.nilai[b.dataset.id]=s;card.dataset.s=s;$$('button',card).forEach(function(x){x.setAttribute('aria-pressed',String(parseInt(x.dataset.v,10)===s))});obsSync()}
  else if(a==='ob-pick'&&OB.d){obsFlush(OB.d);obsLoad(OB.d,v);obsStuRefresh(true)}

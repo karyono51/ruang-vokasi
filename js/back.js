@@ -53,7 +53,7 @@ var BK_LANGKAH=[
  {l:'Daftar observasi',f:true,a:function(){return typeof OBE!=='undefined'&&!!OBE.st},n:function(){if(typeof obeTutup==='function')obeTutup()}},
  {l:'PKL',f:true,a:function(){return S.tab==='pkl'&&typeof PK!=='undefined'&&PK.mode!=='list'},n:function(){PK.mode='list';PK.f=null;PK.msg='';render()}},
  /* Observasi guru dan Observasi UKK */
- {l:'Daftar observasi',f:function(){return bkAda('[data-act="ob-cancel"]')},a:function(){return (S.tab==='observasi'||S.tab==='observasi-siswa')&&typeof OB!=='undefined'&&OB.mode!=='list'},
+ {l:function(){return typeof OB!=='undefined'&&OB.mode==='view'&&OB.balik?'Rekap nilai':'Daftar observasi'},f:function(){return bkAda('[data-act="ob-cancel"]')},a:function(){return (S.tab==='observasi'||S.tab==='observasi-siswa')&&typeof OB!=='undefined'&&OB.mode!=='list'},
   n:function(){if(bkAda('[data-act="ob-cancel"]'))bkKlik('data-act','ob-cancel');else bkKlik('data-act','ob-back')}},
  {l:'Observasi UKK',f:function(){return bkAda('[data-act="obu-cancel"]')},a:function(){return S.tab==='observasi-ukk'&&typeof OU!=='undefined'&&OU.mode!=='list'},
   n:function(){if(bkAda('[data-act="obu-cancel"]'))bkKlik('data-act','obu-cancel');else bkKlik('data-act','obu-back')}},

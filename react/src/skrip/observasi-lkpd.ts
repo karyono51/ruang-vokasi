@@ -204,3 +204,10 @@ const oblLayarAsal = (window as any).viewObservasi;
 }, true));
 window.addEventListener('pagehide', oblDrafSimpan);
 document.addEventListener('visibilitychange', () => { if (document.hidden) oblDrafSimpan(); });
+
+/* Rekap per kelas: modulnya (js/observasi-rekap.js) baru diunduh saat tombol ditekan. */
+document.addEventListener('click', (ev) => {
+  const w = window as any;
+  if (!(ev.target as Element).closest('[data-act="obr-buka"]') || !w.can('observasi')) return;
+  w.muatMalas('js/observasi-rekap.js').then(() => { w.OB.mode = 'rekap'; w.render(); window.scrollTo(0, 0); }, (x: Error) => w.toast(x.message));
+});
