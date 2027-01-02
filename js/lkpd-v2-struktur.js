@@ -663,10 +663,10 @@ function lksAktifkan(d){
  lkeTabInfo=function(d){
   var h=t0.apply(this,arguments);
   if(!d.isNew||!d.S)return h;
-  if(d.S.v2baru)return '<section class="card"><p class="note">Rencana pertemuan, prasyarat, dan tabel data sudah aktif. Lengkapi tab <b>Prasyarat masuk</b> (minimal 3 soal). Prasyarat hanya mengunci pada mode Latihan; atur modenya di Pengaturan LKPD setelah menyimpan.</p></section>'+h;
+  if(d.S.v2baru)return h+'<section class="card"><p class="note">Rencana pertemuan, prasyarat, dan tabel data sudah aktif. Lengkapi tab <b>Prasyarat masuk</b> (minimal 3 soal). Prasyarat hanya mengunci pada mode Latihan; atur modenya di Pengaturan LKPD setelah menyimpan.</p></section>';
   if(d.src)return h;
   var k=lksSiapBaru(d.S);
-  return '<section class="card"><h3>Rencana pertemuan, prasyarat, dan tabel data</h3><p class="note">Opsional. Isi dulu Langkah, K3, dan Pemeriksaan: setelah diaktifkan, jumlah dan urutan butirnya terkunci. Prasyarat masuk (minimal 3 soal) wajib diisi, tetapi hanya mengunci Lembar Kerja pada mode Latihan.'+(k.length?' Belum diisi: '+k.join(', ')+'.':'')+'</p><button type="button" class="btn small" data-lks-baru="1">Aktifkan</button></section>'+h;
+  return h+'<section class="card"><h3>Rencana pertemuan, prasyarat, dan tabel data</h3><p class="note">Opsional. Isi dulu Langkah, K3, dan Pemeriksaan: setelah diaktifkan, jumlah dan urutan butirnya terkunci. Prasyarat masuk (minimal 3 soal) wajib diisi, tetapi hanya mengunci Lembar Kerja pada mode Latihan.'+(k.length?' Belum diisi: '+k.join(', ')+'.':'')+'</p><button type="button" class="btn small" data-lks-baru="1">Aktifkan</button></section>';
  };
  var p0=lkeSumberPulih;
  lkeSumberPulih=function(d){

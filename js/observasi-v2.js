@@ -70,23 +70,25 @@ function ob2SumHtml(d,O){
   (h.nKom?'<div class="row sb"><span class="note">Indikator kompeten</span><b class="mono">'+h.kom+' / '+h.nKom+'</b></div>':'')+
   '<div class="row sb"><span class="note">Keputusan</span><b class="mono">'+(h.stop?'Praktik dihentikan (K3)':h.kompeten?'Kompeten':h.lengkap?'Belum kompeten':'-')+'</b></div>';
 }
+/* Tampilan butir sama dengan Observasi UKK: skala dan nilai sebaris, Catatan dilipat. */
+function ob2Baris(id,l,v,L,bad,label){
+ return '<div class="obu-baris"><div class="seg rate" role="group" aria-label="Skala '+label+'">'+[1,2,3,4].map(function(s){return '<button type="button" data-act="ob2-rate" data-id="'+esc(id)+'" data-v="'+s+'" aria-pressed="'+(l===s)+'" title="'+OB2_LVL[s].k+'">'+s+'</button>'}).join('')+'</div>'+
+  '<input class="obu-nil ob2-nil" type="number" inputmode="numeric" enterkeyhint="go" step="1" data-id="'+esc(id)+'" aria-label="Nilai '+label+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="'+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'"></div>'+
+  '<div class="note obu-ket ob2-ket'+(bad?' bad':'')+'">'+esc(ob2Ket(l))+'</div>';
+}
 function ob2AspekHtml(a,n,d){
- var l=+d.nilai['l_'+a.id]||0,v=d.nilai[a.id],L=OB2_LVL[l],bad=!!l&&v!==undefined&&!ob2Valid(l,v),m=ob2Mod(d.v2),henti=(m&&ob2O(m,d).henti)||'Hentikan praktik.';
- return '<div class="item obu-item ob2-item" id="ob2i-'+esc(a.id)+'" data-a="'+esc(a.id)+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+(n+1)+'. '+esc(a.n)+(a.g?'':' <span class="pill plain mono">'+a.b+'%</span>')+'</b>'+(a.ket?'<div class="note" style="font-style:italic;margin-top:3px">'+esc(a.ket)+'</div>':'')+'</div>'+
-  '<div class="seg rate" role="group" aria-label="Skala aspek '+(n+1)+'">'+[1,2,3,4].map(function(s){return '<button type="button" data-act="ob2-rate" data-id="'+esc(a.id)+'" data-v="'+s+'" aria-pressed="'+(l===s)+'" title="'+OB2_LVL[s].k+'">'+s+'</button>'}).join('')+'</div>'+
-  '<div class="note obu-ket ob2-ket'+(bad?' bad':'')+'">'+esc(ob2Ket(l))+'</div>'+
+ var l=+d.nilai['l_'+a.id]||0,v=d.nilai[a.id],L=OB2_LVL[l],bad=!!l&&v!==undefined&&!ob2Valid(l,v),m=ob2Mod(d.v2),henti=(m&&ob2O(m,d).henti)||'Hentikan praktik.',cat=d.cat[a.id]||'';
+ return '<div class="item obu-item ob2-item" id="ob2i-'+esc(a.id)+'" data-a="'+esc(a.id)+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+(n+1)+'. '+esc(a.n)+(a.g?'':' <span class="pill plain mono">'+a.b+'%</span>')+'</b>'+(a.ket?'<div class="note obu-hint">'+esc(a.ket)+'</div>':'')+'</div>'+
+  ob2Baris(a.id,l,v,L,bad,'aspek '+(n+1))+
   '<div class="note ob2-desc"'+(l&&a.d[l]?'':' hidden')+'>'+(l?esc(a.d[l]||''):'')+'</div>'+
-  '<input class="obu-nil ob2-nil" type="number" inputmode="numeric" step="1" data-id="'+esc(a.id)+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="Nilai '+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'">'+
   '<div class="ob2-stop card"'+(a.stop&&l===1?'':' hidden')+'>'+esc(henti)+'</div>'+
   (a.g?'':'<details class="ob2-krit"><summary>Kriteria skala</summary>'+[4,3,2,1].map(function(s){return '<p class="note"><b>'+s+' · '+OB2_LVL[s].k+' ('+OB2_LVL[s].ket+')</b>: '+esc(a.d[s])+'</p>'}).join('')+'</details>')+
-  '<input class="obs-cat" data-id="'+esc(a.id)+'" maxlength="300" placeholder="Keterangan (opsional)" value="'+esc(d.cat[a.id]||'')+'"></div>';
+  '<details class="obu-catd"'+(cat?' open':'')+'><summary>Catatan</summary><input class="obs-cat" data-id="'+esc(a.id)+'" maxlength="300" placeholder="Keterangan (opsional)" value="'+esc(cat)+'"></details></div>';
 }
 function ob2IndHtml(x,i,d){
  var id='i'+i,l=+d.nilai['l_'+id]||0,v=d.nilai[id],L=OB2_LVL[l],bad=!!l&&v!==undefined&&!ob2Valid(l,v);
- return '<div class="item obu-item ob2-item" id="ob2i-'+id+'" data-a="'+id+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+(i+1)+'. '+esc(x.t)+'</b><div class="note" style="font-style:italic;margin-top:3px">Bukti: '+esc(x.bukti)+'</div></div>'+
-  '<div class="seg rate" role="group" aria-label="Skala indikator '+(i+1)+'">'+[1,2,3,4].map(function(s){return '<button type="button" data-act="ob2-rate" data-id="'+id+'" data-v="'+s+'" aria-pressed="'+(l===s)+'" title="'+OB2_LVL[s].k+'">'+s+'</button>'}).join('')+'</div>'+
-  '<div class="note obu-ket ob2-ket'+(bad?' bad':'')+'">'+esc(ob2Ket(l))+'</div>'+
-  '<input class="obu-nil ob2-nil" type="number" inputmode="numeric" step="1" data-id="'+id+'" '+(l?'min="'+L.min+'" max="'+L.max+'" placeholder="Nilai '+L.min+'-'+L.max+'"':'placeholder="Nilai" disabled')+' value="'+(v===undefined?'':esc(v))+'" aria-invalid="'+bad+'"></div>';
+ return '<div class="item obu-item ob2-item" id="ob2i-'+id+'" data-a="'+id+'" data-s="'+(l||'')+'"><div class="t" style="display:block"><b>'+(i+1)+'. '+esc(x.t)+'</b><div class="note obu-hint">Bukti: '+esc(x.bukti)+'</div></div>'+
+  ob2Baris(id,l,v,L,bad,'indikator '+(i+1))+'</div>';
 }
 function ob2BarTxt(h){return h.tDone?'Nilai '+h.nilai+(h.lengkap?' · '+ob2Kat(h):' (sementara)'):'Nilai -'}
 function ob2BarHtml(h){
@@ -122,7 +124,7 @@ function ob2StuHtml(d){
  return sel+ob2Chips(d,O)+
   '<div class="card"><div class="row sb"><b>Menilai: '+esc(cs.nama)+'</b><span class="pill plain mono">'+esc(cs.kelas||'-')+'</span></div><p class="note">Siswa '+(idx+1)+' dari '+d.pilih.length+'.</p>'+
   (multi?'<button type="button" class="btn small" data-act="ob-copy">Salin skor ini ke siswa lain yang belum diisi</button>':'')+'</div>'+
-  guide+(d.lama2?'<p class="note">Observasi ini memakai skor 1-4 (format lama). Isi ulang setiap aspek dengan skala 1-4 dan nilai sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: 1 Belum Kompeten (&lt;61), 2 Cukup Kompeten (61-74), 3 Kompeten (75-90), 4 Sangat Kompeten (91-100). Nilai akhir = jumlah (nilai × bobot ÷ 100).</p>'+aspek+ind+'<div class="card" id="ob2sum">'+ob2SumHtml(d,O)+'</div>'+
+  guide+(d.lama2?'<p class="note">Observasi ini memakai skor 1-4 (format lama). Isi ulang setiap aspek dengan skala 1-4 dan nilai sebelum menyimpan.</p>':'')+'<p class="note">Pilih skala 1-4 untuk setiap aspek, lalu isi nilai sesuai rentangnya: 1 Belum Kompeten (&lt;61), 2 Cukup Kompeten (61-74), 3 Kompeten (75-90), 4 Sangat Kompeten (91-100). '+(O.format==='ukk'?'Nilai akhir = jumlah nilai semua aspek dibagi '+O.aspek.length+'.':'Nilai akhir = jumlah (nilai × bobot ÷ 100).')+'</p>'+aspek+ind+'<div class="card" id="ob2sum">'+ob2SumHtml(d,O)+'</div>'+
   '<div class="card"><label class="f">Kekuatan yang teramati<textarea data-ob="kekuatan" maxlength="800">'+esc(d.kekuatan)+'</textarea></label>'+
   '<label class="f">Hal yang perlu ditingkatkan<textarea data-ob="perbaikan" maxlength="800">'+esc(d.perbaikan)+'</textarea></label>'+
   '<label class="f">Rekomendasi tindak lanjut<textarea data-ob="tindak" maxlength="800">'+esc(d.tindak)+'</textarea></label></div>'+

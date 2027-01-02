@@ -1,3 +1,7 @@
+## 2 Jan 2027 (v240): Kelas saringan utama, tampilan observasi LKPD seperti Observasi UKK
+- Editor E-LKPD: Kelas paling atas. Pilihan Kode LKPD dan daftar "Mulai dari LKPD" hanya menampilkan kelas itu. Pada LKPD baru, ganti kelas melepas kode kelas lain beserta isian otomatisnya.
+- Observasi LKPD: skala dan nilai sebaris, Catatan dilipat, seperti Observasi UKK. Data tidak berubah. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 2 Jan 2027 (v239): observasi LKPD mengikuti Observasi UKK XII
 - LKPD buatan guru (termasuk yang tidak berstruktur pertemuan) kini bisa diobservasi. Lembar terisi dari isi LKPD: A Persiapan, B Proses kerja (langkah), C K3 dan lingkungan, D Hasil dan waktu. Skala 1-4, nilai = rata-rata aspek. K3 berskala 1 = Belum Kompeten.
 - Lembar disimpan bersama nilai, sehingga LKPD yang diubah sesudahnya tidak menggeser nilai lama.

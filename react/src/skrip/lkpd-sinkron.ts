@@ -139,7 +139,8 @@ function lksnIsi(d: any, paksa?: boolean): void {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dipanggil js/lkpd-editor.js
 function lksnData(d: any) {
   const s = d.S, x = lksnCari(s.kode || ''), grup: [string, [string, string][]][] = [];
-  lksnPeta().forEach((p) => {
+  /* Kelas saringan utama; kode yang sudah dipakai tetap ada walau LKPD dipindah tingkat. */
+  lksnPeta().filter((p) => p.kl === s.kelas || p.k === s.kode).forEach((p) => {
     const label = 'Kelas ' + p.kl;
     let g = grup.filter((y) => y[0] === label)[0];
     if (!g) { g = [label, []]; grup.push(g); }
@@ -236,7 +237,14 @@ function lksnIdBaru(): string { return 'LKPD-' + Date.now().toString(36).toUpper
   document.addEventListener('change', (e) => {
     const el = e.target as HTMLSelectElement, d = editor();
     if (!d || !el || !el.dataset) return;
-    if (el.dataset.sin === 'kode') {
+    if (el.dataset.lke === 'kelas') {
+      /* LKPD baru: kode dari kelas lain dilepas beserta isian otomatisnya. */
+      const x = lksnCari(d.S.kode || '');
+      if (!d.isNew || !x || x.kl === d.S.kelas) return;
+      d.S.kode = ''; d.S.modul = false;
+      lksnIsi(d);
+      gambarUlang();
+    } else if (el.dataset.sin === 'kode') {
       d.S.kode = el.value; d.S.modul = false;
       lksnIsi(d);
       if (el.value) ambilModul(d, el.value);

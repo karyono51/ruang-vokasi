@@ -165,7 +165,7 @@ function lksnIsi(d, paksa) {
 }
 function lksnData(d) {
   const s = d.S, x = lksnCari(s.kode || ""), grup = [];
-  lksnPeta().forEach((p) => {
+  lksnPeta().filter((p) => p.kl === s.kelas || p.k === s.kode).forEach((p) => {
     const label = "Kelas " + p.kl;
     let g = grup.filter((y) => y[0] === label)[0];
     if (!g) {
@@ -278,7 +278,14 @@ function lksnIdBaru() {
   document.addEventListener("change", (e) => {
     const el = e.target, d = editor();
     if (!d || !el || !el.dataset) return;
-    if (el.dataset.sin === "kode") {
+    if (el.dataset.lke === "kelas") {
+      const x = lksnCari(d.S.kode || "");
+      if (!d.isNew || !x || x.kl === d.S.kelas) return;
+      d.S.kode = "";
+      d.S.modul = false;
+      lksnIsi(d);
+      gambarUlang();
+    } else if (el.dataset.sin === "kode") {
       d.S.kode = el.value;
       d.S.modul = false;
       lksnIsi(d);

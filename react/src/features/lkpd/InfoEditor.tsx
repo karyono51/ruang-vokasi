@@ -6,7 +6,7 @@ export interface DataSinkron {
 export interface DataInfo {
   sinkron: DataSinkron | null; title: string; unit: string; duration: string; fase: string; skkni: string;
   terbit: boolean; active: boolean; calc: string;
-  kelas: string; prodi: string; cp: string; elemen: string; sekolah: string;
+  kelasDiAtas: boolean; kelas: string; prodi: string; cp: string; elemen: string; sekolah: string;
   opsi: { kelas: Opsi[]; prodi: Opsi[] | null; cp: Opsi[]; elemen: Opsi[]; sekolah: Opsi[] };
 }
 function Pilih({ nama, nilai, opsi, ulang, mati }: { nama: string; nilai: string; opsi: Opsi[]; ulang?: boolean; mati?: boolean }) {
@@ -35,8 +35,8 @@ export function InfoLkpd(d: DataInfo) {
   const isian = (nama: string, label: string, nilai: string, contoh: string) =>
     <label className="f">{label}<input data-lke={nama} defaultValue={nilai} placeholder={contoh} /></label>;
   return <section className="card">
+    {!d.kelasDiAtas && <label className="f">Kelas<Pilih nama="kelas" nilai={d.kelas} opsi={d.opsi.kelas} ulang /></label>}
     {d.sinkron && <KodeLkpd k={d.sinkron} />}
-    <label className="f">Kelas<Pilih nama="kelas" nilai={d.kelas} opsi={d.opsi.kelas} ulang /></label>
     {d.opsi.prodi && !d.sinkron?.kode && <>
       <div className="two">
         <label className="f">Prodi<Pilih nama="prodi" nilai={d.prodi} opsi={d.opsi.prodi} ulang /></label>

@@ -22,7 +22,14 @@ def baru(p):
     p.evaluate("()=>{LK.editor=null;lkeDraftClear();S.user={id:'g1',nama:'Bu Guru',username:'guru',role:'guru',peran:['guru'],aktif:true};S.tab='lkpd';S.kelas='X';LK.detail=null;LK.preview=false;LK.open=false;LK.tab='materi';LK.module='';render()}")
     p.wait_for_timeout(400); p.locator('[data-act=lkc-new]').first.click(); p.wait_for_timeout(1500)
 S = lambda p, e: p.evaluate('()=>LK.editor.S.' + e)
-def pilih(p, sel, v, t=700): p.select_option(sel, v); p.wait_for_timeout(t)
+def pilih(p, sel, v, t=700):
+    # Kelas adalah saringan utama: pilih kelas kode itu dulu
+    if sel == '[data-sin=kode]':
+        kl = p.evaluate("(k)=>(AKD_LKPD_MATRIKS.find(x=>x.k===k)||{}).kl", v)
+        if kl and p.input_value('[data-lke=kelas]') != kl: p.select_option('[data-lke=kelas]', kl); p.wait_for_timeout(700)
+    if sel == '[data-lke-x=salin]' and not p.locator(sel + ' option[value="%s"]' % v).count():
+        p.select_option('[data-lke=kelas]', p.evaluate("(k)=>LKPD_MODULES.find(m=>m.id===k).kelas", v)); p.wait_for_timeout(700)
+    p.select_option(sel, v); p.wait_for_timeout(t)
 def react(p): return p.evaluate("()=>{var e=document.getElementById('lke-info');return !!e&&Object.keys(e).some(k=>k.indexOf('__reactContainer')===0)}")
 def lebar(p): return p.evaluate("()=>document.documentElement.scrollWidth")
 def potret(p, n, sel='#lke-info'):
@@ -39,7 +46,9 @@ with sync_playwright() as pw:
     idawal = S(p, 'id')
     cek('kolom ID tidak tampil', p.locator('[data-lke=id]').count() == 0)
     cek('ID acak tidak tampil di layar', idawal not in p.inner_text('body'), idawal)
-    cek('pilihan kode = isi Peta LKPD', p.locator('[data-sin=kode] option').count() == p.evaluate('()=>AKD_LKPD_MATRIKS.length') + 1)
+    cek('pilihan kode = Peta LKPD kelas terpilih', p.locator('[data-sin=kode] option').count() == p.evaluate("()=>AKD_LKPD_MATRIKS.filter(x=>x.kl===LK.editor.S.kelas).length") + 1)
+    cek('Kelas di atas Kode', p.evaluate("()=>!!(document.querySelector('[data-lke=kelas]').compareDocumentPosition(document.querySelector('[data-sin=kode]'))&4)"))
+    cek('hanya satu isian Kelas', p.locator('[data-lke=kelas]').count() == 1)
     cek('modul belum tampil tanpa kode', p.locator('[data-sin=modul]').count() == 0)
     cek('tab Info digambar React', react(p))
 
@@ -58,6 +67,11 @@ with sync_playwright() as pw:
     cek('React tetap sama dengan HTML (berkode)', react(p))
     cek('360 px tanpa geser samping', lebar(p) <= 360, lebar(p))
     potret(p, '1-kode')
+
+    # ganti kelas: kode kelas lain dilepas beserta isiannya, lalu kembali
+    p.select_option('[data-lke=kelas]', 'X'); p.wait_for_timeout(700)
+    cek('ganti kelas melepas kode', S(p, 'kode') == '' and S(p, 'title') == '', (S(p, 'kode'), S(p, 'title')))
+    pilih(p, '[data-sin=kode]', x['k'])
 
     # ganti kode: isian otomatis ikut berganti, ketikan guru dipertahankan
     p.fill('[data-lke=unit]', 'Unit ketikan guru')

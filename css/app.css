@@ -680,7 +680,7 @@ html,body{overflow-anchor:none}
 .obu-catd summary{font-size:12.5px;color:var(--muted);cursor:pointer;padding:4px 0;list-style:none}
 .obu-catd summary::before{content:"+ ";font-weight:700}.obu-catd[open] summary::before{content:"\2212 "}
 .obu-catd summary::-webkit-details-marker{display:none}
-.obu-catd .obu-cat{margin-top:4px}
+.obu-catd .obu-cat,.obu-catd .obs-cat{margin-top:4px}
 .obs-group{margin:6px 0 -2px}
 /* tab siswa aktif: teks kedua tidak boleh hijau di atas hijau */
 .seg.obu-slot button[aria-pressed=true] .note{color:var(--onc);opacity:.88}

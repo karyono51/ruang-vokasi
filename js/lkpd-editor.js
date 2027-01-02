@@ -229,10 +229,11 @@ function lkeModulHtml(k){
  if(k.bisaGanti)h+='<button type="button" class="btn small" data-sin-ganti="1">Ganti dengan isi sumber</button>';
  return h;
 }
+function lkeKelasHtml(s){return '<label class="f">Kelas<select data-lke="kelas" data-lke-r="1">'+lkKelasOpts(s.kelas)+'</select></label>'}
 function lkeTabInfo(d){
  var s=d.S,k=typeof lksnData==='function'?lksnData(d):null;
- var kelas='<label class="f">Kelas<select data-lke="kelas" data-lke-r="1">'+lkKelasOpts(s.kelas)+'</select></label>';
- return '<section class="card">'+lkeKodeHtml(k)+kelas+
+ /* Kelas saringan utama: paling atas. Pada LKPD baru sudah ada di kartu salin. */
+ return '<section class="card">'+(d.isNew?'':lkeKelasHtml(s))+lkeKodeHtml(k)+
   (k&&k.kode?'':lkeProdiCp(s))+'<label class="f">Elemen CP (LKPD bagian dari elemen ini)<select data-lke="elemen">'+lkElOpts(s.elemen?s.kelas:s.kelas,s.elemen)+'</select></label>'+
   '<label class="f">Sekolah<select data-lke="sekolah">'+schOptModul(s.sekolah)+'</select></label>'+
   '<label class="f">Judul LKPD<input data-lke="title" value="'+esc(s.title)+'" placeholder="contoh: Pemeriksaan Busi dan Sistem Pengapian"></label>'+
@@ -568,8 +569,8 @@ lkeInit=function(d){
 var _lkeInfoA=lkeTabInfo;
 lkeTabInfo=function(d){
  var h=_lkeInfoA.apply(this,arguments);if(!d.isNew)return h;
- return '<section class="card"><label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
-  (LKPD_MODULES||[]).filter(function(m){return typeof lkBolehLihat!=='function'||lkBuiltin(m.id)||lkBolehLihat(m)}).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.kode||m.alias||(/^LKPD-[A-Z0-9]{3}-/.test(m.id)?m.id:''))+' · '+m.title).replace(/^ · /,'')+'</option>'}).join('')+
+ return '<section class="card">'+lkeKelasHtml(d.S)+'<label class="f">Mulai dari LKPD yang sudah ada (boleh dilewati)<select data-lke-x="salin"><option value="">Kosong, isi sendiri</option>'+
+  (LKPD_MODULES||[]).filter(function(m){return (!m.kelas||m.kelas===d.S.kelas||m.id===d.S.salinDari)&&(typeof lkBolehLihat!=='function'||lkBuiltin(m.id)||lkBolehLihat(m))}).map(function(m){return '<option value="'+esc(m.id)+'"'+(m.id===d.S.salinDari?' selected':'')+'>'+esc((m.kode||m.alias||(/^LKPD-[A-Z0-9]{3}-/.test(m.id)?m.id:''))+' · '+m.title).replace(/^ · /,'')+'</option>'}).join('')+
   '</select></label><p class="note">Isinya disalin, aslinya tidak berubah. Rencana pertemuan, prasyarat, dan tabel data ikut tersalin.</p></section>'+h;
 };
 var _lkeSoalA=lkeTabSoal;
@@ -610,7 +611,7 @@ function lkeInfoData(d){
  var ops=function(el){return el?lkeOpsi(el.innerHTML):[]};
  var t=function(x){return String(x==null?'':x)};
  return {sinkron:typeof lksnData==='function'?lksnData(d):null,title:t(s.title),unit:t(s.unit),duration:t(s.duration),fase:t(s.fase),skkni:t(s.skkni),terbit:s.status==='published',active:!!s.active,calc:lkeCalc(d),
-  kelas:t(s.kelas),prodi:t(s.prodi),cp:t(s.cp),elemen:t(s.elemen),sekolah:t(s.sekolah).toUpperCase(),
+  kelasDiAtas:!!d.isNew,kelas:t(s.kelas),prodi:t(s.prodi),cp:t(s.cp),elemen:t(s.elemen),sekolah:t(s.sekolah).toUpperCase(),
   opsi:{kelas:lkeOpsi(lkKelasOpts(s.kelas)),prodi:q.length?ops(q[0]):null,cp:ops(q[1]),elemen:lkeOpsi(lkElOpts(s.kelas,s.elemen)),sekolah:lkeOpsi(schOptModul(s.sekolah))}};
 }
 function lkeInfoReact(){
