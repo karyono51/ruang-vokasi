@@ -62,3 +62,63 @@ function oblDraf(m: any, d: any): any {
 }
 /* Lembar untuk catatan tersimpan: salinan di catatan lebih dulu, lalu rubrik LKPD (catatan lama). */
 function oblRekam(m: any, p: any): any { return (p && p.lembar) || (m && m.v2 && m.v2.obs) || null; }
+
+/* Beberapa job dan siswa sekaligus, seperti Observasi UKK: tiap tab = satu LKPD dengan siswa dan nilainya sendiri.
+   OB.ds hanya berlaku bila memuat draf yang sedang dibuka; draf lama yang ditinggalkan diabaikan. */
+const OBL_MAX = 4;
+function oblSlot(): any[] {
+  const o = (window as any).OB;
+  return o.ds && o.ds.indexOf(o.d) > -1 ? o.ds : [o.d];
+}
+function oblJudulSlot(d: any): string {
+  const w = window as any;
+  const m = w.ob2Mod(d.v2), R = w.obsRoster(d), n = d.pilih.length;
+  const siapa = n === 0 ? 'belum ada siswa' : n === 1 ? ((R[d.pilih[0]] || {}).nama || '1 siswa') : n + ' siswa';
+  return '<b>' + w.esc(oblPendek(m ? m.title : d.v2, 40)) + '</b><span class="note">' + w.esc(siapa) + '</span>';
+}
+function oblBarHtml(d: any): string {
+  if (!d || d.id) return '';
+  const L = oblSlot();
+  const tab = L.length < 2 ? '' : '<div class="seg obu-slot" role="tablist" aria-label="Job yang diobservasi bersamaan">' + L.map((x, i) =>
+    '<button type="button" role="tab" aria-selected="' + (x === d) + '" aria-pressed="' + (x === d) + '" data-act="obl-slot" data-v="' + i + '">' + oblJudulSlot(x) + '</button>').join('') + '</div>';
+  return tab + (L.length < OBL_MAX ? '<button type="button" class="btn small" data-act="obl-slot" data-v="job">+ Job lain</button>' : '');
+}
+/* Job baru membawa guru, kelas, tanggal, dan siswa dari tab yang dibuka; LKPD yang belum dipakai didahulukan. */
+function oblTambah(): boolean {
+  const w = window as any, o = w.OB, asal = o.d, L = oblSlot();
+  if (L.length >= OBL_MAX) return false;
+  const d = w.obsBaru('siswa');
+  ['guruSel', 'guruNama', 'kelas', 'tanggal', 'jam', 'jenis'].forEach((k) => { d[k] = asal[k]; });
+  d.pilih = asal.pilih.slice();
+  d.man = (asal.man || []).map((x: any) => ({ ...x }));
+  const pakai = L.map((x) => x.v2), mods = w.ob2Mods();
+  const m = mods.find((x: any) => pakai.indexOf(x.id) < 0 && x.kelas === d.kelas) || mods.find((x: any) => pakai.indexOf(x.id) < 0) || mods[0];
+  Object.assign(d, { v2: m.id, mapel: m.title, materi: m.id, fmt: '', lembar: null, per: {}, nilai: {}, cat: {}, cur: '' });
+  w.obsEnsure(d);
+  o.ds = L.concat([d]);
+  o.d = d;
+  return true;
+}
+/* Setelah tab disimpan atau dibatalkan: pindah ke tab berikutnya. False bila tidak ada lagi. */
+function oblLanjut(): boolean {
+  const o = (window as any).OB, L = oblSlot(), i = L.indexOf(o.d);
+  const sisa = L.filter((x) => x !== o.d);
+  o.ds = sisa.length ? sisa : null;
+  if (!sisa.length) return false;
+  o.d = sisa[Math.min(i, sisa.length - 1)];
+  o.mode = 'form';
+  return true;
+}
+document.addEventListener('click', (e) => {
+  const w = window as any, b = (e.target as HTMLElement).closest<HTMLElement>('[data-act="obl-slot"]'), o = w.OB;
+  if (!b || !o || !o.d) return;
+  w.obsFlush(o.d);
+  if (b.dataset.v === 'job') { if (!oblTambah()) return; } else {
+    const L = oblSlot(), x = L[Number(b.dataset.v)];
+    if (!x) return;
+    o.ds = L; o.d = x; w.obsEnsure(x);
+  }
+  o.sq = '';
+  w.render();
+  window.scrollTo(0, 0);
+});

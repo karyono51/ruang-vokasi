@@ -1,3 +1,8 @@
+## 2 Jan 2027 (v241): observasi LKPD untuk beberapa job dan siswa
+- Tombol "+ Job lain" di formulir observasi LKPD baru: sampai 4 tab, tiap tab satu LKPD dengan siswa dan nilainya sendiri. Guru, kelas, tanggal, dan siswa terbawa ke tab baru.
+- Simpan menyimpan tab yang dibuka lalu pindah ke tab berikutnya. Isian tab yang belum disimpan hilang bila aplikasi ditutup.
+- Format data tidak berubah. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 2 Jan 2027 (v240): Kelas saringan utama, tampilan observasi LKPD seperti Observasi UKK
 - Editor E-LKPD: Kelas paling atas. Pilihan Kode LKPD dan daftar "Mulai dari LKPD" hanya menampilkan kelas itu. Pada LKPD baru, ganti kelas melepas kode kelas lain beserta isian otomatisnya.
 - Observasi LKPD: skala dan nilai sebaris, Catatan dilipat, seperti Observasi UKK. Data tidak berubah. Tidak perlu deploy ulang fungsi Appwrite.

@@ -192,7 +192,7 @@ obsSaveSiswa=function(){
   if(rec){Object.assign(rec,f);if(rec.r)rec.d=1}
   else S.observasi.push(Object.assign({id:uid(),ts:Date.now()+x.n,pengamat:S.user.nama,pengamatId:S.user.id},f));
  });
- persist();OB.mode='list';OB.d=null;render();window.scrollTo(0,0);toast(n>1?n+' observasi tersimpan':'Observasi tersimpan');
+ persist();var lanjut=typeof oblLanjut==='function'&&oblLanjut();if(!lanjut){OB.mode='list';OB.d=null}render();window.scrollTo(0,0);toast((n>1?n+' observasi tersimpan':'Observasi tersimpan')+(lanjut?'. Lanjut job berikutnya.':''));
 };
 
 /* ---------- Detail dan cetak ---------- */
@@ -363,7 +363,7 @@ obsFormSiswa=function(){
  var blok='<label class="f">LKPD yang diobservasi<select data-ob2mod'+(d.id?' disabled':'')+'>'+ob2Mods().map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===d.v2?' selected':'')+'>'+esc(x.id+' · '+x.title)+'</option>'}).join('')+'</select></label>'+
   '<div id="ob2fmtbox">'+ob2FmtHtml(m,d)+'</div>'+
   '<div class="note" id="ob2judul">'+esc(m?m.title:'LKPD v2 tidak ditemukan')+'</div><div class="note" id="ob2kelas" role="status" style="color:var(--bad,#b3261e)">'+esc(ob2KelasCatatan(m,d.kelas))+'</div><input type="hidden" data-ob="mapel" value="'+esc(d.mapel)+'">';
- return h.replace(/<label class="f">[^<]*<input data-ob="mapel"[^>]*><\/label>/,function(){return blok});
+ return (typeof oblBarHtml==='function'?oblBarHtml(d):'')+h.replace(/<label class="f">[^<]*<input data-ob="mapel"[^>]*><\/label>/,function(){return blok});
 };
 
 /* Pilihan bentuk lembar hanya untuk LKPD yang punya rubrik sendiri. */

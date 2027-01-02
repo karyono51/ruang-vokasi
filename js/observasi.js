@@ -357,7 +357,7 @@ document.addEventListener('click',function(e){
  else if(a==='ob-edit'){var r=(S.observasi||[]).find(function(x){return x.id===v});if(!r||!obsBoleh(r))return;OB.sq='';OB.d=obsDraftDari(r);OB.mode='form';render();window.scrollTo(0,0)}
  else if(a==='ob-view'){var r2=(S.observasi||[]).find(function(x){return x.id===v});if(!r2)return;OB.view=r2;OB.mode='view';render();window.scrollTo(0,0)}
  else if(a==='ob-back'){OB.mode='list';OB.view=null;render();window.scrollTo(0,0)}
- else if(a==='ob-cancel'){if(OB.d&&obsAnyDone(OB.d)&&!uiOk('obcancel','Batalkan observasi?\nIsian yang belum disimpan akan hilang.',b,{ok:'Batalkan',cancel:'Kembali',danger:true}))return;OB.mode='list';OB.d=null;render();window.scrollTo(0,0)}
+ else if(a==='ob-cancel'){if(OB.d&&obsAnyDone(OB.d)&&!uiOk('obcancel','Batalkan observasi?\nIsian yang belum disimpan akan hilang.',b,{ok:'Batalkan',cancel:'Kembali',danger:true}))return;if(!(OB.d&&OB.d.v2&&typeof oblLanjut==='function'&&oblLanjut())){OB.mode='list';OB.d=null}render();window.scrollTo(0,0)}
  else if(a==='ob-rate'){var s=parseInt(v,10),card=b.closest('.item');OB.d.nilai[b.dataset.id]=s;card.dataset.s=s;$$('button',card).forEach(function(x){x.setAttribute('aria-pressed',String(parseInt(x.dataset.v,10)===s))});obsSync()}
  else if(a==='ob-pick'&&OB.d){obsFlush(OB.d);obsLoad(OB.d,v);obsStuRefresh(true)}
  else if(a==='ob-next'&&OB.d){obsFlush(OB.d);var ix=OB.d.pilih.indexOf(OB.d.cur);if(ix>-1&&ix<OB.d.pilih.length-1){obsLoad(OB.d,OB.d.pilih[ix+1]);obsStuRefresh(true)}}

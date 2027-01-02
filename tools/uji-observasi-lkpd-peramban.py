@@ -76,6 +76,26 @@ with sync_playwright() as pw:
     # K3 skala 1 menghentikan
     nilai(p, 'c1', 1, 50); klik(p, '[data-act=ob-save]', 1200)
     cek('K3 skala 1 = Belum Kompeten', p.evaluate("()=>S.observasi[0].kategori") == 'Belum Kompeten')
+    # beberapa job dan siswa sekaligus
+    p.evaluate("()=>{lkRefreshModules();var a=S.lkpdModules[0];S.lkpdModules.push(Object.assign({},a,{id:'LKPD-UJI2',title:'Ganti Oli',steps:[['Kuras oli',20,'x']]}));lkRefreshModules();OB.mode='list';OB.d=null;OB.ds=null;render()}"); p.wait_for_timeout(500)
+    klik(p, '[data-act=ob-new]', 800); siswa(p, 'Andi')
+    awal = p.evaluate("()=>S.observasi.length"); job1 = p.evaluate("()=>OB.d.v2")
+    klik(p, '[data-act=obl-slot][data-v=job]', 900)
+    cek('dua tab job', p.locator('.obu-slot button').count() == 2)
+    cek('job baru beda LKPD, siswa terbawa', p.evaluate("()=>OB.d.v2") != job1 and p.evaluate("()=>OB.d.pilih.length") == 1)
+    siswa(p, 'Budi'); cek('job 2 punya dua siswa', p.evaluate("()=>OB.d.pilih.length") == 2)
+    klik(p, '[data-act=obl-slot][data-v="0"]', 900)
+    cek('siswa job 1 tidak ikut berubah', p.evaluate("()=>OB.d.pilih.length") == 1)
+    nilai(p, 'a1', 3, 80)
+    klik(p, '[data-act=obl-slot][data-v="1"]', 900); klik(p, '[data-act=obl-slot][data-v="0"]', 900)
+    cek('nilai bertahan antar tab', p.input_value('.ob2-nil[data-id="a1"]') == '80')
+    potret(p, '3-job'); cek('tab muat 360 px', p.evaluate("()=>document.documentElement.scrollWidth") <= 360)
+    for x in ids(p): nilai(p, x, 3, 80)
+    klik(p, '[data-act=ob-save]', 1200)
+    cek('job 1 tersimpan, lanjut job 2', p.evaluate("()=>S.observasi.length") == awal + 1 and p.evaluate("()=>OB.mode==='form'&&OB.d.pilih.length===2"))
+    klik(p, '[data-act=ob-cancel]', 900)
+    cek('batal job terakhir kembali ke daftar', p.evaluate("()=>OB.mode==='list'&&!OB.d"))
+
     # PDF dan Excel bila pustaka lokal tersedia
     hasil = p.evaluate("""()=>{var n=[];var r=S.observasi[0];try{if(window.jspdf){var P=window.jspdf.jsPDF.API,s=P.save;P.save=function(f){n.push(f);return this};obsPdf(r.id);P.save=s}}catch(e){return 'ERR '+e.message}return n}""")
     cek('PDF tanpa galat', not str(hasil).startswith('ERR'), hasil)

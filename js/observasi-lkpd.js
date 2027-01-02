@@ -66,3 +66,63 @@ function oblDraf(m, d) {
 function oblRekam(m, p) {
   return p && p.lembar || m && m.v2 && m.v2.obs || null;
 }
+const OBL_MAX = 4;
+function oblSlot() {
+  const o = window.OB;
+  return o.ds && o.ds.indexOf(o.d) > -1 ? o.ds : [o.d];
+}
+function oblJudulSlot(d) {
+  const w = window;
+  const m = w.ob2Mod(d.v2), R = w.obsRoster(d), n = d.pilih.length;
+  const siapa = n === 0 ? "belum ada siswa" : n === 1 ? (R[d.pilih[0]] || {}).nama || "1 siswa" : n + " siswa";
+  return "<b>" + w.esc(oblPendek(m ? m.title : d.v2, 40)) + '</b><span class="note">' + w.esc(siapa) + "</span>";
+}
+function oblBarHtml(d) {
+  if (!d || d.id) return "";
+  const L = oblSlot();
+  const tab = L.length < 2 ? "" : '<div class="seg obu-slot" role="tablist" aria-label="Job yang diobservasi bersamaan">' + L.map((x, i) => '<button type="button" role="tab" aria-selected="' + (x === d) + '" aria-pressed="' + (x === d) + '" data-act="obl-slot" data-v="' + i + '">' + oblJudulSlot(x) + "</button>").join("") + "</div>";
+  return tab + (L.length < OBL_MAX ? '<button type="button" class="btn small" data-act="obl-slot" data-v="job">+ Job lain</button>' : "");
+}
+function oblTambah() {
+  const w = window, o = w.OB, asal = o.d, L = oblSlot();
+  if (L.length >= OBL_MAX) return false;
+  const d = w.obsBaru("siswa");
+  ["guruSel", "guruNama", "kelas", "tanggal", "jam", "jenis"].forEach((k) => {
+    d[k] = asal[k];
+  });
+  d.pilih = asal.pilih.slice();
+  d.man = (asal.man || []).map((x) => ({ ...x }));
+  const pakai = L.map((x) => x.v2), mods = w.ob2Mods();
+  const m = mods.find((x) => pakai.indexOf(x.id) < 0 && x.kelas === d.kelas) || mods.find((x) => pakai.indexOf(x.id) < 0) || mods[0];
+  Object.assign(d, { v2: m.id, mapel: m.title, materi: m.id, fmt: "", lembar: null, per: {}, nilai: {}, cat: {}, cur: "" });
+  w.obsEnsure(d);
+  o.ds = L.concat([d]);
+  o.d = d;
+  return true;
+}
+function oblLanjut() {
+  const o = window.OB, L = oblSlot(), i = L.indexOf(o.d);
+  const sisa = L.filter((x) => x !== o.d);
+  o.ds = sisa.length ? sisa : null;
+  if (!sisa.length) return false;
+  o.d = sisa[Math.min(i, sisa.length - 1)];
+  o.mode = "form";
+  return true;
+}
+document.addEventListener("click", (e) => {
+  const w = window, b = e.target.closest('[data-act="obl-slot"]'), o = w.OB;
+  if (!b || !o || !o.d) return;
+  w.obsFlush(o.d);
+  if (b.dataset.v === "job") {
+    if (!oblTambah()) return;
+  } else {
+    const L = oblSlot(), x = L[Number(b.dataset.v)];
+    if (!x) return;
+    o.ds = L;
+    o.d = x;
+    w.obsEnsure(x);
+  }
+  o.sq = "";
+  w.render();
+  window.scrollTo(0, 0);
+});
