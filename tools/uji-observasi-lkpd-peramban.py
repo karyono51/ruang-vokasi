@@ -108,6 +108,23 @@ with sync_playwright() as pw:
     cek('non-motor: id butir lain tetap', 'c3' in r[0] and 'c1' in r[0])
     cek('motor: dua butir ada', 'sepeda motor' in r[2] and 'oli bekas' in r[2])
 
+    # draf: tutup (muat ulang) lalu pulih
+    p.evaluate("()=>{OB.mode='list';OB.d=null;OB.ds=null;localStorage.removeItem('tbsm-obl-draf:g1');render()}"); p.wait_for_timeout(500)
+    klik(p, '[data-act=ob-new]', 800); siswa(p, 'Citra'); klik(p, '[data-act=obl-slot][data-v=job]', 900); siswa(p, 'Dedi')
+    nilai(p, 'a1', 3, 77); p.wait_for_timeout(700)
+    ujian = p.evaluate("()=>[S.user,S.lkpdModules,S.tab]")
+    p.reload(); p.wait_for_timeout(1500)
+    p.evaluate("(x)=>{S.user=x[0];S.lkpdModules=x[1];lkRefreshModules();S.tab=x[2];render()}", ujian); p.wait_for_timeout(1200)
+    cek('pulih: dua tab dan nilai', p.evaluate("()=>OB.mode==='form'&&OB.ds&&OB.ds.length") == 2 and p.input_value('.ob2-nil[data-id="a1"]') == '77')
+    nilai(p, 'a1', 3, 78); p.wait_for_timeout(100)
+    cek('nilai sesudah pulih tetap tersambung', p.evaluate("()=>{obsFlush(OB.d);return OB.d.per[OB.d.cur].nilai.a1}") == 78)
+    for _ in range(2):
+        klik(p, '[data-act=ob-cancel]', 900)
+        ya = p.get_by_role('button', name='Batalkan', exact=True)
+        if ya.count(): ya.first.click(); p.wait_for_timeout(900)
+    p.wait_for_timeout(600)
+    cek('batal semua menghapus draf', p.evaluate("()=>OB.mode==='list'&&!localStorage.getItem('tbsm-obl-draf:g1')"))
+
     # PDF dan Excel bila pustaka lokal tersedia
     hasil = p.evaluate("""()=>{var n=[];var r=S.observasi[0];try{if(window.jspdf){var P=window.jspdf.jsPDF.API,s=P.save;P.save=function(f){n.push(f);return this};obsPdf(r.id);P.save=s}}catch(e){return 'ERR '+e.message}return n}""")
     cek('PDF tanpa galat', not str(hasil).startswith('ERR'), hasil)

@@ -107,10 +107,15 @@ function oblTambah() {
   return true;
 }
 function oblLanjut() {
-  const o = window.OB, L = oblSlot(), i = L.indexOf(o.d);
+  const o = window.OB;
+  if (o.d.id) return false;
+  const L = oblSlot(), i = L.indexOf(o.d);
   const sisa = L.filter((x) => x !== o.d);
   o.ds = sisa.length ? sisa : null;
-  if (!sisa.length) return false;
+  if (!sisa.length) {
+    oblDrafHapus();
+    return false;
+  }
   o.d = sisa[Math.min(i, sisa.length - 1)];
   o.mode = "form";
   return true;
@@ -153,3 +158,83 @@ function oblCetakHtml(m) {
   let no = 0;
   return '<h3 class="lkf-h3">Penilaian kinerja oleh guru</h3><p>' + OBL_ATURAN + '</p><table class="lkf-t"><thead><tr><th style="width:10mm">No</th><th>Aspek</th><th style="width:22mm">Skala (1–4)</th><th style="width:16mm">Nilai</th></tr></thead><tbody>' + oblKelompok(m).map(([g, L]) => '<tr><td colspan="4"><b>' + E(g) + "</b></td></tr>" + L.map((a) => '<tr class="tinggi"><td class="k">' + ++no + "</td><td>" + E(a.n) + "</td><td></td><td></td></tr>").join("")).join("") + "</tbody></table>";
 }
+const OBL_UMUR = 24 * 36e5;
+let oblTunda = 0;
+function oblDrafKunci() {
+  const w = window;
+  return "tbsm-obl-draf:" + (w.S.user && w.S.user.id || "");
+}
+function oblDrafHapus() {
+  try {
+    localStorage.removeItem(oblDrafKunci());
+  } catch {
+  }
+}
+function oblDrafSimpan() {
+  const w = window, o = w.OB, u = w.S && w.S.user;
+  if (!u || !o || o.mode !== "form" || o.tipe !== "siswa" || !o.d || o.d.id || !o.d.v2) return;
+  const L = oblSlot();
+  if (L.some((d) => d.oblUid && d.oblUid !== u.id)) {
+    o.mode = "list";
+    o.d = null;
+    o.ds = null;
+    return;
+  }
+  if (!L.some((d) => d.pilih.length)) return;
+  L.forEach((d) => {
+    d.oblUid = u.id;
+    w.obsFlush(d);
+  });
+  try {
+    localStorage.setItem(oblDrafKunci(), JSON.stringify({ t: Date.now(), i: L.indexOf(o.d), ds: L }));
+  } catch {
+  }
+}
+function oblDrafPulih() {
+  const w = window, o = w.OB;
+  if (!w.S.user || o.mode !== "list" || o.d) return;
+  try {
+    const x = JSON.parse(localStorage.getItem(oblDrafKunci()) || "null");
+    if (!x) return;
+    const ds = (Date.now() - x.t < OBL_UMUR ? x.ds : []).filter((d) => d && d.v2 && d.per && Array.isArray(d.pilih) && w.ob2Mod(d.v2));
+    if (!ds.length) {
+      oblDrafHapus();
+      return;
+    }
+    ds.forEach((d) => {
+      const k = d.cur;
+      d.cur = "";
+      if (d.pilih.indexOf(k) > -1) w.obsLoad(d, k);
+      else w.obsEnsure(d);
+    });
+    o.d = ds[Math.max(0, Math.min(x.i, ds.length - 1))];
+    o.ds = ds;
+    o.mode = "form";
+    w.toast("Isian observasi yang belum disimpan dipulihkan.");
+  } catch {
+    oblDrafHapus();
+  }
+}
+const oblLayarAsal = window.viewObservasi;
+window.viewObservasi = function(...a) {
+  const w = window;
+  if (w.S.tab === "observasi-siswa" && !(typeof w.isLihat === "function" && w.isLihat())) {
+    if (w.OB.tipe !== "siswa") {
+      w.OB.tipe = "siswa";
+      w.OB.mode = "list";
+      w.OB.d = null;
+      w.OB.view = null;
+      w.OB.q = "";
+    }
+    oblDrafPulih();
+  }
+  return oblLayarAsal.apply(this, a);
+};
+["input", "change", "click"].forEach((ev) => document.addEventListener(ev, () => {
+  clearTimeout(oblTunda);
+  oblTunda = window.setTimeout(oblDrafSimpan, 350);
+}, true));
+window.addEventListener("pagehide", oblDrafSimpan);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) oblDrafSimpan();
+});

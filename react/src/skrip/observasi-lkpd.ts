@@ -109,10 +109,12 @@ function oblTambah(): boolean {
 }
 /* Setelah tab disimpan atau dibatalkan: pindah ke tab berikutnya. False bila tidak ada lagi. */
 function oblLanjut(): boolean {
-  const o = (window as any).OB, L = oblSlot(), i = L.indexOf(o.d);
+  const o = (window as any).OB;
+  if (o.d.id) return false; /* mengubah catatan lama tidak menyentuh draf */
+  const L = oblSlot(), i = L.indexOf(o.d);
   const sisa = L.filter((x) => x !== o.d);
   o.ds = sisa.length ? sisa : null;
-  if (!sisa.length) return false;
+  if (!sisa.length) { oblDrafHapus(); return false; }
   o.d = sisa[Math.min(i, sisa.length - 1)];
   o.mode = 'form';
   return true;
@@ -157,3 +159,48 @@ function oblCetakHtml(m: any): string {
     oblKelompok(m).map(([g, L]) => '<tr><td colspan="4"><b>' + E(g) + '</b></td></tr>' + L.map((a) => '<tr class="tinggi"><td class="k">' + (++no) + '</td><td>' + E(a.n) + '</td><td></td><td></td></tr>').join('')).join('') +
     '</tbody></table>';
 }
+
+/* Draf observasi baru disimpan di perangkat per akun, agar tidak hilang bila aplikasi ditutup.
+   Dihapus hanya saat semua tab sudah disimpan atau dibatalkan. Berlaku 24 jam. */
+const OBL_UMUR = 24 * 3600e3;
+let oblTunda = 0;
+function oblDrafKunci(): string { const w = window as any; return 'tbsm-obl-draf:' + ((w.S.user && w.S.user.id) || ''); }
+function oblDrafHapus(): void { try { localStorage.removeItem(oblDrafKunci()); } catch { /* penyimpanan ditolak */ } }
+function oblDrafSimpan(): void {
+  const w = window as any, o = w.OB, u = w.S && w.S.user;
+  if (!u || !o || o.mode !== 'form' || o.tipe !== 'siswa' || !o.d || o.d.id || !o.d.v2) return;
+  const L = oblSlot();
+  if (L.some((d) => d.oblUid && d.oblUid !== u.id)) { o.mode = 'list'; o.d = null; o.ds = null; return; } /* akun berganti */
+  if (!L.some((d) => d.pilih.length)) return;
+  L.forEach((d) => { d.oblUid = u.id; w.obsFlush(d); });
+  try { localStorage.setItem(oblDrafKunci(), JSON.stringify({ t: Date.now(), i: L.indexOf(o.d), ds: L })); } catch { /* penuh atau ditolak */ }
+}
+function oblDrafPulih(): void {
+  const w = window as any, o = w.OB;
+  if (!w.S.user || o.mode !== 'list' || o.d) return;
+  try {
+    const x = JSON.parse(localStorage.getItem(oblDrafKunci()) || 'null');
+    if (!x) return;
+    const ds = (Date.now() - x.t < OBL_UMUR ? x.ds : []).filter((d: any) => d && d.v2 && d.per && Array.isArray(d.pilih) && w.ob2Mod(d.v2));
+    if (!ds.length) { oblDrafHapus(); return; }
+    ds.forEach((d: any) => { const k = d.cur; d.cur = ''; if (d.pilih.indexOf(k) > -1) w.obsLoad(d, k); else w.obsEnsure(d); });
+    o.d = ds[Math.max(0, Math.min(x.i, ds.length - 1))];
+    o.ds = ds;
+    o.mode = 'form';
+    w.toast('Isian observasi yang belum disimpan dipulihkan.');
+  } catch { oblDrafHapus(); }
+}
+const oblLayarAsal = (window as any).viewObservasi;
+(window as any).viewObservasi = function (this: unknown, ...a: unknown[]) {
+  const w = window as any;
+  if (w.S.tab === 'observasi-siswa' && !(typeof w.isLihat === 'function' && w.isLihat())) {
+    if (w.OB.tipe !== 'siswa') { w.OB.tipe = 'siswa'; w.OB.mode = 'list'; w.OB.d = null; w.OB.view = null; w.OB.q = ''; }
+    oblDrafPulih();
+  }
+  return oblLayarAsal.apply(this, a);
+};
+['input', 'change', 'click'].forEach((ev) => document.addEventListener(ev, () => {
+  clearTimeout(oblTunda); oblTunda = window.setTimeout(oblDrafSimpan, 350);
+}, true));
+window.addEventListener('pagehide', oblDrafSimpan);
+document.addEventListener('visibilitychange', () => { if (document.hidden) oblDrafSimpan(); });

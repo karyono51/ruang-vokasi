@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ANGGARAN = { jsGzKB: 928, cssGzKB: 60, jumlahJs: 151 };
+const ANGGARAN = { jsGzKB: 929, cssGzKB: 60, jumlahJs: 151 };
 let lulus = 0, gagal = 0;
 const ok = (c, n) => { if (c) lulus++; else { gagal++; console.log('  GAGAL ' + n); } };
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

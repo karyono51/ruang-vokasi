@@ -1,3 +1,7 @@
+## 2 Jan 2027 (v244): draf observasi LKPD tersimpan otomatis
+- Observasi LKPD baru (semua tab job) disimpan di perangkat per akun selama 24 jam dan dipulihkan saat menu dibuka lagi. Dihapus setelah disimpan atau dibatalkan. Mengubah catatan lama tidak memakai draf.
+- Anggaran muat awal dinaikkan dari 928 ke 929 KB gzip. Tidak perlu deploy ulang fungsi Appwrite.
+
 ## 2 Jan 2027 (v243): butir observasi menyesuaikan jenis LKPD
 - Lembar A-D: "Memposisikan sepeda motor" dan "Menangani oli bekas" hanya muncul bila judul, unit, alat, atau langkah LKPD menyangkut motor (dikenali dari kata kunci). Catatan lama tidak berubah. Tidak perlu deploy ulang fungsi Appwrite.
 
