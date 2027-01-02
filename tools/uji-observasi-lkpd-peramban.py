@@ -96,6 +96,13 @@ with sync_playwright() as pw:
     klik(p, '[data-act=ob-cancel]', 900)
     cek('batal job terakhir kembali ke daftar', p.evaluate("()=>OB.mode==='list'&&!OB.d"))
 
+    # tampilan siswa dan cetakan mengikuti lembar yang sama
+    r = p.evaluate("""()=>{var u=lksObsUmum(''),m={id:'LKPD-UJI9',title:'T',duration:45,steps:[['Bongkar',10,'x']],v2:{umum:true,obs:u,pertemuan:[{n:1,praktik:1,jp:1,menit:45}],soal:[]}};
+      var b=LKPD_MODULES.find(x=>lkBuiltin(x.id)&&x.v2&&x.v2.obs);return [oblSiswaHtml(m),oblCetakHtml(m),oblSiswaHtml(b),oblCetakHtml(b)]}""")
+    cek('siswa: lembar A-D', 'A. Persiapan' in r[0] and 'Bongkar' in r[0] and 'Bobot' not in r[0])
+    cek('cetak: lembar A-D', 'D. Hasil dan waktu' in r[1] and 'Bobot' not in r[1])
+    cek('bawaan tetap rubrik', r[2] == '' and r[3] == '')
+
     # PDF dan Excel bila pustaka lokal tersedia
     hasil = p.evaluate("""()=>{var n=[];var r=S.observasi[0];try{if(window.jspdf){var P=window.jspdf.jsPDF.API,s=P.save;P.save=function(f){n.push(f);return this};obsPdf(r.id);P.save=s}}catch(e){return 'ERR '+e.message}return n}""")
     cek('PDF tanpa galat', not str(hasil).startswith('ERR'), hasil)

@@ -436,7 +436,7 @@ function lksTabAna(d){
  var v=lksV(d),h='<div class="lke-calc" id="lke-calc">'+lksCalcAna(d)+'</div>';
  h+=lksTanyaHtml(v,'analisis','Dijawab siswa di Lembar Kerja, minimal 15 karakter. Memengaruhi nilai praktik. Pertanyaan baru ditambahkan di urutan terakhir.');
  h+=lksTanyaHtml(v,'refleksi','Dijawab siswa di akhir Lembar Kerja.');
- if(v.obs&&v.obs.aspek)h+='<section class="card"><div><h3>Aspek observasi</h3><p class="note">Dipakai guru saat menilai. Jumlah aspek tetap, jumlah bobot harus 100. Mengubah bobot ikut mengubah hitungan observasi yang sudah diisi.</p></div>'+v.obs.aspek.map(function(a,i){
+ if(v.obs&&v.obs.aspek)h+='<section class="card"><div><h3>Aspek observasi</h3><p class="note">Dipakai guru saat menilai. Jumlah aspek tetap, jumlah bobot harus 100. Mengubah bobot ikut mengubah hitungan observasi yang sudah diisi. Bila aspek dan bobot tidak diubah, observasi memakai lembar A–D seperti Observasi UKK.</p></div>'+v.obs.aspek.map(function(a,i){
   var q='v2s.obs.aspek.'+i;
   return '<div class="lks-sub"><h4>Aspek '+(i+1)+(a.stop?' · penghenti':'')+'</h4>'+lksIn(q+'.n',a.n,'Nama aspek',false,'Nama')+lksIn(q+'.b',a.b,'25',true,'Bobot (%)')+
    '<label class="f">Yang dinilai<textarea rows="2" data-lksp="'+q+'.ket">'+esc(a.ket||'')+'</textarea></label>'+

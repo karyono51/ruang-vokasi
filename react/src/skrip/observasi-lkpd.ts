@@ -122,3 +122,30 @@ document.addEventListener('click', (e) => {
   w.render();
   window.scrollTo(0, 0);
 });
+
+/* Tampilan siswa dan cetakan mengikuti lembar yang dipakai guru. '' = LKPD ini memakai rubrik berbobot. */
+function oblKelompok(m: any): [string, any[]][] {
+  const g: [string, any[]][] = [];
+  oblSusun(m).aspek.forEach((a: any) => {
+    const akhir = g[g.length - 1];
+    if (akhir && akhir[0] === a.g) akhir[1].push(a); else g.push([a.g, [a]]);
+  });
+  return g;
+}
+const OBL_ATURAN = 'Tiap aspek diberi skala 1–4: 1 Belum Kompeten (di bawah 61), 2 Cukup Kompeten (61–74), 3 Kompeten (75–90), 4 Sangat Kompeten (91–100). Nilai akhir = jumlah nilai semua aspek dibagi banyak aspek. Skala 1 pada Menerapkan K3 menghentikan praktik.';
+function oblSiswaHtml(m: any): string {
+  if (oblFormatAwal(m) !== 'ukk') return '';
+  const E = (window as any).lkEsc;
+  return '<section class="card"><h2>Penilaian kinerja oleh guru</h2><p class="note">' + OBL_ATURAN + '</p>' +
+    oblKelompok(m).map(([g, L]) => '<h3>' + E(g) + '</h3><ul class="plain">' + L.map((a) => '<li>' + E(a.n) + (a.ket ? '<br><small class="note">' + E(a.ket) + '</small>' : '') + '</li>').join('') + '</ul>').join('') +
+    '</section>';
+}
+function oblCetakHtml(m: any): string {
+  if (oblFormatAwal(m) !== 'ukk') return '';
+  const E = (window as any).lkEsc;
+  let no = 0;
+  return '<h3 class="lkf-h3">Penilaian kinerja oleh guru</h3><p>' + OBL_ATURAN + '</p>' +
+    '<table class="lkf-t"><thead><tr><th style="width:10mm">No</th><th>Aspek</th><th style="width:22mm">Skala (1–4)</th><th style="width:16mm">Nilai</th></tr></thead><tbody>' +
+    oblKelompok(m).map(([g, L]) => '<tr><td colspan="4"><b>' + E(g) + '</b></td></tr>' + L.map((a) => '<tr class="tinggi"><td class="k">' + (++no) + '</td><td>' + E(a.n) + '</td><td></td><td></td></tr>').join('')).join('') +
+    '</tbody></table>';
+}

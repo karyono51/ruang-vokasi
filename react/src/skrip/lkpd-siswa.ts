@@ -36,6 +36,8 @@ function lk2EvalSoal(m: Lk2Modul, d: Lk2Draf): string {
  return '<section class="card"><h2>Evaluasi terkunci</h2><p>'+(!s.ada?'Kirim Lembar Kerja (Kirim LKPD) dulu. Evaluasi terbuka setelah guru memverifikasi praktikmu dengan nilai minimal '+s.kkm+'.':!s.verif?'Lembar Kerja sudah terkirim. Menunggu verifikasi dan penilaian guru. Evaluasi terbuka bila nilai praktik terverifikasi minimal '+s.kkm+'.':'Nilai praktik terverifikasimu '+s.praktik+', belum mencapai KKM '+s.kkm+'. Perbaiki praktik sesuai arahan guru, lalu kirim ulang Lembar Kerja.')+'</p></section>';
 }
 function lk2Eval(m: Lk2Modul, d: Lk2Draf): string {
+ const ukk=typeof oblSiswaHtml==='function'?oblSiswaHtml(m):'';
+ if(ukk)return lk2EvalSoal(m,d)+ukk;
  var O=m.v2.obs,nm=['','Kurang','Cukup','Baik','Sangat baik'],
   asp=O.aspek.map(function(a,i){
    var lv=[4,3,2,1].map(function(s){return '<li><b>Skor '+s+'</b> ('+nm[s]+'): '+lkEsc(a.d[s])+'</li>'}).join('');

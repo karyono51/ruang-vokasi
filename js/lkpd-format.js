@@ -173,6 +173,8 @@ function daftarTanya(arr,d,pre){
  return arr.map(function(q,i){return '<div class="lkf-q"><p>'+(i+1)+'. '+E(q)+'</p>'+garis(d[pre+i])+'</div>'}).join('');
 }
 function penilaian(m){
+ var ukk=typeof oblCetakHtml==='function'?oblCetakHtml(m):'';
+ if(ukk)return ukk;
  var O=m.v2.obs,stop=O.aspek.filter(function(a){return a.stop})[0],jml=O.aspek.reduce(function(t,a){return t+a.b},0);
  return '<h3 class="lkf-h3">Penilaian kinerja oleh guru</h3><p>Guru menilai kinerjamu saat praktik (skor 1–4 per aspek). Nilai = jumlah (skor ÷ 4 × bobot). Ketuntasan mengikuti KKTP sekolah.'+(stop?' Skor 1 pada '+E(stop.n)+' berarti praktik dihentikan.':'')+'</p>'+
   '<table class="lkf-t"><thead><tr><th>Aspek</th><th>Yang dinilai</th><th style="width:14mm">Bobot</th><th style="width:18mm">Skor (1–4)</th><th style="width:14mm">Nilai</th></tr></thead><tbody>'+
