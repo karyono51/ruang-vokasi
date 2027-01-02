@@ -29,3 +29,6 @@ Menu kedua, **Observasi LKPD Praktik**, memakai mesin dan koleksi yang sama (`ob
 - 16 butir dalam 4 bagian: Persiapan Kerja, Proses Kerja, Hasil Kerja, Sikap Kerja. Skor 1-4, nilai, dan kategori dihitung sama seperti observasi guru.
 - Penyimpanan: nama siswa disimpan di kolom `guru`, id akun siswa di `guruId`, unit praktik di `mapel`. Hak akses sama: Admin melihat semua, Guru hanya miliknya.
 - Atribut `tipe` (string 8, tidak wajib) perlu ada di koleksi `observasi` pada mode Appwrite.
+
+### Susunan Observasi UKK XII (v239)
+Sumber: `react/src/skrip/observasi-lkpd.ts`. Default untuk LKPD buatan guru. A Persiapan 4, B Proses kerja = langkah LKPD, C K3 dan lingkungan 3, D Hasil dan waktu 3. Skala 1-4 dengan rentang nilai seperti UKK; nilai akhir = jumlah nilai / jumlah aspek. Catatan menyimpan salinan lembar di `payload.lembar`.

@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Uji Observasi LKPD bersusunan Observasi UKK XII di Chromium 360 px (index.html asli, data simulasi, server tidak ikut).
+Jalankan: python3 tools/uji-observasi-lkpd-peramban.py [folder-gambar]. Dilewati bila Playwright tidak ada."""
+import sys, pathlib, threading, functools, http.server, json
+try:
+    from playwright.sync_api import sync_playwright
+except Exception:
+    print('DILEWATI: Playwright Python belum terpasang.'); sys.exit(0)
+ROOT = str(pathlib.Path(__file__).resolve().parent.parent)
+SHOT = sys.argv[1] if len(sys.argv) > 1 else ''
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/' % srv.server_port
+ok = gagal = 0
+def cek(nama, kondisi, info=''):
+    global ok, gagal
+    if kondisi: ok += 1
+    else: gagal += 1; print('  GAGAL', nama, info)
+def potret(p, n):
+    if SHOT: p.screenshot(path='%s/%s.png' % (SHOT, n))
+def klik(p, s, t=500): p.locator(s).first.click(); p.wait_for_timeout(t)
+MODUL = """()=>{S.user={id:'g1',nama:'Bu Guru',username:'guru',role:'guru',peran:['guru'],aktif:true};
+ S.lkpdModules=[{id:'LKPD-UJI1',title:'Servis Rem Depan',kelas:'XII',fase:'F',duration:90,status:'published',active:true,pemilik:'g1',
+  tools:['Kunci ring 10','Jangka sorong'],safety:['Pakai sarung tangan'],steps:[['Lepas kaliper',30,'Kendurkan baut kaliper'],['Ukur tebal kampas',40,'Catat hasil'],['Pasang kembali',20,'Kencangkan sesuai torsi']],
+  checks:[['Tebal kampas','Min 1,5 mm']]}];lkRefreshModules();render()}"""
+def buka(p):
+    p.evaluate("()=>document.querySelector('[data-act=menu][data-v=observasi-siswa]').click()"); p.wait_for_timeout(700)
+    klik(p, '[data-act=ob-new]', 800)
+def siswa(p, n='Siswa Uji'):
+    p.fill('#obman', n); klik(p, '[data-act=ob-addman]', 800)
+def ids(p): return p.evaluate("()=>[...new Set([...document.querySelectorAll('[data-act=ob2-rate]')].map(b=>b.dataset.id))]")
+def nilai(p, i, skala, angka):
+    klik(p, '[data-act=ob2-rate][data-id="%s"][data-v="%s"]' % (i, skala), 60)
+    p.fill('.ob2-nil[data-id="%s"]' % i, str(angka))
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); errs = []
+    c = b.new_context(viewport={'width': 360, 'height': 780}, service_workers='block', accept_downloads=True)
+    c.route('**/*', lambda r: r.continue_() if r.request.url.startswith(URL) else r.abort())
+    p = c.new_page(); p.on('pageerror', lambda e: errs.append(str(e))); p.on('dialog', lambda d: d.accept())
+    p.goto(URL); p.wait_for_timeout(1500)
+    p.evaluate(MODUL); p.wait_for_timeout(500); buka(p)
+    cek('LKPD guru ada di pilihan dan tampil pertama', p.input_value('[data-ob2mod]') == 'LKPD-UJI1', p.input_value('[data-ob2mod]'))
+    cek('LKPD biasa tanpa pilihan rubrik', p.locator('[data-ob2fmt]').count() == 0)
+    siswa(p)
+    a = ids(p); teks = p.inner_text('body')
+    cek('13 aspek (4+3+3+3)', len(a) == 13, a)
+    for g in ('A. Persiapan', 'B. Proses kerja', 'C. K3 dan lingkungan', 'D. Hasil dan waktu'):
+        cek('grup ' + g, g.lower() in teks.lower())
+    cek('langkah LKPD jadi aspek proses', 'Ukur tebal kampas' in teks)
+    cek('waktu dari LKPD', 'dalam 90 menit' in teks)
+    cek('alat, K3, standar tampil', all(x in teks for x in ('Jangka sorong', 'Pakai sarung tangan', 'Min 1,5 mm')))
+    cek('tanpa bobot dan indikator', '%' not in p.inner_text('.ob2-item') and 'Indikator kompeten' not in teks)
+    for i, x in enumerate(a): nilai(p, x, 3, 80 if i < 12 else 90)
+    p.wait_for_timeout(300); potret(p, '1-formulir')
+    cek('360 px tanpa geser samping', p.evaluate("()=>document.documentElement.scrollWidth") <= 360)
+    klik(p, '[data-act=ob-save]', 1200)
+    r = p.evaluate("()=>(S.observasi||[]).map(o=>({id:o.id,skor:o.skor,kat:o.kategori,p:o.payload}))")
+    cek('tersimpan satu', len(r) == 1, len(r))
+    pl = json.loads(r[0]['p'])
+    cek('nilai = rata-rata 13 aspek', r[0]['skor'] == round((80*12+90)/13), r[0]['skor'])
+    cek('kategori UKK', r[0]['kat'] == 'Kompeten', r[0]['kat'])
+    cek('salinan lembar ikut tersimpan', len(pl['lembar']['aspek']) == 13 and len(r[0]['p']) < 20000)
+    # LKPD diubah sesudah dinilai: catatan lama tidak bergeser
+    p.evaluate("()=>{S.lkpdModules[0].steps=[['Langkah baru',90,'x']];lkRefreshModules()}")
+    p.evaluate("(id)=>{var x=S.observasi.find(o=>o.id===id);OB.view=x;OB.mode='view';render()}", r[0]['id']); p.wait_for_timeout(600)
+    t = p.inner_text('body')
+    cek('detail memakai lembar saat dinilai', 'Ukur tebal kampas' in t and 'Langkah baru' not in t, t[:200])
+    potret(p, '2-detail')
+    p.evaluate("(id)=>{var x=S.observasi.find(o=>o.id===id);OB.d=obsDraftDari(x);OB.mode='form';render()}", r[0]['id']); p.wait_for_timeout(800)
+    cek('ubah: lembar dan nilai utuh', len(ids(p)) == 13 and p.input_value('.ob2-nil[data-id="b1"]') == '80')
+    # K3 skala 1 menghentikan
+    nilai(p, 'c1', 1, 50); klik(p, '[data-act=ob-save]', 1200)
+    cek('K3 skala 1 = Belum Kompeten', p.evaluate("()=>S.observasi[0].kategori") == 'Belum Kompeten')
+    # PDF dan Excel bila pustaka lokal tersedia
+    hasil = p.evaluate("""()=>{var n=[];var r=S.observasi[0];try{if(window.jspdf){var P=window.jspdf.jsPDF.API,s=P.save;P.save=function(f){n.push(f);return this};obsPdf(r.id);P.save=s}}catch(e){return 'ERR '+e.message}return n}""")
+    cek('PDF tanpa galat', not str(hasil).startswith('ERR'), hasil)
+    print('  PDF:', hasil)
+    # rubrik bawaan tetap berbobot
+    p.evaluate("()=>{S.user.role='admin';S.user.peran=['admin'];render()}"); p.wait_for_timeout(300)
+    p.evaluate("()=>{OB.mode='list';OB.d=null;render()}"); buka(p)
+    bawaan = p.evaluate("()=>ob2Mods().filter(m=>lkBuiltin(m.id))[0].id")
+    p.select_option('[data-ob2mod]', bawaan); p.wait_for_timeout(800)
+    cek('bawaan: rubrik tetap bawaan', p.input_value('[data-ob2fmt]') == 'rubrik')
+    siswa(p, 'Siswa Dua')
+    cek('rubrik bawaan berbobot', '%' in p.inner_text('.ob2-item'))
+    p.select_option('[data-ob2fmt]', 'ukk'); p.wait_for_timeout(700); siswa(p, 'Siswa Tiga') if not ids(p) else None
+    cek('bisa pilih susunan UKK', 'a. persiapan' in p.inner_text('body').lower())
+    cek('tanpa galat halaman', not errs, errs[:3])
+    b.close()
+print('Uji observasi LKPD: %d dari %d lolos' % (ok, ok + gagal))
+sys.exit(1 if gagal else 0)

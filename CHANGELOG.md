@@ -1,3 +1,9 @@
+## 2 Jan 2027 (v239): observasi LKPD mengikuti Observasi UKK XII
+- LKPD buatan guru (termasuk yang tidak berstruktur pertemuan) kini bisa diobservasi. Lembar terisi dari isi LKPD: A Persiapan, B Proses kerja (langkah), C K3 dan lingkungan, D Hasil dan waktu. Skala 1-4, nilai = rata-rata aspek. K3 berskala 1 = Belum Kompeten.
+- Lembar disimpan bersama nilai, sehingga LKPD yang diubah sesudahnya tidak menggeser nilai lama.
+- LKPD bawaan dan rubrik yang sudah diubah guru tetap memakai rubrik berbobot; bentuk lembar bisa diganti di formulir. Catatan lama tidak diubah. Tidak perlu deploy ulang fungsi Appwrite.
+- Anggaran muat awal dinaikkan dari 925 ke 928 KB gzip dan dari 150 ke 151 skrip (`tools/uji-anggaran-muat.mjs`).
+
 ## 1 Jan 2027 (v238): pemeriksaan dan soal otomatis
 - Memilih Kode LKPD mengisi tabel pemeriksaan (Modul ajar, atau LKPD contoh berkode sama) dan soal dari Bank Soal yang cocok dengan judul kode (paling banyak 6 PG, 2 PG kompleks, 2 PG kategori).
 - Modul ajar punya isian Tabel pemeriksaan. Tab Soal punya tombol "Isi otomatis dari Bank Soal". Isian dan soal buatan guru tidak ditimpa.
