@@ -1,3 +1,8 @@
+## 2 Jan 2027 (v246): tombol pratinjau LKPD
+- Pratinjau LKPD: satu baris tombol Keluar, Edit, Cetak, Cetak kunci. Tombol Editor Guru dan Rekap LKPD tidak tampil di pratinjau.
+- Tombol "Edit isi" di Kelola LKPD menjadi "Edit".
+- Editor LKPD: tombol Pratinjau di antara Kembali dan Simpan LKPD. Bila ada perubahan, diminta simpan dulu.
+
 ## 2 Jan 2027 (v245): rekap nilai observasi praktik per kelas
 - Tombol "Rekap per kelas" di Observasi LKPD Praktik: satu tabel siswa × job untuk kelas yang dipilih, nilai dari observasi terbaru, rata-rata per siswa, unduh Excel dan PDF. Siswa yang belum dinilai ikut tampil.
 - Modul `js/observasi-rekap.js` dimuat malas (tidak menambah berkas muat awal) dan tersedia offline. Tidak perlu deploy ulang fungsi Appwrite.

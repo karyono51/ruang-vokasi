@@ -64,7 +64,7 @@ export function KepalaKelola(d: DataKepala) {
       <div className="row sb"><h2 className="grow">{d.judul}</h2><span className={'pill ' + (d.tampil ? 'ok' : 'warn')}>{d.tampil ? 'Tampil' : 'Tersembunyi'}</span></div>
       <p className="note">{d.info}</p>
       <div className="lks-acts">
-        {d.ubah === false ? null : tombol('lks-edit', 'Edit isi', 'primary')}
+        {d.ubah === false ? null : tombol('lks-edit', 'Edit', 'primary')}
         {tombol('lks-preview', 'Pratinjau')}
         {d.ubah === false ? null : tombol('lk-toggle', d.tampil ? 'Sembunyikan' : 'Tampilkan')}
       </div>

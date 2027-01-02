@@ -151,12 +151,12 @@ ok(/@bottom-left\{content:"Kunci prasyarat masuk · LKPD Alat Ukur · SMKS Medin
 ok(!/☐|☑|✔/.test(KT), 'kunci: tidak ada kotak isian siswa');
 /* tombol dan cetak: hanya staf, di samping Cetak */
 const v2js = src('lkpd-v2.js');
-ok((v2js.match(/data-act="lk-print-kunci"/g) || []).length === 2 && /data-act="lk-print">Cetak<\/button>'\+\(m\.v2&&m\.v2\.gate\?'<button data-act="lk-print-kunci">/.test(v2js), 'tombol Cetak kunci dipasang di samping Cetak (pratinjau dan baris aksi)');
+ok((v2js.match(/data-act="lk-print-kunci"/g) || []).length === 1 && /t\('lk-print','Cetak'\)\+\(m\.v2&&m\.v2\.gate\?t\('lk-print-kunci'/.test(v2js), 'tombol Cetak kunci dipasang di samping Cetak (pratinjau dan baris aksi)');
 G(`STAFF=false;LK.module='LKPD-DDO-ALT-02';LK.tab='materi';LK.preview=false`);
 ok(G(`viewLKPD=viewLKPD;lk2View(LKPD_MODULES[0])`).indexOf('lk-print-kunci') < 0, 'siswa tidak melihat tombol Cetak kunci');
 G(`STAFF=true;LK.preview=true`);
 const vs = G(`lk2View(LKPD_MODULES[0])`);
-ok(/data-act="lk-print">Cetak<\/button><button data-act="lk-print-kunci">Cetak kunci<\/button>/.test(vs), 'guru: tombol Cetak kunci tepat di samping Cetak');
+ok(/data-act="lk-print">Cetak<\/button><button type="button" class="btn small" data-act="lk-print-kunci">Cetak kunci<\/button>/.test(vs), 'guru: tombol Cetak kunci tepat di samping Cetak');
 G(`STAFF=true;LK.preview=false`);
 ok(/data-act="lk-print"[^>]*>Cetak<\/button><button (?:type="button" )?class="btn" data-act="lk-print-kunci">Cetak kunci/.test(G(`lk2View(LKPD_MODULES[0])`)), 'guru (bukan pratinjau): tombol Cetak kunci di baris aksi');
 /* klik: siswa ditolak, guru mencetak dengan judul berkas "Kunci LKPD X-06 ..." dan pulih sesudah cetak */

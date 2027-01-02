@@ -2,7 +2,7 @@
    Dua tingkat saja, tanpa berputar:
      1. Daftar LKPD per kelas (kartu ringkas: Kelola, Tampil/Sembunyi).
      2. Kelola LKPD: satu halaman berisi tab Pengumpulan, Analisis, Pengaturan,
-        dengan tombol Pratinjau, Edit isi, dan Ekspor di bagian atas.
+        dengan tombol Pratinjau, Edit, dan Ekspor di bagian atas.
    Detail pengumpulan (koreksi nilai), editor, dan pratinjau memakai layar lama; tombol kembali selalu
    mengarah ke halaman Kelola modul. Siswa tidak terpengaruh. Memuat ulang fungsi lama tanpa mengubahnya. */
 var LKS={id:null,tab:'kumpul',f:'ujian',tata:false};
@@ -94,7 +94,7 @@ function lksHub(){
  var xp=(typeof lkioOk==='function'&&lkioOk())?'<button type="button" class="btn small" data-lkio="exp-one" data-v="'+lkEsc(m.id)+'">Ekspor</button>':'';
  return '<div data-lks="kepala"><section class="card lks-card"><div class="row sb"><h2 class="grow">'+lkEsc(m.title)+'</h2><span class="pill '+(pub?'ok':'warn')+'">'+(pub?'Tampil':'Tersembunyi')+'</span></div>'+
   '<div class="meta"><span>'+lkEsc(m.unit)+'</span><span class="mono">'+lkEsc(typeof lkmWaktuLabel==='function'?lkmWaktuLabel(m):m.duration+' menit')+'</span><span>'+(c.mode==='latihan'?'Latihan':'Ujian')+'</span></div>'+
-  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button>'+(lkBolehUbah(m)?'<button type="button" class="btn small" data-act="lks-edit" data-v="'+lkEsc(m.id)+'">Edit isi</button>':'')+xp+
+  '<div class="lks-acts"><button type="button" class="btn small" data-act="lks-preview" data-v="'+lkEsc(m.id)+'">Pratinjau</button>'+(lkBolehUbah(m)?'<button type="button" class="btn small" data-act="lks-edit" data-v="'+lkEsc(m.id)+'">Edit</button>':'')+xp+
   (lkBolehUbah(m)?'<button type="button" class="btn small" data-act="lk-toggle" data-v="'+lkEsc(m.id)+'">'+(pub?'Sembunyikan':'Tampilkan')+'</button>':'')+'</div></section></div>'+
   lksTabs()+body;
 }

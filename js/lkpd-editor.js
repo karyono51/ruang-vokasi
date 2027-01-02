@@ -347,7 +347,7 @@ function lkeTabSoal(d){
 lkEditorForm=function(d){
  var s=lkeInit(d),idx=LKE.TABS.map(function(t){return t[0]}).indexOf(d.tab),h='';
  if(d.rec)h+='<section class="card lke-rec"><b>Ada draf yang belum tersimpan</b><p class="note">Dari '+new Date(d.rec.ts).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulihkan untuk melanjutkan pekerjaan sebelumnya.</p><div class="row"><button type="button" class="btn small" data-lke-a="rec-drop">Buang draf</button><button type="button" class="btn small primary" data-lke-a="rec-use">Pulihkan</button></div></section>';
- h+='<div class="lke-top"><div><h2>'+(d.isNew?'LKPD baru':'Edit LKPD')+'</h2><p class="note">'+(s.kode?esc(s.kode)+' · ':'')+'Disimpan otomatis di perangkat ini sebagai draf.</p></div><div class="row"><button type="button" class="btn small" data-lke-a="cancel">Kembali</button><button type="button" class="btn small primary" data-lke-a="save">Simpan LKPD</button></div></div>';
+ h+='<div class="lke-top"><div><h2>'+(d.isNew?'LKPD baru':'Edit LKPD')+'</h2><p class="note">'+(s.kode?esc(s.kode)+' · ':'')+'Disimpan otomatis di perangkat ini sebagai draf.</p></div><div class="row"><button type="button" class="btn small" data-lke-a="cancel">Kembali</button><button type="button" class="btn small" data-lke-a="prat">Pratinjau</button><button type="button" class="btn small primary" data-lke-a="save">Simpan LKPD</button></div></div>';
  h+='<div id="lke-bar">'+lkeBar(d)+'</div>';
  if(d.tab==='info')h+=lkeTabInfo(d);
  else if(d.tab==='tujuan')h+=lkeSimple(d,'objectives','Tujuan pembelajaran','Apa yang harus dicapai siswa setelah praktik. Satu butir per baris.','Contoh: Mengukur tegangan baterai dengan multimeter','Tambah tujuan')+lkePairs(d,'theory','Teori ringkas','Materi singkat yang dibaca siswa sebelum praktik (disembunyikan pada mode Ujian bila diatur).','Topik','Penjelasan','Tambah topik',true);
@@ -408,6 +408,10 @@ document.addEventListener('click',function(e){
  else if(a==='prev'||a==='next'){var ix=LKE.TABS.map(function(t){return t[0]}).indexOf(d.tab)+(a==='next'?1:-1);if(LKE.TABS[ix]){d.tab=LKE.TABS[ix][0];d.paste=null;lkeRe();window.scrollTo(0,0)}}
  else if(a==='save')lkeSave(false);
  else if(a==='save-prev')lkeSave(true);
+ else if(a==='prat'){
+  if(!d.isNew&&!lkeDirty(d)){lkeDraftClear();LK.editor=null;LK.detail=null;LK.tab='materi';LK.preview=true;LK.open=true;render();window.scrollTo(0,0);return}
+  uiConfirm('Simpan LKPD, lalu buka pratinjau?\nPratinjau menampilkan isi yang tersimpan. Bila statusnya Terbit dan aktif, siswa ikut melihat perubahan ini.',{ok:'Simpan dan pratinjau'}).then(function(ok){if(ok)lkeSave(true)});
+ }
  else if(a==='cancel'){
   var out=function(){lkeDraftClear();LK.editor=null;render();window.scrollTo(0,0)};
   if(!lkeDirty(d)){out();return}

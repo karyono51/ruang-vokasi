@@ -297,7 +297,7 @@ if(typeof viewLKPD==='function'){
   try{
    if(typeof h==='string'&&h.indexOf('data-act="lk-print">')>-1&&typeof isStaff==='function'&&isStaff()){
     var m=(LKPD_MODULES||[]).find(function(x){return x.id===LK.module});
-    if(adaKunci(m))h=h.replace(/(<button[^>]*data-act="lk-print">Cetak<\/button>)(?!<button[^>]*data-act="lk-print-kunci")/g,function(a){return a+'<button'+(/class="btn"/.test(a)?' class="btn"':'')+' data-act="lk-print-kunci">Cetak kunci</button>'});
+    if(adaKunci(m))h=h.replace(/(<button[^>]*data-act="lk-print">Cetak<\/button>)(?!<button[^>]*data-act="lk-print-kunci")/g,function(a){return a+'<button'+(a.match(/ class="[^"]*"/)||[''])[0]+' data-act="lk-print-kunci">Cetak kunci</button>'});
    }
   }catch(e){}
   return h;
